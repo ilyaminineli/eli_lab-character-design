@@ -2,13 +2,13 @@ import { SPEC, deriveRig } from "./geometry.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const C = {
-  skin: "#ded5cc",
-  skinLight: "#ece5dd",
-  skinMid: "#d2c7bd",
-  skinShadow: "#b7aaa0",
-  shade: "#a99c92",
-  line: "#302e2d",
-  detail: "#8d8178",
+  skin: "#d8d0c8",
+  skinLight: "#e6dfd7",
+  skinMid: "#c9c0b7",
+  skinShadow: "#b2a69c",
+  shade: "#9e9187",
+  line: "#2d2b2a",
+  detail: "#7d726a",
   accent: "#a63b35"
 };
 const E = (tag, attrs, parent) => {
@@ -257,7 +257,7 @@ function drawTorso(parent, rig, back) {
     P("M -.66 " + N(y.shoulder + .42) + " Q -.46 " + N(y.shoulder + .55) + " -.24 " + N(y.chest + .15) +
       " Q -.20 " + N(y.chest + .36) + " -.34 " + N(y.waist - .02) +
       " Q -.48 " + N(y.chest + .42) + " -.66 " + N(y.shoulder + .42) + " Z", {
-      fill: C.shade, opacity: ".14", stroke: "none"
+      fill: C.shade, opacity: ".19", stroke: "none"
     }, planes);
     P("M .66 " + N(y.shoulder + .42) + " Q .46 " + N(y.shoulder + .55) + " .24 " + N(y.chest + .15) +
       " Q .20 " + N(y.chest + .36) + " .34 " + N(y.waist - .02) +
@@ -277,7 +277,7 @@ function drawTorso(parent, rig, back) {
   } else {
     P("M -.70 " + N(y.shoulder + .28) + " Q -.57 " + N(y.shoulder + .60) + " -.49 " + N(y.chest + .05) +
       " L -.42 " + N(y.waist - .12) + " Q -.53 " + N(y.chest + .46) + " -.70 " + N(y.shoulder + .28) + " Z", {
-      fill: C.shade, opacity: ".09", stroke: "none"
+      fill: C.shade, opacity: ".14", stroke: "none"
     }, planes);
     P("M .70 " + N(y.shoulder + .28) + " Q .57 " + N(y.shoulder + .60) + " .49 " + N(y.chest + .05) +
       " L .42 " + N(y.waist - .12) + " Q .53 " + N(y.chest + .46) + " .70 " + N(y.shoulder + .28) + " Z", {
