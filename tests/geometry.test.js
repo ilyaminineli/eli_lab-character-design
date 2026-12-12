@@ -51,6 +51,15 @@ test("mouth library contains ten distinct phoneme groups", () => {
   }
 });
 
+test("largest mouth shapes remain within the head guide at vertical offset limits", () => {
+  for (const phoneme of ["AI", "O", "L"]) {
+    const face = normalize({ face: { mouth: { phoneme, opening: 1.15, offsetY: 0.06 } } });
+    const result = deriveFace(face.face);
+    assert.equal(result.validation.mouthInsideGuide, true, phoneme + " mouth boundary");
+    assert.ok(result.mouth.centerY + result.mouth.height <= result.head.height);
+  }
+});
+
 test("feature values are independent and do not change other feature geometry", () => {
   const base = deriveFace(DEFAULT.face);
   const changed = normalize({
