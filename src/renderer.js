@@ -194,7 +194,7 @@ function drawHeadFront(parent, c, back = false) {
 }
 
 function drawHeadSide(parent, c, back = false) {
-  const g = group("head-profile", parent);
+  const g = group("head-profile", parent, { transform: `scale(${Number(c.morphology.headScale || 1)} 1)` });
   const front = back ? -1 : 1;
   path(back
     ? "M -.34 .18 C -.52 .02 -.36 0 -.05 0 Q .39 .03 .39 .52 L .33 .98 Q .25 1.35 -.06 1.50 Q -.40 1.34 -.42 .83 Q -.48 .35 -.34 .18 Z"
@@ -209,7 +209,6 @@ function drawHeadSide(parent, c, back = false) {
 
 function drawSideBody(parent, rig, back = false) {
   const y = rig.landmarks, g = group(back ? "side-back-body" : "side-front-body", parent);
-  const flip = back ? -1 : 1;
   path(`M -.35 ${y.neckBase - .04}
     Q -.42 ${y.shoulder + .02} -.38 ${y.shoulder + .22}
     L -.34 ${y.chest + .12} Q -.30 ${y.waist} -.28 ${y.torsoBase}
