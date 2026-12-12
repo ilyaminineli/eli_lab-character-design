@@ -29,9 +29,9 @@ test("all supported presets preserve 10-unit height and symmetry", () => {
 
 test("morphology extremes redistribute torso and leg lengths without height drift", () => {
   const cases = [
-    { headScale: 0.88, shoulderWidth: 0.82, torsoLength: 0.88, legLength: 1.12 },
-    { headScale: 1.12, shoulderWidth: 1.18, torsoLength: 1.12, legLength: 0.88 },
-    { headScale: 1.0, shoulderWidth: 1.0, torsoLength: 1.12, legLength: 1.12 }
+    { headScale: 0.88, shoulderWidth: 0.82, hipWidth: 0.88, torsoLength: 0.88, legLength: 1.12 },
+    { headScale: 1.12, shoulderWidth: 1.18, hipWidth: 1.12, torsoLength: 1.12, legLength: 0.88 },
+    { headScale: 1.0, shoulderWidth: 1.0, hipWidth: 1.0, torsoLength: 1.12, legLength: 1.12 }
   ];
   for (const morphology of cases) {
     const rig = deriveRig(morphology);
@@ -62,4 +62,18 @@ test("legacy 1.0 character definitions normalize to schema 1.1", () => {
   assert.equal(legacy.schemaVersion, "1.1.0");
   assert.equal(legacy.morphology.headScale, 1.08);
   assert.equal(legacy.morphology.shoulderWidth, 1);
+});
+
+
+test("hip width morphology changes only the horizontal pelvis span", () => {
+  const narrow = deriveRig({ ...PRESETS.canonical, hipWidth: 0.88 });
+  const wide = deriveRig({ ...PRESETS.canonical, hipWidth: 1.12 });
+  close(narrow.widths.hips, SPEC.widths.hips * 0.88);
+  close(wide.widths.hips, SPEC.widths.hips * 1.12);
+  close(narrow.validation.sum, 10);
+  close(wide.validation.sum, 10);
+  assert.equal(narrow.validation.leftRightSymmetric, true);
+  assert.equal(wide.validation.leftRightSymmetric, true);
+  close(narrow.landmarks.knee, deriveRig(PRESETS.canonical).landmarks.knee);
+  close(wide.landmarks.ankle, deriveRig(PRESETS.canonical).landmarks.ankle);
 });
