@@ -1,39 +1,174 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#efeee9">
-<meta name="description" content="ELI LAB geometric character construction system."><title>ELI LAB — Base Anatomy / Stage 01</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#efeee9">
+<meta name="description" content="ELI LAB geometric face-element studio for reusable eyes, noses and mouths.">
+<title>ELI LAB — Face Element Studio</title>
 <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
-<header class="topbar"><a class="wordmark" href="./"><b>ELI</b><span>LAB / CHARACTER SYSTEM</span></a><nav><button class="nav active" data-view="construct">CONSTRUCT</button><button class="nav" data-view="library">LIBRARY</button><button class="nav" data-view="system">SYSTEM</button></nav><div class="top-right"><i></i><span id="status">LOCAL SESSION</span><button id="reset" title="Reset">↺</button></div></header>
+<header class="topbar">
+  <a class="wordmark" href="./"><b>ELI</b><span>LAB / FACE ELEMENT STUDIO</span></a>
+  <nav>
+    <button class="nav active" data-view="construct">CONSTRUCT</button>
+    <button class="nav" data-view="library">LIBRARY</button>
+    <button class="nav" data-view="system">SYSTEM</button>
+  </nav>
+  <div class="top-right"><i></i><span id="status">LOCAL SESSION</span><button id="reset" title="Reset face">↺</button></div>
+</header>
+
 <main>
-<section class="intro"><div><p class="eyebrow">ELI LAB / GENERATIVE CHARACTER STANDARD / 001</p><h1>Base <em>anatomy</em></h1><p class="lede">Stage 01 / Canonical body construction / 10-unit standard.</p></div><div class="revision">SPECIFICATION<strong>v0.4.0</strong>CANONICAL UNIT · u</div></section>
+<section class="intro">
+  <div>
+    <p class="eyebrow">ELI LAB / GEOMETRIC CHARACTER STANDARD / 002</p>
+    <h1>Face <em>elements</em></h1>
+    <p class="lede">A modular library for eyes, nose and mouth. One coordinate system; independent vector assets.</p>
+  </div>
+  <div class="revision">SPECIFICATION<strong>v0.5.0</strong>UNIT · u / FACE ELEMENTS · 03</div>
+</section>
+
 <section class="view active" id="view-construct">
-<div class="workspace">
-<aside class="panel controls">
-<div class="panel-head">01 / BASE ANATOMY <small>CANONICAL</small></div><label>Character name<input id="name" value="Untitled character" maxlength="48"></label>
-<section class="control"><h3>PROPORTIONS <small>10.00 u</small></h3><div class="chips"><button data-preset="canonical" class="selected">Neutral</button><button data-preset="slim">Linear</button><button data-preset="compact">Soft</button></div>
-<label class="range">Head width <output id="headOut">1.00</output><input id="head" type="range" min=".88" max="1.12" step=".01" value="1"></label>
-<label class="range">Shoulder width <output id="shoulderOut">1.00</output><input id="shoulder" type="range" min=".82" max="1.18" step=".01" value="1"></label>
-<label class="range">Hip width <output id="hipOut">1.00</output><input id="hip" type="range" min=".88" max="1.12" step=".01" value="1"></label>
-<label class="range">Torso length <output id="torsoOut">1.00</output><input id="torso" type="range" min=".88" max="1.12" step=".01" value="1"></label>
-<label class="range">Leg length <output id="legsOut">1.00</output><input id="legs" type="range" min=".88" max="1.12" step=".01" value="1"></label></section>
+<div class="workspace face-workspace">
+  <aside class="panel controls">
+    <div class="panel-head">01 / FACE DEFINITION <small>INSTANCE</small></div>
+    <label>Face name<input id="name" value="Untitled face" maxlength="48"></label>
 
+    <section class="control">
+      <h3>01 / EYES <small>PAIRED ELEMENT</small></h3>
+      <label>Construction<select id="eye-style">
+        <option value="standard">A / Standard</option>
+        <option value="narrow">B / Narrow</option>
+        <option value="round">C / Open</option>
+        <option value="angular">D / Angular</option>
+      </select></label>
+      <label>Eyelid<select id="eye-lid">
+        <option value="soft">Soft / curved</option>
+        <option value="low">Low / half-lidded</option>
+        <option value="heavy">Heavy / graphic</option>
+      </select></label>
+      <label>Iris<select id="eye-iris">
+        <option value="solid">Solid</option>
+        <option value="outline">Outline</option>
+      </select></label>
+      <label class="range">Eye width <output id="eye-width-out">1.00</output><input id="eye-width" type="range" min=".80" max="1.20" step=".01" value="1"></label>
+      <label class="range">Eye height <output id="eye-height-out">1.00</output><input id="eye-height" type="range" min=".70" max="1.30" step=".01" value="1"></label>
+      <label class="range">Eye spacing <output id="eye-spacing-out">1.00</output><input id="eye-spacing" type="range" min=".80" max="1.20" step=".01" value="1"></label>
+      <label class="range">Iris scale <output id="iris-scale-out">1.00</output><input id="iris-scale" type="range" min=".70" max="1.30" step=".01" value="1"></label>
+      <label class="range">Gaze offset <output id="gaze-out">0.00</output><input id="gaze" type="range" min="-.045" max=".045" step=".005" value="0"></label>
+    </section>
 
-</aside>
-<section class="stage-panel"><div class="stage-head"><span>ORTHOGRAPHIC SHEET <small>FRONT / SIDE / BACK</small></span><div><button id="grid" class="active">GRID</button><button id="rig-toggle">PIVOTS</button></div></div><div id="stage" class="stage"><span class="meta tl">FIG. 001 / NEUTRAL BASE MODEL</span><span class="meta tr">TOTAL HEIGHT = 10.00 u</span><div class="ortho-grid"><article class="ortho-card"><header><b>01 / FRONT</b><span>PRIMARY CONTOUR</span></header><div class="view-canvas" id="preview-front"></div><footer>FRONT ELEVATION</footer></article><article class="ortho-card side-card"><header><b>02 / SIDE</b><span>DEPTH PROFILE</span></header><div class="view-canvas" id="preview-side"></div><footer>RIGHT PROFILE</footer></article><article class="ortho-card"><header><b>03 / BACK</b><span>REAR CONTOUR</span></header><div class="view-canvas" id="preview-back"></div><footer>BACK ELEVATION</footer></article></div><span class="meta bl">BARE BODY / SHARED 10.00 u LANDMARK SCHEDULE</span><span class="meta br">SVG / VECTOR</span></div><div class="stage-foot"><span>■ BODY CONTOUR</span><span>■ JOINT LANDMARKS</span><span>■ ORTHOGRAPHIC<span>0.25 u GRID / 10.00 u TOTAL</span></div></section>
-<aside class="panel export"><div class="panel-head">02 / ASSETS <small>EXPORT</small></div><p>Export editable source layers for downstream illustration and 3D assembly.</p>
-<button class="export primary" id="package">01　Export character package <b>↗</b></button><button class="export" id="svg">02　Layered SVG <b>↗</b></button><button class="export" id="png">03　Preview PNG <b>↗</b></button><button class="export" id="json">04　Character JSON <b>↗</b></button>
-<div class="rule"></div><div class="panel-head">03 / SEGMENTS <small>HEIGHT SCHEDULE</small></div><div id="segment-readout" class="segment-readout"></div><div class="metric">HEIGHT SUM <b id="geometry-status">10.00 / PASS</b></div><div class="metric">HEAD WIDTH <b id="metric-head-width">1.10 u</b></div><div class="metric">SHOULDER SPAN <b id="metric-shoulders">1.85 u</b></div><div class="metric">HIP SPAN <b id="metric-hips">1.65 u</b></div><div class="metric">FOOT LENGTH <b>1.40 u</b></div><div class="metric">RIG LANDMARKS <b>20 pivots</b></div><div class="metric">GRID SUBDIVISION <b>0.25 u</b></div>
-<div class="rule"></div><div class="stage-note"><b>STAGE 01 / BASE ONLY</b><p>Face components, hair and garments are introduced after the anatomical foundation is approved.</p></div><div class="panel-head">04 / CHARACTER <small>LOCAL</small></div><button class="link-action" id="save">＋ Save to local library</button><button class="link-action" id="import">↳ Load character JSON</button><input type="file" id="file" accept=".json,application/json" hidden><p class="tiny">Characters are stored in this browser only. Export a package to back them up.</p></aside>
-</div></section>
-<section class="view" id="view-library"><div class="section-head"><div><p class="eyebrow">LOCAL COLLECTION / 002</p><h2>Character library</h2><p class="lede">Saved character definitions on this device.</p></div><button class="dark" id="new">＋ NEW CHARACTER</button></div><div id="library" class="library"></div></section>
-<section class="view" id="view-system"><div class="section-head"><div><p class="eyebrow">SPECIFICATION / 003</p><h2>Construction system</h2><p class="lede">The rules behind the model, not merely its appearance.</p></div></div><div class="system-grid">
-<article><small>SYS / 01</small><h3>Canonical geometry</h3><p>One normalized body establishes shared landmarks, joint positions and proportions. Characters are variations of the same coordinate system.</p><b>UNIT · u / HEIGHT · 10.00</b></article>
-<article><small>SYS / 02</small><h3>Parametric morphology</h3><p>Controlled parameters alter head, shoulder and hip widths plus torso / leg balance without changing the 10-unit body contract.</p><b>BASE → MORPH → CHARACTER</b></article>
-<article><small>SYS / 03</small><h3>Modular appearance</h3><p>Face elements, hair and garments are independent layers that attach to known landmarks.</p><b>GEOMETRY → OVERLAYS</b></article>
-<article><small>SYS / 04</small><h3>Portable source</h3><p>JSON stores parameters. SVG preserves vector artwork. PNG is a flattened preview. DCC adapters can interpret the same schema.</p><b>JSON → SVG → DCC</b></article></div>
-<div class="docs"><a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/STAGE_01_BASE_ANATOMY.md">02 / Stage 01 anatomy ↗</a><a href="docs/GEOMETRY_STANDARD.md">02 / Geometry standard ↗</a><a href="docs/CHARACTER_SCHEMA.md">03 / Character data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">04 / Export pipeline ↗</a><a href="docs/ROADMAP.md">05 / Roadmap ↗</a></div></section>
-</main><footer><span>ELI LAB / CHARACTER DESIGN SYSTEM</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>STAGE 01 / BASE ANATOMY</span></footer>
-<script type="module" src="src/app.js"></script></body></html>
+    <section class="control">
+      <h3>02 / NOSE <small>SINGLE ELEMENT</small></h3>
+      <label>Construction<select id="nose-style">
+        <option value="line">A / Line</option>
+        <option value="angular">B / Angular plane</option>
+        <option value="soft">C / Soft</option>
+        <option value="point">D / Minimal point</option>
+      </select></label>
+      <label class="range">Nose scale <output id="nose-scale-out">1.00</output><input id="nose-scale" type="range" min=".70" max="1.30" step=".01" value="1"></label>
+      <label class="range">Horizontal offset <output id="nose-offset-out">0.00</output><input id="nose-offset" type="range" min="-.05" max=".05" step=".005" value="0"></label>
+    </section>
+
+    <section class="control">
+      <h3>03 / MOUTH <small>PHONEME SHAPE</small></h3>
+      <label>Shape<select id="mouth-phoneme">
+        <option value="AI">A / I</option>
+        <option value="E">E</option>
+        <option value="O">O</option>
+        <option value="U">U</option>
+        <option value="CGKNRSTYZ">C G K N R S T Y Z</option>
+        <option value="FV">F / V</option>
+        <option value="L">L</option>
+        <option value="MBP">M / B / P</option>
+        <option value="WQ">W / Q</option>
+        <option value="REST">Rest</option>
+      </select></label>
+      <label class="range">Mouth width <output id="mouth-width-out">1.00</output><input id="mouth-width" type="range" min=".75" max="1.25" step=".01" value="1"></label>
+      <label class="range">Opening <output id="mouth-opening-out">1.00</output><input id="mouth-opening" type="range" min=".50" max="1.50" step=".01" value="1"></label>
+      <label class="range">Vertical offset <output id="mouth-offset-out">0.00</output><input id="mouth-offset" type="range" min="-.06" max=".06" step=".005" value="0"></label>
+    </section>
+
+    <div class="control display-control">
+      <h3>DISPLAY <small>GUIDE ONLY</small></h3>
+      <label class="check-row"><span>Head placement guide</span><input id="guide-toggle" type="checkbox" checked></label>
+      <label class="check-row"><span>Construction grid</span><input id="grid-toggle" type="checkbox" checked></label>
+    </div>
+  </aside>
+
+  <section class="stage-panel">
+    <div class="stage-head">
+      <span>FACE ASSEMBLY <small>EYES / NOSE / MOUTH</small></span>
+      <div><button id="center-face" class="active">CENTER</button><button id="clear-guide">GUIDE</button></div>
+    </div>
+    <div class="stage face-stage" id="stage">
+      <span class="meta tl">FIG. 002 / ELEMENT ASSEMBLY</span>
+      <span class="meta tr">COORDINATE SPACE · u</span>
+      <div class="face-preview-wrap"><div id="face-preview" class="face-preview"></div></div>
+      <div class="feature-strip">
+        <article class="feature-card"><header><b>01 / EYES</b><span>PAIRED</span></header><div id="element-eyes" class="element-preview"></div><footer id="eye-summary">STANDARD / SOFT LID</footer></article>
+        <article class="feature-card"><header><b>02 / NOSE</b><span>SINGLE</span></header><div id="element-nose" class="element-preview"></div><footer id="nose-summary">LINE / 1.00 u SCALE</footer></article>
+        <article class="feature-card"><header><b>03 / MOUTH</b><span>PHONEME</span></header><div id="element-mouth" class="element-preview"></div><footer id="mouth-summary">REST / NEUTRAL</footer></article>
+      </div>
+      <span class="meta bl">ELEMENTS ARE INDEPENDENT / HEAD GUIDE IS NOT EXPORTED WITH PARTS</span>
+      <span class="meta br">SVG / TRANSPARENT ASSETS</span>
+    </div>
+    <div class="stage-foot"><span>■ EYES</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE COORDINATES · 1.10 × 1.50 u GUIDE</span></div>
+  </section>
+
+  <aside class="panel export">
+    <div class="panel-head">02 / EXPORT <small>ASSETS</small></div>
+    <p>Export each feature independently for assembly in Photoshop, Illustrator, Blender or another 2D/3D tool.</p>
+    <button class="export primary" id="package">01　Export face package <b>↗</b></button>
+    <button class="export" id="svg">02　Assembled face SVG <b>↗</b></button>
+    <button class="export" id="png">03　Face preview PNG <b>↗</b></button>
+    <button class="export" id="json">04　Face JSON <b>↗</b></button>
+    <div class="rule"></div>
+    <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
+    <button class="element-export" data-export-element="eyes"><span>01 / Eyes</span><b>↓ SVG</b></button>
+    <button class="element-export" data-export-element="nose"><span>02 / Nose</span><b>↓ SVG</b></button>
+    <button class="element-export" data-export-element="mouth"><span>03 / Mouth</span><b>↓ SVG</b></button>
+    <div class="rule"></div>
+    <div class="panel-head">04 / GEOMETRY <small>LIVE VALIDATION</small></div>
+    <div class="metric">EYE PAIR <b id="eye-validation">SYMMETRIC</b></div>
+    <div class="metric">FACE ELEMENTS <b>03 / 03</b></div>
+    <div class="metric">OUTPUT UNIT <b>u / NORMALIZED</b></div>
+    <div class="metric">BACKGROUND <b>TRANSPARENT</b></div>
+    <div class="rule"></div>
+    <div class="stage-note"><b>ELEMENT CONTRACT</b><p>Eyes, nose and mouth share one origin and viewBox. Each feature SVG contains only its own vector artwork—no head, hair, skin or clothing.</p></div>
+    <div class="panel-head">05 / LOCAL LIBRARY <small>SESSION</small></div>
+    <button class="link-action" id="save">＋ Save face to library</button>
+    <button class="link-action" id="import">↳ Load face JSON</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p class="tiny">Saved definitions remain in this browser. Export a package to back them up.</p>
+  </aside>
+</div>
+</section>
+
+<section class="view" id="view-library">
+  <div class="section-head"><div><p class="eyebrow">LOCAL COLLECTION / 002</p><h2>Face library</h2><p class="lede">Reusable combinations of eyes, nose and mouth.</p></div><button class="dark" id="new">＋ NEW FACE</button></div>
+  <div id="library" class="library"></div>
+</section>
+
+<section class="view" id="view-system">
+  <div class="section-head"><div><p class="eyebrow">SPECIFICATION / 003</p><h2>Face element system</h2><p class="lede">A small, repeatable visual language for facial parts.</p></div></div>
+  <div class="system-grid">
+    <article><small>SYS / 01</small><h3>Eyes</h3><p>Paired geometry with independent construction, eyelid, iris, width, height, spacing and gaze controls. Left and right forms are mirrored from a shared definition.</p><b>PAIR / SHAPE / LID / IRIS</b></article>
+    <article><small>SYS / 02</small><h3>Nose</h3><p>A minimal centerline feature with four construction languages. Scale and horizontal offset remain independent from the eyes and mouth.</p><b>LINE / ANGULAR / SOFT / POINT</b></article>
+    <article><small>SYS / 03</small><h3>Mouth</h3><p>A phoneme-oriented shape library with controlled width and opening. Shapes can be reused for expressions and future lip-sync sheets.</p><b>A-I / E / O / U / CONSONANTS / REST</b></article>
+    <article><small>SYS / 04</small><h3>Portable elements</h3><p>Each transparent SVG shares the same normalized face coordinate space. JSON stores parameters; the ZIP package keeps each element separate.</p><b>JSON → SVG ELEMENTS → ASSEMBLY</b></article>
+  </div>
+  <div class="docs">
+    <a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a>
+    <a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face element standard ↗</a>
+    <a href="docs/CHARACTER_SCHEMA.md">03 / Face data schema ↗</a>
+    <a href="docs/EXPORT_PIPELINE.md">04 / Export pipeline ↗</a>
+    <a href="docs/ROADMAP.md">05 / Roadmap ↗</a>
+  </div>
+</section>
+</main>
+<footer><span>ELI LAB / FACE ELEMENT STUDIO</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>EYES / NOSE / MOUTH</span></footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
