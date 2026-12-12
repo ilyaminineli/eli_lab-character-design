@@ -21,3 +21,27 @@
 .segment-track{height:5px;background:#e8e5dd;position:relative}.segment-track i{height:100%;display:block;background:#817d75}.segment-row strong{font-weight:500;text-align:right;color:var(--ink)}
 @media(max-width:1150px){.ortho-grid{height:650px;min-height:590px}}
 @media(max-width:760px){.stage{min-height:600px;padding:42px 9px 35px}.ortho-grid{min-width:650px;height:570px;min-height:570px;max-height:570px;grid-template-columns:1fr .76fr 1fr}.view-canvas svg{max-height:510px}.stage-foot{position:relative}.stage-meta{white-space:nowrap}}
+
+
+/* Stage 01 — base anatomy workspace */
+.stage-note{border-top:1px solid var(--line);margin:18px 0 8px;padding:14px 0 4px}
+.stage-note b{display:block;color:var(--accent);font:600 8px var(--mono);letter-spacing:.08em}
+.stage-note p{font:9px/1.7 var(--mono);color:var(--muted);margin:8px 0 0}
+.controls .control{padding-top:15px}
+.controls .range{margin:15px 0 17px}
+.controls .range input{height:3px}
+.ortho-card{background:rgba(250,249,245,.78)}
+.ortho-card header{font-size:8px}
+.ortho-card header span{color:#aaa49a;font-size:7px}
+.ortho-card footer{color:#9b968d}
+.view-canvas svg{overflow:visible}
+.stage-foot{letter-spacing:.04em}
+#rig-toggle.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.segment-row{grid-template-columns:69px 1fr 40px}
+.segment-row strong{font-variant-numeric:tabular-nums}
+#geometry-status{color:#62775e}
+@media(max-width:760px){
+ .stage-note{margin-top:14px}
+ .ortho-card header{padding:8px 7px}
+ .ortho-card header span{display:none}
+}
