@@ -1,0 +1,6 @@
+// Canonical geometry source. Measurements are normalized; screen pixels are renderer-only.
+export const SPEC=Object.freeze({version:"0.1.0",unit:"u",totalHeight:10,grid:.25,head:{height:1.5,width:1.1},neck:{height:.45,width:.42},shoulders:{width:1.85},chest:{width:1.6},waist:{width:1.2},hips:{width:1.65},hand:{length:.8},foot:{length:1.4},eyes:{width:.44,height:.36,irisWidth:.2,irisHeight:.2,pupilWidth:.1}});
+export const PRESETS={canonical:{headScale:1,shoulderWidth:1,torsoLength:1,legLength:1},slim:{headScale:1,shoulderWidth:.9,torsoLength:1,legLength:1.04},compact:{headScale:1.04,shoulderWidth:1.04,torsoLength:.94,legLength:.96}};
+export const DEFAULT={schemaVersion:"1.0.0",id:"eli-character-"+Date.now().toString(36),name:"Untitled character",bodyPreset:"canonical",morphology:{...PRESETS.canonical},face:{eyeStyle:"standard",eyelid:"half",iris:"solid",mouth:"rest"},appearance:{hairEnabled:true,hairStyle:"layered",clothesEnabled:true,clothingStyle:"utility",accent:"#a63b35"},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+export const clone=v=>JSON.parse(JSON.stringify(v||DEFAULT));
+export function normalize(c){const b=clone(DEFAULT);return {...b,...c,morphology:{...b.morphology,...c.morphology},face:{...b.face,...c.face},appearance:{...b.appearance,...c.appearance}};}
