@@ -87,11 +87,11 @@ function drawArm(parent, side, rig) {
 
   const upper = G("upper-arm-" + side, arm);
   const upperD = [
-    "M " + N(sx - .12) + " " + N(sy - .07),
-    "C " + N(sx + .02) + " " + N(sy - .13) + " " + N(ex + .19) + " " + N(ey - .24) + " " + N(ex + .15) + " " + N(ey - .015),
+    "M " + N(sx - .11) + " " + N(sy + .12),
+    "C " + N(sx + .06) + " " + N(sy + .10) + " " + N(ex + .18) + " " + N(ey - .25) + " " + N(ex + .15) + " " + N(ey - .015),
     "Q " + N(ex + .17) + " " + N(ey + .13) + " " + N(ex + .035) + " " + N(ey + .14),
     "Q " + N(ex - .10) + " " + N(ey + .13) + " " + N(ex - .135) + " " + N(ey + .035),
-    "C " + N(sx - .14) + " " + N(sy + .43) + " " + N(sx - .20) + " " + N(sy + .17) + " " + N(sx - .12) + " " + N(sy - .07) + " Z"
+    "C " + N(sx - .14) + " " + N(sy + .43) + " " + N(sx - .20) + " " + N(sy + .30) + " " + N(sx - .11) + " " + N(sy + .12) + " Z"
   ].join(" ");
   P(upperD, { fill: "url(#limb)", stroke: C.line, "stroke-width": ".017", "stroke-linejoin": "round" }, upper);
   P("M " + N(sx - .08) + " " + N(sy + .15) + " Q " + N(sx - .14) + " " + N(sy + .42) + " " + N(sx - .11) + " " + N(ey - .12), {
@@ -283,13 +283,13 @@ function drawTorso(parent, rig, back) {
       " L .42 " + N(y.waist - .12) + " Q .53 " + N(y.chest + .46) + " .70 " + N(y.shoulder + .28) + " Z", {
       fill: C.shade, opacity: ".09", stroke: "none"
     }, planes);
-    P("M -.55 " + N(y.shoulder + .40) + " Q -.33 " + N(y.shoulder + .58) + " 0 " + N(y.shoulder + .48) +
-      " M .55 " + N(y.shoulder + .40) + " Q .33 " + N(y.shoulder + .58) + " 0 " + N(y.shoulder + .48), {
-      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".7"
+    P("M -.58 " + N(y.shoulder + .35) + " Q -.36 " + N(y.shoulder + .57) + " -.08 " + N(y.shoulder + .48) +
+      " M .58 " + N(y.shoulder + .35) + " Q .36 " + N(y.shoulder + .57) + " .08 " + N(y.shoulder + .48), {
+      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".68"
     }, planes);
-    P("M -.43 " + N(y.hip - .18) + " Q -.28 " + N(y.hip + .02) + " 0 " + N(y.hip + .16) +
-      " Q .28 " + N(y.hip + .02) + " .43 " + N(y.hip - .18), {
-      fill: "none", stroke: C.detail, "stroke-width": ".013", opacity: ".55"
+    P("M -.39 " + N(y.hip - .20) + " Q -.28 " + N(y.hip - .03) + " -.12 " + N(y.hip + .05) +
+      " M .39 " + N(y.hip - .20) + " Q .28 " + N(y.hip - .03) + " .12 " + N(y.hip + .05), {
+      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".62"
     }, planes);
   }
 }
