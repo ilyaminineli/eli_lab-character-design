@@ -24,78 +24,72 @@ function addDefs(svg) {
 
 function drawFrontArm(parent, side, rig) {
   const sign = side === "L" ? -1 : 1;
-  const shoulder = rig.pivots["shoulder_" + side];
-  const elbow = rig.pivots["elbow_" + side];
-  const wrist = rig.pivots["wrist_" + side];
-  const finger = rig.pivots["hand_tip_" + side];
-  const x = v => (Math.abs(v) * sign).toFixed(4);
-  const upper = group("arm-" + side + "-upper", parent);
-  path(`M ${x(shoulder.x - sign * .13)} ${(shoulder.y + .03).toFixed(3)}
-    Q ${x(shoulder.x + sign * .19)} ${(shoulder.y + .08).toFixed(3)} ${x(elbow.x + sign * .10)} ${(elbow.y - .14).toFixed(3)}
-    L ${x(elbow.x + sign * .12)} ${(elbow.y + .10).toFixed(3)}
-    Q ${x(elbow.x + sign * .04)} ${(elbow.y + .20).toFixed(3)} ${x(elbow.x - sign * .10)} ${(elbow.y + .04).toFixed(3)}
-    L ${x(shoulder.x - sign * .13)} ${(shoulder.y + .03).toFixed(3)} Z`,
-  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, upper);
-
-  const forearm = group("arm-" + side + "-forearm", parent);
-  path(`M ${x(elbow.x + sign * .12)} ${(elbow.y - .05).toFixed(3)}
-    Q ${x(elbow.x + sign * .20)} ${(elbow.y + .06).toFixed(3)} ${x(wrist.x + sign * .11)} ${(wrist.y - .05).toFixed(3)}
-    L ${x(wrist.x + sign * .08)} ${(wrist.y + .10).toFixed(3)}
-    Q ${x(wrist.x - sign * .06)} ${(wrist.y + .16).toFixed(3)} ${x(wrist.x - sign * .12)} ${(wrist.y + .02).toFixed(3)}
-    L ${x(elbow.x - sign * .10)} ${(elbow.y + .06).toFixed(3)} Z`,
-  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, forearm);
-
-  const hand = group("hand-" + side, parent);
-  const hx = wrist.x * sign;
-  const hy = wrist.y + .08;
-  path(`M ${x(hx - sign * .105)} ${hy}
-    Q ${x(hx - sign * .12)} ${(hy + .13).toFixed(3)} ${x(hx - sign * .10)} ${(hy + .25).toFixed(3)}
-    L ${x(hx - sign * .14)} ${(hy + .53).toFixed(3)}
-    Q ${x(hx - sign * .15)} ${(hy + .62).toFixed(3)} ${x(hx - sign * .10)} ${(hy + .64).toFixed(3)}
-    Q ${x(hx - sign * .04)} ${(hy + .64).toFixed(3)} ${x(hx - sign * .04)} ${(hy + .55).toFixed(3)}
-    L ${x(hx - sign * .02)} ${(hy + .72).toFixed(3)}
-    Q ${x(hx + sign * .02)} ${(hy + .79).toFixed(3)} ${x(hx + sign * .07)} ${(hy + .75).toFixed(3)}
-    L ${x(hx + sign * .10)} ${(hy + .55).toFixed(3)}
-    L ${x(hx + sign * .13)} ${(hy + .70).toFixed(3)}
-    Q ${x(hx + sign * .18)} ${(hy + .76).toFixed(3)} ${x(hx + sign * .21)} ${(hy + .69).toFixed(3)}
-    L ${x(hx + sign * .18)} ${(hy + .48).toFixed(3)}
-    Q ${x(hx + sign * .23)} ${(hy + .58).toFixed(3)} ${x(hx + sign * .27)} ${(hy + .53).toFixed(3)}
-    Q ${x(hx + sign * .29)} ${(hy + .48).toFixed(3)} ${x(hx + sign * .22)} ${(hy + .37).toFixed(3)}
-    L ${x(hx + sign * .12)} ${(hy + .12).toFixed(3)}
-    Q ${x(hx + sign * .07)} ${hy} ${x(hx - sign * .105)} ${hy} Z`,
-  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".022", "stroke-linejoin": "round" }, hand);
-  path(`M ${x(hx + sign * .02)} ${(hy + .22).toFixed(3)} L ${x(hx + sign * .06)} ${(hy + .43).toFixed(3)}`,
+  const local = group("arm-" + side, parent, { transform: `scale(${sign} 1)` });
+  const shoulder = rig.pivots.shoulder_R;
+  const elbow = rig.pivots.elbow_R;
+  const wrist = rig.pivots.wrist_R;
+  const upper = group("upper-arm-" + side, local);
+  path(`M ${(shoulder.x - .13).toFixed(3)} ${(shoulder.y + .02).toFixed(3)}
+    Q ${(shoulder.x + .13).toFixed(3)} ${(shoulder.y + .02).toFixed(3)} ${(elbow.x + .10).toFixed(3)} ${(elbow.y - .12).toFixed(3)}
+    L ${(elbow.x + .13).toFixed(3)} ${(elbow.y + .08).toFixed(3)}
+    Q ${(elbow.x + .03).toFixed(3)} ${(elbow.y + .19).toFixed(3)} ${(elbow.x - .11).toFixed(3)} ${(elbow.y + .04).toFixed(3)}
+    L ${(shoulder.x - .13).toFixed(3)} ${(shoulder.y + .02).toFixed(3)} Z`,
+    { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, upper);
+  const forearm = group("forearm-" + side, local);
+  path(`M ${(elbow.x + .12).toFixed(3)} ${(elbow.y - .05).toFixed(3)}
+    Q ${(elbow.x + .20).toFixed(3)} ${(elbow.y + .06).toFixed(3)} ${(wrist.x + .11).toFixed(3)} ${(wrist.y - .05).toFixed(3)}
+    L ${(wrist.x + .08).toFixed(3)} ${(wrist.y + .10).toFixed(3)}
+    Q ${(wrist.x - .06).toFixed(3)} ${(wrist.y + .16).toFixed(3)} ${(wrist.x - .12).toFixed(3)} ${(wrist.y + .02).toFixed(3)}
+    L ${(elbow.x - .10).toFixed(3)} ${(elbow.y + .06).toFixed(3)} Z`,
+    { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, forearm);
+  const hand = group("hand-" + side, local);
+  path(`M ${(wrist.x - .10).toFixed(3)} ${(wrist.y + .08).toFixed(3)}
+    Q ${(wrist.x - .13).toFixed(3)} ${(wrist.y + .20).toFixed(3)} ${(wrist.x - .11).toFixed(3)} ${(wrist.y + .30).toFixed(3)}
+    L ${(wrist.x - .15).toFixed(3)} ${(wrist.y + .61).toFixed(3)}
+    Q ${(wrist.x - .16).toFixed(3)} ${(wrist.y + .70).toFixed(3)} ${(wrist.x - .10).toFixed(3)} ${(wrist.y + .72).toFixed(3)}
+    Q ${(wrist.x - .04).toFixed(3)} ${(wrist.y + .72).toFixed(3)} ${(wrist.x - .04).toFixed(3)} ${(wrist.y + .63).toFixed(3)}
+    L ${(wrist.x - .02).toFixed(3)} ${(wrist.y + .79).toFixed(3)}
+    Q ${(wrist.x + .02).toFixed(3)} ${(wrist.y + .86).toFixed(3)} ${(wrist.x + .07).toFixed(3)} ${(wrist.y + .82).toFixed(3)}
+    L ${(wrist.x + .10).toFixed(3)} ${(wrist.y + .62).toFixed(3)}
+    L ${(wrist.x + .13).toFixed(3)} ${(wrist.y + .77).toFixed(3)}
+    Q ${(wrist.x + .18).toFixed(3)} ${(wrist.y + .83).toFixed(3)} ${(wrist.x + .21).toFixed(3)} ${(wrist.y + .76).toFixed(3)}
+    L ${(wrist.x + .18).toFixed(3)} ${(wrist.y + .55).toFixed(3)}
+    Q ${(wrist.x + .23).toFixed(3)} ${(wrist.y + .65).toFixed(3)} ${(wrist.x + .27).toFixed(3)} ${(wrist.y + .60).toFixed(3)}
+    Q ${(wrist.x + .29).toFixed(3)} ${(wrist.y + .54).toFixed(3)} ${(wrist.x + .22).toFixed(3)} ${(wrist.y + .40).toFixed(3)}
+    L ${(wrist.x + .12).toFixed(3)} ${(wrist.y + .12).toFixed(3)}
+    Q ${(wrist.x + .07).toFixed(3)} ${(wrist.y + .08).toFixed(3)} ${(wrist.x - .10).toFixed(3)} ${(wrist.y + .08).toFixed(3)} Z`,
+    { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".022", "stroke-linejoin": "round" }, hand);
+  path(`M ${(wrist.x + .02).toFixed(3)} ${(wrist.y + .29).toFixed(3)} L ${(wrist.x + .06).toFixed(3)} ${(wrist.y + .49).toFixed(3)}`,
     { fill: "none", stroke: "#8e7d73", "stroke-width": ".012" }, hand);
-  return { shoulder, elbow, wrist, finger };
 }
 
 function drawFrontLeg(parent, side, rig) {
   const sign = side === "L" ? -1 : 1;
-  const hip = rig.pivots["hip_" + side], knee = rig.pivots["knee_" + side], ankle = rig.pivots["ankle_" + side];
-  const x = v => (v * sign).toFixed(4);
-  const upper = group("leg-" + side + "-thigh", parent);
-  path(`M ${x(hip.x - sign * .20)} ${(hip.y - .10).toFixed(3)}
-    Q ${x(hip.x - sign * .30)} ${(hip.y + .04).toFixed(3)} ${x(hip.x - sign * .27)} ${(hip.y + .36).toFixed(3)}
-    L ${x(knee.x - sign * .17)} ${(knee.y - .10).toFixed(3)}
-    Q ${x(knee.x)} ${(knee.y + .02).toFixed(3)} ${x(knee.x + sign * .15)} ${(knee.y - .10).toFixed(3)}
-    L ${x(hip.x + sign * .20)} ${(hip.y + .10).toFixed(3)} Z`,
-  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, upper);
-  const lower = group("leg-" + side + "-lower", parent);
-  path(`M ${x(knee.x - sign * .17)} ${(knee.y - .08).toFixed(3)}
-    Q ${x(knee.x - sign * .22)} ${(knee.y + .28).toFixed(3)} ${x(ankle.x - sign * .19)} ${(ankle.y - .65).toFixed(3)}
-    L ${x(ankle.x - sign * .14)} ${(ankle.y - .08).toFixed(3)}
-    Q ${x(ankle.x)} ${(ankle.y + .03).toFixed(3)} ${x(ankle.x + sign * .14)} ${(ankle.y - .08).toFixed(3)}
-    L ${x(ankle.x + sign * .19)} ${(ankle.y - .68).toFixed(3)}
-    Q ${x(knee.x + sign * .15)} ${(knee.y + .25).toFixed(3)} ${x(knee.x + sign * .17)} ${(knee.y - .08).toFixed(3)} Z`,
-  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, lower);
-  const foot = group("foot-" + side, parent);
-  path(`M ${x(ankle.x - sign * .15)} ${(ankle.y - .05).toFixed(3)}
-    L ${x(ankle.x + sign * .15)} ${(ankle.y - .05).toFixed(3)}
-    L ${x(ankle.x + sign * .30)} ${(rig.landmarks.sole - .07).toFixed(3)}
-    Q ${x(ankle.x + sign * .32)} ${rig.landmarks.sole} ${x(ankle.x + sign * .19)} ${rig.landmarks.sole}
-    L ${x(ankle.x - sign * .21)} ${rig.landmarks.sole}
-    Q ${x(ankle.x - sign * .33)} ${rig.landmarks.sole} ${x(ankle.x - sign * .30)} ${(rig.landmarks.sole - .12).toFixed(3)} Z`,
-  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, foot);
+  const local = group("leg-" + side, parent, { transform: `scale(${sign} 1)` });
+  const hip = rig.pivots.hip_R, knee = rig.pivots.knee_R, ankle = rig.pivots.ankle_R, sole = rig.landmarks.sole;
+  const upper = group("thigh-" + side, local);
+  path(`M ${(hip.x - .22).toFixed(3)} ${(hip.y - .08).toFixed(3)}
+    Q ${(hip.x + .20).toFixed(3)} ${(hip.y - .10).toFixed(3)} ${(hip.x + .22).toFixed(3)} ${(hip.y + .35).toFixed(3)}
+    L ${(knee.x + .16).toFixed(3)} ${(knee.y - .08).toFixed(3)}
+    Q ${knee.x.toFixed(3)} ${(knee.y + .03).toFixed(3)} ${(knee.x - .16).toFixed(3)} ${(knee.y - .08).toFixed(3)}
+    L ${(hip.x - .22).toFixed(3)} ${(hip.y - .08).toFixed(3)} Z`,
+    { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, upper);
+  const lower = group("lower-leg-" + side, local);
+  path(`M ${(knee.x - .16).toFixed(3)} ${(knee.y - .06).toFixed(3)}
+    Q ${(knee.x - .22).toFixed(3)} ${(knee.y + .32).toFixed(3)} ${(ankle.x - .18).toFixed(3)} ${(ankle.y - .65).toFixed(3)}
+    L ${(ankle.x - .14).toFixed(3)} ${(ankle.y - .07).toFixed(3)}
+    Q ${ankle.x.toFixed(3)} ${(ankle.y + .03).toFixed(3)} ${(ankle.x + .14).toFixed(3)} ${(ankle.y - .07).toFixed(3)}
+    L ${(ankle.x + .18).toFixed(3)} ${(ankle.y - .68).toFixed(3)}
+    Q ${(knee.x + .16).toFixed(3)} ${(knee.y + .30).toFixed(3)} ${(knee.x + .16).toFixed(3)} ${(knee.y - .06).toFixed(3)} Z`,
+    { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, lower);
+  const foot = group("foot-" + side, local);
+  path(`M ${(ankle.x - .14).toFixed(3)} ${(ankle.y - .05).toFixed(3)}
+    L ${(ankle.x + .14).toFixed(3)} ${(ankle.y - .05).toFixed(3)}
+    L ${(ankle.x + .30).toFixed(3)} ${(sole - .07).toFixed(3)}
+    Q ${(ankle.x + .32).toFixed(3)} ${sole.toFixed(3)} ${(ankle.x + .19).toFixed(3)} ${sole.toFixed(3)}
+    L ${(ankle.x - .21).toFixed(3)} ${sole.toFixed(3)}
+    Q ${(ankle.x - .33).toFixed(3)} ${sole.toFixed(3)} ${(ankle.x - .30).toFixed(3)} ${(sole - .12).toFixed(3)} Z`,
+    { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, foot);
 }
 
 function drawTorsoFront(parent, rig, back = false) {
