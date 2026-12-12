@@ -140,12 +140,8 @@ function drawTorso(parent, rig, back) {
     " C " + N(-sw * .96) + " " + N(y.shoulder + .50) + " " + N(-cw * .94) + " " + N(y.chest + .16) + " " + N(-ww * 1.05) + " " + N(y.waist - .05) +
     " Q " + N(-ww * .96) + " " + N(y.waist + .22) + " " + N(-ww * 1.07) + " " + N(y.torsoBase - .02) +
     " C " + N(-ww * 1.16) + " " + N(y.torsoBase + .28) + " " + N(-hw * 1.01) + " " + N(y.hip - .20) + " " + N(-hw) + " " + N(y.hip - .04) +
-    " C " + N(-hw * .99) + " " + N(y.hip + .11) + " " + N(-.58) + " " + N(y.hip + .22) + " " + N(-.43) + " " + N(y.hip + .08) +
-    " C -.34 " + N(y.hip + .01) + " -.25 " + N(y.hip + .04) + " -.17 " + N(y.hip + .18) +
-    " Q -.09 " + N(y.hip + .29) + " 0 " + N(y.hip + .28) +
-    " Q .09 " + N(y.hip + .29) + " .17 " + N(y.hip + .18) +
-    " C .25 " + N(y.hip + .04) + " .34 " + N(y.hip + .01) + " .43 " + N(y.hip + .08) +
-    " C " + N(hw * .99) + " " + N(y.hip + .11) + " " + N(hw) + " " + N(y.hip - .04) + " " + N(hw) + " " + N(y.hip - .04) +
+    " Q -.42 " + N(y.hip + .32) + " 0 " + N(y.hip + .25) +
+    " Q .42 " + N(y.hip + .32) + " " + N(hw) + " " + N(y.hip - .04) +
     " C " + N(hw * 1.01) + " " + N(y.hip - .20) + " " + N(ww * 1.16) + " " + N(y.torsoBase + .28) + " " + N(ww * 1.07) + " " + N(y.torsoBase - .02) +
     " Q " + N(ww * .96) + " " + N(y.waist + .22) + " " + N(ww * 1.05) + " " + N(y.waist - .05) +
     " C " + N(cw * .94) + " " + N(y.chest + .16) + " " + N(sw * .96) + " " + N(y.shoulder + .50) + " " + N(sw) + " " + N(y.shoulder + .18) +
