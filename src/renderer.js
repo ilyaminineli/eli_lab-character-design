@@ -9,6 +9,7 @@ const C = {
   paper: "#f3f0ea",
   iris: "#343230",
   irisLight: "#776e67",
+  detail: "#8d8178",
   mouth: "#30201f",
   tongue: "#a65b61",
   teeth: "#faf7f0",
