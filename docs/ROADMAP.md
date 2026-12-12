@@ -6,8 +6,8 @@
 - [x] Define canonical vertical landmarks and 20 named pivots.
 - [x] Keep total height closed while redistributing torso / leg proportions.
 - [x] Render mandatory front / side / back orthographic views.
-- [ ] Artist review and approve canonical front / side / back silhouettes.
-- [ ] Refine hands, feet, side depth and back anatomical planes.
+- [x] Implement Stage 01 dedicated bare-body constructor workspace.\n- [x] Define front, side and back illustrated anatomy draft.\n- [ ] Artist review and approve canonical front / side / back silhouettes.
+- [ ] Refine hands, feet, side depth and back anatomical planes against owner review.
 - [ ] Define joint tolerances and pivot rotation axes.
 
 ## M1 — Constructor foundation
