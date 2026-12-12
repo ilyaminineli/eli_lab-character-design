@@ -94,8 +94,14 @@ function drawArm(parent, side, rig) {
     "C " + N(sx - .14) + " " + N(sy + .43) + " " + N(sx - .20) + " " + N(sy + .30) + " " + N(sx - .11) + " " + N(sy + .12) + " Z"
   ].join(" ");
   P(upperD, { fill: "url(#limb)", stroke: C.line, "stroke-width": ".017", "stroke-linejoin": "round" }, upper);
+  P("M " + N(sx - .02) + " " + N(sy + .18) +
+    " Q " + N(sx + .10) + " " + N(sy + .34) + " " + N(ex + .02) + " " + N(ey - .17) +
+    " L " + N(ex - .08) + " " + N(ey + .02) +
+    " Q " + N(sx + .04) + " " + N(sy + .58) + " " + N(sx - .02) + " " + N(sy + .18) + " Z", {
+    fill: C.shade, stroke: "none", opacity: ".13"
+  }, upper);
   P("M " + N(sx - .08) + " " + N(sy + .15) + " Q " + N(sx - .14) + " " + N(sy + .42) + " " + N(sx - .11) + " " + N(ey - .12), {
-    fill: "none", stroke: C.detail, "stroke-width": ".010", opacity: ".30"
+    fill: "none", stroke: C.detail, "stroke-width": ".010", opacity: ".38"
   }, upper);
 
   const forearm = G("forearm-" + side, arm);
@@ -107,8 +113,14 @@ function drawArm(parent, side, rig) {
     "C " + N(ex - .18) + " " + N(ey + .42) + " " + N(ex - .17) + " " + N(ey + .10) + " " + N(ex - .13) + " " + N(ey - .02) + " Z"
   ].join(" ");
   P(foreD, { fill: "url(#limb)", stroke: C.line, "stroke-width": ".017", "stroke-linejoin": "round" }, forearm);
+  P("M " + N(ex - .10) + " " + N(ey + .20) +
+    " Q " + N(ex + .01) + " " + N(ey + .34) + " " + N(wx - .02) + " " + N(wy - .17) +
+    " L " + N(wx - .10) + " " + N(wy + .02) +
+    " Q " + N(ex - .20) + " " + N(ey + .44) + " " + N(ex - .10) + " " + N(ey + .20) + " Z", {
+    fill: C.shade, stroke: "none", opacity: ".12"
+  }, forearm);
   P("M " + N(ex - .095) + " " + N(ey + .17) + " Q " + N(ex - .015) + " " + N(ey + .25) + " " + N(ex + .09) + " " + N(ey + .19), {
-    fill: "none", stroke: C.detail, "stroke-width": ".011", opacity: ".55"
+    fill: "none", stroke: C.detail, "stroke-width": ".011", opacity: ".62"
   }, forearm);
   P("M " + N(wx - .10) + " " + N(wy - .11) + " Q " + N(wx - .015) + " " + N(wy - .04) + " " + N(wx + .075) + " " + N(wy - .11), {
     fill: "none", stroke: C.detail, "stroke-width": ".009", opacity: ".30"
@@ -155,13 +167,23 @@ function drawLeg(parent, side, rig) {
     "C .16 " + N(knee.y - .48) + " .09 " + N(hip.y + .13) + " .13 " + N(hip.y - .34) + " Z"
   ].join(" ");
   P(thighD, { fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round" }, thigh);
+  P("M .56 " + N(hip.y + .06) +
+    " Q .57 " + N(knee.y - .55) + " .46 " + N(knee.y - .10) +
+    " L .34 " + N(knee.y - .13) +
+    " Q .43 " + N(knee.y - .62) + " .40 " + N(hip.y + .20) + " Z", {
+    fill: C.shade, stroke: "none", opacity: ".12"
+  }, thigh);
   P("M .23 " + N(hip.y + .12) + " Q .34 " + N(hip.y + .02) + " .48 " + N(hip.y + .12), {
-    fill: "none", stroke: C.detail, "stroke-width": ".010", opacity: ".34"
+    fill: "none", stroke: C.detail, "stroke-width": ".010", opacity: ".42"
   }, thigh);
 
   const kneeGroup = G("knee-" + side, leg);
+  P("M .255 " + N(knee.y - .045) + " L .39 " + N(knee.y + .06) + " L .53 " + N(knee.y - .04) +
+    " L .48 " + N(knee.y + .10) + " Q .39 " + N(knee.y + .14) + " .30 " + N(knee.y + .09) + " Z", {
+    fill: C.shade, stroke: "none", opacity: ".12"
+  }, kneeGroup);
   P("M .245 " + N(knee.y - .015) + " Q .39 " + N(knee.y + .065) + " .545 " + N(knee.y - .015), {
-    fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".65"
+    fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".72"
   }, kneeGroup);
 
   const lower = G("lower-leg-" + side, leg);
