@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#efeee9">
+<meta name="description" content="ELI LAB geometric character construction system."><title>ELI LAB — Character Design</title>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header class="topbar"><a class="wordmark" href="./"><b>ELI</b><span>LAB / CHARACTER SYSTEM</span></a><nav><button class="nav active" data-view="construct">CONSTRUCT</button><button class="nav" data-view="library">LIBRARY</button><button class="nav" data-view="system">SYSTEM</button></nav><div class="top-right"><i></i><span id="status">LOCAL SESSION</span><button id="reset" title="Reset">↺</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">ELI LAB / GENERATIVE CHARACTER STANDARD / 001</p><h1>Character <em>constructor</em></h1><p class="lede">A geometric system for building, varying and exporting a shared character language.</p></div><div class="revision">SPECIFICATION<strong>v0.1.0</strong>CANONICAL UNIT · u</div></section>
+<section class="view active" id="view-construct">
+<div class="workspace">
+<aside class="panel controls">
+<div class="panel-head">01 / CHARACTER <small>INSTANCE</small></div><label>Character name<input id="name" value="Untitled character" maxlength="48"></label>
+<section class="control"><h3>BASE BODY <small>10.00 u</small></h3><div class="chips"><button data-preset="canonical" class="selected">Canonical</button><button data-preset="slim">Slim</button><button data-preset="compact">Compact</button></div>
+<label class="range">Head scale <output id="headOut">1.00</output><input id="head" type="range" min=".88" max="1.12" step=".01" value="1"></label>
+<label class="range">Shoulder width <output id="shoulderOut">1.00</output><input id="shoulder" type="range" min=".82" max="1.18" step=".01" value="1"></label>
+<label class="range">Torso length <output id="torsoOut">1.00</output><input id="torso" type="range" min=".88" max="1.12" step=".01" value="1"></label>
+<label class="range">Leg length <output id="legsOut">1.00</output><input id="legs" type="range" min=".88" max="1.12" step=".01" value="1"></label></section>
+<section class="control"><h3>FACE <small>MODULAR</small></h3>
+<label>Eye construction<select id="eyes"><option value="standard">A / Standard</option><option value="narrow">B / Narrow</option><option value="wide">C / Wide</option><option value="slanted">D / Slanted</option></select></label>
+<label>Eyelid<select id="lid"><option value="half">Half / relaxed</option><option value="normal">Normal</option><option value="heavy">Heavy / dropped</option><option value="sharp">Sharp / focused</option><option value="soft">Soft / curved</option></select></label>
+<label>Iris<select id="iris"><option>solid</option><option>light</option><option>ring</option><option>split</option><option>dot</option><option>cross</option></select></label>
+<label>Mouth / phoneme<select id="mouth"><option value="rest">Rest</option><option value="AI">A / I</option><option value="E">E</option><option value="O">O</option><option value="U">U</option><option value="CGKNRSTYZ">C G K N R S T Y Z</option><option value="FV">F / V</option><option value="L">L</option><option value="MBP">M / B / P</option><option value="WQ">W / Q</option></select></label></section>
+<section class="control"><h3>APPEARANCE <small>OVERLAYS</small></h3>
+<label class="check">Hair overlay<input id="hairOn" type="checkbox" checked></label><label>Hair silhouette<select id="hair"><option value="layered">Layered / angular</option><option value="short">Short / compact</option><option value="long">Long / straight</option><option value="none">No hair</option></select></label>
+<label class="check">Clothing overlay<input id="clothesOn" type="checkbox" checked></label><label>Garment<select id="clothes"><option value="utility">Utility jacket</option><option value="plain">Plain top</option><option value="coat">Long coat</option><option value="none">No clothing</option></select></label><label>Signal accent<input type="color" id="accent" value="#a63b35"></label></section>
+</aside>
+<section class="stage-panel"><div class="stage-head"><span>LIVE CANVAS <small>ORTHOGRAPHIC / FRONT</small></span><div><button id="grid" class="active">GRID</button><button id="guides">GUIDES</button></div></div><div id="stage" class="stage"><span class="meta tl">FIG. 001 / FRONT VIEW</span><span class="meta tr">H = 10.00 u</span><div id="preview"></div><span class="meta bl">CANONICAL GEOMETRY · PREVIEW</span><span class="meta br">SVG / VECTOR</span></div><div class="stage-foot"><span>■ BASE GEOMETRY</span><span>■ FACE ELEMENTS</span><span>■ OPTIONAL OVERLAYS</span><span>0.25 u GRID</span></div></section>
+<aside class="panel export"><div class="panel-head">02 / OUTPUT <small>EXPORT</small></div><p>Export editable source layers for downstream illustration and 3D assembly.</p>
+<button class="export primary" id="package">01　Export character package <b>↗</b></button><button class="export" id="svg">02　Layered SVG <b>↗</b></button><button class="export" id="png">03　Preview PNG <b>↗</b></button><button class="export" id="json">04　Character JSON <b>↗</b></button>
+<div class="rule"></div><div class="panel-head">03 / ANATOMY <small>LANDMARKS</small></div><div class="metric">BASE HEIGHT <b>10.00 u</b></div><div class="metric">HEAD HEIGHT <b id="headMetric">1.50 u</b></div><div class="metric">SHOULDER WIDTH <b id="shoulderMetric">1.85 u</b></div><div class="metric">EYE SPAN <b>0.44 u</b></div><div class="metric">GRID <b>0.25 u</b></div>
+<div class="rule"></div><div class="panel-head">04 / SESSION <small>LOCAL</small></div><button class="link-action" id="save">＋ Save to local library</button><button class="link-action" id="import">↳ Load character JSON</button><input type="file" id="file" accept=".json,application/json" hidden><p class="tiny">Characters are stored in this browser only. Export a package to back them up.</p></aside>
+</div></section>
+<section class="view" id="view-library"><div class="section-head"><div><p class="eyebrow">LOCAL COLLECTION / 002</p><h2>Character library</h2><p class="lede">Saved character definitions on this device.</p></div><button class="dark" id="new">＋ NEW CHARACTER</button></div><div id="library" class="library"></div></section>
+<section class="view" id="view-system"><div class="section-head"><div><p class="eyebrow">SPECIFICATION / 003</p><h2>Construction system</h2><p class="lede">The rules behind the model, not merely its appearance.</p></div></div><div class="system-grid">
+<article><small>SYS / 01</small><h3>Canonical geometry</h3><p>One normalized body establishes shared landmarks, joint positions and proportions. Characters are variations of the same coordinate system.</p><b>UNIT · u / HEIGHT · 10.00</b></article>
+<article><small>SYS / 02</small><h3>Parametric morphology</h3><p>Controlled parameters alter head, shoulder, torso and leg proportions without changing the data contract.</p><b>BASE → MORPH → CHARACTER</b></article>
+<article><small>SYS / 03</small><h3>Modular appearance</h3><p>Face elements, hair and garments are independent layers that attach to known landmarks.</p><b>GEOMETRY → OVERLAYS</b></article>
+<article><small>SYS / 04</small><h3>Portable source</h3><p>JSON stores parameters. SVG preserves vector artwork. PNG is a flattened preview. DCC adapters can interpret the same schema.</p><b>JSON → SVG → DCC</b></article></div>
+<div class="docs"><a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/GEOMETRY_STANDARD.md">02 / Geometry standard ↗</a><a href="docs/CHARACTER_SCHEMA.md">03 / Character data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">04 / Export pipeline ↗</a><a href="docs/ROADMAP.md">05 / Roadmap ↗</a></div></section>
+</main><footer><span>ELI LAB / CHARACTER DESIGN SYSTEM</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>BUILD 0.1.0</span></footer>
+<script type="module" src="src/app.js"></script></body></html>
