@@ -159,10 +159,10 @@ function drawLeg(parent, side, rig) {
     fill: "none", stroke: C.detail, "stroke-width": ".010", opacity: ".34"
   }, thigh);
 
-  const knee = G("knee-" + side, leg);
-  P("M .245 " + N(rig.pivots.knee_R.y - .015) + " Q .39 " + N(rig.pivots.knee_R.y + .065) + " .545 " + N(rig.pivots.knee_R.y - .015), {
+  const kneeGroup = G("knee-" + side, leg);
+  P("M .245 " + N(knee.y - .015) + " Q .39 " + N(knee.y + .065) + " .545 " + N(knee.y - .015), {
     fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".65"
-  }, knee);
+  }, kneeGroup);
 
   const lower = G("lower-leg-" + side, leg);
   const lowerD = [
