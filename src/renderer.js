@@ -181,6 +181,8 @@ function drawSide(parent, rig, morphology) {
   E("ellipse", { cx: "-.32", cy: ".91", rx: ".07", ry: ".14", fill: C.skin, stroke: C.line, "stroke-width": ".016" }, head);
   P("M .34 1.10 Q .43 1.13 .39 1.15", { fill: "none", stroke: C.detail, "stroke-width": ".012" }, head);
 
+  const sideNeck = G("08-side-neck", parent);
+  P("M -.10 1.38 Q .04 1.47 .17 1.39 L .18 " + N(y.neckBase) + " Q 0 " + N(y.neckBase + .06) + " -.18 " + N(y.neckBase) + " Z", { fill: "url(#skin)", stroke: C.line, "stroke-width": ".016" }, sideNeck);
   const torso = G("06-side-torso-pelvis", parent);
   P("M -.18 " + N(y.neckBase) +
     " Q -.35 " + N(y.shoulder - .05) + " -.38 " + N(y.shoulder + .18) +
