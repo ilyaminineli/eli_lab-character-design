@@ -77,7 +77,7 @@ function drawOneEye(parent, face, index) {
 
   const irisRx = Math.min(face.eyes.irisWidth / 2, width * .25);
   const irisRy = Math.min(face.eyes.irisHeight / 2, height * .46);
-  const gaze = Math.max(-.045, Math.min(.045, face.eyes.gaze));
+  const gaze = Math.max(-.045, Math.min(.045, left ? -face.eyes.gaze : face.eyes.gaze));
   const iris = G("iris", group);
   E("ellipse", { cx: N(gaze), cy: N(height * .03), rx: N(irisRx), ry: N(irisRy), fill: face.eyes.iris === "outline" ? "none" : C.iris, stroke: C.ink, "stroke-width": ".009" }, iris);
   if (face.eyes.iris !== "outline") {
