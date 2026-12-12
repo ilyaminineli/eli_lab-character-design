@@ -27,11 +27,6 @@ const G = (name, parent, attrs = {}) => E("g", { id: name, "data-layer": name, .
 const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
 const N = value => Number(value).toFixed(4);
 
-function addDefs(svg) {
-  const defs = E("defs", {}, svg);
-  const clip = E("clipPath", { id: "eye-clip" }, defs);
-  P("M -.22 0 Q -.12 -.09 0 -.075 Q .13 -.09 .22 0 Q .12 .075 0 .065 Q -.13 .075 -.22 0 Z", {}, clip);
-}
 
 function drawGuide(parent) {
   const guide = G("head-placement-guide", parent, { opacity: ".92" });
@@ -195,7 +190,6 @@ export function renderFace(character, options = {}) {
     preserveAspectRatio: "xMidYMid meet",
     "data-face-preview": "true"
   });
-  addDefs(svg);
   const root = G("face-artwork", svg);
   if (options.guide !== false) drawGuide(root);
   if (!options.only || options.only === "eyes") drawEyes(root, face);
