@@ -32,7 +32,8 @@ test("individual feature renderers export only their own semantic element", () =
     const svg = renderFaceElement(DEFAULT, element);
     const nodes = all(svg);
     const featureGroups = nodes.filter(node => node.attrs?.["data-element"]);
-    assert.deepEqual(featureGroups.map(node => node.attrs["data-element"]), [element]);
+    const expectedGroups = element === "eyes" ? ["eyes", "eye-left", "eye-right"] : [element];
+    assert.deepEqual(featureGroups.map(node => node.attrs["data-element"]), expectedGroups);
     assert.ok(!nodes.some(node => node.attrs?.id === "head-placement-guide"));
   }
 });
