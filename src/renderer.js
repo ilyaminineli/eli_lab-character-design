@@ -293,12 +293,23 @@ function drawOverlays(parent, c, view, rig) {
 
 function addRigMarkers(svg, rig, view) {
   const g = group("rig-pivots", svg, { class: "rig-markers" });
-  const visible = view === "side"
-    ? ["root", "crown", "chin", "neck", "shoulder_R", "elbow_R", "wrist_R", "hip_R", "knee_R", "ankle_R", "toe_R"]
-    : ["root", "crown", "chin", "neck", "shoulder_L", "shoulder_R", "elbow_L", "elbow_R", "wrist_L", "wrist_R", "hip_L", "hip_R", "knee_L", "knee_R", "ankle_L", "ankle_R"];
-  visible.forEach(name => {
-    const point = rig.pivots[name];
-    if (!point) return;
+  let points;
+  if (view === "side") {
+    const y = rig.landmarks;
+    const elbowY = rig.pivots.elbow_R.y, wristY = rig.pivots.wrist_R.y;
+    points = {
+      root: { x: 0, y: y.sole }, crown: { x: -.02, y: y.crown },
+      chin: { x: .40, y: y.chin }, neck: { x: .02, y: y.neckBase },
+      shoulder_R: { x: .23, y: y.shoulder }, elbow_R: { x: .46, y: elbowY },
+      wrist_R: { x: .37, y: wristY }, hand_tip_R: { x: .55, y: wristY + .85 },
+      hip_R: { x: .04, y: y.hip }, knee_R: { x: .02, y: y.knee },
+      ankle_R: { x: -.02, y: y.ankle }, toe_R: { x: .95, y: y.sole - .08 }
+    };
+  } else {
+    points = rig.pivots;
+  }
+  Object.values(points).forEach(point => {
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
     el("circle", { cx: point.x, cy: point.y, r: ".035", fill: "#a63b35", stroke: "#f7f5ef", "stroke-width": ".012" }, g);
   });
 }
