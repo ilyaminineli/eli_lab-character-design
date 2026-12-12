@@ -18,6 +18,7 @@ Character JSON is the canonical editable source. Geometry is derived from it. UI
   "morphology": {
     "headScale": 1.0,
     "shoulderWidth": 1.0,
+    "hipWidth": 1.0,
     "torsoLength": 1.0,
     "legLength": 1.0
   },
@@ -42,7 +43,7 @@ Character JSON is the canonical editable source. Geometry is derived from it. UI
 ## 3. Morphology semantics
 
 - `headScale`: historical field name retained for compatibility; in schema 1.1 it changes head width only, not the 1.50 u vertical head segment.
-- `shoulderWidth`: shoulder span multiplier.
+- `shoulderWidth`: shoulder span multiplier.\n- `hipWidth`: pelvic span multiplier. It changes horizontal width only and does not affect the 10.00 u vertical closure.
 - `torsoLength` and `legLength`: relative weights for redistributing a shared 6.55 u height budget. They do not change total height.
 
 ## 4. Derived anatomy document
