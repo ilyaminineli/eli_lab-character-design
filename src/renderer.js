@@ -198,15 +198,26 @@ function drawSide(parent, rig, morphology) {
   }, torso);
 
   const arm = G("03-side-arm", parent);
+  const elbowY = rig.pivots.elbow_R.y, wristY = rig.pivots.wrist_R.y;
   P("M .18 " + N(y.shoulder) + " Q .47 " + N(y.shoulder + .06) + " .45 " + N(y.shoulder + .38) +
-    " L .40 " + N(y.hip - .85) + " Q .42 " + N(y.hip - .65) + " .31 " + N(y.hip - .62) +
-    " L .20 " + N(y.hip - .73) + " L .28 " + N(y.shoulder + .45) + " Q .27 " + N(y.shoulder + .17) + " .18 " + N(y.shoulder) + " Z", {
+    " Q .46 " + N(elbowY - .12) + " .40 " + N(elbowY) +
+    " L .27 " + N(elbowY + .06) + " Q .20 " + N(elbowY - .02) + " .22 " + N(y.shoulder + .40) +
+    " Q .22 " + N(y.shoulder + .12) + " .18 " + N(y.shoulder) + " Z", {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
   }, arm);
-  P("M .25 " + N(y.hip - .65) + " L .42 " + N(y.hip - .66) + " L .48 " + N(y.hip - .18) +
-    " Q .49 " + N(y.hip - .04) + " .38 " + N(y.hip + .02) + " L .20 " + N(y.hip - .03) +
-    " Q .17 " + N(y.hip - .15) + " .25 " + N(y.hip - .65) + " Z", {
+  P("M .40 " + N(elbowY - .02) + " Q .50 " + N(elbowY + .08) + " .43 " + N(wristY - .10) +
+    " L .38 " + N(wristY + .05) + " Q .28 " + N(wristY + .10) + " .25 " + N(wristY) +
+    " L .27 " + N(elbowY + .10) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".018"
+  }, arm);
+  P("M .25 " + N(wristY + .04) + " L .43 " + N(wristY + .03) +
+    " L .49 " + N(wristY + .56) + " Q .50 " + N(wristY + .76) + " .42 " + N(wristY + .80) +
+    " L .23 " + N(wristY + .78) + " Q .19 " + N(wristY + .69) + " .25 " + N(wristY + .04) + " Z", {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".016"
+  }, arm);
+  P("M .29 " + N(wristY + .34) + " L .31 " + N(wristY + .63) +
+    " M .37 " + N(wristY + .35) + " L .39 " + N(wristY + .64), {
+    fill: "none", stroke: C.detail, "stroke-width": ".011"
   }, arm);
 
   const leg = G("04-side-leg", parent);
