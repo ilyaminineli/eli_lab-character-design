@@ -48,6 +48,7 @@ src/
   styles.css
 tests/
   geometry.test.js
+  renderer.test.js
 docs/
   PHILOSOPHY.md
   GEOMETRY_STANDARD.md
