@@ -28,13 +28,13 @@ export const NOSE_STYLES = {
 };
 
 export const MOUTH_SHAPES = {
-  AI: { label: "A / I", mode: "open", width: 1.00, height: 0.16, curve: 0.04 },
+  AI: { label: "A / I", mode: "open", width: 1.00, height: 0.15, curve: 0.04 },
   E: { label: "E", mode: "open", width: 0.94, height: 0.10, curve: 0.025 },
-  O: { label: "O", mode: "round", width: 0.55, height: 0.22, curve: 0.10 },
+  O: { label: "O", mode: "round", width: 0.55, height: 0.16, curve: 0.10 },
   U: { label: "U", mode: "round", width: 0.43, height: 0.14, curve: 0.07 },
   CGKNRSTYZ: { label: "C G K N R S T Y Z", mode: "teeth", width: 0.92, height: 0.07, curve: 0.018 },
   FV: { label: "F / V", mode: "teeth", width: 0.78, height: 0.085, curve: 0.012 },
-  L: { label: "L", mode: "tongue", width: 0.88, height: 0.18, curve: 0.06 },
+  L: { label: "L", mode: "tongue", width: 0.88, height: 0.15, curve: 0.06 },
   MBP: { label: "M / B / P", mode: "closed", width: 0.82, height: 0.018, curve: 0 },
   WQ: { label: "W / Q", mode: "round", width: 0.57, height: 0.12, curve: 0.05 },
   REST: { label: "Rest", mode: "rest", width: 0.68, height: 0.025, curve: 0.015 }
