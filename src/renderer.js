@@ -108,7 +108,7 @@ function drawLeg(parent, side, rig) {
   P(d, { fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round" }, thigh);
 
   const kneeGroup = G("knee-joint-" + side, mirrored);
-  E("ellipse", { cx: ".375", cy: N(knee.y), rx: ".17", ry: ".11", fill: C.skin, stroke: C.line, "stroke-width": ".014" }, kneeGroup);
+  P("M .22 " + N(knee.y - .005) + " Q .375 " + N(knee.y + .075) + " .53 " + N(knee.y - .005), { fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".7" }, kneeGroup);
 
   const lower = G("lower-leg-" + side, mirrored);
   d = "M .22 " + N(knee.y - .02) +
