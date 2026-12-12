@@ -53,7 +53,7 @@ export function normalize(character) {
   const input = { ...character };
   // v1.0 used headScale; v1.1 retains the field but defines it explicitly as width-only.
   return {
-    ...base, ...input,
+    ...base, ...input, schemaVersion: "1.1.0",
     morphology: { ...base.morphology, ...input.morphology },
     face: { ...base.face, ...input.face },
     appearance: { ...base.appearance, ...input.appearance }
