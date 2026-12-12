@@ -296,86 +296,91 @@ function drawTorso(parent, rig, back) {
 
 function drawProfile(parent, rig, morphology, back) {
   const y = rig.landmarks;
-  const head = G(back ? "09-head-profile-back" : "09-head-profile", parent);
-  const headD = back
-    ? "M -.31 .12 C .12 -.02 .38 .19 .40 .54 L .36 .96 Q .25 1.32 -.08 1.50 Q -.42 1.36 -.43 .94 L -.40 .40 Q -.39 .19 -.31 .12 Z"
-    : "M -.34 .13 C -.18 -.02 .22 -.02 .37 .20 Q .46 .37 .40 .68 L .43 .82 Q .49 .88 .57 .96 Q .52 1.02 .41 1.05 L .39 1.18 Q .28 1.42 -.08 1.50 Q -.43 1.37 -.43 .94 L -.40 .42 Q -.40 .22 -.34 .13 Z";
-  P(headD, { fill: "url(#skin)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round" }, head);
-  E("ellipse", { cx: "-.34", cy: ".91", rx: ".065", ry: ".13", fill: C.skinMid, stroke: C.line, "stroke-width": ".014" }, head);
-  if (!back) {
-    P("M .36 1.11 Q .44 1.13 .39 1.16", { fill: "none", stroke: C.detail, "stroke-width": ".011" }, head);
-  } else {
-    P("M -.04 .22 Q .12 .52 .06 1.14", { fill: "none", stroke: C.detail, "stroke-width": ".011", opacity: ".55" }, head);
-  }
 
-  const neck = G("08-profile-neck", parent);
-  P("M -.13 1.38 Q -.17 1.58 -.20 " + N(y.neckBase) +
-    " Q 0 " + N(y.neckBase + .06) + " .18 " + N(y.neckBase) +
-    " L .14 1.37 Q 0 1.44 -.13 1.38 Z", { fill: "url(#skin)", stroke: C.line, "stroke-width": ".016" }, neck);
+  // Side-view limbs are placed behind the torso so their roots disappear naturally into the body.
+  const leg = G("04-profile-leg", parent);
+  P("M -.25 " + N(y.hip - .10) + " Q -.48 " + N(y.hip + .14) + " -.37 " + N(y.knee - .10) +
+    " Q -.24 " + N(y.knee + .08) + " .10 " + N(y.knee + .04) +
+    " Q .34 " + N(y.knee + .01) + " .27 " + N(y.hip - .08) +
+    " Q .10 " + N(y.hip - .22) + " -.25 " + N(y.hip - .10) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
+  }, leg);
+  P("M -.37 " + N(y.knee - .045) + " Q -.40 " + N(y.knee + .27) + " -.24 " + N(y.ankle - .60) +
+    " Q -.18 " + N(y.ankle + .02) + "-.02 " + N(y.ankle + .035) +
+    " Q .15 " + N(y.ankle + .02) + " .16 " + N(y.knee + .24) +
+    " L .22 " + N(y.knee - .01) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
+  }, leg);
+  const foot = G("05-profile-foot", parent);
+  P("M -.16 " + N(y.ankle - .025) + " Q -.38 " + N(y.ankle + .03) + " -.43 " + N(y.sole - .13) +
+    " Q -.46 " + N(y.sole - .02) + " -.30 " + N(y.sole) + " L .91 " + N(y.sole) +
+    " Q 1.00 " + N(y.sole - .02) + " .93 " + N(y.sole - .14) +
+    " L .36 " + N(y.sole - .38) + " L .18 " + N(y.ankle - .025) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".016", "stroke-linejoin": "round"
+  }, foot);
 
-  // Side projection: left is posterior, right is anterior. Vertical landmarks are shared with front/back.
+  const arm = G("03-profile-arm", parent);
+  const elbowY = rig.pivots.elbow_R.y, wristY = rig.pivots.wrist_R.y;
+  P("M .16 " + N(y.shoulder + .06) + " Q .43 " + N(y.shoulder + .02) + " .46 " + N(y.shoulder + .35) +
+    " L .43 " + N(elbowY - .08) + " Q .43 " + N(elbowY + .10) + " .31 " + N(elbowY + .08) +
+    " Q .22 " + N(elbowY + .02) + " .23 " + N(y.shoulder + .40) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".016", "stroke-linejoin": "round"
+  }, arm);
+  P("M .31 " + N(elbowY + .015) + " Q .44 " + N(elbowY + .12) + " .38 " + N(wristY - .03) +
+    " L .35 " + N(wristY + .07) + " Q .25 " + N(wristY + .14) + " .18 " + N(wristY + .07) +
+    " Q .16 " + N(wristY - .04) + " .23 " + N(elbowY + .10) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".016"
+  }, arm);
+  P("M .18 " + N(wristY + .04) + " L .36 " + N(wristY + .04) +
+    " L .42 " + N(wristY + .55) + " Q .43 " + N(wristY + .70) + " .34 " + N(wristY + .75) +
+    " L .18 " + N(wristY + .72) + Q .14 " + N(wristY + .61) + " .18 " + N(wristY + .04) + " Z", {
+    fill: "url(#limb)", stroke: C.line, "stroke-width": ".015"
+  }, arm);
+
+  // One continuous profile torso: posterior curve, ribcage, waist and pelvic projection.
   const body = G("06-profile-core", parent);
   const bodyD = [
     "M -.16 " + N(y.neckBase),
-    "C -.29 " + N(y.neckBase + .06) + " -.40 " + N(y.shoulder - .03) + " -.39 " + N(y.shoulder + .25),
-    "C -.38 " + N(y.chest + .16) + " -.34 " + N(y.waist - .10) + " -.38 " + N(y.torsoBase + .06),
-    "C -.42 " + N(y.hip - .10) + " -.50 " + N(y.hip + .04) + " -.42 " + N(y.hip + .12),
-    "Q -.24 " + N(y.hip + .22) + " .04 " + N(y.hip + .13),
-    "C .28 " + N(y.hip + .05) + " .40 " + N(y.hip - .15) + " .35 " + N(y.torsoBase + .06),
-    "C .30 " + N(y.waist + .10) + " .46 " + N(y.chest + .20) + " .43 " + N(y.shoulder + .30),
-    "Q .40 " + N(y.shoulder + .08) + " .20 " + N(y.shoulder),
+    "C -.30 " + N(y.neckBase + .05) + " -.42 " + N(y.shoulder - .02) + " -.40 " + N(y.shoulder + .25),
+    "C -.39 " + N(y.chest + .16) + " -.34 " + N(y.waist - .12) + " -.37 " + N(y.torsoBase + .02),
+    "C -.38 " + N(y.hip - .18) + " -.51 " + N(y.hip + .02) + " -.43 " + N(y.hip + .12),
+    "Q -.31 " + N(y.hip + .23) + " -.10 " + N(y.hip + .16),
+    "C .13 " + N(y.hip + .13) + " .35 " + N(y.hip - .08) + " .38 " + N(y.torsoBase + .04),
+    "C .33 " + N(y.waist + .12) + " .47 " + N(y.chest + .16) + " .43 " + N(y.shoulder + .30),
+    "Q .40 " + N(y.shoulder + .07) + " .19 " + N(y.shoulder),
     "L .16 " + N(y.neckBase) + " Z"
   ].join(" ");
   P(bodyD, { fill: "url(#skin)", stroke: C.line, "stroke-width": ".020", "stroke-linejoin": "round" }, body);
   if (back) {
-    P("M -.30 " + N(y.shoulder + .42) + " Q -.10 " + N(y.chest + .10) + " -.16 " + N(y.waist) +
-      " M -.28 " + N(y.waist + .10) + " Q -.10 " + N(y.torsoBase + .18) + " .08 " + N(y.hip - .05), {
+    P("M -.29 " + N(y.shoulder + .43) + " Q -.10 " + N(y.chest + .09) + " -.17 " + N(y.waist - .04) +
+      " M -.30 " + N(y.waist + .10) + " Q -.12 " + N(y.torsoBase + .16) + " .02 " + N(y.hip - .05), {
       fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".55"
     }, body);
   } else {
-    P("M -.25 " + N(y.shoulder + .48) + " Q -.10 " + N(y.chest + .10) + " .10 " + N(y.waist) +
-      " M .12 " + N(y.waist + .18) + " Q .20 " + N(y.torsoBase - .06) + " .05 " + N(y.hip - .10), {
+    P("M -.25 " + N(y.shoulder + .46) + " Q -.07 " + N(y.chest + .08) + " .10 " + N(y.waist - .02) +
+      " M .12 " + N(y.waist + .18) + " Q .20 " + N(y.torsoBase - .06) + " .06 " + N(y.hip - .10), {
       fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".55"
     }, body);
   }
 
-  const arm = G("03-profile-arm", parent);
-  const elbowY = rig.pivots.elbow_R.y, wristY = rig.pivots.wrist_R.y;
-  P("M .16 " + N(y.shoulder) + " Q .44 " + N(y.shoulder + .08) + " .42 " + N(elbowY - .12) +
-    " Q .40 " + N(elbowY + .05) + " .29 " + N(elbowY + .06) +
-    " Q .22 " + N(elbowY - .01) + " .24 " + N(y.shoulder + .32) + " Z", {
-    fill: "url(#limb)", stroke: C.line, "stroke-width": ".016", "stroke-linejoin": "round"
-  }, arm);
-  P("M .29 " + N(elbowY + .02) + " Q .48 " + N(elbowY + .13) + " .39 " + N(wristY - .04) +
-    " Q .35 " + N(wristY + .10) + " .23 " + N(wristY + .08) +
-    " Q .20 " + N(wristY - .05) + " .24 " + N(elbowY + .10) + " Z", {
-    fill: "url(#limb)", stroke: C.line, "stroke-width": ".016"
-  }, arm);
-  P("M .23 " + N(wristY + .06) + " L .39 " + N(wristY + .05) +
-    " L .45 " + N(wristY + .58) + " Q .45 " + N(wristY + .72) + " .36 " + N(wristY + .76) +
-    " L .20 " + N(wristY + .72) + " Q .16 " + N(wristY + .62) + " .23 " + N(wristY + .06) + " Z", {
-    fill: "url(#limb)", stroke: C.line, "stroke-width": ".015"
-  }, arm);
+  const neck = G("08-profile-neck", parent);
+  P("M -.13 1.38 Q -.17 1.59 -.19 " + N(y.neckBase) +
+    " Q 0 " + N(y.neckBase + .06) + " .17 " + N(y.neckBase) +
+    " L .14 1.37 Q 0 1.44 -.13 1.38 Z", {
+    fill: "url(#skin)", stroke: C.line, "stroke-width": ".016"
+  }, neck);
 
-  const leg = G("04-profile-leg", parent);
-  P("M -.28 " + N(y.hip - .04) + " Q -.49 " + N(y.hip + .16) + " -.37 " + N(y.knee - .10) +
-    " Q -.22 " + N(y.knee + .08) + " .12 " + N(y.knee + .045) +
-    " Q .37 " + N(y.knee + .01) + " .28 " + N(y.hip - .04) + " Z", {
-    fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
-  }, leg);
-  P("M -.37 " + N(y.knee - .055) + " Q -.40 " + N(y.knee + .26) + " -.24 " + N(y.ankle - .60) +
-    " Q -.18 " + N(y.ankle + .02) + " -.02 " + N(y.ankle + .04) +
-    " Q .16 " + N(y.ankle + .02) + " .16 " + N(y.knee + .24) +
-    " L .22 " + N(y.knee - .015) + " Z", {
-    fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
-  }, leg);
-  const foot = G("05-profile-foot", parent);
-  P("M -.16 " + N(y.ankle - .03) + " Q -.39 " + N(y.ankle + .03) + " -.42 " + N(y.sole - .13) +
-    " Q -.45 " + N(y.sole - .02) + " -.30 " + N(y.sole) + " L .91 " + N(y.sole) +
-    " Q 1.00 " + N(y.sole - .02) + " .93 " + N(y.sole - .14) +
-    " L .36 " + N(y.sole - .38) + " L .18 " + N(y.ankle - .03) + " Z", {
-    fill: "url(#limb)", stroke: C.line, "stroke-width": ".016", "stroke-linejoin": "round"
-  }, foot);
+  const head = G(back ? "09-head-profile-back" : "09-head-profile", parent);
+  const headD = back
+    ? "M -.31 .12 C .12 -.02 .38 .19 .40 .54 L .36 .96 Q .25 1.32 -.08 1.50 Q -.42 1.36 -.43 .94 L -.40 .40 Q -.39 .19 -.31 .12 Z"
+    : "M -.34 .13 C -.18 -.02 .22 -.02 .37 .20 Q .44 .37 .40 .68 L .41 .82 Q .45 .89 .48 .95 Q .47 1.01 .40 1.05 L .39 1.18 Q .28 1.42 -.08 1.50 Q -.43 1.37 -.43 .94 L -.40 .42 Q -.40 .22 -.34 .13 Z";
+  P(headD, { fill: "url(#skin)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round" }, head);
+  E("ellipse", { cx: "-.34", cy: ".91", rx: ".065", ry: ".13", fill: C.skinMid, stroke: C.line, "stroke-width": ".014" }, head);
+  if (!back) {
+    P("M .37 1.10 Q .43 1.13 .39 1.15", { fill: "none", stroke: C.detail, "stroke-width": ".011" }, head);
+  } else {
+    P("M -.04 .22 Q .12 .52 .06 1.14", { fill: "none", stroke: C.detail, "stroke-width": ".011", opacity: ".55" }, head);
+  }
 }
 
 function drawPivots(svg, rig, view) {
