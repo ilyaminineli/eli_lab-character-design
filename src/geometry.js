@@ -29,9 +29,9 @@ export const SPEC = Object.freeze({
 });
 
 export const PRESETS = {
-  canonical: { headScale: 1, shoulderWidth: 1, torsoLength: 1, legLength: 1 },
-  slim: { headScale: 0.96, shoulderWidth: 0.9, torsoLength: 1.04, legLength: 0.98 },
-  compact: { headScale: 1.04, shoulderWidth: 1.04, torsoLength: 0.96, legLength: 1.04 }
+  canonical: { headScale: 1, shoulderWidth: 1, hipWidth: 1, torsoLength: 1, legLength: 1 },
+  slim: { headScale: 0.98, shoulderWidth: 0.94, hipWidth: 0.94, torsoLength: 1.02, legLength: 0.98 },
+  compact: { headScale: 1.04, shoulderWidth: 1.02, hipWidth: 1.04, torsoLength: 0.96, legLength: 1.04 }
 };
 
 export const DEFAULT = {
@@ -89,7 +89,7 @@ export function deriveRig(morphology = PRESETS.canonical) {
     sole: SPEC.totalHeight
   };
   const shoulderHalf = SPEC.widths.shoulders * Number(morphology.shoulderWidth || 1) / 2;
-  const hipHalf = SPEC.widths.hips / 2;
+  const hipHalf = SPEC.widths.hips * Number(morphology.hipWidth || 1) / 2;
   const elbowY = y.shoulder + (y.hip - y.shoulder) * 0.5965;
   const wristY = y.shoulder + (y.hip - y.shoulder) * 1.14035;
   const handTipY = wristY + SPEC.arm.hand;
@@ -140,7 +140,7 @@ export function deriveRig(morphology = PRESETS.canonical) {
       shoulders: SPEC.widths.shoulders * Number(morphology.shoulderWidth || 1),
       chest: SPEC.widths.chest,
       waist: SPEC.widths.waist,
-      hips: SPEC.widths.hips,
+      hips: SPEC.widths.hips * Number(morphology.hipWidth || 1),
       footLength: SPEC.widths.footLength
     },
     limbLengths: {
