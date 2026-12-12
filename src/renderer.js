@@ -333,6 +333,13 @@ function drawProfile(parent, rig, morphology, back) {
     " L .22 " + N(y.knee - .01) + " Z", {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
   }, leg);
+  P("M -.26 " + N(y.knee + .28) + " Q -.12 " + N(y.knee + .62) + " -.10 " + N(y.ankle - .48) +
+    " M .15 " + N(y.knee + .34) + " Q .08 " + N(y.knee + .78) + " .07 " + N(y.ankle - .38), {
+    fill: "none", stroke: C.detail, "stroke-width": ".011", opacity: ".55"
+  }, leg);
+  P("M -.34 " + N(y.knee - .02) + " Q -.13 " + N(y.knee + .08) + " .12 " + N(y.knee + .02), {
+    fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".70"
+  }, leg);
   const foot = G("05-profile-foot", parent);
   P("M -.16 " + N(y.ankle - .025) + " Q -.38 " + N(y.ankle + .03) + " -.43 " + N(y.sole - .13) +
     " Q -.46 " + N(y.sole - .02) + " -.30 " + N(y.sole) + " L .91 " + N(y.sole) +
@@ -358,6 +365,10 @@ function drawProfile(parent, rig, morphology, back) {
     " L .18 " + N(wristY + .72) + " Q .14 " + N(wristY + .61) + " .18 " + N(wristY + .04) + " Z", {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".015"
   }, arm);
+  P("M .36 " + N(y.shoulder + .43) + " Q .43 " + N(elbowY - .12) + " .29 " + N(elbowY + .10) +
+    " M .28 " + N(elbowY + .28) + " Q .30 " + N(wristY - .18) + " .24 " + N(wristY + .01), {
+    fill: "none", stroke: C.detail, "stroke-width": ".011", opacity: ".60"
+  }, arm);
 
   // One continuous profile torso: posterior curve, ribcage, waist and pelvic projection.
   const body = G("06-profile-core", parent);
@@ -373,6 +384,19 @@ function drawProfile(parent, rig, morphology, back) {
     "L .16 " + N(y.neckBase) + " Z"
   ].join(" ");
   P(bodyD, { fill: "url(#skin)", stroke: C.line, "stroke-width": ".020", "stroke-linejoin": "round" }, body);
+  if (back) {
+    P("M -.34 " + N(y.shoulder + .34) + " Q -.22 " + N(y.chest + .13) + " -.25 " + N(y.waist - .08) +
+      " L -.34 " + N(y.waist + .04) + " Z", { fill: C.shade, stroke: "none", opacity: ".14" }, body);
+    P("M -.28 " + N(y.shoulder + .46) + " Q -.12 " + N(y.chest + .18) + " -.18 " + N(y.waist - .02), {
+      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".63"
+    }, body);
+  } else {
+    P("M .25 " + N(y.shoulder + .40) + " Q .38 " + N(y.chest + .03) + " .29 " + N(y.waist - .05) +
+      " L .22 " + N(y.waist + .10) + " Z", { fill: C.shade, stroke: "none", opacity: ".13" }, body);
+    P("M .31 " + N(y.chest + .14) + " Q .36 " + N(y.waist - .02) + " .29 " + N(y.torsoBase - .02), {
+      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".58"
+    }, body);
+  }
   if (back) {
     P("M -.29 " + N(y.shoulder + .43) + " Q -.10 " + N(y.chest + .09) + " -.17 " + N(y.waist - .04) +
       " M -.30 " + N(y.waist + .10) + " Q -.12 " + N(y.torsoBase + .16) + " .02 " + N(y.hip - .05), {
