@@ -1,55 +1,77 @@
 # Export and Assembly Pipeline
 
-**Version:** 0.1.0  
-**Status:** JSON, SVG, PNG and ZIP package implemented; DCC integration planned.
+**Version:** 0.2.0  
+**Status:** JSON, per-view SVG, orthographic SVG sheet, PNG and ZIP package implemented; DCC integration planned.
 
 ## 1. Source of truth
 
-Character JSON is authoritative. Exported artwork is generated from it. Do not manually edit a generated SVG and expect changes to round-trip into JSON.
+Character JSON is authoritative. The canonical anatomy schedule, landmarks and pivots are derived from that JSON through `deriveRig()`. Exported artwork is generated from the same data. Do not manually edit a generated SVG and expect those edits to round-trip into JSON.
 
 ## 2. Current exports
 
 ### Character JSON
-Contains schema version, identity, morphology, face selections and appearance parameters. Use this to reopen and continue editing in the constructor.
+Contains schema version, identity, morphology, face selections and appearance parameters. It can be reopened in the constructor.
 
-### SVG
-A scalable vector render with named semantic groups. It can be opened in vector editors and imported into illustration workflows. Check group and editability behavior in the target application.
+### Per-view SVG
+Three individual vectors are generated:
+- `front.svg`
+- `side.svg`
+- `back.svg`
+
+Each SVG contains semantic groups for anatomy and appearance. These are editable starting assets; they are not yet the final split-part rig package.
+
+### Orthographic SVG sheet
+`orthographic.svg` places front, side and back drawings on a common labelled sheet.
 
 ### PNG
-A flattened preview for reference, review, thumbnails or moodboards. It does not replace source geometry.
+A flattened 1800 × 1120 orthographic reference sheet for quick review, thumbnails or moodboards. It is not a source geometry format.
 
 ### Character package ZIP
-Contains `character.json`, `character.svg`, `README.md` and `MANIFEST.txt`.
+Contains:
+- `character.json`
+- `anatomy.json`
+- `front.svg`
+- `side.svg`
+- `back.svg`
+- `orthographic.svg`
+- `README.md`
+- `MANIFEST.txt`
 
-## 3. Suggested 2D assembly
+## 3. Geometry handoff
+
+The package's `anatomy.json` keeps the normalized unit, 10.00 u segment closure, vertical landmarks, named pivots, width schedule and validation flags with the character. This is the key bridge between a 2D illustrator workflow and a future Blender adapter.
+
+## 4. Suggested 2D assembly
 
 1. Export the character package.
-2. Open SVG in a vector application or import it into a raster painting application.
-3. Preserve semantic layer names when separating parts.
-4. Refine linework, colors and character-specific details.
-5. Save the assembled working file in the target application's native format.
-6. Keep source JSON beside the assembled artwork for provenance.
+2. Open the orthographic SVG sheet to inspect alignment.
+3. Import the individual SVG view matching the target drawing angle.
+4. Preserve semantic group names when separating or refining parts.
+5. Refine linework, palette, custom features and overlays in the target art application.
+6. Keep character JSON and anatomy JSON beside the native application file for provenance.
 
-The current SVG is a preview-oriented vector asset. Full fidelity layered PSD export is not implemented. If the target application discards SVG groups, import the SVG and split named groups or use future per-layer SVG export.
+The SVGs currently contain semantic groups but do not yet implement per-part transparent export or full PSD round-tripping. PSD-native export is not implemented.
 
-## 4. Blender / 3D assembly direction
+## 5. Blender / 3D assembly direction
 
 Planned adapter:
-1. Read the versioned character JSON.
-2. Resolve normalized landmarks and morphology.
+1. Read versioned character JSON and anatomy JSON.
+2. Resolve normalized segment lengths, landmarks and pivot IDs.
 3. Generate curves or meshes for semantic body and face parts.
-4. Place components on a shared 2D plane or assign shallow depth offsets.
-5. Create named collections mirroring semantic layer order.
-6. Add pivots / armature controls from rig metadata.
-7. Save a native `.blend` scene.
+4. Create front, side and back orthographic reference planes.
+5. Place parts on a shared plane or assign shallow depth offsets.
+6. Create named collections mirroring semantic layer IDs.
+7. Build an armature using exported pivots and future joint-axis metadata.
+8. Save a native `.blend` scene.
 
-Do not infer a production rig from the current preview SVG. A Blender adapter requires explicit part geometry, pivots, depth and deformation rules.
+The present pivot coordinates are positional landmarks, not yet a complete rig: rotation axes, parent relationships, limits, skinning and deformation weights are future work.
 
-## 5. Export contract
+## 6. Export contract
 
-- Deterministic geometry for identical input data.
-- Explicit schema version.
-- Semantic object / layer names.
-- No external runtime dependencies in the exported assets.
-- Clear distinction between editable vector source and flattened raster preview.
-- Never claim native PSD or Blender exports until those adapters exist.
+- Deterministic geometry for identical character parameters.
+- Explicit schema version and normalized units.
+- Named semantic groups and stable pivot IDs.
+- Shared vertical schedule across three orthographic views.
+- No external runtime dependency in exported SVG assets.
+- Clear distinction between editable vectors and flattened raster preview.
+- Never claim PSD or Blender export until those adapters exist.
