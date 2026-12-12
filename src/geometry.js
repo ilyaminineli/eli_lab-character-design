@@ -1,6 +1,6 @@
 // ELI LAB canonical anatomy. All dimensions are normalized character units (u).
 export const SPEC = Object.freeze({
-  version: "0.3.0",
+  version: "0.4.0",
   unit: "u",
   totalHeight: 10,
   grid: 0.25,
