@@ -29,11 +29,22 @@ function setText(id, value) {
   $(id).textContent = value;
 }
 
+function renderElementThumbnail(element) {
+  const svg = renderFaceElement(faceDefinition, element);
+  const zoom = {
+    eyes: "-0.66 0.48 1.32 0.56",
+    nose: "-0.34 0.66 0.68 0.72",
+    mouth: "-0.52 0.91 1.04 0.66"
+  };
+  svg.setAttribute("viewBox", zoom[element]);
+  return svg;
+}
+
 function render() {
   const metrics = deriveFace(faceDefinition.face);
   $("face-preview").replaceChildren(renderFace(faceDefinition, { guide: $("guide-toggle").checked }));
   for (const element of ["eyes", "nose", "mouth"]) {
-    $("element-" + element).replaceChildren(renderFaceElement(faceDefinition, element));
+    $("element-" + element).replaceChildren(renderElementThumbnail(element));
   }
 
   const values = {
