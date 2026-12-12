@@ -165,7 +165,7 @@ function drawTorso(parent, rig, back) {
       " M .56 " + N(y.shoulder + .38) + " Q .30 " + N(y.shoulder + .53) + " 0 " + N(y.shoulder + .48), {
       fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".55"
     }, torso);
-
+  }
 }
 
 function drawSide(parent, rig, morphology) {
