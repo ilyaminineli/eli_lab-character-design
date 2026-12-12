@@ -7,7 +7,7 @@ A geometric, parametric character construction system for building a consistent 
 
 ## Open the application
 
-This is a dependency-free browser application. Open `index.html` or serve the repository root with any static HTTP server.
+This is a dependency-free browser application. Serve the repository root over HTTP (ES modules may be blocked when opening the file directly):\n\n```bash\npy -m http.server 8000\n```\n\nThen open `http://localhost:8000`.
 
 ## Implemented
 
