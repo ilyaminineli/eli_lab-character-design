@@ -15,17 +15,17 @@ export const SPEC = Object.freeze({
   },
   widths: {
     head: 1.1,
-    neck: 0.42,
-    shoulders: 1.85,
-    chest: 1.6,
-    waist: 1.2,
-    hips: 1.65,
+    neck: 0.38,
+    shoulders: 1.75,
+    chest: 1.48,
+    waist: 1.04,
+    hips: 1.50,
     hand: 0.22,
     foot: 0.58,
     footLength: 1.4
   },
   face: { eyeWidth: 0.44, eyeHeight: 0.2, eyeCenterOffset: 0.25, irisWidth: 0.2, irisHeight: 0.2, pupilWidth: 0.07 },
-  arm: { upper: 1.705, forearm: 1.552, hand: 0.85 }
+  arm: { upper: 1.65, forearm: 1.55, hand: 0.78 }
 });
 
 export const PRESETS = {
@@ -90,8 +90,8 @@ export function deriveRig(morphology = PRESETS.canonical) {
   };
   const shoulderHalf = SPEC.widths.shoulders * Number(morphology.shoulderWidth || 1) / 2;
   const hipHalf = SPEC.widths.hips * Number(morphology.hipWidth || 1) / 2;
-  const elbowY = y.shoulder + (y.hip - y.shoulder) * 0.5965;
-  const wristY = y.shoulder + (y.hip - y.shoulder) * 1.14035;
+  const elbowY = y.shoulder + (y.hip - y.shoulder) * 0.57;
+  const wristY = y.shoulder + (y.hip - y.shoulder) * 1.10;
   const handTipY = wristY + SPEC.arm.hand;
 
   const points = {
@@ -101,20 +101,20 @@ export function deriveRig(morphology = PRESETS.canonical) {
     neck: { x: 0, y: y.neckBase },
     shoulder_L: { x: -shoulderHalf, y: y.shoulder },
     shoulder_R: { x: shoulderHalf, y: y.shoulder },
-    elbow_L: { x: -shoulderHalf * 1.13, y: elbowY },
+    elbow_L: { x: -shoulderHalf * 1.10, y: elbowY },
     elbow_R: { x: shoulderHalf * 1.13, y: elbowY },
-    wrist_L: { x: -shoulderHalf * 1.06, y: wristY },
+    wrist_L: { x: -shoulderHalf * 1.02, y: wristY },
     wrist_R: { x: shoulderHalf * 1.06, y: wristY },
     hand_tip_L: { x: -shoulderHalf * 1.06, y: handTipY },
     hand_tip_R: { x: shoulderHalf * 1.06, y: handTipY },
-    hip_L: { x: -hipHalf * 0.52, y: y.hip },
-    hip_R: { x: hipHalf * 0.52, y: y.hip },
-    knee_L: { x: -0.43, y: y.knee },
-    knee_R: { x: 0.43, y: y.knee },
-    ankle_L: { x: -0.43, y: y.ankle },
-    ankle_R: { x: 0.43, y: y.ankle },
-    toe_L: { x: -0.43, y: y.sole - 0.08 },
-    toe_R: { x: 0.43, y: y.sole - 0.08 }
+    hip_L: { x: -hipHalf * 0.42, y: y.hip },
+    hip_R: { x: hipHalf * 0.42, y: y.hip },
+    knee_L: { x: -0.39, y: y.knee },
+    knee_R: { x: 0.39, y: y.knee },
+    ankle_L: { x: -0.34, y: y.ankle },
+    ankle_R: { x: 0.34, y: y.ankle },
+    toe_L: { x: -0.36, y: y.sole - 0.08 },
+    toe_R: { x: 0.36, y: y.sole - 0.08 }
   };
 
   const armUpper = Math.hypot(points.elbow_R.x - points.shoulder_R.x, points.elbow_R.y - points.shoulder_R.y);
