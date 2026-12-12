@@ -1,94 +1,163 @@
 # Geometry Standard
 
-**Version:** 0.1.0  
-**Status:** Initial working specification; values require visual validation.
+**Version:** 0.2.0  
+**Status:** Canonical vertical schedule and pivot model implemented; profiles remain a stylized draft requiring visual acceptance.
 
-## 1. Coordinate convention
+## 1. Coordinate system
 
-- Canonical total height: **10.00 u**.
-- Ground plane: **y = 0**.
-- Top of head: **y = -10.00 u**.
-- Positive X points character-right; negative X points character-left.
-- Positive Y points down in the 2D SVG coordinate system.
-- Construction subdivision: **0.25 u**.
-- The current preview maps 1 u to 60 internal drawing units.
+- Character height is **10.00 u**, measured from crown to sole.
+- The origin is the crown centre: `(0, 0)`.
+- Ground / sole plane is `y = 10.00 u`.
+- X = 0 is the body symmetry axis.
+- Positive Y points down in 2D orthographic drawings.
+- Positive X is character-right in the front view.
+- The side view faces character-front to the right.
+- The construction grid is **0.25 u**.
+- SVG viewBox and CSS dimensions are renderer concerns; source dimensions and pivot coordinates remain in `u`.
 
-The SVG preview uses a viewBox for convenient rendering. Export geometry should retain a documented mapping to normalized units.
+Every orthographic view is generated from the same derived landmark schedule. The side view remaps the same vertical landmarks onto a depth/profile axis; it is not an independently scaled figure.
 
-## 2. Canonical measurements
+## 2. Canonical vertical anatomy
 
-| Landmark / dimension | Initial value |
+The canonical body is partitioned into seven non-overlapping vertical segments:
+
+| Segment | Start Y | End Y | Height |
+|---|---:|---:|---:|
+| Head | 0.00 | 1.50 | 1.50 |
+| Neck | 1.50 | 1.90 | 0.40 |
+| Torso | 1.90 | 4.00 | 2.10 |
+| Pelvis | 4.00 | 4.90 | 0.90 |
+| Thighs | 4.90 | 6.90 | 2.00 |
+| Lower legs | 6.90 | 9.35 | 2.45 |
+| Feet (vertical height) | 9.35 | 10.00 | 0.65 |
+| **Total** | **0.00** | **10.00** | **10.00** |
+
+Closure equation:
+
+`1.50 + 0.40 + 2.10 + 0.90 + 2.00 + 2.45 + 0.65 = 10.00 u`
+
+The foot's **1.40 u** measurement is its horizontal length in the side view; it is not its vertical contribution. The vertical contribution is 0.65 u.
+
+## 3. Canonical widths and face dimensions
+
+| Dimension | Value |
 |---|---:|
-| Total height | 10.00 u |
-| Head height | 1.50 u |
 | Head width | 1.10 u |
-| Neck height | 0.45 u |
-| Shoulder width | 1.85 u |
+| Neck width | 0.42 u |
+| Shoulder width (joint to joint) | 1.85 u |
 | Chest width | 1.60 u |
 | Waist width | 1.20 u |
 | Hip width | 1.65 u |
-| Hand length | 0.80 u |
-| Foot length | 1.40 u |
-| Eye width (per eye) | 0.44 u |
-| Eye height | 0.36 u |
-| Iris width | 0.20 u |
-| Iris height | 0.20 u |
-| Pupil width | 0.10 u |
+| Hand width (nominal palm) | 0.22 u |
+| Foot width (front view) | 0.58 u |
+| Foot length (side view) | 1.40 u |
+| Eye width (each) | 0.44 u |
+| Eye height | 0.20 u |
+| Iris width / height | 0.20 / 0.20 u |
+| Pupil width | 0.07 u |
 
-These figures form a draft baseline. A future geometry pass must reconcile every segment so component heights sum to 10.00 u and left/right landmarks remain symmetric unless an explicit asymmetry is applied.
+## 4. Vertical landmarks
 
-## 3. Morphology parameters
+| Landmark | Y |
+|---|---:|
+| Crown | 0.00 |
+| Eye line | 0.88 |
+| Nose reference | 1.08 |
+| Mouth reference | 1.27 |
+| Chin | 1.50 |
+| Neck base | 1.90 |
+| Shoulder joint line | 2.05 |
+| Chest reference | 2.72 |
+| Waist reference | 3.538 |
+| Torso base | 4.00 |
+| Hip joint line | 4.90 |
+| Knee joint line | 6.90 |
+| Ankle joint line | 9.35 |
+| Sole | 10.00 |
 
-| Parameter | Default | Range |
-|---|---:|---:|
-| Head scale | 1.00 | 0.88–1.12 |
-| Shoulder width | 1.00 | 0.82–1.18 |
-| Torso length | 1.00 | 0.88–1.12 |
-| Leg length | 1.00 | 0.88–1.12 |
+The waist reference is derived at 78% of torso length below the neck base. It is a construction guide, not a separate segment boundary.
 
-These are multipliers over the canonical base. Presets: Canonical, Slim and Compact.
+## 5. Joint and pivot map
 
-## 4. Geometric vocabulary
+Twenty named pivots are included in `deriveRig()` and serialized in the package's `anatomy.json`:
 
-- **Capsule:** softened limb and joint mass.
-- **Trapezoid:** torso, jaw or garment planes.
-- **Diamond / angular plane:** joints, folds and graphic accents.
-- **Slit:** restrained eye and mouth forms.
-- **Controlled curve:** used only where a hard polygon harms expression or deformation.
+| Pivot IDs | Canonical coordinates (u) |
+|---|---|
+| `root` | (0.000, 10.000) |
+| `crown` | (0.000, 0.000) |
+| `chin` | (0.000, 1.500) |
+| `neck` | (0.000, 1.900) |
+| `shoulder_L / R` | (−0.925, 2.050) / (+0.925, 2.050) |
+| `elbow_L / R` | (−1.045, 3.750) / (+1.045, 3.750) |
+| `wrist_L / R` | (−0.981, 5.299) / (+0.981, 5.299) |
+| `hand_tip_L / R` | (−0.981, 6.149) / (+0.981, 6.149) |
+| `hip_L / R` | (−0.429, 4.900) / (+0.429, 4.900) |
+| `knee_L / R` | (−0.430, 6.900) / (+0.430, 6.900) |
+| `ankle_L / R` | (−0.430, 9.350) / (+0.430, 9.350) |
+| `toe_L / R` | (−0.430, 9.920) / (+0.430, 9.920) |
 
-Prefer a small number of deliberate planes over excessive contour complexity.
+Left/right pairs are generated from the same positive-side coordinates and reflected across X = 0. The orthographic preview's PIVOTS toggle displays these construction points.
 
-## 5. Face geometry
+The side-view display uses a separate projected profile map (depth coordinate, same Y), because front-view X coordinates must not be plotted as side-view depth.
 
-Facial elements are separate named groups: upper eyelid silhouette; optional lower lid; iris shape/fill; pupil; nose mark; mouth shape.
+## 6. Limb lengths
 
-Eye variants: Standard, Narrow, Wide, Slanted. Eyelid variants: Normal, Heavy, Half, Sharp, Soft. Iris variants: Solid, Light, Ring, Split, Dot, Cross.
+Canonical arm pivots are derived from the shoulder and hip landmarks:
 
-Mouth groups follow the phoneme chart: A/I, E, O, U, C G K N R S T Y Z, F/V, L, M/B/P, W/Q and Rest. The prototype selects one mouth at a time; a lip-sync timeline and phoneme sequencing are future work.
+| Arm segment | Approximate length |
+|---|---:|
+| Shoulder → elbow | 1.704 u |
+| Elbow → wrist | 1.550 u |
+| Wrist → hand tip | 0.850 u |
 
-## 6. Layer order
+Leg segments are exact vertical spans in the neutral stance:
 
-Recommended default back-to-front stack:
-1. Rear hair.
-2. Body base.
-3. Neck.
-4. Clothing back / sleeves.
-5. Head base.
-6. Ears.
-7. Eyes and brows.
-8. Nose and mouth.
-9. Clothing front.
-10. Front hair.
-11. Accessories.
-12. Optional shadows / highlights.
+| Leg segment | Length |
+|---|---:|
+| Hip → knee (thigh) | 2.000 u |
+| Knee → ankle (lower leg) | 2.450 u |
+| Ankle → sole (vertical foot height) | 0.650 u |
 
-The current renderer is an early preview and not a production rig. Its SVG groups establish the direction; final layer schema should split body and clothing parts more finely.
+The 1.40 u foot length is measured heel-to-toe along the side-profile axis.
 
-## 7. Validation requirements
+## 7. Morphology without height drift
 
-- Left/right symmetry is explicit and testable.
-- Every joint pivot is named.
-- Morphology changes must not create gaps at joints.
-- Canonical proportions resolve to intended total height.
-- SVG output has no editor-only UI.
-- Geometry values are stored in normalized units, not screen pixels.
+The exposed morphology controls are multipliers, not replacement dimensions:
+
+- Head scale changes **head width only**; head height remains 1.50 u.
+- Shoulder width changes the shoulder span only.
+- Torso length and leg length share a fixed 6.55 u budget.
+
+For torso multiplier (t) and leg multiplier (l):
+
+`T = 2.10t`, `L = 4.45l`, `k = 6.55 / (T + L)`
+
+The derived vertical dimensions are `torso = kT` and `legs = kL`. The leg allocation is split into thigh and lower-leg spans using the canonical 2.00:2.45 ratio. Therefore the total remains exactly 10.00 u for every supported combination.
+
+## 8. Orthographic views
+
+- **Front:** face, paired limbs, body symmetry and front silhouette.
+- **Side:** front-facing-right profile, depth silhouette, foot projection and profile landmarks.
+- **Back:** rear body, head and hair silhouette with a restrained spine/scapula construction line.
+
+All views use one `deriveRig()` result per character. They are mandatory outputs in the constructor and character package.
+
+## 9. Geometric vocabulary
+
+- Capsule / tapered polygon: limbs and joints.
+- Trapezoid: torso and garment planes.
+- Controlled angular plane: pelvis, hair and accessory silhouettes.
+- Slit / wedge: eye and mouth construction.
+- Minimal controlled curve: jaw, joints and hand contour where angularity would damage readability.
+
+## 10. Validation requirements
+
+The runtime exposes `rig.validation.closed`, `sum` and `leftRightSymmetric`. A valid canonical figure must:
+1. Sum to exactly 10.00 u within floating-point tolerance.
+2. Have mirrored left/right pivot pairs.
+3. Keep the crown at Y = 0 and sole at Y = 10.
+4. Keep all orthographic views on the same vertical schedule.
+5. Preserve normalized units in JSON, SVG viewBox metadata and geometry export.
+6. Avoid joint gaps when morphology changes.
+
+The current silhouette remains a stylized construction draft. Segment closure and pivot coordinates are defined; anatomical contours, hand shape and side/back profiles still require artist review before the standard is frozen.
