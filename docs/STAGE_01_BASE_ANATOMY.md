@@ -1,6 +1,6 @@
 # Stage 01 — Base Anatomy
 
-**Specification:** 0.1 draft  
+**Specification:** 0.2 visual refinement draft  
 **Implementation:** Constructor Stage 01  
 **Approval:** Pending visual review
 
@@ -11,11 +11,11 @@ Establish one stylized, androgynous, hairless and unclothed base body that can s
 ## Visual target
 
 The base should sit between a technical mannequin and a finished illustrated character:
-- continuous, controlled anatomical contours rather than disconnected primitives;
-- restrained angular geometry softened by deliberate curves;
+- a continuous outer silhouette with distinct ribcage and pelvic construction zones;
+- restrained angular geometry softened by deliberate curves, with readable shoulder, waist, iliac and crotch transitions;
 - a readable shoulder-to-waist-to-pelvis transition;
 - long, tapered limbs and clearly articulated hands and feet;
-- a limited flat palette with subtle plane shading;
+- a limited flat palette with selective shadow planes and a clear line-weight hierarchy;
 - thin charcoal contours and no decorative surface texture at this stage.
 
 The body must remain androgynous. Do not introduce strongly gender-coded chest, waist, pelvis or shoulder exaggerations as defaults. Morphology controls should produce controlled variation, not gender presets.
@@ -89,4 +89,8 @@ Stage 01 is ready for approval when:
 7. All views align to the same vertical landmarks.
 8. The body can be split into 2D parts without inventing a second set of proportions.
 
-This draft is intentionally not frozen. Artistic review of the silhouette takes precedence over adding more constructor controls.
+## Refinement pass 0.2
+
+The latest renderer pass replaces the capsule-like shoulder and limb look with slimmer deltoid-to-elbow transitions, a more tapered forearm, a separate pelvic mass under one continuous external contour, defined thigh/calf/ankle transitions, and a more layered side profile. The front chest construction uses restrained clavicle marks; the back uses subtle scapular and spine landmarks. The profile arms and legs are drawn behind the torso so their roots integrate into the body silhouette.
+
+The style target remains the supplied turnaround reference: illustrated androgynous anatomy, fine charcoal contour, controlled warm-grey planes, and no ornamental details. This draft is intentionally not frozen. Artistic review of the silhouette takes precedence over adding more constructor controls.
