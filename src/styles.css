@@ -2,3 +2,22 @@
 @media(max-width:1150px){.workspace{grid-template-columns:235px minmax(360px,1fr)}.export{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}.export>.panel-head,.export>.rule,.export>p,.export>.tiny{grid-column:1/-1}.export button.export{align-self:start}.system-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.topbar{padding:0 15px;gap:14px}.wordmark span{display:none}nav{gap:10px}.nav{font-size:8px}.top-right span:not(i){display:none}main{padding:25px 15px 45px}.revision{display:none}.workspace{grid-template-columns:1fr}.stage{height:68vh;min-height:470px}.export{display:block}.stage-foot{gap:8px;font-size:6px}.stage-foot span:nth-child(2),.stage-foot span:nth-child(3){display:none}.system-grid{grid-template-columns:1fr 1fr}.docs{grid-template-columns:1fr 1fr}.section-head{align-items:flex-start;gap:12px}.section-head h2{font-size:32px}}
 @media(max-width:430px){.topbar{height:58px}.nav{padding:0 2px;font-size:7px}.intro h1{font-size:32px}.stage{min-height:420px}.system-grid,.docs{grid-template-columns:1fr}.stage-foot span:last-child{display:none}}
+
+
+/* Canonical orthographic triptych */
+.stage{display:block;min-height:690px;height:auto;padding:44px 10px 37px;overflow:auto}
+.ortho-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.76fr) minmax(0,1fr);gap:8px;width:100%;min-height:600px;height:calc(100vh - 330px);max-height:760px}
+.ortho-card{min-width:0;display:flex;flex-direction:column;border:1px solid rgba(150,145,135,.34);background:rgba(250,249,245,.52)}
+.ortho-card header,.ortho-card footer{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;font:8px var(--mono);letter-spacing:.07em;color:var(--muted)}
+.ortho-card header{border-bottom:1px solid rgba(150,145,135,.28)}.ortho-card header b{color:var(--ink);font-weight:600}.ortho-card footer{margin-top:auto;border-top:1px solid rgba(150,145,135,.28);font-size:7px}
+.view-canvas{min-height:0;flex:1;display:flex;align-items:stretch;justify-content:center;position:relative;overflow:hidden}
+.view-canvas:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed rgba(166,59,53,.22);pointer-events:none}
+.view-canvas:after{content:"";position:absolute;left:8%;right:8%;bottom:0;border-top:1px solid rgba(90,86,78,.25);pointer-events:none}
+.view-canvas svg{height:100%;width:100%;max-height:700px;position:relative;z-index:1;overflow:visible}
+.rig-markers{display:none}.stage.show-pivots .rig-markers{display:block}
+.stage.no-grid{background-image:none}
+.segment-readout{margin:-3px 0 10px}
+.segment-row{display:grid;grid-template-columns:78px 1fr 43px;gap:6px;align-items:center;padding:5px 0;font:8px var(--mono);color:var(--muted);border-bottom:1px solid #e5e3dc}
+.segment-track{height:5px;background:#e8e5dd;position:relative}.segment-track i{height:100%;display:block;background:#817d75}.segment-row strong{font-weight:500;text-align:right;color:var(--ink)}
+@media(max-width:1150px){.ortho-grid{height:650px;min-height:590px}}
+@media(max-width:760px){.stage{min-height:600px;padding:42px 9px 35px}.ortho-grid{min-width:650px;height:570px;min-height:570px;max-height:570px;grid-template-columns:1fr .76fr 1fr}.view-canvas svg{max-height:510px}.stage-foot{position:relative}.stage-meta{white-space:nowrap}}
