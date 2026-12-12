@@ -63,8 +63,8 @@ function render() {
   setText("eye-summary", faceDefinition.face.eyes.style.toUpperCase() + " / " + faceDefinition.face.eyes.lid.toUpperCase() + " LID");
   setText("nose-summary", faceDefinition.face.nose.style.toUpperCase() + " / " + Number(faceDefinition.face.nose.scale).toFixed(2) + " SCALE");
   setText("mouth-summary", faceDefinition.face.mouth.phoneme + " / " + metrics.mouth.mode.toUpperCase());
-  $("eye-validation").textContent = metrics.validation.eyesSymmetric && metrics.validation.featuresInsideGuide ? "PASS" : "CHECK";
-  $("eye-validation").classList.toggle("pass", metrics.validation.eyesSymmetric && metrics.validation.featuresInsideGuide);
+  $("eye-validation").textContent = metrics.validation.eyesSymmetric && metrics.validation.featuresInsideGuide && metrics.validation.mouthInsideGuide ? "PASS" : "CHECK";
+  $("eye-validation").classList.toggle("pass", metrics.validation.eyesSymmetric && metrics.validation.featuresInsideGuide && metrics.validation.mouthInsideGuide);
   persist();
 }
 
