@@ -39,6 +39,24 @@ function createOrthographicSheet(views, character) {
       viewBox: source.getAttribute("viewBox"), preserveAspectRatio: "xMidYMin meet"
     }, sheet);
     const child = source.cloneNode(true);
+    const idMap = new Map();
+    child.querySelectorAll("[id]").forEach(node => {
+      const original = node.getAttribute("id");
+      const replacement = panel.key + "-" + original;
+      idMap.set(original, replacement);
+      node.setAttribute("id", replacement);
+    });
+    child.querySelectorAll("*").forEach(node => {
+      Array.from(node.attributes).forEach(attribute => {
+        if (attribute.value.includes("url(#")) {
+          let value = attribute.value;
+          idMap.forEach((replacement, original) => {
+            value = value.replaceAll("url(#" + original + ")", "url(#" + replacement + ")");
+          });
+          node.setAttribute(attribute.name, value);
+        }
+      });
+    });
     while (child.firstChild) nested.appendChild(child.firstChild);
   });
   return sheet;
