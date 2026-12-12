@@ -220,13 +220,18 @@ function drawSideBody(parent, rig, back = false) {
   { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, g);
   // Near-side arm in profile.
   const arm = group("side-arm", parent);
+  const elbowY = rig.pivots.elbow_R.y, wristY = rig.pivots.wrist_R.y;
   path(`M .22 ${y.shoulder} Q .52 ${y.shoulder + .10} .48 ${y.shoulder + .45}
-    L .51 ${y.hip - .76} Q .55 ${y.hip - .58} .47 ${y.hip - .50}
-    L .30 ${y.hip - .54} L .32 ${y.shoulder + .55} Q .31 ${y.shoulder + .22} .22 ${y.shoulder} Z`,
+    L .51 ${(elbowY - .08).toFixed(3)} Q .55 ${(elbowY + .10).toFixed(3)} .47 ${(elbowY + .17).toFixed(3)}
+    L .33 ${(elbowY + .12).toFixed(3)} L .32 ${(wristY - .08).toFixed(3)}
+    Q .32 ${(wristY + .08).toFixed(3)} .22 ${(wristY + .05).toFixed(3)}
+    L .17 ${(wristY - .10).toFixed(3)} L .20 ${(elbowY + .12).toFixed(3)}
+    Q .19 ${(y.shoulder + .22).toFixed(3)} .22 ${y.shoulder} Z`,
   { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".022" }, arm);
   const hand = group("side-hand", parent);
-  path(`M .30 ${y.hip - .54} L .48 ${y.hip - .54} L .55 ${y.hip - .10}
-    Q .56 ${y.hip + .03} .48 ${y.hip + .08} L .26 ${y.hip + .02} Q .22 ${y.hip - .05} .30 ${y.hip - .54} Z`,
+  path(`M .22 ${(wristY + .02).toFixed(3)} L .47 ${(wristY + .02).toFixed(3)}
+    L .55 ${(wristY + .55).toFixed(3)} Q .56 ${(wristY + .75).toFixed(3)} .48 ${(wristY + .80).toFixed(3)}
+    L .26 ${(wristY + .78).toFixed(3)} Q .22 ${(wristY + .70).toFixed(3)} .22 ${(wristY + .02).toFixed(3)} Z`,
   { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".02" }, hand);
 
   const leg = group("side-leg", parent);
