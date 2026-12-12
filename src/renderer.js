@@ -170,7 +170,7 @@ function drawTorso(parent, rig, back) {
 
 function drawSide(parent, rig, morphology) {
   const y = rig.landmarks;
-  const head = G("09-head-profile", parent, { transform: "scale(" + Number(morphology.headScale || 1) + " 1)" });
+  const head = G("09-head-profile", parent);
   P("M -.34 .13 C -.17 -.02 .25 -.03 .38 .25 Q .44 .44 .39 .70 L .44 .84 L .61 .98 Q .55 1.05 .43 1.07 L .40 1.20 Q .30 1.42 -.08 1.50 Q -.43 1.37 -.43 .95 L -.40 .42 Q -.40 .22 -.34 .13 Z", {
     fill: "url(#skin)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
   }, head);
