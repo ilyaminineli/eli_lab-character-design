@@ -28,7 +28,7 @@ function drawFrontArm(parent, side, rig) {
   const elbow = rig.pivots["elbow_" + side];
   const wrist = rig.pivots["wrist_" + side];
   const finger = rig.pivots["hand_tip_" + side];
-  const x = v => (v * sign).toFixed(4);
+  const x = v => (Math.abs(v) * sign).toFixed(4);
   const upper = group("arm-" + side + "-upper", parent);
   path(`M ${x(shoulder.x - sign * .13)} ${(shoulder.y + .03).toFixed(3)}
     Q ${x(shoulder.x + sign * .19)} ${(shoulder.y + .08).toFixed(3)} ${x(elbow.x + sign * .10)} ${(elbow.y - .14).toFixed(3)}
@@ -100,18 +100,19 @@ function drawFrontLeg(parent, side, rig) {
 
 function drawTorsoFront(parent, rig, back = false) {
   const y = rig.landmarks, w = rig.widths;
+  const shoulderHalf = w.shoulders / 2, chestHalf = w.chest / 2, waistHalf = w.waist / 2;
   const torso = group(back ? "torso-back" : "torso-front", parent);
   path(`M -.21 ${y.neckBase}
-    L -.36 ${(y.shoulder - .08).toFixed(3)}
-    Q -.70 ${(y.shoulder - .03).toFixed(3)} -.925 ${(y.shoulder + .12).toFixed(3)}
-    L -.82 ${(y.shoulder + .43).toFixed(3)}
-    Q -.79 ${(y.chest + .10).toFixed(3)} -.64 ${(y.waist - .22).toFixed(3)}
-    L -.60 ${(y.torsoBase - .04).toFixed(3)}
-    Q 0 ${(y.torsoBase + .08).toFixed(3)} .60 ${(y.torsoBase - .04).toFixed(3)}
-    L .64 ${(y.waist - .22).toFixed(3)}
-    Q .79 ${(y.chest + .10).toFixed(3)} .82 ${(y.shoulder + .43).toFixed(3)}
-    L .925 ${(y.shoulder + .12).toFixed(3)}
-    Q .70 ${(y.shoulder - .03).toFixed(3)} .36 ${(y.shoulder - .08).toFixed(3)}
+    L ${(-shoulderHalf * .40).toFixed(3)} ${(y.shoulder - .08).toFixed(3)}
+    Q ${(-shoulderHalf * .76).toFixed(3)} ${(y.shoulder - .03).toFixed(3)} ${(-shoulderHalf).toFixed(3)} ${(y.shoulder + .12).toFixed(3)}
+    L ${(-shoulderHalf * .88).toFixed(3)} ${(y.shoulder + .43).toFixed(3)}
+    Q ${(-chestHalf * .98).toFixed(3)} ${(y.chest + .10).toFixed(3)} ${(-waistHalf * 1.07).toFixed(3)} ${(y.waist - .22).toFixed(3)}
+    L ${(-waistHalf).toFixed(3)} ${(y.torsoBase - .04).toFixed(3)}
+    Q 0 ${(y.torsoBase + .08).toFixed(3)} ${waistHalf.toFixed(3)} ${(y.torsoBase - .04).toFixed(3)}
+    L ${(waistHalf * 1.07).toFixed(3)} ${(y.waist - .22).toFixed(3)}
+    Q ${(chestHalf * .98).toFixed(3)} ${(y.chest + .10).toFixed(3)} ${(shoulderHalf * .88).toFixed(3)} ${(y.shoulder + .43).toFixed(3)}
+    L ${shoulderHalf.toFixed(3)} ${(y.shoulder + .12).toFixed(3)}
+    Q ${(shoulderHalf * .76).toFixed(3)} ${(y.shoulder - .03).toFixed(3)} ${(shoulderHalf * .40).toFixed(3)} ${(y.shoulder - .08).toFixed(3)}
     L .21 ${y.neckBase} Z`,
   { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".026", "stroke-linejoin": "round" }, torso);
   if (back) {
@@ -128,13 +129,14 @@ function drawTorsoFront(parent, rig, back = false) {
 
 function drawPelvisFront(parent, rig) {
   const y = rig.landmarks;
+  const waistHalf = rig.widths.waist / 2, hipHalf = rig.widths.hips / 2;
   const pelvis = group("pelvis", parent);
-  path(`M -.60 ${(y.torsoBase - .06).toFixed(3)}
-    Q -.79 ${(y.torsoBase + .12).toFixed(3)} -.825 ${(y.hip - .43).toFixed(3)}
-    Q -.80 ${(y.hip - .13).toFixed(3)} -.43 ${y.hip}
+  path(`M ${(-waistHalf).toFixed(3)} ${(y.torsoBase - .06).toFixed(3)}
+    Q ${(-hipHalf * .96).toFixed(3)} ${(y.torsoBase + .12).toFixed(3)} ${(-hipHalf).toFixed(3)} ${(y.hip - .43).toFixed(3)}
+    Q ${(-hipHalf * .94).toFixed(3)} ${(y.hip - .13).toFixed(3)} ${(-.43).toFixed(3)} ${y.hip}
     L -.12 ${(y.hip - .02).toFixed(3)} Q 0 ${(y.hip + .06).toFixed(3)} .12 ${(y.hip - .02).toFixed(3)}
-    L .43 ${y.hip} Q .80 ${(y.hip - .13).toFixed(3)} .825 ${(y.hip - .43).toFixed(3)}
-    Q .79 ${(y.torsoBase + .12).toFixed(3)} .60 ${(y.torsoBase - .06).toFixed(3)} Z`,
+    L .43 ${y.hip} Q ${(hipHalf * .94).toFixed(3)} ${(y.hip - .13).toFixed(3)} ${hipHalf.toFixed(3)} ${(y.hip - .43).toFixed(3)}
+    Q ${(hipHalf * .96).toFixed(3)} ${(y.torsoBase + .12).toFixed(3)} ${waistHalf.toFixed(3)} ${(y.torsoBase - .06).toFixed(3)} Z`,
   { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".026", "stroke-linejoin": "round" }, pelvis);
 }
 
