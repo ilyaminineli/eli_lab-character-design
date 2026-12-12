@@ -154,10 +154,15 @@ export function deriveRig(morphology = PRESETS.canonical) {
   rig.validation = {
     sum: Object.values(rig.verticalSegments).reduce((sum, segment) => sum + segment.length, 0),
     closed: Math.abs(Object.values(rig.verticalSegments).reduce((sum, segment) => sum + segment.length, 0) - SPEC.totalHeight) < 1e-9,
-    leftRightSymmetric: Math.abs(points.shoulder_L.x + points.shoulder_R.x) < 1e-9 &&
-      Math.abs(points.hip_L.x + points.hip_R.x) < 1e-9 &&
-      points.knee_L.x === -points.knee_R.x &&
-      points.ankle_L.x === -points.ankle_R.x
+    leftRightSymmetric: [
+      ["shoulder_L", "shoulder_R"], ["elbow_L", "elbow_R"],
+      ["wrist_L", "wrist_R"], ["hand_tip_L", "hand_tip_R"],
+      ["hip_L", "hip_R"], ["knee_L", "knee_R"],
+      ["ankle_L", "ankle_R"], ["toe_L", "toe_R"]
+    ].every(([left, right]) =>
+      Math.abs(points[left].x + points[right].x) < 1e-9 &&
+      Math.abs(points[left].y - points[right].y) < 1e-9
+    )
   };
   return rig;
 }
