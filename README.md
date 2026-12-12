@@ -1,35 +1,53 @@
 # ELI LAB Character Design
 
-A geometric, parametric character construction system for creating a consistent semi-2D character universe and exporting editable assets for downstream illustration and 3D workflows.
+A geometric, parametric character construction system for building a consistent semi-2D character universe and exporting editable assets for illustration and 3D workflows.
 
-**Current version:** 0.1.0  
-**Status:** Constructor foundation / experimental
+**Current version:** 0.2.0  
+**Status:** Canonical anatomy foundation / constructor prototype
 
 ## Open the application
 
-This is a dependency-free browser application. Open `index.html` directly or serve the repository root with any static HTTP server.
+This is a dependency-free browser application. Open `index.html` or serve the repository root with any static HTTP server.
 
-## Implemented in v0.1
+## Implemented
 
-- Canonical body preview with morphology presets and parameter controls.
+- Mandatory front, side and back orthographic previews from one shared geometry model.
+- Closed 10.00 u vertical anatomy schedule.
+- Twenty named canonical joint / rig landmarks.
+- Height-preserving morphology controls: head width and shoulder width vary horizontally; torso / leg ratio redistributes a fixed 6.55 u height budget.
+- Live seven-segment readout and geometry-closure status.
+- Optional pivot marker overlay.
 - Modular eye, eyelid, iris and phoneme-mouth selections.
-- Optional hair and clothing overlays.
-- Local session storage and browser-local character library.
+- Optional hair and clothing overlays (off by default for base anatomy review).
+- Local session persistence and browser-local character library.
 - Character JSON import/export.
-- SVG, PNG and ZIP package export.
+- Orthographic SVG sheet, individual front/side/back SVG assets, PNG contact sheet and ZIP package.
+- Package anatomy metadata containing segments, landmarks, pivots and validation.
 
-This is an early construction prototype. It does not yet provide full anatomical vector editing, a production rig, PSD export or Blender scene generation.
+## Run geometry tests
 
-## Project structure
+Node.js is only needed for the built-in geometry tests; the browser constructor itself has no runtime dependencies.
+
+```bash
+npm test
+```
+
+## Export contract
+
+The character JSON is the canonical editable source. The derived `anatomy.json` contains measured segments and pivot coordinates. SVGs are editable interchange assets; PNG is a flattened reference. Native PSD and Blender scene export are not implemented yet.
+
+## Structure
 
 ```text
 index.html
 src/
-  app.js          UI state, controls and local library
-  geometry.js     canonical constants and character defaults
-  renderer.js     SVG character construction
-  export.js       JSON, SVG, PNG and ZIP package exports
-  styles.css      interface and responsive layout
+  app.js
+  geometry.js
+  renderer.js
+  export.js
+  styles.css
+tests/
+  geometry.test.js
 docs/
   PHILOSOPHY.md
   GEOMETRY_STANDARD.md
@@ -40,6 +58,6 @@ docs/
 
 ## Design principle
 
-**Geometry is the common language.** Character identity varies through controlled morphology and modular appearance while remaining grounded in a shared construction system.
+**Geometry is the common language.** Character identity varies through controlled morphology and modular appearance while remaining grounded in one normalized body model.
 
-Read the [design philosophy](docs/PHILOSOPHY.md), [geometry standard](docs/GEOMETRY_STANDARD.md) and [export pipeline](docs/EXPORT_PIPELINE.md) before extending the system.
+Read [the design philosophy](docs/PHILOSOPHY.md), [geometry standard](docs/GEOMETRY_STANDARD.md), [character schema](docs/CHARACTER_SCHEMA.md), and [export pipeline](docs/EXPORT_PIPELINE.md) before extending the system.
