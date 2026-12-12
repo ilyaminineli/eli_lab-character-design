@@ -1,42 +1,54 @@
-# ELI LAB Character Design
+# ELI LAB — Face Element Studio
 
-A geometric, parametric character construction system for building a consistent semi-2D character universe and exporting editable assets for illustration and 3D workflows.
+A geometric, reusable facial-feature constructor for building a consistent semi-2D character language.
 
-**Current version:** 0.4.0  
-**Status:** Stage 01 — illustrated anatomy refinement / visual approval pending
+**Current version:** 0.5.0  
+**Status:** Face-only constructor prototype
 
-## Open the application
+## Scope
 
-This is a dependency-free browser application. Serve the repository root over HTTP (ES modules may be blocked when opening the file directly):\n\n```bash\npy -m http.server 8000\n```\n\nThen open `http://localhost:8000`.
+The system is deliberately limited to three reusable feature groups:
 
-## Implemented
+1. **Eyes** — paired, mirrored vector geometry with construction style, eyelid, iris, scale, spacing and gaze controls.
+2. **Nose** — minimal central feature with line, angular, soft and point constructions.
+3. **Mouth** — phoneme-oriented shape library with width and opening controls.
 
-- Dedicated Stage 01 base-anatomy workspace with mandatory front, side and back previews from one shared geometry model.\n- Hair and clothing are excluded from the Stage 01 body preview; face and appearance construction are reserved for later stages.
-- Closed 10.00 u vertical anatomy schedule.
-- Twenty named canonical joint / rig landmarks.
-- Height-preserving morphology controls: head width, shoulder width and hip width vary horizontally; torso / leg ratio redistributes a fixed 6.55 u height budget.\n- Separate ribcage and pelvic construction groups, continuous silhouette contour, tapered limb shapes, and integrated profile layering.
-- Live seven-segment readout and geometry-closure status.
-- Optional pivot marker overlay.
-- Modular eye, eyelid, iris and phoneme-mouth selections.
-- Optional hair and clothing overlays (off by default for base anatomy review).
-- Local session persistence and browser-local character library.
-- Character JSON import/export.
-- Orthographic SVG sheet, individual front/side/back SVG assets, PNG contact sheet and ZIP package.
-- Package anatomy metadata containing segments, landmarks, pivots and validation.
+A faint head outline is available as a placement guide in the assembled preview. It is not part of the feature assets. There is no body, hair, clothing, eyebrow or ear construction workflow.
 
-## Run geometry tests
+## Run locally
 
-Node.js is only needed for the built-in geometry tests; the browser constructor itself has no runtime dependencies.
+The browser app has no runtime dependencies. Serve the repository root over HTTP:
+
+```bash
+py -m http.server 8000
+```
+
+Open `http://localhost:8000`.
+
+Node.js is only required for the built-in tests:
 
 ```bash
 npm test
 ```
 
-## Export contract
+## Current features
 
-The character JSON is the canonical editable source. The derived `anatomy.json` contains measured segments and pivot coordinates. SVGs are editable interchange assets; PNG is a flattened reference. Native PSD and Blender scene export are not implemented yet.
+- Live face assembly preview.
+- Independent eyes, nose and mouth vector previews.
+- Four eye construction styles, three eyelid treatments and two iris treatments.
+- Four minimal nose constructions.
+- Ten mouth/phoneme groups: A/I, E, O, U, consonants, F/V, L, M/B/P, W/Q and rest.
+- Normalized face-coordinate system and mirrored eye pair.
+- Local face library and JSON import/export.
+- Transparent standalone SVG export for each feature.
+- Assembled face SVG and PNG reference export.
+- ZIP package containing `face.json`, `geometry.json`, three feature SVGs and an assembled preview.
 
-## Structure
+## Source of truth
+
+The face JSON stores feature parameters. Geometry is derived through `deriveFace()`. Feature SVG files are transparent and share one viewBox, origin and normalized unit. The assembled preview's head outline is a placement guide only and is deliberately excluded from individual exports.
+
+## Project structure
 
 ```text
 index.html
@@ -51,14 +63,11 @@ tests/
   renderer.test.js
 docs/
   PHILOSOPHY.md
+  FACE_ELEMENT_STANDARD.md
   GEOMETRY_STANDARD.md
   CHARACTER_SCHEMA.md
   EXPORT_PIPELINE.md
   ROADMAP.md
 ```
 
-## Design principle
-
-**Geometry is the common language.** Character identity varies through controlled morphology and modular appearance while remaining grounded in one normalized body model.
-
-Read [the design philosophy](docs/PHILOSOPHY.md), [geometry standard](docs/GEOMETRY_STANDARD.md), [character schema](docs/CHARACTER_SCHEMA.md), and [export pipeline](docs/EXPORT_PIPELINE.md) before extending the system.
+Read the [face element standard](docs/FACE_ELEMENT_STANDARD.md), [geometry standard](docs/GEOMETRY_STANDARD.md), [character schema](docs/CHARACTER_SCHEMA.md) and [export pipeline](docs/EXPORT_PIPELINE.md) before extending the system.
