@@ -2,8 +2,8 @@
 
 A geometric, parametric character construction system for building a consistent semi-2D character universe and exporting editable assets for illustration and 3D workflows.
 
-**Current version:** 0.3.0  
-**Status:** Stage 01 — base anatomy draft / visual approval pending
+**Current version:** 0.4.0  
+**Status:** Stage 01 — illustrated anatomy refinement / visual approval pending
 
 ## Open the application
 
@@ -14,7 +14,7 @@ This is a dependency-free browser application. Serve the repository root over HT
 - Dedicated Stage 01 base-anatomy workspace with mandatory front, side and back previews from one shared geometry model.\n- Hair and clothing are excluded from the Stage 01 body preview; face and appearance construction are reserved for later stages.
 - Closed 10.00 u vertical anatomy schedule.
 - Twenty named canonical joint / rig landmarks.
-- Height-preserving morphology controls: head width, shoulder width and hip width vary horizontally; torso / leg ratio redistributes a fixed 6.55 u height budget.
+- Height-preserving morphology controls: head width, shoulder width and hip width vary horizontally; torso / leg ratio redistributes a fixed 6.55 u height budget.\n- Separate ribcage and pelvic construction groups, continuous silhouette contour, tapered limb shapes, and integrated profile layering.
 - Live seven-segment readout and geometry-closure status.
 - Optional pivot marker overlay.
 - Modular eye, eyelid, iris and phoneme-mouth selections.
