@@ -306,7 +306,7 @@ function drawProfile(parent, rig, morphology, back) {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
   }, leg);
   P("M -.37 " + N(y.knee - .045) + " Q -.40 " + N(y.knee + .27) + " -.24 " + N(y.ankle - .60) +
-    " Q -.18 " + N(y.ankle + .02) + "-.02 " + N(y.ankle + .035) +
+    " Q -.18 " + N(y.ankle + .02) + " -.02 " + N(y.ankle + .035) +
     " Q .15 " + N(y.ankle + .02) + " .16 " + N(y.knee + .24) +
     " L .22 " + N(y.knee - .01) + " Z", {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".018", "stroke-linejoin": "round"
@@ -333,7 +333,7 @@ function drawProfile(parent, rig, morphology, back) {
   }, arm);
   P("M .18 " + N(wristY + .04) + " L .36 " + N(wristY + .04) +
     " L .42 " + N(wristY + .55) + " Q .43 " + N(wristY + .70) + " .34 " + N(wristY + .75) +
-    " L .18 " + N(wristY + .72) + Q .14 " + N(wristY + .61) + " .18 " + N(wristY + .04) + " Z", {
+    " L .18 " + N(wristY + .72) + " Q .14 " + N(wristY + .61) + " .18 " + N(wristY + .04) + " Z", {
     fill: "url(#limb)", stroke: C.line, "stroke-width": ".015"
   }, arm);
 
