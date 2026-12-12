@@ -11,16 +11,9 @@ function render(){
  $("torsoOut").textContent=Number(character.morphology.torsoLength).toFixed(2);
  $("legsOut").textContent=Number(character.morphology.legLength).toFixed(2);
  document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("selected",b.dataset.preset===character.bodyPreset));
- const segmentLabels={head:"Head",neck:"Neck",torso:"Torso",pelvis:"Pelvis",thigh:"Thighs",lowerLeg:"Lower legs",footHeight:"Feet"};
+ const labels={head:"Head",neck:"Neck",torso:"Torso",pelvis:"Pelvis",thigh:"Thighs",lowerLeg:"Lower legs",footHeight:"Feet"};
  const host=$("segment-readout");host.replaceChildren();
- Object.entries(rig.verticalSegments).forEach(([key,segment])=>{
-  const row=document.createElement("div");row.className="segment-row";
-  const label=document.createElement("span");label.textContent=segmentLabels[key];
-  const track=document.createElement("span");track.className="segment-track";
-  const fill=document.createElement("i");fill.style.width=(segment.length/10*100)+"%";track.append(fill);
-  const value=document.createElement("strong");value.textContent=segment.length.toFixed(2);
-  row.append(label,track,value);host.append(row);
- });
+ Object.entries(rig.verticalSegments).forEach(([key,segment])=>{const row=document.createElement("div");row.className="segment-row";const label=document.createElement("span");label.textContent=labels[key];const track=document.createElement("span");track.className="segment-track";const fill=document.createElement("i");fill.style.width=(segment.length/10*100)+"%";track.append(fill);const value=document.createElement("strong");value.textContent=segment.length.toFixed(2);row.append(label,track,value);host.append(row);});
  $("status").textContent=rig.validation.closed?"10.00 U / CLOSED":"GEOMETRY ERROR";
  persist();
 }
