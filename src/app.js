@@ -16,7 +16,10 @@ function render(){
  const labels={head:"Head",neck:"Neck",torso:"Torso",pelvis:"Pelvis",thigh:"Thighs",lowerLeg:"Lower legs",footHeight:"Feet"};
  const host=$("segment-readout");host.replaceChildren();
  Object.entries(rig.verticalSegments).forEach(([key,segment])=>{const row=document.createElement("div");row.className="segment-row";const label=document.createElement("span");label.textContent=labels[key];const track=document.createElement("span");track.className="segment-track";const fill=document.createElement("i");fill.style.width=(segment.length/10*100)+"%";track.append(fill);const value=document.createElement("strong");value.textContent=segment.length.toFixed(2);row.append(label,track,value);host.append(row);});
- $("metric-head-width").textContent=(SPEC.widths.head*Number(character.morphology.headScale)).toFixed(2)+" u";\n $("metric-shoulders").textContent=rig.widths.shoulders.toFixed(2)+" u";\n $("metric-hips").textContent=rig.widths.hips.toFixed(2)+" u";\n $("geometry-status").textContent=rig.validation.closed&&rig.validation.leftRightSymmetric?rig.validation.sum.toFixed(2)+" / PASS":"ERROR";
+ $("metric-head-width").textContent=(SPEC.widths.head*Number(character.morphology.headScale)).toFixed(2)+" u";
+ $("metric-shoulders").textContent=rig.widths.shoulders.toFixed(2)+" u";
+ $("metric-hips").textContent=rig.widths.hips.toFixed(2)+" u";
+ $("geometry-status").textContent=rig.validation.closed&&rig.validation.leftRightSymmetric?rig.validation.sum.toFixed(2)+" / PASS":"ERROR";
  persist();
 }
 const bindings={name:["name",String],head:["morphology.headScale",Number],shoulder:["morphology.shoulderWidth",Number],hip:["morphology.hipWidth",Number],torso:["morphology.torsoLength",Number],legs:["morphology.legLength",Number]};
