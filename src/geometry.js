@@ -142,7 +142,8 @@ export function deriveFace(face = DEFAULT.face) {
   result.validation = {
     eyesSymmetric: Math.abs(result.eyes.centers[0].x + result.eyes.centers[1].x) < 1e-9 &&
       Math.abs(result.eyes.centers[0].y - result.eyes.centers[1].y) < 1e-9,
-    featuresInsideGuide: Math.abs(result.eyes.centers[1].x) + result.eyes.width / 2 < result.head.width / 2
+    featuresInsideGuide: Math.abs(result.eyes.centers[1].x) + result.eyes.width / 2 < result.head.width / 2,
+    mouthInsideGuide: result.mouth.centerY + result.mouth.height <= result.head.height && result.mouth.centerY >= 0
   };
   return result;
 }
