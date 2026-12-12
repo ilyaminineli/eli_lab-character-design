@@ -41,7 +41,7 @@ export const DEFAULT = {
   bodyPreset: "canonical",
   morphology: { ...PRESETS.canonical },
   face: { eyeStyle: "standard", eyelid: "half", iris: "solid", mouth: "rest" },
-  appearance: { hairEnabled: true, hairStyle: "layered", clothesEnabled: true, clothingStyle: "utility", accent: "#a63b35" },
+  appearance: { hairEnabled: false, hairStyle: "layered", clothesEnabled: false, clothingStyle: "utility", accent: "#a63b35" },
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString()
 };
