@@ -160,4 +160,4 @@ The runtime exposes `rig.validation.closed`, `sum` and `leftRightSymmetric`. A v
 5. Preserve normalized units in JSON, SVG viewBox metadata and geometry export.
 6. Avoid joint gaps when morphology changes.
 
-The current silhouette remains a stylized construction draft. Segment closure and pivot coordinates are defined; anatomical contours, hand shape and side/back profiles still require artist review before the standard is frozen.
+The current silhouette is a Stage 01 stylized construction draft. Segment closure and pivot coordinates are defined; front, side and back contours, hand shape and profile depth still require artist review before the standard is frozen. See [Stage 01 — Base Anatomy](STAGE_01_BASE_ANATOMY.md) for scope and acceptance criteria.
