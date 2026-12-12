@@ -2,6 +2,7 @@ import {DEFAULT,PRESETS,clone,normalize,deriveRig} from "./geometry.js";
 import {renderCharacter} from "./renderer.js";
 import {jsonExport,svgExport,pngExport,packageExport} from "./export.js";
 let character=clone(),showPivots=false;const $=id=>document.getElementById(id),libraryKey="eliLab.characterDesign.library.v1",sessionKey="eliLab.characterDesign.current.v1";
+function freshCharacter(){const next=clone(DEFAULT);next.id="eli-character-"+Date.now().toString(36);next.createdAt=new Date().toISOString();next.updatedAt=next.createdAt;return next;}
 function persist(){character.updatedAt=new Date().toISOString();localStorage.setItem(sessionKey,JSON.stringify(character));$("status").textContent="SAVED LOCALLY";}
 function render(){
  const rig=deriveRig(character.morphology);
@@ -14,7 +15,7 @@ function render(){
  const labels={head:"Head",neck:"Neck",torso:"Torso",pelvis:"Pelvis",thigh:"Thighs",lowerLeg:"Lower legs",footHeight:"Feet"};
  const host=$("segment-readout");host.replaceChildren();
  Object.entries(rig.verticalSegments).forEach(([key,segment])=>{const row=document.createElement("div");row.className="segment-row";const label=document.createElement("span");label.textContent=labels[key];const track=document.createElement("span");track.className="segment-track";const fill=document.createElement("i");fill.style.width=(segment.length/10*100)+"%";track.append(fill);const value=document.createElement("strong");value.textContent=segment.length.toFixed(2);row.append(label,track,value);host.append(row);});
- $("geometry-status").textContent=rig.validation.closed?rig.validation.sum.toFixed(2)+" / CLOSED":"ERROR";
+ $("geometry-status").textContent=rig.validation.closed&&rig.validation.leftRightSymmetric?rig.validation.sum.toFixed(2)+" / PASS":"ERROR";
  persist();
 }
 const bindings={name:["name",String],head:["morphology.headScale",Number],shoulder:["morphology.shoulderWidth",Number],torso:["morphology.torsoLength",Number],legs:["morphology.legLength",Number],eyes:["face.eyeStyle",String],lid:["face.eyelid",String],iris:["face.iris",String],mouth:["face.mouth",String],hair:["appearance.hairStyle",String],clothes:["appearance.clothingStyle",String],accent:["appearance.accent",String]};
@@ -25,13 +26,13 @@ function showLibrary(){const host=$("library");host.replaceChildren();const list
 function syncControls(){for(const [id,[path]] of Object.entries(bindings)){const v=path.split(".").reduce((o,k)=>o[k],character);$(id).value=v;}$("hairOn").checked=character.appearance.hairEnabled;$("clothesOn").checked=character.appearance.clothesEnabled;}
 function activate(view){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("view-"+view).classList.add("active");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="library")showLibrary();}
 function bind(){
- for(const [id,[path,convert]] of Object.entries(bindings))$(id).addEventListener(id==="name"?"input":"change",e=>{setPath(path,convert(e.target.value));render();});
+ for(const [id,[path,convert]] of Object.entries(bindings))$(id).addEventListener(id==="name"?"input":"change",e=>{if(path.startsWith("morphology."))character.bodyPreset="custom";setPath(path,convert(e.target.value));render();});
  $("hairOn").addEventListener("change",e=>{character.appearance.hairEnabled=e.target.checked;render();});$("clothesOn").addEventListener("change",e=>{character.appearance.clothesEnabled=e.target.checked;render();});
  document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{character.bodyPreset=b.dataset.preset;character.morphology={...PRESETS[b.dataset.preset]};syncControls();render();}));
- $("reset").onclick=()=>{character=clone(DEFAULT);syncControls();render();};$("grid").onclick=()=>{$("stage").classList.toggle("no-grid");$("grid").classList.toggle("active");};$("rig-toggle").onclick=()=>{showPivots=!showPivots;$("stage").classList.toggle("show-pivots",showPivots);$("rig-toggle").classList.toggle("active",showPivots);render();};
+ $("reset").onclick=()=>{character=freshCharacter();syncControls();render();};$("grid").onclick=()=>{$("stage").classList.toggle("no-grid");$("grid").classList.toggle("active");};$("rig-toggle").onclick=()=>{showPivots=!showPivots;$("stage").classList.toggle("show-pivots",showPivots);$("rig-toggle").classList.toggle("active",showPivots);render();};
  const getViews=()=>Object.fromEntries(["front","side","back"].map(view=>[view,$("preview-"+view).querySelector("svg")]));$("json").onclick=()=>jsonExport(character);$("svg").onclick=()=>svgExport(getViews(),character);$("png").onclick=()=>pngExport(getViews(),character);$("package").onclick=()=>packageExport(getViews(),character);
  $("save").onclick=saveLibrary;$("import").onclick=()=>$("file").click();$("file").onchange=importFile;
- $("new").onclick=()=>{character=clone(DEFAULT);syncControls();render();activate("construct");};
+ $("new").onclick=()=>{character=freshCharacter();syncControls();render();activate("construct");};
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.view)));
 }
 function importFile(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed.schemaVersion||!parsed.morphology||!parsed.face||!parsed.appearance)throw Error("Unsupported character schema");character=normalize(parsed);syncControls();render();activate("construct");}catch(error){alert("Import failed: "+error.message);}e.target.value="";};reader.readAsText(file);}
