@@ -6,9 +6,9 @@ export const SPEC = Object.freeze({
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 1.85 },
   head: { width: 1.10, height: 1.50 },
   face: {
-    eye: { width: 0.44, height: 0.16, centerX: 0.245, centerY: 0.76, gap: 0.11 },
-    nose: { centerY: 1.04, length: 0.24, width: 0.10 },
-    mouth: { centerY: 1.28, width: 0.34, maxHeight: 0.22 }
+    eye: { width: 0.44, height: 0.16, centerX: 0.235, centerY: 0.76, gap: 0.08 },
+    nose: { centerY: 1.02, length: 0.24, width: 0.10 },
+    mouth: { centerY: 1.24, width: 0.34, maxHeight: 0.22 }
   },
   grid: 0.025
 });
