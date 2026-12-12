@@ -154,25 +154,22 @@ function drawTorso(parent, rig, back) {
   P(d, { fill: "url(#skin)", stroke: C.line, "stroke-width": ".020", "stroke-linejoin": "round" }, torso);
 
   if (back) {
-    P("M -.53 " + N(y.shoulder + .48) + " Q -.37 " + N(y.shoulder + .34) + " -.12 " + N(y.shoulder + .48) +
-      " Q 0 " + N(y.shoulder + .56) + " .12 " + N(y.shoulder + .48) +
-      " Q .37 " + N(y.shoulder + .34) + " .53 " + N(y.shoulder + .48) +
-      " Q .45 " + N(y.chest + .45) + " .30 " + N(y.waist - .12) +
-      " Q 0 " + N(y.waist + .10) + " -.30 " + N(y.waist - .12) +
-      " Q -.45 " + N(y.chest + .45) + " -.53 " + N(y.shoulder + .48) + " Z",
-      { fill: C.shadow, opacity: ".16", stroke: "none" }, torso);
-    P("M 0 " + N(y.neckBase + .10) + " L 0 " + N(y.torsoBase + .12), {
-      fill: "none", stroke: C.detail, "stroke-width": ".014", opacity: ".7"
+    P("M -.62 " + N(y.shoulder + .45) + " Q -.45 " + N(y.shoulder + .66) + " -.22 " + N(y.chest + .05) +
+      " M .62 " + N(y.shoulder + .45) + " Q .45 " + N(y.shoulder + .66) + " .22 " + N(y.chest + .05), {
+      fill: "none", stroke: C.detail, "stroke-width": ".014", opacity: ".65"
     }, torso);
-    P("M -.22 " + N(y.torsoBase + .26) + " Q 0 " + N(y.hip - .12) + " .22 " + N(y.torsoBase + .26), {
-      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".65"
+    P("M 0 " + N(y.neckBase + .10) + " L 0 " + N(y.torsoBase + .12), {
+      fill: "none", stroke: C.detail, "stroke-width": ".014", opacity: ".65"
+    }, torso);
+    P("M -.20 " + N(y.torsoBase + .28) + " Q 0 " + N(y.hip - .16) + " .20 " + N(y.torsoBase + .28), {
+      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".55"
     }, torso);
   } else {
-    P("M -.53 " + N(y.shoulder + .42) + " Q -.42 " + N(y.shoulder + .70) + " -.25 " + N(y.chest + .34) +
-      " Q 0 " + N(y.chest + .49) + " .25 " + N(y.chest + .34) +
-      " Q .42 " + N(y.shoulder + .70) + " .53 " + N(y.shoulder + .42),
-      { fill: "none", stroke: C.skinDeep, "stroke-width": ".012", opacity: ".4" }, torso);
-  }
+    P("M -.56 " + N(y.shoulder + .38) + " Q -.30 " + N(y.shoulder + .53) + " 0 " + N(y.shoulder + .48) +
+      " M .56 " + N(y.shoulder + .38) + " Q .30 " + N(y.shoulder + .53) + " 0 " + N(y.shoulder + .48), {
+      fill: "none", stroke: C.detail, "stroke-width": ".012", opacity: ".55"
+    }, torso);
+
 }
 
 function drawSide(parent, rig, morphology) {
