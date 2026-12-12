@@ -1,6 +1,6 @@
 # Geometry Standard
 
-**Version:** 0.2.0  
+**Version:** 0.4.0  
 **Status:** Canonical vertical schedule and pivot model implemented; profiles remain a stylized draft requiring visual acceptance.
 
 ## 1. Coordinate system
@@ -43,11 +43,11 @@ The foot's **1.40 u** measurement is its horizontal length in the side view; it 
 | Dimension | Value |
 |---|---:|
 | Head width | 1.10 u |
-| Neck width | 0.42 u |
-| Shoulder width (joint to joint) | 1.85 u |
-| Chest width | 1.60 u |
-| Waist width | 1.20 u |
-| Hip width | 1.65 u |
+| Neck width | 0.38 u |
+| Shoulder width (joint to joint) | 1.75 u |
+| Chest width | 1.48 u |
+| Waist width | 1.04 u |
+| Hip width | 1.50 u |
 | Hand width (nominal palm) | 0.22 u |
 | Foot width (front view) | 0.58 u |
 | Foot length (side view) | 1.40 u |
@@ -87,14 +87,14 @@ Twenty named pivots are included in `deriveRig()` and serialized in the package'
 | `crown` | (0.000, 0.000) |
 | `chin` | (0.000, 1.500) |
 | `neck` | (0.000, 1.900) |
-| `shoulder_L / R` | (−0.925, 2.050) / (+0.925, 2.050) |
-| `elbow_L / R` | (−1.045, 3.750) / (+1.045, 3.750) |
-| `wrist_L / R` | (−0.981, 5.299) / (+0.981, 5.299) |
-| `hand_tip_L / R` | (−0.981, 6.149) / (+0.981, 6.149) |
-| `hip_L / R` | (−0.429, 4.900) / (+0.429, 4.900) |
-| `knee_L / R` | (−0.430, 6.900) / (+0.430, 6.900) |
-| `ankle_L / R` | (−0.430, 9.350) / (+0.430, 9.350) |
-| `toe_L / R` | (−0.430, 9.920) / (+0.430, 9.920) |
+| `shoulder_L / R` | (−0.875, 2.050) / (+0.875, 2.050) |
+| `elbow_L / R` | (−0.963, 3.675) / (+0.963, 3.675) |
+| `wrist_L / R` | (−0.893, 5.185) / (+0.893, 5.185) |
+| `hand_tip_L / R` | (−0.893, 5.965) / (+0.893, 5.965) |
+| `hip_L / R` | (−0.315, 4.900) / (+0.315, 4.900) |
+| `knee_L / R` | (−0.390, 6.900) / (+0.390, 6.900) |
+| `ankle_L / R` | (−0.340, 9.350) / (+0.340, 9.350) |
+| `toe_L / R` | (−0.360, 9.920) / (+0.360, 9.920) |
 
 Left/right pairs are generated from the same positive-side coordinates and reflected across X = 0. The orthographic preview's PIVOTS toggle displays these construction points.
 
@@ -106,9 +106,9 @@ Canonical arm pivots are derived from the shoulder and hip landmarks:
 
 | Arm segment | Approximate length |
 |---|---:|
-| Shoulder → elbow | 1.704 u |
-| Elbow → wrist | 1.550 u |
-| Wrist → hand tip | 0.850 u |
+| Shoulder → elbow | 1.627 u |
+| Elbow → wrist | 1.512 u |
+| Wrist → hand tip | 0.780 u |
 
 Leg segments are exact vertical spans in the neutral stance:
 
@@ -160,4 +160,4 @@ The runtime exposes `rig.validation.closed`, `sum` and `leftRightSymmetric`. A v
 5. Preserve normalized units in JSON, SVG viewBox metadata and geometry export.
 6. Avoid joint gaps when morphology changes.
 
-The current silhouette is a Stage 01 stylized construction draft. Segment closure and pivot coordinates are defined; front, side and back contours, hand shape and profile depth still require artist review before the standard is frozen. See [Stage 01 — Base Anatomy](STAGE_01_BASE_ANATOMY.md) for scope and acceptance criteria.
+The current silhouette is a Stage 01 illustrated anatomy draft. Compared with the previous mannequin pass, the renderer now separates ribcage and pelvis fill groups, uses a continuous outer contour, slims the shoulder/waist/hip schedule, articulates limb groups and places side-view limbs behind the torso. Front, side and back contours, hand shape and profile depth still require artist review before the standard is frozen. See [Stage 01 — Base Anatomy](STAGE_01_BASE_ANATOMY.md) for scope and acceptance criteria.
