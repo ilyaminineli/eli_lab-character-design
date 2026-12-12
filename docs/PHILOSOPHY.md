@@ -1,52 +1,61 @@
-# ELI LAB Character System — Design Philosophy
+# ELI LAB Face Element Studio — Design Philosophy
 
-**Version:** 0.1.0  
-**Status:** Foundational principles
+**Version:** 0.5.0  
+**Status:** Face-only foundation
 
 ## 1. A visual language, not a preset pack
 
-The system begins with one canonical construction grammar. Individual characters are instances of that grammar. Their identity can vary, while the underlying visual logic remains recognizable. A preset is a starting configuration, not the definition of the style.
+ELI LAB defines a reusable geometric language for three facial elements: eyes, nose and mouth. Individual faces are instances of that language. Identity comes from controlled choices and proportions, while the construction logic remains recognizable.
+
+A preset is a starting configuration, not the definition of the style.
 
 ## 2. Geometry before decoration
 
-The body is described through a shared coordinate system and explicit landmarks. Facial elements are modular constructions. Hair, garments and accessories are overlays that attach to known regions rather than redefining the anatomy underneath.
+Each feature is described through normalized dimensions and named semantic groups. The editor exposes parameters when they create a meaningful visual difference; incidental construction points remain internal.
 
-The aim is not anatomical realism. It is repeatable, legible, purposeful form.
+The head outline is only a placement guide. It is not part of the reusable feature assets.
 
 ## 3. Mathematical consistency with authored character
 
-Measurements establish relationships, constraints and predictable placement. They do not need to eliminate artistic judgment. Parameters should be exposed when a change has a meaningful visual effect; incidental points remain internal to the construction model.
+Measurements establish relationships, constraints and predictable placement. They do not eliminate artistic judgment. Geometry provides a common coordinate system; drawing decisions provide character.
 
-Canonical height is 10.00 units. A quarter-unit grid provides a practical base subdivision. Current values are a draft specification and should be revised through drawing tests, not treated as biological facts.
+All feature geometry uses normalized face units (`u`). Preview pixels are never written back into the source definition.
 
-## 4. Identity through controlled variation
+## 4. Three elements, three responsibilities
 
-Characters should be distinguishable through morphology within defined ranges; eye construction and eyelid behavior; iris and pupil treatment; mouth and phoneme shape; hair and clothing silhouettes; and a limited accent/detail language. A shared base must not force identical expression or personality.
+- **Eyes** establish gaze, attention and much of the character's expression.
+- **Nose** provides a restrained center feature and helps anchor the face.
+- **Mouth** carries phoneme shape, speech articulation and a compact expression signal.
+
+These parts remain independently editable and exportable. The system does not generate body anatomy, hair, eyebrows, ears, clothing or accessories.
 
 ## 5. 2D first, depth-aware
 
-The canonical asset is layered vector geometry. It should be easy to edit in a 2D application and organized so layers can later become planes, meshes or curves in a 3D application. Do not bake shadows, highlights or facial components into one bitmap when they can remain separate objects.
+The canonical assets are layered vector geometry. They should be easy to edit in a 2D application and organized so they can later become planes, curves or objects in a 3D application.
+
+Do not bake separate features into one bitmap when they can remain independent objects.
 
 ## 6. Portability and ownership
 
-Project JSON is the canonical editable definition. SVG is an interchange and assembly format. Raster previews are convenience outputs. Future Blender support should read the same schema, not require a second manually maintained character definition.
+Face JSON is the canonical editable definition. Each SVG is a transparent interchange asset. The eye, nose and mouth SVGs share the same viewBox, origin and normalized scale. The assembled preview may include a head-placement guide, but the guide is excluded from individual feature exports.
 
 ## 7. System principles
 
 1. Keep a stable normalized coordinate system.
-2. Name every semantic layer.
-3. Separate anatomy, morphology and appearance.
+2. Name every semantic feature group.
+3. Separate feature geometry from preview guides.
 4. Use parameters with explicit ranges and defaults.
 5. Make exports deterministic and inspectable.
 6. Keep source data human-readable.
 7. Document implemented behavior separately from planned behavior.
+8. Avoid adding feature families without a deliberate scope decision.
 
-## 8. Orthographic truth
+## 8. Expression without over-design
 
-A character is not approved from a single attractive front illustration. Front, side and back are mandatory views of one shared anatomy schedule. Height landmarks must align across views, widths and depths must remain plausible, and pivots must refer to the same joints.
+The target is a minimal, graphic face language. Eyes should remain readable at small sizes; nose constructions should be deliberately restrained; mouth shapes should communicate phoneme groups without unnecessary detail.
 
-The front view establishes bilateral proportions and face placement. The side view establishes depth, profile and foot projection. The back view establishes rear silhouette and shoulder / spine relationships. These are not three separate drawings; they are three projections of one character definition.
+Asymmetry can be introduced when it contributes to expression, but the default eye pair remains mirrored and balanced.
 
-## 9. The 10-unit invariant
+## 9. Future production
 
-The canonical body has a closed vertical schedule totaling 10.00 u. Morphology controls may redistribute the torso / leg balance, but they must not silently change the total height. Head and shoulder controls change width only in the current schema. Derived anatomy and pivot coordinates are generated from the character parameters and exported with the character package.
+The current output is a feature library, not a complete animation rig. Future work may add registration marks, independent left/right eye exports, layer-order conventions and import helpers for illustration or 3D software. Native PSD and Blender export must not be claimed until those workflows are implemented and tested.
