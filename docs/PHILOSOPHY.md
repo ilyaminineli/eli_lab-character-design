@@ -40,3 +40,13 @@ Project JSON is the canonical editable definition. SVG is an interchange and ass
 5. Make exports deterministic and inspectable.
 6. Keep source data human-readable.
 7. Document implemented behavior separately from planned behavior.
+
+## 8. Orthographic truth
+
+A character is not approved from a single attractive front illustration. Front, side and back are mandatory views of one shared anatomy schedule. Height landmarks must align across views, widths and depths must remain plausible, and pivots must refer to the same joints.
+
+The front view establishes bilateral proportions and face placement. The side view establishes depth, profile and foot projection. The back view establishes rear silhouette and shoulder / spine relationships. These are not three separate drawings; they are three projections of one character definition.
+
+## 9. The 10-unit invariant
+
+The canonical body has a closed vertical schedule totaling 10.00 u. Morphology controls may redistribute the torso / leg balance, but they must not silently change the total height. Head and shoulder controls change width only in the current schema. Derived anatomy and pivot coordinates are generated from the character parameters and exported with the character package.
