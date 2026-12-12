@@ -14,7 +14,7 @@ function render(){
  const labels={head:"Head",neck:"Neck",torso:"Torso",pelvis:"Pelvis",thigh:"Thighs",lowerLeg:"Lower legs",footHeight:"Feet"};
  const host=$("segment-readout");host.replaceChildren();
  Object.entries(rig.verticalSegments).forEach(([key,segment])=>{const row=document.createElement("div");row.className="segment-row";const label=document.createElement("span");label.textContent=labels[key];const track=document.createElement("span");track.className="segment-track";const fill=document.createElement("i");fill.style.width=(segment.length/10*100)+"%";track.append(fill);const value=document.createElement("strong");value.textContent=segment.length.toFixed(2);row.append(label,track,value);host.append(row);});
- $("status").textContent=rig.validation.closed?"10.00 U / CLOSED":"GEOMETRY ERROR";
+ $("geometry-status").textContent=rig.validation.closed?rig.validation.sum.toFixed(2)+" / CLOSED":"ERROR";
  persist();
 }
 const bindings={name:["name",String],head:["morphology.headScale",Number],shoulder:["morphology.shoulderWidth",Number],torso:["morphology.torsoLength",Number],legs:["morphology.legLength",Number],eyes:["face.eyeStyle",String],lid:["face.eyelid",String],iris:["face.iris",String],mouth:["face.mouth",String],hair:["appearance.hairStyle",String],clothes:["appearance.clothingStyle",String],accent:["appearance.accent",String]};
