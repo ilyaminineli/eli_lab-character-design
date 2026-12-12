@@ -38,7 +38,6 @@ function createOrthographicSheet(views, character) {
       x: panel.x + 18, y: 140, width: panel.width - 36, height: 900,
       viewBox: source.getAttribute("viewBox"), preserveAspectRatio: "xMidYMin meet"
     }, sheet);
-    nested.appendChild(source.cloneNode(true).firstChild);
     const child = source.cloneNode(true);
     while (child.firstChild) nested.appendChild(child.firstChild);
   });
