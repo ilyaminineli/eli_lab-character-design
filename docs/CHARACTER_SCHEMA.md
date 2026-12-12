@@ -1,17 +1,17 @@
 # Character Data Schema
 
-**Schema:** 1.0.0  
-**Status:** Initial fields implemented; extension policy
+**Schema:** 1.1.0  
+**Status:** Character parameters and derived anatomy are separated.
 
 ## 1. Principles
 
-JSON is the canonical character source. Renderers and exporters consume it. UI-only state must not become character data unless it is meaningful to the character.
+Character JSON is the canonical editable source. Geometry is derived from it. UI-only state is not part of the character definition. Derived pivots and segment schedules are exported separately as `anatomy.json`, so the parameters remain concise and the anatomy can be regenerated deterministically.
 
-## 2. Current shape
+## 2. Character document
 
 ```json
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "id": "eli-character-example",
   "name": "Untitled character",
   "bodyPreset": "canonical",
@@ -39,25 +39,42 @@ JSON is the canonical character source. Renderers and exporters consume it. UI-o
 }
 ```
 
-## 3. Compatibility policy
+## 3. Morphology semantics
 
-- Increment schemaVersion for incompatible changes.
-- Add optional properties with safe defaults for compatible extensions.
-- Keep IDs stable when editing a character.
-- Preserve unknown extension fields where practical.
-- Store measurements in normalized units; never serialize preview pixels as canonical dimensions.
-- Use semantic names for parts and parameters.
+- `headScale`: historical field name retained for compatibility; in schema 1.1 it changes head width only, not the 1.50 u vertical head segment.
+- `shoulderWidth`: shoulder span multiplier.
+- `torsoLength` and `legLength`: relative weights for redistributing a shared 6.55 u height budget. They do not change total height.
 
-## 4. Future extension areas
+## 4. Derived anatomy document
 
-- `body.parts`: independently editable geometry and pivots.
-- `face.brows`: eyebrow shape and position.
-- `face.eyes.left/right`: asymmetry and per-eye overrides.
+The package `anatomy.json` contains:
+- `totalHeight` and unit metadata;
+- each vertical segment's start, end and length;
+- named vertical landmarks;
+- 20 named front-view pivots;
+- canonical width values and limb lengths;
+- validation flags for total-height closure and left/right symmetry.
+
+Side-view pivot markers are projected onto a profile/depth coordinate frame for display; the canonical JSON pivots remain in the shared front-view body coordinate system.
+
+## 5. Compatibility policy
+
+- Incompatible schema changes increment `schemaVersion`.
+- Optional compatible additions receive defaults.
+- Character IDs remain stable when editing.
+- Older 1.0 character documents are normalized to schema 1.1 on import.
+- Dimensions are normalized units, never preview pixels.
+- Semantic part and pivot IDs remain stable after release.
+
+## 6. Future extension areas
+
+- `body.parts`: editable paths and part-local geometry.
+- `face.eyes.left/right`: independent eye geometry and asymmetry.
 - `face.mouthLibrary`: phoneme map and custom mouth assets.
-- `hair.layers`: rear/middle/front geometry groups.
-- `clothing.layers`: garment components and depth order.
-- `materials`: palette, line, fill and optional surface treatments.
-- `rig`: joint positions, rotation constraints and deformation metadata.
+- `hair.layers`: rear/middle/front geometry.
+- `clothing.layers`: garment parts and depth order.
+- `materials`: palette, line and fill definitions.
+- `rig.joints`: pivot axes, limits, parent relationships and deformation metadata.
 - `metadata`: authoring notes, tags and source references.
 
-These are proposals, not current fields.
+These remain proposals rather than implemented fields.
