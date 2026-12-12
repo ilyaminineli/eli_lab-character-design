@@ -1,81 +1,77 @@
-# Character Data Schema
+# Face Definition Schema
 
-**Schema:** 1.1.0  
-**Status:** Character parameters and derived anatomy are separated.
+**Schema:** 2.0.0
 
 ## 1. Principles
 
-Character JSON is the canonical editable source. Geometry is derived from it. UI-only state is not part of the character definition. Derived pivots and segment schedules are exported separately as `anatomy.json`, so the parameters remain concise and the anatomy can be regenerated deterministically.
+The face definition is the editable source of truth. Geometry is derived from normalized parameters. Preview state and pixels are not serialized.
 
-## 2. Character document
+The schema contains only three feature groups: eyes, nose and mouth.
+
+## 2. Example
 
 ```json
 {
-  "schemaVersion": "1.1.0",
-  "id": "eli-character-example",
-  "name": "Untitled character",
-  "bodyPreset": "canonical",
-  "morphology": {
-    "headScale": 1.0,
-    "shoulderWidth": 1.0,
-    "hipWidth": 1.0,
-    "torsoLength": 1.0,
-    "legLength": 1.0
-  },
+  "schemaVersion": "2.0.0",
+  "id": "eli-face-example",
+  "name": "Untitled face",
   "face": {
-    "eyeStyle": "standard",
-    "eyelid": "half",
-    "iris": "solid",
-    "mouth": "rest"
-  },
-  "appearance": {
-    "hairEnabled": true,
-    "hairStyle": "layered",
-    "clothesEnabled": true,
-    "clothingStyle": "utility",
-    "accent": "#a63b35"
+    "eyes": {
+      "style": "standard",
+      "lid": "soft",
+      "iris": "solid",
+      "width": 1,
+      "height": 1,
+      "spacing": 1,
+      "irisScale": 1,
+      "gaze": 0
+    },
+    "nose": {
+      "style": "line",
+      "scale": 1,
+      "offsetX": 0
+    },
+    "mouth": {
+      "phoneme": "REST",
+      "width": 1,
+      "opening": 1,
+      "offsetY": 0
+    }
   },
   "createdAt": "ISO-8601",
   "updatedAt": "ISO-8601"
 }
 ```
 
-## 3. Morphology semantics
+## 3. Field semantics
 
-- `headScale`: historical field name retained for compatibility; in schema 1.1 it changes head width only, not the 1.50 u vertical head segment.
-- `shoulderWidth`: shoulder span multiplier.\n- `hipWidth`: pelvic span multiplier. It changes horizontal width only and does not affect the 10.00 u vertical closure.
-- `torsoLength` and `legLength`: relative weights for redistributing a shared 6.55 u height budget. They do not change total height.
+### Eyes
+- `style`: standard, narrow, round or angular.
+- `lid`: soft, low or heavy.
+- `iris`: solid or outline.
+- `width`, `height`: size multipliers.
+- `spacing`: paired eye separation multiplier.
+- `irisScale`: iris size multiplier.
+- `gaze`: horizontal iris offset in face units.
 
-## 4. Derived anatomy document
+### Nose
+- `style`: line, angular, soft or point.
+- `scale`: overall nose feature multiplier.
+- `offsetX`: horizontal placement offset in face units.
 
-The package `anatomy.json` contains:
-- `totalHeight` and unit metadata;
-- each vertical segment's start, end and length;
-- named vertical landmarks;
-- 20 named front-view pivots;
-- canonical width values and limb lengths;
-- validation flags for total-height closure and left/right symmetry.
+### Mouth
+- `phoneme`: A/I, E, O, U, CGKNRSTYZ, FV, L, MBP, WQ or REST.
+- `width`: width multiplier.
+- `opening`: mouth opening multiplier.
+- `offsetY`: vertical placement offset in face units.
 
-Side-view pivot markers are projected onto a profile/depth coordinate frame for display; the canonical JSON pivots remain in the shared front-view body coordinate system.
+## 4. Compatibility
 
-## 5. Compatibility policy
+The import normalizer accepts older character definitions that use the earlier face keys (`eyeStyle`, `eyelid`, `iris` and string `mouth`) and maps the supported values into schema 2.0. Body and appearance fields are ignored. New exports always use schema 2.0.0.
 
-- Incompatible schema changes increment `schemaVersion`.
-- Optional compatible additions receive defaults.
-- Character IDs remain stable when editing.
-- Older 1.0 character documents are normalized to schema 1.1 on import.
-- Dimensions are normalized units, never preview pixels.
-- Semantic part and pivot IDs remain stable after release.
+## 5. Stability
 
-## 6. Future extension areas
-
-- `body.parts`: editable paths and part-local geometry.
-- `face.eyes.left/right`: independent eye geometry and asymmetry.
-- `face.mouthLibrary`: phoneme map and custom mouth assets.
-- `hair.layers`: rear/middle/front geometry.
-- `clothing.layers`: garment parts and depth order.
-- `materials`: palette, line and fill definitions.
-- `rig.joints`: pivot axes, limits, parent relationships and deformation metadata.
-- `metadata`: authoring notes, tags and source references.
-
-These remain proposals rather than implemented fields.
+- IDs remain stable when editing an existing face.
+- Feature keys and SVG group IDs are part of the export contract.
+- Optional fields receive defaults.
+- Dimensions use normalized units, never preview pixels.
