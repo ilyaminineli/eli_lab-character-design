@@ -1,22 +1,344 @@
-function geometry(face,accent){
-const NS="http://www.w3.org/2000/svg",el=(t,a,p)=>{const n=document.createElementNS(NS,t);Object.entries(a).forEach(([k,v])=>n.setAttribute(k,String(v)));p.append(n);return n;},path=(d,a,p)=>el("path",{d,...a},p),g=el("g",{id:"face-elements"});
-for(const [x,side] of [[-23,"L"],[23,"R"]]){const [w,h]=({standard:[42,14],narrow:[37,10],wide:[46,16],slanted:[42,13]})[face.eyeStyle]||[42,14],half=w/2;let d=`M ${-half} 0 Q 0 ${-h-4} ${half} 0 L ${half-5} 3 Q 0 ${-h+3} ${-half+5} 3 Z`;if(face.eyelid==="heavy")d=`M ${-half} 0 Q 0 ${-h-8} ${half} 0 L ${half-4} 5 Q 0 ${-h+2} ${-half+4} 5 Z`;if(face.eyelid==="sharp")d=`M ${-half} 1 L 0 ${-h-2} L ${half} -2 L ${half-6} 4 L ${-half+5} 4 Z`;if(face.eyelid==="soft")d=`M ${-half} 1 Q 0 ${-h-5} ${half} 1 Q 0 ${-h+5} ${-half} 1 Z`;const e=el("g",{id:"eye-"+side,transform:`translate(${x} -550) scale(${face.scale||1})`},g);path(d,{fill:"#242321",stroke:"#242321"},e);if(["normal","soft"].includes(face.eyelid))path(`M ${-half+4} 2 Q 0 ${h*.78} ${half-4} 2`,{fill:"none",stroke:"#242321","stroke-width":1.3},e);const iw=face.eyeStyle==="narrow"?9:13,ih=["half","heavy"].includes(face.eyelid)?10:14;path(`M ${-iw} 1 L ${iw} 1 L ${iw-2} ${ih} Q 0 ${ih+3} ${-iw+2} ${ih} Z`,{fill:face.iris==="light"?"#bbb7ae":"#77736d"},e);if(face.iris==="ring")el("ellipse",{cx:0,cy:ih*.55,rx:5,ry:5,fill:"none",stroke:"#292725","stroke-width":2},e);if(face.iris==="split")path(`M ${-iw+2} 2 H 0 V ${ih+1} H ${-iw+2} Z`,{fill:accent},e);if(face.iris==="dot")el("circle",{cx:0,cy:ih*.55,r:3,fill:"#242321"},e);if(face.iris==="cross")path("M -5 7 H 5 M 0 2 V 12",{stroke:"#242321","stroke-width":1.8},e);else if(face.iris!=="dot")el("rect",{x:-2.7,y:0,width:5.4,height:ih*.9,rx:2.5,fill:"#242321"},e);}
-const mouthGroup=el("g",{id:"mouth",transform:"translate(0 -514)"},g);
-const shapes={rest:["M -13 0 Q 0 3 13 0","none"],AI:["M -27 -2 Q 0 -27 27 -2 Q 22 25 0 26 Q -22 22 -27 -2 Z","#3c2025"],E:["M -27 -2 Q 0 -16 27 -2 Q 16 12 0 12 Q -16 12 -27 -2 Z","#3c2025"],O:["M 0 -20 C 22 -20 23 16 0 22 C -23 16 -22 -20 0 -20 Z","#3c2025"],U:["M 0 -10 C 12 -10 13 9 0 12 C -13 9 -12 -10 0 -10 Z","#3c2025"],CGKNRSTYZ:["M -25 -2 Q 0 -11 25 -2 Q 0 7 -25 -2 Z","#3c2025"],FV:["M -24 -3 Q 0 -15 24 -3 Q 0 7 -24 -3 Z","#3c2025"],L:["M -25 -4 Q 0 -17 25 -4 Q 19 18 0 19 Q -19 15 -25 -4 Z","#3c2025"],MBP:["M -19 0 Q 0 5 19 0","none"],WQ:["M -15 -2 Q 0 -9 15 -2 Q 0 6 -15 -2 Z","#3c2025"]},[d,fill]=shapes[face.mouth]||shapes.rest;path(d,{fill,stroke:"#242321","stroke-width":1.7},mouthGroup);if(["AI","E"].includes(face.mouth))path("M -20 -4 Q 0 -14 20 -4 L 17 1 Q 0 -3 -17 1 Z",{fill:"#f6eee1",stroke:"none"},mouthGroup);if(["AI","O","L"].includes(face.mouth))path("M -11 13 Q 0 5 11 13 Q 7 21 0 21 Q -7 21 -11 13 Z",{fill:"#c85d69",stroke:"none"},mouthGroup);
-return g;}
-export function renderCharacter(c){
-const NS="http://www.w3.org/2000/svg",el=(t,a,p)=>{const n=document.createElementNS(NS,t);Object.entries(a).forEach(([k,v])=>n.setAttribute(k,String(v)));p.append(n);return n;},path=(d,a,p)=>el("path",{d,...a},p),group=(id,p)=>el("g",{id,"data-layer":id},p),svg=el("svg",{xmlns:NS,viewBox:"-180 -360 360 920",role:"img","aria-label":c.name||"Character",preserveAspectRatio:"xMidYMid meet"});
-const defs=el("defs",{},svg),grad=el("linearGradient",{id:"skin",x1:"0",y1:"0",x2:"0",y2:"1"},defs);el("stop",{offset:"0%","stop-color":"#e1cfc0"},grad);el("stop",{offset:"100%","stop-color":"#c8b4a6"},grad);
-const root=group("character-root",svg),body=group("01-base-body",root),skin="url(#skin)",m=c.morphology,sw=Number(m.shoulderWidth),tl=Number(m.torsoLength),ll=Number(m.legLength),hs=Number(m.headScale),hip=-300*tl,knee=-150*ll,top=-480,bottom=-300*tl;
-path(`M -43 ${hip} L -34 ${knee} L -39 -43 L -61 -9 Q -63 0 -53 0 L -7 0 L -5 -12 L -20 -45 L -18 ${knee} L 0 ${hip} Z`,{fill:skin,stroke:"#292725","stroke-width":2.1},body);path(`M 43 ${hip} L 34 ${knee} L 39 -43 L 61 -9 Q 63 0 53 0 L 7 0 L 5 -12 L 20 -45 L 18 ${knee} L 0 ${hip} Z`,{fill:skin,stroke:"#292725","stroke-width":2.1},body);
-path(`M ${-36*sw} ${top} L ${-55*sw} ${top+24} L -43 ${bottom+10} L -39 ${hip} Q 0 ${hip+15} 39 ${hip} L 43 ${bottom+10} L ${55*sw} ${top+24} L ${36*sw} ${top} Z`,{fill:skin,stroke:"#292725","stroke-width":2.1},body);
-path(`M ${-52*sw} ${top+22} L ${-76*sw} ${top+130} L -67 -245 L -58 -237 L -54 ${top+125} L ${-37*sw} ${top+45} Z M ${52*sw} ${top+22} L ${76*sw} ${top+130} L 67 -245 L 58 -237 L 54 ${top+125} L ${37*sw} ${top+45} Z`,{fill:skin,stroke:"#292725","stroke-width":2.1},body);
-path("M -15 -515 L -15 -486 L 15 -486 L 15 -515 Z",{fill:skin,stroke:"#292725","stroke-width":1.8},body);
-const head=group("02-head",root),hw=66*hs;path(`M 0 -600 C ${hw*.8} -600 ${hw} -550 ${hw*.9} -536 C ${hw*.8} -515 ${hw*.36} -511 0 -510 C ${-hw*.36} -511 ${-hw*.8} -515 ${-hw*.9} -536 C ${-hw} -550 ${-hw*.8} -600 0 -600 Z`,{fill:skin,stroke:"#292725","stroke-width":2.2},head);
-el("ellipse",{cx:-hw*.91,cy:-535,rx:8,ry:13,fill:"#cfb9aa",stroke:"#292725","stroke-width":1.5},head);el("ellipse",{cx:hw*.91,cy:-535,rx:8,ry:13,fill:"#cfb9aa",stroke:"#292725","stroke-width":1.5},head);
-const face=geometry({...c.face,scale:hs},c.appearance.accent);face.setAttribute("id","03-face-elements");root.append(face);
-const garment=group("04-clothing-overlay",root),a=c.appearance;if(a.clothesEnabled&&a.clothingStyle!=="none"){let d="M -37 -163 L -73 -145 L -90 -58 L -65 -48 L -53 -104 L -53 0 L 53 0 L 53 -104 L 65 -48 L 90 -58 L 73 -145 L 37 -163 L 0 -145 Z";if(a.clothingStyle==="plain")d="M -35 -163 L -70 -140 L -83 -50 L -58 -43 L -43 -109 L -43 0 L 43 0 L 43 -109 L 58 -43 L 83 -50 L 70 -140 L 35 -163 Z";if(a.clothingStyle==="coat")d="M -37 -163 L -78 -139 L -94 -32 L -65 -25 L -53 -99 L -60 0 L 60 0 L 53 -99 L 65 -25 L 94 -32 L 78 -139 L 37 -163 L 0 -130 Z";path(d,{fill:a.clothingStyle==="plain"?"#aaa69e":"#88857e",stroke:"#242321","stroke-width":2.2},garment);if(a.clothingStyle!=="plain")path("M 0 -126 V -2",{stroke:a.accent,"stroke-width":3},garment);}
-const hairGroup=group("05-hair-overlay",root);if(a.hairEnabled&&a.hairStyle!=="none"){const hairPaths={layered:"M -57 -232 L -43 -288 L -17 -315 L 4 -302 L 26 -321 L 51 -280 L 62 -231 L 43 -252 L 37 -218 L 18 -241 L 2 -217 L -13 -242 L -31 -221 L -40 -255 Z",short:"M -55 -235 L -42 -291 L -5 -310 L 39 -290 L 56 -235 L 30 -253 L 8 -239 L -17 -251 L -36 -235 Z",long:"M -56 -234 L -43 -290 L -12 -310 L 32 -297 L 55 -239 L 62 -105 L 44 -138 L 40 -210 L -42 -207 L -45 -112 L -60 -92 Z"};path(hairPaths[a.hairStyle]||hairPaths.layered,{fill:"#4b4948",stroke:"#242321","stroke-width":2.3},hairGroup);path("M -19 -298 L -5 -270 L 3 -296",{fill:"none",stroke:a.accent,"stroke-width":2},hairGroup);}
-const details=group("06-identity-details",root);path("M 52 -535 L 62 -526 L 52 -517",{fill:"none",stroke:a.accent,"stroke-width":3},details);
-const guides=group("construction-guides",root);guides.setAttribute("class","guide");guides.setAttribute("fill","none");guides.setAttribute("stroke","#b84a42");guides.setAttribute("stroke-width",".8");guides.setAttribute("stroke-dasharray","4 5");guides.setAttribute("opacity",".7");path("M 0 -620 V 5 M -120 -600 H 120 M -120 -550 H 120 M -120 -300 H 120 M -120 0 H 120",{},guides);return svg;
+import { SPEC, deriveRig } from "./geometry.js";
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => {
+  const node = document.createElementNS(NS, tag);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+  parent?.appendChild(node);
+  return node;
+};
+const path = (d, attrs, parent) => el("path", { d, ...attrs }, parent);
+const group = (id, parent, attrs = {}) => el("g", { id, "data-layer": id, ...attrs }, parent);
+const mirror = (x, side) => x * (side === "L" ? -1 : 1);
+
+function addDefs(svg) {
+  const defs = el("defs", {}, svg);
+  const skin = el("linearGradient", { id: "skin", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#e1cfc0" }, skin);
+  el("stop", { offset: "100%", "stop-color": "#c8b4a6" }, skin);
+  const shade = el("linearGradient", { id: "bodyShade", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#b9a79b", "stop-opacity": ".15" }, shade);
+  el("stop", { offset: "50%", "stop-color": "#ffffff", "stop-opacity": "0" }, shade);
+  el("stop", { offset: "100%", "stop-color": "#8e7d73", "stop-opacity": ".13" }, shade);
+}
+
+function drawFrontArm(parent, side, rig) {
+  const sign = side === "L" ? -1 : 1;
+  const shoulder = rig.pivots["shoulder_" + side];
+  const elbow = rig.pivots["elbow_" + side];
+  const wrist = rig.pivots["wrist_" + side];
+  const finger = rig.pivots["hand_tip_" + side];
+  const x = v => (v * sign).toFixed(4);
+  const upper = group("arm-" + side + "-upper", parent);
+  path(`M ${x(shoulder.x - sign * .13)} ${(shoulder.y + .03).toFixed(3)}
+    Q ${x(shoulder.x + sign * .19)} ${(shoulder.y + .08).toFixed(3)} ${x(elbow.x + sign * .10)} ${(elbow.y - .14).toFixed(3)}
+    L ${x(elbow.x + sign * .12)} ${(elbow.y + .10).toFixed(3)}
+    Q ${x(elbow.x + sign * .04)} ${(elbow.y + .20).toFixed(3)} ${x(elbow.x - sign * .10)} ${(elbow.y + .04).toFixed(3)}
+    L ${x(shoulder.x - sign * .13)} ${(shoulder.y + .03).toFixed(3)} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, upper);
+
+  const forearm = group("arm-" + side + "-forearm", parent);
+  path(`M ${x(elbow.x + sign * .12)} ${(elbow.y - .05).toFixed(3)}
+    Q ${x(elbow.x + sign * .20)} ${(elbow.y + .06).toFixed(3)} ${x(wrist.x + sign * .11)} ${(wrist.y - .05).toFixed(3)}
+    L ${x(wrist.x + sign * .08)} ${(wrist.y + .10).toFixed(3)}
+    Q ${x(wrist.x - sign * .06)} ${(wrist.y + .16).toFixed(3)} ${x(wrist.x - sign * .12)} ${(wrist.y + .02).toFixed(3)}
+    L ${x(elbow.x - sign * .10)} ${(elbow.y + .06).toFixed(3)} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, forearm);
+
+  const hand = group("hand-" + side, parent);
+  const hx = wrist.x * sign;
+  const hy = wrist.y + .08;
+  path(`M ${x(hx - sign * .105)} ${hy}
+    Q ${x(hx - sign * .12)} ${(hy + .13).toFixed(3)} ${x(hx - sign * .10)} ${(hy + .25).toFixed(3)}
+    L ${x(hx - sign * .14)} ${(hy + .53).toFixed(3)}
+    Q ${x(hx - sign * .15)} ${(hy + .62).toFixed(3)} ${x(hx - sign * .10)} ${(hy + .64).toFixed(3)}
+    Q ${x(hx - sign * .04)} ${(hy + .64).toFixed(3)} ${x(hx - sign * .04)} ${(hy + .55).toFixed(3)}
+    L ${x(hx - sign * .02)} ${(hy + .72).toFixed(3)}
+    Q ${x(hx + sign * .02)} ${(hy + .79).toFixed(3)} ${x(hx + sign * .07)} ${(hy + .75).toFixed(3)}
+    L ${x(hx + sign * .10)} ${(hy + .55).toFixed(3)}
+    L ${x(hx + sign * .13)} ${(hy + .70).toFixed(3)}
+    Q ${x(hx + sign * .18)} ${(hy + .76).toFixed(3)} ${x(hx + sign * .21)} ${(hy + .69).toFixed(3)}
+    L ${x(hx + sign * .18)} ${(hy + .48).toFixed(3)}
+    Q ${x(hx + sign * .23)} ${(hy + .58).toFixed(3)} ${x(hx + sign * .27)} ${(hy + .53).toFixed(3)}
+    Q ${x(hx + sign * .29)} ${(hy + .48).toFixed(3)} ${x(hx + sign * .22)} ${(hy + .37).toFixed(3)}
+    L ${x(hx + sign * .12)} ${(hy + .12).toFixed(3)}
+    Q ${x(hx + sign * .07)} ${hy} ${x(hx - sign * .105)} ${hy} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".022", "stroke-linejoin": "round" }, hand);
+  path(`M ${x(hx + sign * .02)} ${(hy + .22).toFixed(3)} L ${x(hx + sign * .06)} ${(hy + .43).toFixed(3)}`,
+    { fill: "none", stroke: "#8e7d73", "stroke-width": ".012" }, hand);
+  return { shoulder, elbow, wrist, finger };
+}
+
+function drawFrontLeg(parent, side, rig) {
+  const sign = side === "L" ? -1 : 1;
+  const hip = rig.pivots["hip_" + side], knee = rig.pivots["knee_" + side], ankle = rig.pivots["ankle_" + side];
+  const x = v => (v * sign).toFixed(4);
+  const upper = group("leg-" + side + "-thigh", parent);
+  path(`M ${x(hip.x - sign * .20)} ${(hip.y - .10).toFixed(3)}
+    Q ${x(hip.x - sign * .30)} ${(hip.y + .04).toFixed(3)} ${x(hip.x - sign * .27)} ${(hip.y + .36).toFixed(3)}
+    L ${x(knee.x - sign * .17)} ${(knee.y - .10).toFixed(3)}
+    Q ${x(knee.x)} ${(knee.y + .02).toFixed(3)} ${x(knee.x + sign * .15)} ${(knee.y - .10).toFixed(3)}
+    L ${x(hip.x + sign * .20)} ${(hip.y + .10).toFixed(3)} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, upper);
+  const lower = group("leg-" + side + "-lower", parent);
+  path(`M ${x(knee.x - sign * .17)} ${(knee.y - .08).toFixed(3)}
+    Q ${x(knee.x - sign * .22)} ${(knee.y + .28).toFixed(3)} ${x(ankle.x - sign * .19)} ${(ankle.y - .65).toFixed(3)}
+    L ${x(ankle.x - sign * .14)} ${(ankle.y - .08).toFixed(3)}
+    Q ${x(ankle.x)} ${(ankle.y + .03).toFixed(3)} ${x(ankle.x + sign * .14)} ${(ankle.y - .08).toFixed(3)}
+    L ${x(ankle.x + sign * .19)} ${(ankle.y - .68).toFixed(3)}
+    Q ${x(knee.x + sign * .15)} ${(knee.y + .25).toFixed(3)} ${x(knee.x + sign * .17)} ${(knee.y - .08).toFixed(3)} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, lower);
+  const foot = group("foot-" + side, parent);
+  path(`M ${x(ankle.x - sign * .15)} ${(ankle.y - .05).toFixed(3)}
+    L ${x(ankle.x + sign * .15)} ${(ankle.y - .05).toFixed(3)}
+    L ${x(ankle.x + sign * .30)} ${(rig.landmarks.sole - .07).toFixed(3)}
+    Q ${x(ankle.x + sign * .32)} ${rig.landmarks.sole} ${x(ankle.x + sign * .19)} ${rig.landmarks.sole}
+    L ${x(ankle.x - sign * .21)} ${rig.landmarks.sole}
+    Q ${x(ankle.x - sign * .33)} ${rig.landmarks.sole} ${x(ankle.x - sign * .30)} ${(rig.landmarks.sole - .12).toFixed(3)} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, foot);
+}
+
+function drawTorsoFront(parent, rig, back = false) {
+  const y = rig.landmarks, w = rig.widths;
+  const torso = group(back ? "torso-back" : "torso-front", parent);
+  path(`M -.21 ${y.neckBase}
+    L -.36 ${(y.shoulder - .08).toFixed(3)}
+    Q -.70 ${(y.shoulder - .03).toFixed(3)} -.925 ${(y.shoulder + .12).toFixed(3)}
+    L -.82 ${(y.shoulder + .43).toFixed(3)}
+    Q -.79 ${(y.chest + .10).toFixed(3)} -.64 ${(y.waist - .22).toFixed(3)}
+    L -.60 ${(y.torsoBase - .04).toFixed(3)}
+    Q 0 ${(y.torsoBase + .08).toFixed(3)} .60 ${(y.torsoBase - .04).toFixed(3)}
+    L .64 ${(y.waist - .22).toFixed(3)}
+    Q .79 ${(y.chest + .10).toFixed(3)} .82 ${(y.shoulder + .43).toFixed(3)}
+    L .925 ${(y.shoulder + .12).toFixed(3)}
+    Q .70 ${(y.shoulder - .03).toFixed(3)} .36 ${(y.shoulder - .08).toFixed(3)}
+    L .21 ${y.neckBase} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".026", "stroke-linejoin": "round" }, torso);
+  if (back) {
+    path(`M 0 ${(y.neckBase + .2).toFixed(3)} L 0 ${(y.torsoBase - .10).toFixed(3)}`,
+      { fill: "none", stroke: "#9c897d", "stroke-width": ".014" }, torso);
+    path(`M -.56 ${(y.shoulder + .38).toFixed(3)} Q 0 ${(y.shoulder + .62).toFixed(3)} .56 ${(y.shoulder + .38).toFixed(3)}`,
+      { fill: "none", stroke: "#9c897d", "stroke-width": ".014" }, torso);
+  } else {
+    path(`M 0 ${(y.chest - .12).toFixed(3)} L 0 ${(y.waist - .10).toFixed(3)}`,
+      { fill: "none", stroke: "#9c897d", "stroke-width": ".012", opacity: ".55" }, torso);
+  }
+  return torso;
+}
+
+function drawPelvisFront(parent, rig) {
+  const y = rig.landmarks;
+  const pelvis = group("pelvis", parent);
+  path(`M -.60 ${(y.torsoBase - .06).toFixed(3)}
+    Q -.79 ${(y.torsoBase + .12).toFixed(3)} -.825 ${(y.hip - .43).toFixed(3)}
+    Q -.80 ${(y.hip - .13).toFixed(3)} -.43 ${y.hip}
+    L -.12 ${(y.hip - .02).toFixed(3)} Q 0 ${(y.hip + .06).toFixed(3)} .12 ${(y.hip - .02).toFixed(3)}
+    L .43 ${y.hip} Q .80 ${(y.hip - .13).toFixed(3)} .825 ${(y.hip - .43).toFixed(3)}
+    Q .79 ${(y.torsoBase + .12).toFixed(3)} .60 ${(y.torsoBase - .06).toFixed(3)} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".026", "stroke-linejoin": "round" }, pelvis);
+}
+
+function drawHeadFront(parent, c, back = false) {
+  const head = group(back ? "head-back" : "head-front", parent);
+  const hw = SPEC.widths.head * Number(c.morphology.headScale || 1), half = hw / 2;
+  path(`M 0 0 C ${half * .88} 0 ${half} .30 ${half} .61
+    L ${half * .94} .98 Q ${half * .78} 1.28 0 1.50
+    Q ${-half * .78} 1.28 ${-half * .94} .98 L ${-half} .61
+    C ${-half} .30 ${-half * .88} 0 0 0 Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, head);
+  el("ellipse", { cx: -half * .96, cy: .91, rx: .075, ry: .14, fill: "#cfb9aa", stroke: "#292725", "stroke-width": ".018" }, head);
+  el("ellipse", { cx: half * .96, cy: .91, rx: .075, ry: .14, fill: "#cfb9aa", stroke: "#292725", "stroke-width": ".018" }, head);
+  if (back) {
+    path("M 0 .24 L 0 1.18", { fill: "none", stroke: "#a18e83", "stroke-width": ".012" }, head);
+    path("M -.24 1.16 Q 0 1.22 .24 1.16", { fill: "none", stroke: "#a18e83", "stroke-width": ".012" }, head);
+    return head;
+  }
+
+  const face = group("face-elements", parent);
+  const faceScale = Number(c.morphology.headScale || 1);
+  for (const [x, side] of [[-.25, "L"], [.25, "R"]]) {
+    const eye = group("eye-" + side, face, { transform: `translate(${x} .88) scale(${faceScale})` });
+    const eyeStyle = { standard: [.22, .072], narrow: [.19, .055], wide: [.24, .082], slanted: [.22, .065] }[c.face.eyeStyle] || [.22, .072];
+    const [ew, eh] = eyeStyle;
+    let d = `M ${-ew} 0 Q 0 ${-eh - .035} ${ew} 0 L ${ew - .025} .025 Q 0 ${-eh + .02} ${-ew + .025} .025 Z`;
+    if (c.face.eyelid === "heavy") d = `M ${-ew} 0 Q 0 ${-eh - .06} ${ew} 0 L ${ew - .02} .05 Q 0 ${-eh + .015} ${-ew + .02} .05 Z`;
+    if (c.face.eyelid === "sharp") d = `M ${-ew} .01 L 0 ${-eh - .02} L ${ew} -.015 L ${ew - .03} .04 L ${-ew + .025} .04 Z`;
+    if (c.face.eyelid === "soft") d = `M ${-ew} .005 Q 0 ${-eh - .05} ${ew} .005 Q 0 ${-eh + .035} ${-ew} .005 Z`;
+    path(d, { fill: "#242321", stroke: "#242321", "stroke-width": ".008" }, eye);
+    if (["normal", "soft"].includes(c.face.eyelid)) path(`M ${-ew + .025} .02 Q 0 .09 ${ew - .025} .02`, { fill: "none", stroke: "#242321", "stroke-width": ".012" }, eye);
+    const iw = .095, ih = ["half", "heavy"].includes(c.face.eyelid) ? .105 : .14;
+    path(`M ${-iw} .01 L ${iw} .01 L ${iw - .012} ${ih} Q 0 ${ih + .025} ${-iw + .012} ${ih} Z`,
+      { fill: c.face.iris === "light" ? "#bbb7ae" : "#77736d" }, eye);
+    if (c.face.iris === "ring") el("ellipse", { cx: 0, cy: ih * .58, rx: .052, ry: .052, fill: "none", stroke: "#292725", "stroke-width": ".014" }, eye);
+    if (c.face.iris === "split") path(`M ${-iw + .01} .02 H 0 V ${ih + .01} H ${-iw + .01} Z`, { fill: c.appearance.accent }, eye);
+    if (c.face.iris === "dot") el("circle", { cx: 0, cy: ih * .58, r: .028, fill: "#242321" }, eye);
+    if (c.face.iris === "cross") path("M -.04 .07 H .04 M 0 .03 V .11", { stroke: "#242321", "stroke-width": ".014" }, eye);
+    else if (c.face.iris !== "dot") el("rect", { x: -.025, y: .01, width: .05, height: ih * .9, rx: .025, fill: "#242321" }, eye);
+  }
+  const nose = group("nose", face);
+  path("M 0 1.02 L -.025 1.13 L .025 1.14", { fill: "none", stroke: "#8b776d", "stroke-width": ".012", "stroke-linecap": "round" }, nose);
+  const mouth = group("mouth", face, { transform: "translate(0 1.28) scale(.01)" });
+  const mouthShapes = {
+    rest: ["M -13 0 Q 0 3 13 0", "none"],
+    AI: ["M -27 -2 Q 0 -27 27 -2 Q 22 25 0 26 Q -22 22 -27 -2 Z", "#3c2025"],
+    E: ["M -27 -2 Q 0 -16 27 -2 Q 16 12 0 12 Q -16 12 -27 -2 Z", "#3c2025"],
+    O: ["M 0 -20 C 22 -20 23 16 0 22 C -23 16 -22 -20 0 -20 Z", "#3c2025"],
+    U: ["M 0 -10 C 12 -10 13 9 0 12 C -13 9 -12 -10 0 -10 Z", "#3c2025"],
+    CGKNRSTYZ: ["M -25 -2 Q 0 -11 25 -2 Q 0 7 -25 -2 Z", "#3c2025"],
+    FV: ["M -24 -3 Q 0 -15 24 -3 Q 0 7 -24 -3 Z", "#3c2025"],
+    L: ["M -25 -4 Q 0 -17 25 -4 Q 19 18 0 19 Q -19 15 -25 -4 Z", "#3c2025"],
+    MBP: ["M -19 0 Q 0 5 19 0", "none"],
+    WQ: ["M -15 -2 Q 0 -9 15 -2 Q 0 6 -15 -2 Z", "#3c2025"]
+  };
+  const [md, fill] = mouthShapes[c.face.mouth] || mouthShapes.rest;
+  path(md, { fill, stroke: "#242321", "stroke-width": "1.8" }, mouth);
+  if (["AI", "E"].includes(c.face.mouth)) path("M -20 -4 Q 0 -14 20 -4 L 17 1 Q 0 -3 -17 1 Z", { fill: "#f6eee1", stroke: "none" }, mouth);
+  if (["AI", "O", "L"].includes(c.face.mouth)) path("M -11 13 Q 0 5 11 13 Q 7 21 0 21 Q -7 21 -11 13 Z", { fill: "#c85d69", stroke: "none" }, mouth);
+  return head;
+}
+
+function drawHeadSide(parent, c, back = false) {
+  const g = group("head-profile", parent);
+  const front = back ? -1 : 1;
+  path(back
+    ? "M -.34 .18 C -.52 .02 -.36 0 -.05 0 Q .39 .03 .39 .52 L .33 .98 Q .25 1.35 -.06 1.50 Q -.40 1.34 -.42 .83 Q -.48 .35 -.34 .18 Z"
+    : "M -.34 .18 C -.52 .02 -.36 0 -.05 0 Q .39 .03 .39 .52 L .35 .81 L .57 .98 L .38 1.06 Q .32 1.35 -.06 1.50 Q -.40 1.34 -.42 .83 Q -.48 .35 -.34 .18 Z",
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, g);
+  if (!back) {
+    el("ellipse", { cx: -.36, cy: .91, rx: .07, ry: .13, fill: "#cfb9aa", stroke: "#292725", "stroke-width": ".018" }, g);
+    path("M .40 1.08 Q .48 1.11 .43 1.14", { fill: "none", stroke: "#8b776d", "stroke-width": ".012" }, g);
+    path("M .39 1.20 Q .46 1.23 .38 1.25", { fill: "none", stroke: "#292725", "stroke-width": ".014" }, g);
+  }
+}
+
+function drawSideBody(parent, rig, back = false) {
+  const y = rig.landmarks, g = group(back ? "side-back-body" : "side-front-body", parent);
+  const flip = back ? -1 : 1;
+  path(`M -.35 ${y.neckBase - .04}
+    Q -.42 ${y.shoulder + .02} -.38 ${y.shoulder + .22}
+    L -.34 ${y.chest + .12} Q -.30 ${y.waist} -.28 ${y.torsoBase}
+    L -.34 ${y.hip - .42} Q -.35 ${y.hip - .08} -.25 ${y.hip}
+    L .30 ${y.hip} Q .43 ${y.hip - .18} .38 ${y.hip - .48}
+    L .39 ${y.torsoBase} Q .31 ${y.waist} .42 ${y.chest + .08}
+    L .37 ${y.shoulder + .10} Q .33 ${y.shoulder} .18 ${y.shoulder - .02}
+    L .17 ${y.neckBase} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, g);
+  // Near-side arm in profile.
+  const arm = group("side-arm", parent);
+  path(`M .22 ${y.shoulder} Q .52 ${y.shoulder + .10} .48 ${y.shoulder + .45}
+    L .51 ${y.hip - .76} Q .55 ${y.hip - .58} .47 ${y.hip - .50}
+    L .30 ${y.hip - .54} L .32 ${y.shoulder + .55} Q .31 ${y.shoulder + .22} .22 ${y.shoulder} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".022" }, arm);
+  const hand = group("side-hand", parent);
+  path(`M .30 ${y.hip - .54} L .48 ${y.hip - .54} L .55 ${y.hip - .10}
+    Q .56 ${y.hip + .03} .48 ${y.hip + .08} L .26 ${y.hip + .02} Q .22 ${y.hip - .05} .30 ${y.hip - .54} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".02" }, hand);
+
+  const leg = group("side-leg", parent);
+  path(`M -.18 ${y.hip - .05} Q -.35 ${y.hip + .08} -.32 ${y.knee - .16}
+    L -.27 ${y.knee + .03} Q -.24 ${y.knee + .12} -.15 ${y.knee + .08}
+    Q .08 ${y.knee + .06} .22 ${y.knee}
+    L .25 ${y.hip + .10} Q .18 ${y.hip - .05} -.18 ${y.hip - .05} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025" }, leg);
+  path(`M -.27 ${y.knee} Q -.34 ${y.knee + .35} -.28 ${y.ankle - .66}
+    L -.20 ${y.ankle - .06} Q -.05 ${y.ankle + .02} .10 ${y.ankle - .06}
+    L .16 ${y.ankle - .67} Q .19 ${y.knee + .28} .22 ${y.knee} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025" }, leg);
+  const foot = group("side-foot", parent);
+  path(`M -.22 ${y.ankle - .05} Q -.33 ${y.ankle - .04} -.38 ${y.sole - .16}
+    L -.38 ${y.sole - .04} Q -.35 ${y.sole} -.22 ${y.sole}
+    L .76 ${y.sole} Q .93 ${y.sole} .95 ${y.sole - .09}
+    L .34 ${y.sole - .35} L .21 ${y.ankle - .05} Z`,
+  { fill: "url(#skin)", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, foot);
+  path(`M -.28 ${y.ankle + .02} L .18 ${y.ankle + .02}`, { stroke: "#9a887c", "stroke-width": ".012" }, leg);
+  if (back) {
+    path(`M -.02 ${y.neckBase + .18} L -.02 ${y.torsoBase - .1}`, { fill: "none", stroke: "#9c897d", "stroke-width": ".014" }, g);
+  }
+  return g;
+}
+
+function drawOverlays(parent, c, view, rig) {
+  const a = c.appearance;
+  if (a.clothesEnabled && a.clothingStyle !== "none") {
+    const clothes = group("clothing-" + view, parent);
+    if (view === "side") {
+      path(`M -.38 ${rig.landmarks.shoulder - .08} Q .50 ${rig.landmarks.shoulder - .02} .43 ${rig.landmarks.chest}
+        L .30 ${rig.landmarks.hip - .05} L -.30 ${rig.landmarks.hip - .05} L -.38 ${rig.landmarks.chest} Z`,
+      { fill: "#8c8981", stroke: "#292725", "stroke-width": ".025" }, clothes);
+      path(`M .04 ${rig.landmarks.shoulder + .08} L .04 ${rig.landmarks.hip - .1}`, { stroke: a.accent, "stroke-width": ".025" }, clothes);
+    } else {
+      path(`M -.40 ${rig.landmarks.shoulder} L -.80 ${rig.landmarks.shoulder + .15}
+        L -.62 ${rig.landmarks.torsoBase + .05} L -.68 ${rig.landmarks.hip - .05}
+        Q 0 ${rig.landmarks.hip + .02} .68 ${rig.landmarks.hip - .05}
+        L .62 ${rig.landmarks.torsoBase + .05} L .80 ${rig.landmarks.shoulder + .15}
+        L .40 ${rig.landmarks.shoulder} L 0 ${rig.landmarks.shoulder + .32} Z`,
+      { fill: a.clothingStyle === "plain" ? "#aaa69e" : "#8c8981", stroke: "#292725", "stroke-width": ".025", "stroke-linejoin": "round" }, clothes);
+      if (a.clothingStyle !== "plain") {
+        path(`M 0 ${rig.landmarks.shoulder + .32} L 0 ${rig.landmarks.hip - .05}`, { stroke: a.accent, "stroke-width": ".025" }, clothes);
+      }
+    }
+  }
+  if (a.hairEnabled && a.hairStyle !== "none") {
+    const hair = group("hair-" + view, parent);
+    if (view === "side") {
+      path("M -.40 .65 L -.48 .22 L -.25 -.08 L .12 -.03 L .40 .24 L .35 .55 L .20 .43 L .13 .75 L -.04 .52 L -.23 .72 Z",
+        { fill: "#4b4948", stroke: "#242321", "stroke-width": ".025", "stroke-linejoin": "round" }, hair);
+    } else {
+      const shape = a.hairStyle === "short"
+        ? "M -.53 .58 L -.46 .19 L -.10 -.06 L .39 .18 L .55 .59 L .32 .49 L .12 .68 L -.10 .51 L -.35 .66 Z"
+        : a.hairStyle === "long"
+          ? "M -.53 .60 L -.46 .19 L -.12 -.06 L .38 .12 L .54 .57 L .60 2.20 L .42 1.72 L .39 .72 L -.40 .70 L -.44 2.20 L -.60 2.30 Z"
+          : "M -.53 .60 L -.46 .19 L -.27 -.05 L -.04 .12 L .22 -.08 L .49 .27 L .55 .64 L .40 .49 L .34 .79 L .18 .57 L .02 .82 L -.12 .58 L -.29 .77 L -.39 .48 Z";
+      path(shape, { fill: "#4b4948", stroke: "#242321", "stroke-width": ".025", "stroke-linejoin": "round" }, hair);
+      path("M -.18 .05 L -.05 .30 L .03 .02", { fill: "none", stroke: a.accent, "stroke-width": ".018" }, hair);
+    }
+  }
+}
+
+function addRigMarkers(svg, rig, view) {
+  const g = group("rig-pivots", svg, { class: "rig-markers" });
+  const visible = view === "side"
+    ? ["root", "crown", "chin", "neck", "shoulder_R", "elbow_R", "wrist_R", "hip_R", "knee_R", "ankle_R", "toe_R"]
+    : ["root", "crown", "chin", "neck", "shoulder_L", "shoulder_R", "elbow_L", "elbow_R", "wrist_L", "wrist_R", "hip_L", "hip_R", "knee_L", "knee_R", "ankle_L", "ankle_R"];
+  visible.forEach(name => {
+    const point = rig.pivots[name];
+    if (!point) return;
+    el("circle", { cx: point.x, cy: point.y, r: ".035", fill: "#a63b35", stroke: "#f7f5ef", "stroke-width": ".012" }, g);
+  });
+}
+
+export function renderCharacter(character, view = "front", showRig = false) {
+  const rig = deriveRig(character.morphology);
+  const sideView = view === "side";
+  const svg = el("svg", {
+    xmlns: NS,
+    viewBox: sideView ? "-1.0 -0.3 2.25 10.65" : "-1.85 -0.3 3.7 10.65",
+    role: "img",
+    "aria-label": character.name + " " + view + " orthographic view",
+    preserveAspectRatio: "xMidYMin meet"
+  });
+  addDefs(svg);
+  const root = group("character-" + view, svg);
+  const back = view === "back";
+
+  if (sideView) {
+    drawHeadSide(root, character, false);
+    drawSideBody(root, rig, false);
+  } else {
+    drawFrontArm(root, "L", rig);
+    drawFrontArm(root, "R", rig);
+    drawFrontLeg(root, "L", rig);
+    drawFrontLeg(root, "R", rig);
+    drawTorsoFront(root, rig, back);
+    drawPelvisFront(root, rig);
+    drawHeadFront(root, character, back);
+  }
+
+  if (sideView) {
+    drawOverlays(root, character, "side", rig);
+  } else {
+    drawOverlays(root, character, view, rig);
+  }
+  if (showRig) addRigMarkers(root, rig, view);
+  return svg;
 }
