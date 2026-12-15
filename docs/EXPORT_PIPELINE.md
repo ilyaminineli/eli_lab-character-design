@@ -1,21 +1,22 @@
-# Face Element Export Pipeline
+# Character Layer Export Pipeline
 
-**Version:** 0.7.0  
-**Schema:** 2.2.0
+**Version:** 0.8.0  
+**Schema:** 2.3.0
 
 ## 1. Source of truth
 
-Face JSON stores eye, nose and mouth parameters. AdjustableEye and AdjustableMouth component geometry is rendered directly from their source parameters. The face renderer applies only the placement transforms needed to assemble them.
+Face JSON stores head, eye, nose and mouth parameters. AdjustableEye and AdjustableMouth component geometry is rendered directly from their source parameters. The face renderer applies only the transforms needed to size and assemble these layers.
 
 Editing an exported SVG does not change the source JSON.
 
 ## 2. Aligned face-layer exports
 
+- `head.svg`: head base in shared face coordinates;
 - `eyes.svg`: paired eyes in shared face coordinates;
 - `nose.svg`: nose in shared face coordinates;
 - `mouth.svg`: mouth in shared face coordinates.
 
-These files share the same face viewBox and origin. They are intended to be imported as aligned transparent layers.
+These files share the same face viewBox and origin. They are intended to be imported as aligned transparent layers. `head.svg` excludes the optional measurement/placement guide.
 
 ## 3. Standalone component exports
 
@@ -26,14 +27,14 @@ These preserve the original component-local coordinate systems for refinement or
 
 ## 4. Assembled preview
 
-`face-preview.svg` includes the optional placement guide and all three features. The guide is visual-only. `face-preview.png` is a flattened reference, not the editable source.
+`face-preview.svg` includes the head base, all face features and optional construction landmarks. The head base is production geometry; the landmark group is visual-only. `face-preview.png` is a flattened reference, not the editable source.
 
 ## 5. ZIP package
 
 The ZIP contains:
-- `face.json` — schema 2.2.0 source parameters;
+- `face.json` — schema 2.3.0 source parameters;
 - `geometry.json` — derived normalized geometry and validation;
-- `eyes.svg`, `eye.svg`, `nose.svg`, `mouth.svg`, `mouth-component.svg`;
+- `head.svg`, `eyes.svg`, `eye.svg`, `nose.svg`, `mouth.svg`, `mouth-component.svg`;
 - `face-preview.svg`, `README.md`, `MANIFEST.txt`.
 
 ## 6. Limitations
