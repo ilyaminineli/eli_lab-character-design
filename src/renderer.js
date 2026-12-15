@@ -34,22 +34,23 @@ function eyePath(width,height,style,opening,curve) {
 
 function drawOneEye(parent,face,index) {
   const left=index===0,eye=face.eyes,center=eye.centers[index];
-  const group=G(left?"eye-left":"eye-right",parent,{transform:`translate(${N(center.x)} ${N(center.y)})${left?" scale(-1 1)":""}`,"data-element":left?"eye-left":"eye-right"});
-  const d=eyePath(eye.width,eye.height,eye.style,eye.opening,eye.curve),open=Math.min(1,Math.max(0,eye.opening)/72);
-  const top=-(eye.height/2)+(1-open)*(eye.height/2)*.62,bottom=(eye.height/2)*open;
+  const group=G(left?"eye-left":"eye-right",parent,{transform:`translate(${N(center.x)} ${N(center.y)}) rotate(${N(eye.tilt)})${left?" scale(-1 1)":""}`,"data-element":left?"eye-left":"eye-right"});
+  const displayHeight=eye.height*Math.max(1,eye.opening/72);
+  const d=eyePath(eye.width,displayHeight,eye.style,eye.opening,eye.curve),open=Math.min(1,Math.max(0,eye.opening)/72);
+  const top=-(displayHeight/2)+(1-open)*(displayHeight/2)*.62,bottom=(displayHeight/2)*open;
   if(eye.opening>1) {
     P(d,{fill:C.teeth,stroke:C.ink,"stroke-width":".012","stroke-linejoin":"round"},group);
     const clipId="eye-clip-"+(left?"l":"r"),defs=E("defs",{},group),clip=E("clipPath",{id:clipId},defs); P(d,{},clip);
     const gazeX=Math.max(-eye.width*.2,Math.min(eye.width*.2,left?-eye.gazeX:eye.gazeX));
-    const gazeY=Math.max(-eye.height*.35,Math.min(eye.height*.35,eye.gazeY));
+    const gazeY=Math.max(-displayHeight*.35,Math.min(displayHeight*.35,eye.gazeY));
     const pupilW=eye.pupilWidth,pupilH=eye.pupilHeight,iris=G("iris",group);
     E("ellipse",{cx:N(gazeX),cy:N((top+bottom)/2+gazeY),rx:N(pupilW*.78),ry:N(pupilH*.68),fill:eye.irisColor||C.iris,stroke:C.ink,"stroke-width":".007","clip-path":`url(#${clipId})`},iris);
     E("rect",{x:N(gazeX-pupilW/2),y:N(-pupilH*.35+gazeY),width:N(pupilW),height:N(pupilH),rx:N(pupilW*.35),fill:C.ink,"clip-path":`url(#${clipId})`},iris);
     E("circle",{cx:N(gazeX-pupilW*.2),cy:N(-pupilH*.22+gazeY),r:".009",fill:C.teeth,opacity:".8","clip-path":`url(#${clipId})`},iris);
-    if(eye.lid==="heavy") P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top+eye.height*.20)} ${N(eye.width/2)} ${N(top)} L ${N(eye.width/2)} ${N(top+eye.height*.30)} Q 0 ${N(top+eye.height*.42)} ${N(-eye.width/2)} ${N(top+eye.height*.30)} Z`,{fill:C.ink,stroke:"none"},group);
-    else if(eye.lid==="low") P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top+eye.height*.28)} ${N(eye.width/2)} ${N(top)}`,{fill:"none",stroke:C.ink,"stroke-width":".022","stroke-linecap":"round"},group);
-    else P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top-eye.height*.16)} ${N(eye.width/2)} ${N(top)}`,{fill:"none",stroke:C.ink,"stroke-width":".019","stroke-linecap":"round"},group);
-    P(`M ${N(-eye.width*.34)} ${N(bottom-eye.height*.02)} Q 0 ${N(bottom+eye.height*.10)} ${N(eye.width*.30)} ${N(bottom-eye.height*.02)}`,{fill:"none",stroke:C.detail,"stroke-width":".008",opacity:".55"},group);
+    if(eye.lid==="heavy") P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top+displayHeight*.20)} ${N(eye.width/2)} ${N(top)} L ${N(eye.width/2)} ${N(top+displayHeight*.30)} Q 0 ${N(top+displayHeight*.42)} ${N(-eye.width/2)} ${N(top+displayHeight*.30)} Z`,{fill:C.ink,stroke:"none"},group);
+    else if(eye.lid==="low") P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top+displayHeight*.28)} ${N(eye.width/2)} ${N(top)}`,{fill:"none",stroke:C.ink,"stroke-width":".022","stroke-linecap":"round"},group);
+    else P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top-displayHeight*.16)} ${N(eye.width/2)} ${N(top)}`,{fill:"none",stroke:C.ink,"stroke-width":".019","stroke-linecap":"round"},group);
+    P(`M ${N(-eye.width*.34)} ${N(bottom-displayHeight*.02)} Q 0 ${N(bottom+displayHeight*.10)} ${N(eye.width*.30)} ${N(bottom-displayHeight*.02)}`,{fill:"none",stroke:C.detail,"stroke-width":".008",opacity:".55"},group);
   } else P(d,{fill:"none",stroke:C.ink,"stroke-width":".022","stroke-linecap":"round"},group);
   return group;
 }
@@ -88,5 +89,13 @@ export function renderFace(character,options={}) {
   return svg;
 }
 export function renderFaceElement(character,element) { if(!["eyes","nose","mouth"].includes(element)) throw new Error("Unknown face element: "+element); return renderFace(character,{guide:false,only:element}); }
-export function renderStandaloneEye(character) { const face=deriveFace(character.face),svg=E("svg",{xmlns:NS,viewBox:"-0.40 0 0.80 0.38",role:"img","aria-label":"Adjustable single eye","data-eye-preview":"true"}); drawOneEye(G("eye-artwork",svg),face,1); return svg; }
-export function renderStandaloneMouth(character) { const face=deriveFace(character.face),svg=E("svg",{xmlns:NS,viewBox:"-0.60 0 1.20 0.42",role:"img","aria-label":"Adjustable mouth","data-mouth-preview":"true"}); drawMouth(G("mouth-artwork",svg),face); return svg; }
+export function renderStandaloneEye(character) {
+  const face=deriveFace(character.face), center=face.eyes.centers[1];
+  const svg=E("svg",{xmlns:NS,viewBox:[center.x-.34,center.y-.22,.68,.44].join(" "),role:"img","aria-label":"Adjustable single eye","data-eye-preview":"true"});
+  drawOneEye(G("eye-artwork",svg),face,1); return svg;
+}
+export function renderStandaloneMouth(character) {
+  const face=deriveFace(character.face), y=face.mouth.centerY;
+  const svg=E("svg",{xmlns:NS,viewBox:[-.60,y-.24,1.20,.48].join(" "),role:"img","aria-label":"Adjustable mouth","data-mouth-preview":"true"});
+  drawMouth(G("mouth-artwork",svg),face); return svg;
+}
