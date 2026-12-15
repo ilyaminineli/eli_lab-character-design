@@ -73,6 +73,7 @@ function makeFacePackage(def){
     "- nose.svg: nose aligned in shared face coordinates.",
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
     "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
+    "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face and non-production placement guide.",
     "- geometry.json: normalized dimensions and validation.","",
     "Face-layer SVGs share the same face viewBox and origin. Standalone component SVGs retain their source-local viewBoxes."
@@ -82,7 +83,7 @@ function makeFacePackage(def){
     ["face.json",encoder.encode(JSON.stringify(def,null,2))],
     ["geometry.json",encoder.encode(JSON.stringify(metrics,null,2))],
     ["eyes.svg",encoder.encode(serialize(renderFaceElement(def,"eyes")))],
-    ["eye.svg",encoder.encode(serialize(renderStandaloneEye(def),1200,570))],
+    ["eye.svg",encoder.encode(serialize(renderStandaloneEye(def),1024,512))],
     ["nose.svg",encoder.encode(serialize(renderFaceElement(def,"nose")))],
     ["mouth.svg",encoder.encode(serialize(renderFaceElement(def,"mouth")))],
     ["mouth-component.svg",encoder.encode(serialize(renderStandaloneMouth(def),960,570))],
