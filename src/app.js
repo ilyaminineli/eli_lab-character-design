@@ -224,7 +224,6 @@ function render(options = {}) {
   renderFaceStage();
   if (labs && activeView === "head") renderHeadLab();
   if (labs && activeView === "layout") renderLayoutLab();
-  if (labs && activeView === "layout") renderLayoutLab();
   if (labs && activeView === "eye") renderEyeLab();
   if (labs && activeView === "mouth") renderMouthLab();
   if (persistState) persist();
