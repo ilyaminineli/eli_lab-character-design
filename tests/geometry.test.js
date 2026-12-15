@@ -12,7 +12,7 @@ const close = (actual, expected, tolerance = 1e-9) =>
 
 test("schema 2.5 stores the balanced head profile and face layout", () => {
   assert.equal(DEFAULT.schemaVersion, "2.5.0");
-  assert.equal(SPEC.version, "1.0.1");
+  assert.equal(SPEC.version, "1.0.2");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "head", "layout", "mouth", "nose"]);
   assert.deepEqual(DEFAULT.face.head, {
     width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS }
@@ -216,7 +216,7 @@ test("face derivation places the eye pair symmetrically in normalized face units
   assert.equal(face.validation.featuresInsideGuide, true);
   close(face.eyes.width, .30);
   close(face.eyes.height, .145);
-  close(face.eyes.lidWeight, .72);
+  close(face.eyes.lidWeight, .48);
   close(face.eyes.centers[0].x, -.26);
   close(face.eyes.centers[1].x, .26);
   close(face.eyes.centers[0].y, .75);
