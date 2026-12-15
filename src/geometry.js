@@ -16,18 +16,18 @@ export const SPEC = Object.freeze({
 });
 
 export const HEAD_SHAPE_DEFAULTS = Object.freeze({
-  craniumWidth: 0.98,
-  craniumHeight: 0.46,
-  foreheadWidth: 0.95,
-  templeWidth: 0.90,
-  cheekboneWidth: 0.93,
-  cheekboneHeight: 0.80,
-  jawWidth: 0.76,
-  jawTaper: 0.46,
-  chinWidth: 0.30,
-  chinRoundness: 0.76,
-  neckWidth: 0.27,
-  neckLength: 0.18
+  craniumWidth: 0.97,
+  craniumHeight: 0.49,
+  foreheadWidth: 0.94,
+  templeWidth: 0.88,
+  cheekboneWidth: 0.89,
+  cheekboneHeight: 0.78,
+  jawWidth: 0.69,
+  jawTaper: 0.52,
+  chinWidth: 0.29,
+  chinRoundness: 0.82,
+  neckWidth: 0.26,
+  neckLength: 0.16
 });
 
 // Previous 2.4 defaults are recognized so untouched saved faces can migrate
@@ -189,7 +189,7 @@ export const DEFAULT = {
     layout: { ...FACE_LAYOUT_DEFAULTS },
     eyes: {
       width: 1, height: 1, spacing: 1,
-      opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0, lidWeight: 0.72,
+      opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0, lidWeight: 0.48,
       irisColor: EYE_PALETTES[0].color, expression: "neutral"
     },
     nose: { style: "point", scale: 0.72, offsetX: 0 },
@@ -337,7 +337,7 @@ export function normalize(input = {}) {
       gazeX: Number(legacyGazeX),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
       pupilSize: Math.max(10, Math.min(100, Number(legacyPupilSize))),
-      lidWeight: Math.max(0.35, Math.min(1, Number(eyes.lidWeight ?? 0.72))),
+      lidWeight: Math.max(0.35, Math.min(1, Number(eyes.lidWeight ?? 0.48))),
       tilt: Number(eyes.tilt || 0),
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some(item => item.color === eyes.irisColor) ? eyes.irisColor : EYE_PALETTES[0].color,
