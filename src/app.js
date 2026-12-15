@@ -8,7 +8,7 @@ import {
 } from "./renderer.js";
 import {
   jsonExport, svgExport, pngExport, packageExport, elementSvgExport,
-  eyeSvgExport, mouthSvgExport
+  eyeSvgExport, mouthSvgExport, mouthComponentSvgExport
 } from "./export.js";
 
 let faceDefinition = clone();
@@ -686,7 +686,8 @@ function bindMouthLab() {
   });
   $("mouth-reset").onclick = resetMouthControls;
   $("mouth-play").onclick = toggleMouthLoop;
-  $("mouth-export").onclick = () => mouthSvgExport(faceDefinition);
+  $("mouth-export").onclick = () => mouthComponentSvgExport(faceDefinition);
+  $("mouth-layer-export").onclick = () => mouthSvgExport(faceDefinition);
   $("mouth-guides").onclick = () => {
     mouthGuides = !mouthGuides;
     const stage = $("mouth-stage");
