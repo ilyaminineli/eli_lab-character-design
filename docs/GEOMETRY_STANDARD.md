@@ -33,7 +33,7 @@ Its aperture and lid paths are derived from:
 
 Its clipped interior contains the source iris path, color fill, tone gradient and pupil rectangle. The upper lid uses its own linear gradient. When the source opening reaches the closed state, the component draws its source flat lid line.
 
-In face assembly, the drawable source bounds are scaled to the canonical 0.44 × 0.16 u eye dimensions. The outer component transform applies the face eye center, side mirroring and scale. The component path data itself remains in source coordinates.
+In face assembly, the source drawable bounds (526 × 175 units at the default opening) are scaled to the canonical 0.44 × 0.16 u eye dimensions. The outer component transform applies the face eye center, side mirroring and scale. The component path data itself remains in source coordinates.
 
 The eye pair is derived from one source component and mirrored around X = 0. Validation checks center symmetry and face-guide containment.
 
