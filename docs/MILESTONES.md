@@ -86,3 +86,31 @@ Do not mark artist review or target-application import validation complete based
 - [x] Refine cheek width, jaw taper and chin roundness in response to the next user review.
 - [x] Migrate untouched schema 2.4 Standard heads to Balanced while retaining customized regional values.
 - [ ] Artist acceptance against the intended character aesthetic and review with multiple androgynous character designs.
+
+
+## M1.1 — Eyebrows and Eye Presentation
+
+**Status:** Implemented in code; artist acceptance remains open.
+
+### Implemented
+- Independent eyebrow pair stored under `face.brows`.
+- Four profile families: Straight, Soft, Arched and Angled.
+- Independent width, thickness, curve, angle, fine vertical offset and opacity controls.
+- Four assembled-face eye presentation profiles: Soft, Open, Narrow and Focused.
+- Face-level upper-lid opacity remains separate from AdjustableEye source component geometry.
+- `brows.svg` exports as a transparent layer aligned to the common face viewBox.
+- Schema 2.5 definitions migrate to 2.6 with default brow geometry and Soft eye presentation.
+- Standalone Eye Lab and Mouth Lab continue to use their source component coordinate systems and behavior.
+
+### Acceptance checks
+- Brow style changes only brow path geometry.
+- Brow controls serialize and survive JSON export/import.
+- Brow layer exports without head, eyes, nose or mouth geometry.
+- Face-eye profiles change assembled feature bounds without changing standalone Eye Lab rendering.
+- Original AdjustableEye viewBoxes and component paths remain source-faithful.
+- Brow pair follows the shared brow landmark and remains bilaterally positioned.
+
+### Still requires artist acceptance
+- Review default brow spacing, thickness and opacity across several head/eye combinations.
+- Review the four face-eye profiles against the intended androgynous character language.
+- Decide whether inner/outer eye-corner and lash controls are needed before M1.2.
