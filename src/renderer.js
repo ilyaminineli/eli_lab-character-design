@@ -493,11 +493,15 @@ export function renderStandaloneHead(character, options = {}) {
 }
 
 export function renderStandaloneEye(character, options = {}) {
-  const face = deriveFace(character.face, {
+  const definition = character.face || character;
+  const face = deriveFace(definition, {
     eyeOpening: options.opening,
     eyeX: options.x,
     eyeY: options.y
   });
+  // Face-eye presentation profiles belong to the assembled character only.
+  // The standalone Eye Lab keeps AdjustableEye's own rotation and source presentation.
+  face.eyes.tilt = Number(definition.eyes?.tilt || 0);
   const svg = E("svg", {
     xmlns: NS,
     viewBox: options.thumbnail ? "105 125 814 285" : "0 0 1024 512",
