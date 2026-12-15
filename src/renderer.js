@@ -21,18 +21,69 @@ const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
 const N = value => Number(value).toFixed(4);
 let componentId = 0;
 
-function drawGuide(parent) {
-  const guide = G("head-placement-guide", parent, { opacity: ".92" });
-  P("M 0 0.025 C .35 -.025 .55 .20 .55 .57 L .525 .91 Q .505 1.18 .31 1.38 Q .15 1.50 0 1.50 Q -.15 1.50 -.31 1.38 Q -.505 1.18 -.525 .91 L -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z", {
-    fill: C.skin,
-    "fill-opacity": ".40",
-    stroke: C.guide,
-    "stroke-width": ".014",
+const HEAD_OUTLINES = {
+  angular: "M 0 .02 C .34 -.01 .55 .20 .55 .57 C .55 .84 .48 1.07 .34 1.27 L .13 1.48 Q 0 1.51 -.13 1.48 L -.34 1.27 C -.48 1.07 -.55 .84 -.55 .57 C -.55 .20 -.34 -.01 0 .02 Z",
+  standard: "M 0 .025 C .35 -.025 .55 .20 .55 .57 C .55 .84 .49 1.09 .34 1.30 Q .18 1.49 0 1.50 Q -.18 1.49 -.34 1.30 C -.49 1.09 -.55 .84 -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z",
+  soft: "M 0 .025 C .35 -.025 .55 .20 .55 .57 C .55 .88 .47 1.17 .29 1.37 Q .15 1.51 0 1.51 Q -.15 1.51 -.29 1.37 C -.47 1.17 -.55 .88 -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z",
+  narrow: "M 0 .025 C .35 -.025 .55 .20 .55 .57 C .55 .86 .45 1.13 .24 1.38 Q .11 1.51 0 1.51 Q -.11 1.51 -.24 1.38 C -.45 1.13 -.55 .86 -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z"
+};
+
+function drawHeadBase(parent, head = {}) {
+  const width = Number(head.width || SPEC.head.width);
+  const height = Number(head.height || SPEC.head.height);
+  const jawStyle = Object.hasOwn(HEAD_OUTLINES, head.jawStyle) ? head.jawStyle : "standard";
+  const group = G("head-base", parent, {
+    transform: `scale(${N(width / SPEC.head.width)} ${N(height / SPEC.head.height)})`,
+    "data-head-width": width,
+    "data-jaw-style": jawStyle
+  });
+
+  // Neck and ears are behind the main contour, so the head remains a clean face base.
+  P("M -.145 1.31 L -.135 1.68 Q 0 1.77 .135 1.68 L .145 1.31 Z", {
+    fill: C.skinShade, stroke: C.inkSoft, "stroke-width": ".010", "stroke-linejoin": "round"
+  }, group);
+  E("ellipse", {
+    cx: "-.545", cy: ".84", rx: ".070", ry: ".115",
+    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
+  }, group);
+  E("ellipse", {
+    cx: ".545", cy: ".84", rx: ".070", ry: ".115",
+    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
+  }, group);
+  P(HEAD_OUTLINES[jawStyle], {
+    fill: C.skin, stroke: C.ink, "stroke-width": ".012",
     "stroke-linejoin": "round"
+  }, group);
+  P("M -.585 .80 Q -.555 .84 -.575 .91", {
+    fill: "none", stroke: C.detail, "stroke-width": ".008"
+  }, group);
+  P("M .585 .80 Q .555 .84 .575 .91", {
+    fill: "none", stroke: C.detail, "stroke-width": ".008"
+  }, group);
+  return group;
+}
+
+function drawGuide(parent, head = {}) {
+  const width = Number(head.width || SPEC.head.width);
+  const height = Number(head.height || SPEC.head.height);
+  const scaleX = width / SPEC.head.width;
+  const scaleY = height / SPEC.head.height;
+  const guide = G("head-placement-guide", parent, {
+    opacity: ".86",
+    transform: `scale(${N(scaleX)} ${N(scaleY)})`,
+    "data-guide": "landmarks"
+  });
+  P("M 0 0 L 0 1.50", {
+    fill: "none", stroke: C.guide, "stroke-width": ".006", "stroke-dasharray": ".018 .014"
   }, guide);
-  E("ellipse", { cx: "-.55", cy: ".83", rx: ".055", ry: ".11", fill: C.skinShade, "fill-opacity": ".28", stroke: C.guide, "stroke-width": ".012" }, guide);
-  E("ellipse", { cx: ".55", cy: ".83", rx: ".055", ry: ".11", fill: C.skinShade, "fill-opacity": ".28", stroke: C.guide, "stroke-width": ".012" }, guide);
-  P("M -.16 1.50 Q 0 1.53 .16 1.50", { fill: "none", stroke: C.guide, "stroke-width": ".012" }, guide);
+  for (const [name, y] of Object.entries(SPEC.landmarks)) {
+    P(`M -.56 ${N(y)} H .56`, {
+      fill: "none", stroke: C.guide, "stroke-width": ".006",
+      "stroke-dasharray": name === "eye" || name === "nose" || name === "mouth" ? ".022 .014" : ".010 .020",
+      "data-guide-landmark": name
+    }, guide);
+  }
+  return guide;
 }
 
 function drawEyeComponent(parent, eye, options = {}) {
@@ -225,7 +276,8 @@ export function renderFace(character, options = {}) {
     "data-face-preview": "true"
   });
   const root = G("face-artwork", svg);
-  if (options.guide !== false) drawGuide(root);
+  if (!options.only || options.only === "head") drawHeadBase(root, face.head);
+  if (!options.only && options.guide !== false) drawGuide(root, face.head);
   if (!options.only || options.only === "eyes") drawEyes(root, face);
   if (!options.only || options.only === "nose") drawNose(root, face);
   if (!options.only || options.only === "mouth") {
@@ -238,8 +290,22 @@ export function renderFace(character, options = {}) {
 }
 
 export function renderFaceElement(character, element, options = {}) {
-  if (!["eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
+  if (!["head", "eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
   return renderFace(character, { ...options, guide: false, only: element });
+}
+
+export function renderStandaloneHead(character, options = {}) {
+  const face = deriveFace(character.face || character);
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: "-0.72 -0.12 1.44 1.92",
+    role: "img",
+    "aria-label": "ELI LAB geometric head base",
+    "data-head-preview": "true"
+  });
+  drawHeadBase(svg, face.head);
+  if (options.guides) drawGuide(svg, face.head);
+  return svg;
 }
 
 export function renderStandaloneEye(character, options = {}) {
