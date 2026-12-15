@@ -8,7 +8,7 @@
 - [x] Build the front-facing head + feature assembly and browser-local library.
 - [x] Preserve older face definitions through normalization.
 
-## M0.9 — Parametric Head Construction (**implemented in 1.0.1**)
+## M0.9 — Parametric Head Construction (**implemented in 1.0.2**)
 
 - [x] Replace the four hard-coded outline choices with a continuous contour driven by head-region parameters.
 - [x] Expose cranium width/height and forehead width.
@@ -21,6 +21,8 @@
 - [x] Replace the prior hard default with the Balanced contour: higher cranium transition, moderate cheeks, rounder chin, smaller ears and shorter neck.
 - [x] Lighten contour lines and center the default nose mark.
 - [x] Keep the softer assembled-eye lid presentation separate from the source Eye Lab.
+- [x] Expose assembled upper-lid opacity in Construct as a face-level presentation control.
+- [x] Refine cheek/lower-face width and chin roundness after the first balanced preview review.
 - [ ] Artist acceptance of head silhouette language and regional control response.
 - [ ] Test head-layer appearance and contour editability in the target illustration application.
 
