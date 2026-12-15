@@ -21,7 +21,7 @@
 - [ ] Artist acceptance of head silhouette language and regional control response.
 - [ ] Test head-layer appearance and contour editability in the target illustration application.
 
-## M1.0 — Constraint-aware Face Layout <badge>implemented in 1.0.0</badge>
+## M1.0 — Constraint-aware Face Layout (**implemented in 1.0.0**)
 
 - [x] Store eye line, brow offset, eye span, eye-to-nose and nose-to-mouth relationships.
 - [x] Derive eye centres symmetrically from the centre span.
