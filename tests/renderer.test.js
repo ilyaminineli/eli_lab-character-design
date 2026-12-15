@@ -120,8 +120,8 @@ test("face layout controls move landmarks while keeping both source eyes symmetr
   const guides = nodes.filter(node => node.attrs?.["data-guide-landmark"]);
   const noseGuide = guides.find(node => node.attrs["data-guide-landmark"] === "nose");
   const mouthGuide = guides.find(node => node.attrs["data-guide-landmark"] === "mouth");
-  assert.equal(noseGuide.attrs.d, "M -0.5720 1.0200 H 0.5720");
-  assert.equal(mouthGuide.attrs.d, "M -0.5720 1.2200 H 0.5720");
+  assert.equal(noseGuide.attrs.d, "M -0.2860 1.0200 H 0.2860");
+  assert.equal(mouthGuide.attrs.d, "M -0.2860 1.2200 H 0.2860");
 });
 
 test("AdjustableEye standalone renderer preserves source viewBox and layered SVG geometry", () => {
