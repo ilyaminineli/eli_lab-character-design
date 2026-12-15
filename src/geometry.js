@@ -1,7 +1,7 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 export const SPEC = Object.freeze({
-  version: "1.0.1",
+  version: "1.0.2",
   schemaVersion: "2.5.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 2.20 },
