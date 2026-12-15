@@ -290,7 +290,7 @@ function drawEyeComponent(parent, eye, options = {}) {
       fill: `url(#${lidTone})`,
       stroke: thumbnail ? "#302a28" : "#443b38",
       "stroke-width": open,
-      opacity: lidOpacity
+      ...(lidOpacity < 1 ? { opacity: lidOpacity } : {})
     }, rotated);
   }
   if (amount < .2) {
@@ -343,7 +343,7 @@ function drawNose(parent, face) {
       cy: N(y + h * .36),
       rx: N(Math.max(.0045, w * .09)),
       ry: N(Math.max(.0035, w * .065)),
-      fill: C.inkSoft
+      fill: C.detail
     }, group);
   } else {
     P(`M ${N(x - w * .06)} ${N(y - h * .44)} Q ${N(x - w * .08)} ${N(y + h * .26)} ${N(x + w * .34)} ${N(y + h * .39)}`, {
