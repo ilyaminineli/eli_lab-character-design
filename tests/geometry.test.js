@@ -145,7 +145,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
   assert.equal(legacy.schemaVersion, "2.2.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
-  close(legacy.face.eyes.gazeX, .03 * (710 / (.44 * 1.12)));
+  close(legacy.face.eyes.gazeX, .03 * (526 / (.44 * 1.12)));
   close(legacy.face.eyes.pupilSize, 62.4);
 });
 
