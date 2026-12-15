@@ -1,7 +1,7 @@
 # Geometry Standard — Balanced Stylized Head and Face
 
-**Version:** 1.0.2  
-**Schema:** 2.5.0  
+**Version:** 1.1.0  
+**Schema:** 2.6.0  
 **Scope:** Front head construction / face layout / source-owned feature components
 
 ## 1. Coordinate frame
@@ -77,7 +77,22 @@ Defaults: eye line .75 u, brow offset −.09 u, eye span .52 u, eye-to-nose .25 
 
 Eye size, eye span, eye-spacing multiplier and head width remain distinct. The face assembly applies a default upper-lid opacity of .48, which is adjustable in Construct; standalone AdjustableEye rendering remains unchanged. The default point nose is a centered small mark. The source Rest mouth pose remains the neutral articulation state.
 
-## 6. Stylization guardrails
+## 6. M1.1 — Eyebrow and face-eye presentation geometry
+
+The brow pair occupies the relational brow landmark (`eyeLine + browOffset`) and is rendered as its own SVG group. Four profiles are available: Straight, Soft, Arched and Angled. Width, thickness, curve, angle, fine vertical offset and opacity are independent parameters.
+
+The face-eye presentation profile selects Soft, Open, Narrow or Focused. These profiles alter face-level bounds/tilt; they do not replace the source AdjustableEye aperture, iris, pupil or lid path data. The assembled-face upper-lid weight defaults to .48 and is editable in Construct. Standalone Eye Lab does not apply this face-level opacity.
+
+Aligned face layers are:
+- `head.svg`
+- `eyes.svg`
+- `brows.svg`
+- `nose.svg`
+- `mouth.svg`
+
+Brows are a separate presentation feature and are not baked into the eye component. The phoneme mouth bank remains source-owned and independent from future visual-mouth designs.
+
+## 7. Stylization guardrails
 
 - Do not make “anime” a single proportion preset.
 - Do not make a male/female switch or infer gender from one geometry parameter.
@@ -88,13 +103,13 @@ Eye size, eye span, eye-spacing multiplier and head width remain distinct. The f
 
 For source-derived drawing research and ELI LAB interpretations, see [Japanese Stylization Research](JAPANESE_STYLIZATION_RESEARCH.md). For operational drawing constraints, see [Style Guide](STYLE_GUIDE.md).
 
-## 7. Source component contracts
+## 8. Source component contracts
 
 AdjustableEye retains its original aperture, lid, iris, pupil, gradients, source viewBoxes, presets and standalone editor. Face assembly uses only outer placement and a face-level opacity on the upper-lid path; it does not alter the source path data.
 
 AdjustableMouth retains its original eight-value silhouette tuple, clipping, phoneme/expression banks and local coordinate system. Face-level placement maps the source component into the shared face coordinates.
 
-## 8. SVG contract
+## 9. SVG contract
 
 Aligned transparent layers:
 - `head.svg`
@@ -104,6 +119,6 @@ Aligned transparent layers:
 
 These share one viewBox and origin. Standalone `eye.svg` and `mouth-component.svg` preserve their source-local viewBoxes. Placement guides are not included in production feature-layer exports.
 
-## 9. Next stages
+## 10. Next stages
 
 M1.1 eyebrows and eye presentation; M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.4 front/three-quarter/profile projection; M1.5 production layer and registration workflow.
