@@ -1,80 +1,70 @@
-# Geometry Standard — Stylized Head and Face
+# Geometry Standard — Balanced Stylized Head and Face
 
-**Version:** 1.0.0  
-**Schema:** 2.4.0  
-**Completed implementation stages:** M0.9 Head Construction / M1.0 Face Layout
+**Version:** 1.0.1  
+**Schema:** 2.5.0  
+**Scope:** Front head construction / face layout / source-owned feature components
 
 ## 1. Coordinate frame
 
-The assembled character uses normalized units (`u`). Preview pixels are not written into the definition. The origin is the head centreline at the crown; positive Y points down and positive X points to character-right.
+The assembled character uses normalized units (`u`). The origin is the head centreline at the crown. Positive Y points down; positive X points to character-right. The reference head remains 1.10 × 1.50 u.
 
-| Measurement | Standard |
+| Measurement | Default |
 |---|---:|
-| Head width | 1.10 u |
-| Head height | 1.50 u |
+| Head width / height | 1.10 × 1.50 u |
 | Hairline landmark | Y = .25 u |
 | Eye line | Y = .75 u |
 | Nose line | Y = 1.00 u |
 | Mouth line | Y = 1.25 u |
 | Chin | Y = 1.50 u |
-| Eye component bounds | .28 × .13 u |
+| Eye component bounds | .30 × .145 u |
 | Eye centre-to-centre span | .52 u |
-| Mouth source reference width | 176 component units |
-| Mouth face reference width | .34 u |
-| Source-to-face mouth scale | .34 / 176 |
+| Mouth reference width | .34 u |
 
-These are the ELI LAB reference-sheet coordinates, not universal anime proportions.
+These landmarks preserve the user's supplied reference sheet. They are not universal anime proportions or anatomical rules.
 
-## 2. M0.9 — Parametric head construction
+## 2. Balanced default
 
-The outer head contour is continuous so its transitions remain connected, but it is driven by independent regional measurements. The shape model separates upper skull mass from lower-face and neck behaviour.
+The Balanced profile is a moderate androgynous starting point, not a gender category or a claim that androgynous faces share one anatomy. It deliberately avoids a low, heavy cranium break, maximum-width cheekbones, a narrow pointed chin, large exposed ears, a long rectangular neck and strong internal jaw marks.
 
-### Parameters and limits
+| Parameter | Default | Purpose |
+|---|---:|---|
+| Cranium width | .98 | Upper skull width |
+| Cranium side-break height | .46 | Where the cranial mass turns toward the temple |
+| Forehead width | .95 | Upper forehead fullness |
+| Temple width | .90 | Side transition |
+| Cheek width / height | .93 / .80 | Moderate cheek volume |
+| Lower-face width | .76 | Jaw region |
+| Cheek-to-chin transition | .46 | Smooth lower-face taper |
+| Chin width / roundness | .30 / .76 | Rounded chin character |
+| Neck width / length | .27 / .18 | Short, slightly tapered attachment |
 
-| Region | Field | Default | Allowed range |
-|---|---|---:|---:|
-| Cranium | Width | 1.00 | .88–1.06 |
-| Cranium | Height | .65 | .58–.75 |
-| Forehead | Width | .94 | .80–1.02 |
-| Temples | Width | .87 | .72–.98 |
-| Cheekbones | Width | .97 | .82–1.04 |
-| Cheekbones | Height | .77 | .69–.87 |
-| Mandible | Width | .64 | .46–.82 |
-| Mandible | Taper | .54 | .20–.85 |
-| Chin | Width | .22 | .12–.40 |
-| Chin | Roundness | .45 | .10–.90 |
-| Neck | Width | .32 | .20–.44 |
-| Neck | Length | .27 | .16–.38 |
+These are authored design parameters in ELI LAB units, not real-world measurements or gender-coded values.
 
-The cheekbone-height value is kept at least .04 u below cranium height. Width and height of the whole head are separate outer transforms. This lets the artist change the regional contour without changing the canonical face component coordinate systems.
+## 3. Lower-face profiles
 
-### Jaw profile initialization
+- **Angular:** sharper cheek-to-jaw transition.
+- **Balanced:** moderate cheeks, gradual lower-face flow and rounded chin; default.
+- **Soft:** fuller cheek transition and broader, rounder chin.
+- **Narrow:** tapered lower face without an automatically pointed chin.
 
-- **Angular:** firmer mandibular transition and narrower chin.
-- **Standard:** balanced cheek-to-jaw transition.
-- **Soft:** fuller cheeks, broader jaw and rounder chin.
-- **Narrow:** tapered lower-face silhouette.
+A profile initializes geometry values; each parameter remains independently editable. Do not let a jaw profile automatically determine eye, brow, nose, mouth or neck style.
 
-These profiles initialize geometry parameters; they are not fixed path substitutions. After changing an individual regional slider, the definition uses `jawStyle: "custom"`.
+## 4. Contour and region rendering
 
-### Named construction groups
+The head is one continuous mirrored contour. It includes:
+- rounded crown and upper cranium;
+- continuous temple transition;
+- moderate cheek fullness;
+- gradual lower-face/jaw curve;
+- rounded chin baseline;
+- smaller, partially occluded ears;
+- shorter neck with a slight base flare.
 
-The renderer emits these SVG groups under `head-base`:
+The contour uses a lighter line than the previous construction. Internal temple/cheek/mandible marks are low contrast and optional visual structure, not additional silhouette lines. The named SVG groups remain exposed for layer editing.
 
-- `head-neck`
-- `head-ears`
-- `head-silhouette`
-- `head-cranium`
-- `head-temples`
-- `head-cheeks`
-- `head-mandible`
-- `head-chin`
+## 5. M1.0 face layout
 
-The outer silhouette is one continuous connected contour. Internal volume planes and transitions are separate named groups. This is a 2D front construction; a volumetric skull, side plane or projected 3/4 geometry is not yet implemented.
-
-## 3. M1.0 — Constraint-aware face layout
-
-The layout stores landmark relationships instead of independent screen positions.
+The layout stores five relationships:
 
 ```text
 browLine  = eyeLine + browOffset
@@ -83,60 +73,37 @@ mouthLine = noseLine + noseToMouth
 eyeCentres = ± (eyeSpan / 2 × eyeSpacing × headWidthScale)
 ```
 
-Default relationships:
+Defaults: eye line .75 u, brow offset −.09 u, eye span .52 u, eye-to-nose .25 u, nose-to-mouth .25 u. The face renderer maintains bilateral symmetry in the front view and constrains vertical positions to the available head height.
 
-| Value | Default |
-|---|---:|
-| Eye line | .75 u |
-| Brow offset | −.09 u |
-| Eye span | .52 u |
-| Eye → nose | .25 u |
-| Nose → mouth | .25 u |
+Eye size, eye span, eye-spacing multiplier and head width remain distinct. The face assembly applies a default upper-lid opacity of .72; standalone AdjustableEye rendering remains unchanged. The default point nose is a centered small mark. The source Rest mouth pose remains the neutral articulation state.
 
-The eye pair is mirrored around X = 0. Eye component bounds, eye spacing, head width and centre span are separate data. Head width shifts the eye pair proportionally, but it does not scale the original AdjustableEye geometry.
+## 6. Stylization guardrails
 
-The nose uses the derived nose landmark. The mouth uses the derived mouth landmark plus its independent fine offset. The mouth source geometry remains in its native eight-value component tuple.
+- Do not make “anime” a single proportion preset.
+- Do not make a male/female switch or infer gender from one geometry parameter.
+- Treat eye prominence, brow shape, cheek fullness, jaw taper, chin width, neck proportions, nose simplification and line weight as independently combinable cues.
+- Do not assume all softer designs need larger eyes, tiny noses, narrow jaws or long necks.
+- Do not confuse chibi-specific exaggeration with a general anime baseline.
+- Visual acceptance belongs to the artist; code-level symmetry and geometric validity do not guarantee a convincing character.
 
-The normalizer clamps the relationship ranges. When a short head would otherwise place the lower landmarks beyond the chin, available vertical space is allocated in order from the eye line to nose, then mouth. Validation checks:
-- eye symmetry;
-- eye bounds within head width;
-- mouth bounds within head height;
-- brow < eye < nose < mouth < chin;
-- face fit within the selected head dimensions.
+For source-derived drawing research and ELI LAB interpretations, see [Japanese Stylization Research](JAPANESE_STYLIZATION_RESEARCH.md). For operational drawing constraints, see [Style Guide](STYLE_GUIDE.md).
 
-## 4. Construction and stylization rules
+## 7. Source component contracts
 
-1. Use the head contour and the feature layout together. A frontal layout must not be combined with a contour that implies a different turn or angle.
-2. Use the cranium/temple/cheek/jaw regions as shape controls; do not scale the whole face indiscriminately.
-3. Treat the reference landmarks as a reproducible starting grid. A style profile may deliberately move them.
-4. Simplify the nose by choosing which structural marks to retain, rather than merely reducing its stroke width.
-5. Keep eye shape, eye size, upper-lid weight, eye spacing and face curvature conceptually distinct.
-6. Do not encode binary gender categories as mandatory geometry presets. Keep shape axes adjustable and character-specific.
+AdjustableEye retains its original aperture, lid, iris, pupil, gradients, source viewBoxes, presets and standalone editor. Face assembly uses only outer placement and a face-level opacity on the upper-lid path; it does not alter the source path data.
 
-Source findings and distinctions are documented in [Japanese Stylization Research](JAPANESE_STYLIZATION_RESEARCH.md). Practical visual constraints are documented in [Style Guide](STYLE_GUIDE.md).
+AdjustableMouth retains its original eight-value silhouette tuple, clipping, phoneme/expression banks and local coordinate system. Face-level placement maps the source component into the shared face coordinates.
 
-## 5. AdjustableEye source geometry
+## 8. SVG contract
 
-The source component uses viewBox `0 0 1024 512` and thumbnail viewBox `105 125 814 285`. The aperture, lid, clipped iris, gradients and pupil are retained. Face placement is an outer translation/scale transform.
-
-## 6. AdjustableMouth source geometry
-
-The source component uses preview viewBox `-155 -92 310 184` and thumbnail viewBox `-108 -53 216 106`. Its source tuple is:
-
-`[width, height, taper, radius, upper, lower, insert, tilt]`
-
-The source silhouette and clipped insert are unchanged. The assembled mouth is uniformly mapped to face units through `.34 / 176`.
-
-## 7. SVG contract
-
-Aligned face layers:
+Aligned transparent layers:
 - `head.svg`
 - `eyes.svg`
 - `nose.svg`
 - `mouth.svg`
 
-These share one viewBox and origin and exclude the optional measurement guide. Standalone component exports `eye.svg` and `mouth-component.svg` preserve their source-local viewBoxes.
+These share one viewBox and origin. Standalone `eye.svg` and `mouth-component.svg` preserve their source-local viewBoxes. Placement guides are not included in production feature-layer exports.
 
-## 8. Next stages
+## 9. Next stages
 
-M1.1 adds eyebrow/eye visual construction modules. M1.2 adds a separate visual nose/mouth bank. M1.3 adds coordinated expressions and style profiles. M1.4 introduces multi-angle head construction and curved-surface feature wrapping. M1.5 completes production layering and registration tooling.
+M1.1 eyebrows and eye presentation; M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.4 front/three-quarter/profile projection; M1.5 production layer and registration workflow.
