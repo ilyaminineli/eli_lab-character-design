@@ -1,22 +1,36 @@
-# ELI LAB — Face Element Studio
+# ELI LAB — Character Design Studio
 
-A geometric, reusable facial-feature constructor for building a consistent semi-2D character language.
+A normalized geometric character-face constructor with a measured head base and independent, reusable eye, nose and mouth layers.
 
-**Current version:** 0.7.0  
-**Schema:** 2.2.0  
-**Status:** Face Element Studio with source-faithful AdjustableEye and AdjustableMouth component editors
+**Current version:** 0.8.0  
+**Schema:** 2.3.0  
+**Status:** Head geometry integrated with source-faithful AdjustableEye and AdjustableMouth component editors
 
 ## Scope
 
-The active product constructs three reusable face elements: eyes, nose and mouth. The face uses a normalized coordinate system (`u`). Its head outline is an optional placement guide and is never included in production feature layers.
+The face definition contains four independently described geometry groups: head, eyes, nose and mouth. The head is a real base layer, not a placement guide. Eye and mouth component geometry retains the original source construction models.
+
+The coordinate system uses normalized units (`u`). The reference head is 1.10 u wide × 1.50 u high. Width variants are 1.00, 1.10 and 1.20 u; jaw/chin profiles are Angular, Standard, Soft and Narrow.
 
 ## Workspaces
 
-- **Construct** — shared face definition, live assembly, face-level eye size/spacing, nose controls and a phoneme selector.
+- **Construct** — shared definition, live assembly, head width/jaw controls, face-level eye size/spacing, nose controls and mouth phoneme selection.
+- **Head Lab** — head proportion controls, three width ratios, four jaw/chin profiles and the five vertical construction landmarks.
 - **Eye Lab** — the original AdjustableEye SVG component and its aperture, iris, lid, pupil, palette, preset, pointer-follow and blink interactions.
 - **Mouth Lab** — the original AdjustableMouth silhouette and its phoneme/expression banks, four controls, guide overlay, morphing and pose loop.
 - **Library** — browser-local reusable face definitions.
-- **System** — the geometry and export specification.
+- **System** — geometry and export specification.
+
+## Head geometry
+
+The head base is rendered behind the face elements. Its normalized construction contains a neck connection, ear forms and one symmetric head contour. Jaw profiles change the lower-face contour while preserving the head coordinate frame.
+
+- Height: 1.50 u.
+- Width: 1.00–1.20 u; standard 1.10 u.
+- Jaw/chin: Angular, Standard, Soft or Narrow.
+- Vertical landmarks: hairline 0.25 u, eye line 0.75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u.
+- Width changes proportionally reposition the paired eyes; source component dimensions remain unchanged.
+- Placement guides are optional and are not included in the head layer export.
 
 ## AdjustableEye port
 
@@ -40,39 +54,32 @@ The mouth renderer preserves the original eight-parameter `silhouette()` path an
 
 `[width, height, taper, radius, upper, lower, insert, tilt]`
 
-The original nine phoneme poses are retained: A/I, E, O, U, F/V, L, M/B/P, W/Q and Rest. The original ten expression poses are also retained: Neutral, Slight open, Speaking, Laugh, Soft smile, Tired, Surprised, Murmur, Doubt and Closed.
+The original nine phoneme poses and ten expression poses are retained. The four source controls retain their ranges: width 55–145%, opening 0–100%, corner radius 0–30 px and curve -35–35%.
 
-The four source controls retain their ranges:
-- Width: 55–145%.
-- Opening: 0–100%.
-- Corner radius: 0–30 px.
-- Curve: -35–35%.
-
-The editor preserves the original thumbnail and preview viewBoxes, guide overlay, source pose thumbnails, eased 235 ms morph, 730 ms pose loop, pause behavior, reset behavior and reference-plate section. Morphing respects `prefers-reduced-motion`.
+The editor preserves the original thumbnail and preview viewBoxes, guide overlay, source pose thumbnails, eased 235 ms morph, 730 ms pose loop, pause behavior, reset semantics and reference plates. Morphing respects `prefers-reduced-motion`.
 
 ## Shared face geometry
 
-The face definition stores eye controls and the mouth component's original raw shape tuple. The face renderer maps those component units into the face coordinate system without rewriting the shape itself.
-
-- Head placement guide: 1.10 × 1.50 u.
-- Eye center line: Y = 0.76 u.
-- Nose center: Y = 1.02 u.
-- Mouth center: Y = 1.24 u.
+- Head base: 1.10 × 1.50 u by default.
+- Eye center line: Y = 0.75 u.
+- Nose center: Y = 1.00 u.
+- Mouth center: Y = 1.25 u.
 - Mouth reference width: 176 component units = 0.34 u.
 - Mouth scale into face units: 0.34 / 176.
 
-The standalone editors use the original local component viewBoxes. Paired eye, nose and mouth face layers retain the common face viewBox.
+The standalone editors use the original local component viewBoxes. Head, paired eye, nose and mouth face layers retain the common face viewBox.
 
 ## Export
 
-- `face.json` — canonical editable parameters (schema 2.2.0).
+- `face.json` — canonical editable parameters (schema 2.3.0).
 - `geometry.json` — derived normalized geometry and validation.
+- `head.svg` — head base aligned to the shared face coordinate system.
 - `eyes.svg` — paired source-faithful eyes, aligned in face coordinates.
 - `eye.svg` — standalone AdjustableEye component, source viewBox.
 - `nose.svg` — nose layer, face coordinates.
 - `mouth.svg` — mouth layer, face coordinates.
 - `mouth-component.svg` — standalone AdjustableMouth component, source viewBox.
-- `face-preview.svg` — assembled face and optional guide.
+- `face-preview.svg` — assembled head and features with optional placement landmarks.
 - `face-preview.png` — flattened visual reference.
 
 The ZIP package also includes README and manifest files. SVGs are editable vector interchange assets; PSD-native and Blender-native export are not implemented.
@@ -100,7 +107,7 @@ Run the Node test suite with:
 npm test
 ```
 
-The repository contains 26 Node tests: 14 geometry/schema tests and 12 renderer tests. All 26 test cases were executed in an isolated in-session harness and passed. Source module syntax, import/export resolution, geometry/render smoke checks, and app-to-HTML bindings also passed. The `npm test` command itself was not run in a local checkout.
+GitHub Actions parses the application modules and runs the geometry and renderer suite on pushes and pull requests.
 
 ## Project structure
 
