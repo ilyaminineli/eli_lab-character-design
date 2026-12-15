@@ -56,8 +56,8 @@ export const HEAD_SHAPE_FIELDS = [
     { key: "chinRoundness", label: "Chin roundness", min: 0.10, max: 0.90, step: 0.01 }
   ]},
   { group: "NECK CONNECTION", fields: [
-    { key: "neckWidth", label: "Neck width", min: 0.20, max: 0.38, step: 0.01 },
-    { key: "neckLength", label: "Neck length", min: 0.14, max: 0.30, step: 0.01 }
+    { key: "neckWidth", label: "Neck width", min: 0.20, max: 0.44, step: 0.01 },
+    { key: "neckLength", label: "Neck length", min: 0.14, max: 0.38, step: 0.01 }
   ]}
 ];
 
@@ -422,6 +422,7 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       x: options.eyeX ?? Number(eyes.gazeX ?? 0),
       y: options.eyeY ?? Number(eyes.gazeY ?? 0),
       pupil: Number(eyes.pupilSize ?? 52),
+      lidWeight: Number(eyes.lidWeight ?? 0.72),
       tilt: Number(eyes.tilt || 0),
       curve: Number(eyes.curve || 0),
       color: eyes.irisColor || EYE_PALETTES[0].color
