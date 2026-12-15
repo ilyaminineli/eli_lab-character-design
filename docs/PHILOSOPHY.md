@@ -1,6 +1,6 @@
 # ELI LAB Character Construction — Design Philosophy
 
-**Version:** 1.0.2  
+**Version:** 1.1.0  
 **Status:** Parametric front head + relational face layout + source-faithful feature instruments
 
 ## 1. Construction before styling
@@ -35,7 +35,8 @@ The eye pair and feature lines are aligned for the front view. A human face is c
 
 - **Head base** establishes cranium, temple, cheekbone, mandible, chin and neck construction.
 - **Face layout** places brow/eye/nose/mouth landmarks relationally.
-- **Eyes** carry gaze and a substantial portion of expression.
+- **Eyes** carry gaze and a substantial portion of expression; face-level presentation profiles remain separate from the source Eye instrument.
+- **Brows** are an independent layer that adds another expressive cue without being baked into the eye component.
 - **Nose and mouth** communicate selected structural details and articulation.
 
 All these parts remain inspectable and independently editable. The existing source Eye and Mouth instruments remain intact.
