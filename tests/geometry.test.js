@@ -202,7 +202,6 @@ test("face derivation places the eye pair symmetrically in normalized face units
 
 test("face derivation maps the original mouth component into shared face units", () => {
   const face = deriveFace(DEFAULT.face);
-  close(face.mouth.width, .34);
   close(face.mouth.width, 157 * (.34 / 176));
   close(face.mouth.height, 2 * (.34 / 176));
   close(face.mouth.centerY, 1.25);
