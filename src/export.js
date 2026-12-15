@@ -1,5 +1,5 @@
 import { deriveFace, SPEC, EYE_PRESETS, MOUTH_EXPRESSIONS, MOUTH_DEFAULT_CONTROLS, makeMouthShape } from "./geometry.js";
-import { renderFace, renderFaceElement, renderStandaloneEye } from "./renderer.js";
+import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth } from "./renderer.js";
 
 const encoder=new TextEncoder();
 const safeName=value=>(value||"face").toLowerCase().trim().replace(/[^a-z0-9-_]+/g,"-").replace(/^-|-$/g,"")||"face";
@@ -27,6 +27,9 @@ export function eyeSvgExport(def){
 }
 export function mouthSvgExport(def){
   download(new Blob([serialize(renderFaceElement(def,"mouth"))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth.svg");
+}
+export function mouthComponentSvgExport(def){
+  download(new Blob([serialize(renderStandaloneMouth(def),960,570)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth-component.svg");
 }
 export async function pngExport(def){
   const url=URL.createObjectURL(new Blob([serialize(renderFace(def,{guide:true}))],{type:"image/svg+xml;charset=utf-8"}));
@@ -81,6 +84,7 @@ function makeFacePackage(def){
     ["eye.svg",encoder.encode(serialize(renderStandaloneEye(def),1200,570))],
     ["nose.svg",encoder.encode(serialize(renderFaceElement(def,"nose")))],
     ["mouth.svg",encoder.encode(serialize(renderFaceElement(def,"mouth")))],
+    ["mouth-component.svg",encoder.encode(serialize(renderStandaloneMouth(def),960,570))],
     ["face-preview.svg",encoder.encode(serialize(renderFace(def,{guide:true})))],
     ["README.md",encoder.encode(readme)],["MANIFEST.txt",encoder.encode(manifest)]
   ];
