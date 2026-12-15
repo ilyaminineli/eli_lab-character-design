@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{--paper:#efeee9;--panel:#f7f6f1;--ink:#252423;--muted:#8e8981;--line:#d5d1c9;--accent:#a63b35;--soft:#e7e3dc;--mono:"IBM Plex Mono",monospace;--sans:Inter,Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
@@ -337,4 +337,21 @@ footer{border-top:1px solid var(--line);padding:15px 26px;display:flex;justify-c
 }
 @media(prefers-reduced-motion:reduce){
   .eye-source-stage *,.eye-source-controls *,.mouth-source-stage *,.mouth-source-controls *{transition:none!important;animation:none!important}
+}
+
+
+/* Typeface and reference behavior from the original component studies */
+.eye-lab{font-family:"DM Sans",var(--sans)}
+.mouth-lab{font-family:"Space Grotesk",var(--sans)}
+.eye-lab .source-range,.eye-lab .source-palette,.eye-lab .source-switch-row{font-family:"DM Sans",var(--sans)}
+.mouth-lab .mouth-source-controls,.mouth-lab .mouth-source-stage-panel,.mouth-lab .mouth-source-bank{font-family:"Space Grotesk",var(--sans)}
+.mouth-source-stage.no-guides .mouth-source-guides{display:none}
+.source-ref-fallback{margin:0;border:1px dashed var(--line);padding:16px;color:var(--muted);font:10px/1.6 var(--mono)}
+.source-export-secondary{margin-top:0;background:transparent}
+.source-reference-stack img[hidden],.mouth-reference-grid img[hidden]{display:none}
+.source-reference-stack figure,.mouth-reference-grid figure{min-width:0}
+@media(max-width:480px){
+ .mouth-source-stage-panel>footer{align-items:flex-start}
+ .mouth-source-stage-panel>footer>button{margin-left:auto}
+ .source-switch-row{min-height:58px}
 }
