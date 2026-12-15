@@ -1,40 +1,61 @@
 # Face Element Standard
 
-**Specification:** 0.3.0  
-**Implementation:** Face Element Studio 0.7.0  
-**Status:** Source-faithful AdjustableEye and AdjustableMouth components integrated
+**Specification:** 0.4.0  
+**Implementation:** Character Design Studio 0.8.0  
+**Status:** Normalized head base integrated with source-faithful AdjustableEye and AdjustableMouth components
 
 ## 1. Purpose
 
-ELI LAB defines a reusable geometric language for three facial elements: eyes, nose and mouth. Individual faces are instances of that language. The face system owns placement and assembly; the two component laboratories own their original source geometry and interaction models.
+ELI LAB defines a reusable geometric language for a head base and three independent face elements: eyes, nose and mouth. Individual characters are instances of that language. The head owns the silhouette and proportion frame; the face system owns feature placement and assembly; the component laboratories own their original source geometry and interaction models.
 
 ## 2. Scope
 
 Included:
+- one normalized head base with neck connection and simple ear forms;
+- three head-width ratios: 1.00, 1.10 and 1.20 u;
+- four jaw/chin profiles: Angular, Standard, Soft and Narrow;
+- five named vertical construction landmarks;
 - a mirrored pair of AdjustableEye components;
 - one minimal nose feature;
 - one AdjustableMouth component;
-- optional head placement guide;
-- dedicated Eye Lab and Mouth Lab workspaces;
-- face-layer and standalone component SVG exports;
+- optional head placement/measurement guides;
+- dedicated Head Lab, Eye Lab and Mouth Lab workspaces;
+- aligned face-layer SVGs and standalone source-component SVGs;
 - JSON face definitions and a local face library.
 
-Body anatomy, hair, eyebrows, ears, clothing, head-turn rigs, PSD-native export and Blender-native export remain outside the current scope.
+Separate eyebrow, hair, eye-brow, detailed ear, body, clothing, head-turn rig, PSD-native export and Blender-native export remain outside this stage.
 
 ## 3. Shared face coordinates
 
-All assembled face elements use normalized face units (`u`).
+All assembled geometry uses normalized face units (`u`).
 
-- Head guide: 1.10 × 1.50 u.
-- Eye center line: Y = 0.76 u.
-- Nose center: Y = 1.02 u.
-- Mouth center: Y = 1.24 u.
-- Positive Y points down.
-- Positive X points to character-right.
+| Property | Value |
+|---|---:|
+| Standard head width | 1.10 u |
+| Head height | 1.50 u |
+| Hairline | Y = 0.25 u |
+| Eye center line | Y = 0.75 u |
+| Nose center line | Y = 1.00 u |
+| Mouth center line | Y = 1.25 u |
+| Chin | Y = 1.50 u |
+| Default eye component width | 0.44 u |
+| Mouth reference width | 0.34 u |
 
-The head outline is a placement guide, not production artwork. It is excluded from all feature exports.
+Positive Y points down. Positive X points to character-right. The origin is the centerline at the crown.
 
-## 4. AdjustableEye component
+## 4. Head base
+
+The head base is always part of the assembled preview and is independent of the optional placement guide. Its silhouette is generated from one of four symmetric contour paths:
+- **A / Angular** — straighter jaw and defined chin.
+- **B / Standard** — balanced cheek and jaw transition.
+- **C / Soft** — rounder cheeks and chin.
+- **D / Narrow** — tapered lower face and chin.
+
+The width control changes from 1.00 to 1.20 u. The 1.10 u Standard width is the default. The reference height remains 1.50 u. The face renderer scales the head base and proportionally repositions the paired eyes while preserving the Eye and Mouth source component paths and their dimensions.
+
+The neck connection and simple ear forms are drawn behind the main silhouette. The measurement guide is a separate SVG group and contains the centerline plus the hairline, eye, nose, mouth and chin landmarks.
+
+## 5. AdjustableEye component
 
 The Eye Lab ports the eye construction in `AdjustableEye/src/App.tsx`:
 
@@ -60,7 +81,7 @@ Source controls and interactions:
 
 The face renderer wraps the original eye component in an outer transform for face placement. The aperture, iris, pupil, gradients and lid remain the source paths.
 
-## 5. Nose
+## 6. Nose
 
 The nose remains intentionally minimal:
 - A / Line;
@@ -70,7 +91,7 @@ The nose remains intentionally minimal:
 
 Scale and horizontal offset remain independent from eyes and mouth.
 
-## 6. AdjustableMouth component
+## 7. AdjustableMouth component
 
 The Mouth Lab ports the source `Mouth` component and `silhouette()` geometry in `AdjustableMouth/src/App.tsx`.
 
@@ -130,25 +151,25 @@ Source interaction model:
 - reduced-motion preference skips interpolation;
 - source reference-plate section.
 
-## 7. Geometry and rendering rules
+## 8. Geometry and rendering rules
 
 - Eye and mouth source paths are not redrawn as substitute geometry.
+- The head base is a separate face layer; it never modifies the Eye or Mouth component path definitions.
 - Face placement is an outer transform and does not alter source component path definitions.
-- `eyes.svg`, `nose.svg` and `mouth.svg` share the same face viewBox and origin.
+- `head.svg`, `eyes.svg`, `nose.svg` and `mouth.svg` share the same face viewBox and origin.
 - `eye.svg` and `mouth-component.svg` use their original local component viewBoxes.
-- The head-placement guide appears only in assembled previews.
+- Placement landmarks are optional and appear only in assembled previews.
 - SVG outputs have transparent backgrounds.
 
-## 8. Acceptance criteria
+## 9. Acceptance criteria
 
-The component port is considered integrated when:
-1. All ten eye presets use the same source SVG component.
-2. Eye palette, pointer-follow, blink, auto blink and reduced-motion behavior work.
-3. All nine source phoneme poses and ten source expression poses render.
-4. All four mouth controls modify the original eight-value shape tuple.
-5. Mouth pose selection, morphing, loop and pause share the same face definition.
-6. Face-layer exports share one coordinate frame.
-7. Standalone exports retain source component viewBoxes.
-8. Earlier schema 2.1 face definitions remain importable.
+The head geometry stage is integrated when:
+1. The 1.00 / 1.10 / 1.20 u width variants serialize and render.
+2. All four jaw/chin profiles produce distinct symmetric paths.
+3. The five landmarks remain fixed at the defined head-relative positions.
+4. The head base renders with guides both enabled and disabled.
+5. Existing 10 eye presets and 9 mouth phonemes / 10 expressions remain unchanged.
+6. Aligned face-layer exports share one coordinate frame.
+7. Schema 2.2.0 and earlier face definitions import with the canonical Standard head.
 
-The Figma visual comparison and target illustration-application import validation remain separate review steps.
+Artist review of the contour shapes and target-application layer alignment remain separate acceptance steps.
