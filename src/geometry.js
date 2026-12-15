@@ -1,8 +1,8 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 export const SPEC = Object.freeze({
-  version: "1.0.2",
-  schemaVersion: "2.5.0",
+  version: "1.1.0",
+  schemaVersion: "2.6.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 2.20 },
   head: { width: 1.10, height: 1.50 },
@@ -102,6 +102,30 @@ export const HEAD_WIDTH_VARIANTS = [
   { id: "wide", label: "+10%", width: 1.20 }
 ];
 
+export const EYE_PRESENTATION_STYLES = Object.freeze({
+  soft: { label: "A / Soft", width: 1.00, height: 1.00, tilt: 0 },
+  open: { label: "B / Open", width: 0.98, height: 1.16, tilt: 0 },
+  narrow: { label: "C / Narrow", width: 1.08, height: 0.84, tilt: 0 },
+  focused: { label: "D / Focused", width: 1.00, height: 0.94, tilt: -2 }
+});
+
+export const BROW_STYLES = Object.freeze({
+  straight: { label: "A / Straight", curve: 0.10, angle: 0 },
+  soft: { label: "B / Soft", curve: 1.00, angle: 0 },
+  arched: { label: "C / Arched", curve: 1.75, angle: 0 },
+  angled: { label: "D / Angled", curve: 0.55, angle: -1 }
+});
+
+export const BROW_DEFAULTS = Object.freeze({
+  style: "soft",
+  width: 0.92,
+  thickness: 0.006,
+  curve: 0.014,
+  angle: 0,
+  offsetY: 0,
+  opacity: 0.68
+});
+
 export const EYE_STYLES = {
   standard: { label: "A / Standard" },
   narrow: { label: "B / Narrow" },
@@ -188,10 +212,11 @@ export const DEFAULT = {
     head: { width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS } },
     layout: { ...FACE_LAYOUT_DEFAULTS },
     eyes: {
-      width: 1, height: 1, spacing: 1,
+      width: 1, height: 1, spacing: 1, presentation: "soft",
       opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0, lidWeight: 0.48,
       irisColor: EYE_PALETTES[0].color, expression: "neutral"
     },
+    brows: { ...BROW_DEFAULTS },
     nose: { style: "point", scale: 0.72, offsetX: 0 },
     mouth: {
       phoneme: "REST", offsetY: 0,
@@ -271,6 +296,7 @@ export function normalize(input = {}) {
   const oldHead = legacyFace.head && typeof legacyFace.head === "object" ? legacyFace.head : {};
   const oldEye = legacyFace.eyes && typeof legacyFace.eyes === "object" ? legacyFace.eyes : {};
   const oldMouth = legacyFace.mouth && typeof legacyFace.mouth === "object" ? legacyFace.mouth : {};
+  const oldBrows = legacyFace.brows && typeof legacyFace.brows === "object" ? legacyFace.brows : {};
   const legacyMouth = typeof legacyFace.mouth === "string" ? legacyFace.mouth : null;
   const oldStyle = legacyFace.eyeStyle === "standard" || legacyFace.eyeStyle === "A" ? "standard" : (legacyFace.eyeStyle || "standard");
   const oldNose = legacyFace.nose && typeof legacyFace.nose === "object" ? legacyFace.nose : {};
@@ -330,6 +356,7 @@ export function normalize(input = {}) {
     },
     layout,
     eyes: {
+      presentation: Object.hasOwn(EYE_PRESENTATION_STYLES, eyes.presentation) ? eyes.presentation : "soft",
       width: Number(eyes.width ?? 1),
       height: Number(eyes.height ?? 1),
       spacing: Number(eyes.spacing ?? 1),
@@ -342,6 +369,15 @@ export function normalize(input = {}) {
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some(item => item.color === eyes.irisColor) ? eyes.irisColor : EYE_PALETTES[0].color,
       expression: EYE_PRESETS.some(pose => pose.id === eyes.expression) || eyes.expression === "custom" ? eyes.expression : "neutral"
+    },
+    brows: {
+      style: Object.hasOwn(BROW_STYLES, oldBrows.style) ? oldBrows.style : BROW_DEFAULTS.style,
+      width: Math.max(0.65, Math.min(1.35, Number(oldBrows.width ?? BROW_DEFAULTS.width))),
+      thickness: Math.max(0.003, Math.min(0.014, Number(oldBrows.thickness ?? BROW_DEFAULTS.thickness))),
+      curve: Math.max(0, Math.min(0.04, Number(oldBrows.curve ?? BROW_DEFAULTS.curve))),
+      angle: Math.max(-12, Math.min(12, Number(oldBrows.angle ?? BROW_DEFAULTS.angle))),
+      offsetY: Math.max(-0.06, Math.min(0.06, Number(oldBrows.offsetY ?? BROW_DEFAULTS.offsetY))),
+      opacity: Math.max(0.2, Math.min(1, Number(oldBrows.opacity ?? BROW_DEFAULTS.opacity)))
     },
     nose: { ...base.face.nose, ...oldNose },
     mouth: {
@@ -384,8 +420,10 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
   const browLine = eyeLine + Number(layoutDefinition.browOffset);
   const noseLine = eyeLine + Number(layoutDefinition.eyeToNose);
   const mouthLine = noseLine + Number(layoutDefinition.noseToMouth);
-  const eyeWidth = SPEC.face.eye.width * Number(eyes.width || 1);
-  const eyeHeight = SPEC.face.eye.height * Number(eyes.height || 1);
+  const eyePresentation = EYE_PRESENTATION_STYLES[eyes.presentation] || EYE_PRESENTATION_STYLES.soft;
+  const browDefinition = face.brows || BROW_DEFAULTS;
+  const eyeWidth = SPEC.face.eye.width * Number(eyes.width || 1) * eyePresentation.width;
+  const eyeHeight = SPEC.face.eye.height * Number(eyes.height || 1) * eyePresentation.height;
   const eyeCenterX = (Number(layoutDefinition.eyeSpan) * 0.5) * Number(eyes.spacing || 1) * headScaleX;
   const mouthPose = findMouthPose(mouth);
   const sourceShape = Array.isArray(mouth.customShape) && mouth.customShape.length === 8
@@ -418,14 +456,24 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       width: eyeWidth,
       height: eyeHeight,
       centers: [{ x: -eyeCenterX, y: eyeLine * headScaleY }, { x: eyeCenterX, y: eyeLine * headScaleY }],
+      presentation: eyes.presentation || "soft",
       opening: options.eyeOpening ?? Number(eyes.opening ?? 72),
       x: options.eyeX ?? Number(eyes.gazeX ?? 0),
       y: options.eyeY ?? Number(eyes.gazeY ?? 0),
       pupil: Number(eyes.pupilSize ?? 52),
       lidWeight: Number(eyes.lidWeight ?? 0.72),
-      tilt: Number(eyes.tilt || 0),
+      tilt: Number(eyes.tilt || 0) + Number(eyePresentation.tilt || 0),
       curve: Number(eyes.curve || 0),
       color: eyes.irisColor || EYE_PALETTES[0].color
+    },
+    brows: {
+      style: BROW_STYLES[browDefinition.style] ? browDefinition.style : "soft",
+      centers: [{ x: -eyeCenterX, y: browLine * headScaleY + Number(browDefinition.offsetY || 0) }, { x: eyeCenterX, y: browLine * headScaleY + Number(browDefinition.offsetY || 0) }],
+      width: eyeWidth * Number(browDefinition.width ?? BROW_DEFAULTS.width),
+      thickness: Number(browDefinition.thickness ?? BROW_DEFAULTS.thickness),
+      curve: Number(browDefinition.curve ?? BROW_DEFAULTS.curve),
+      angle: Number(browDefinition.angle ?? BROW_DEFAULTS.angle),
+      opacity: Number(browDefinition.opacity ?? BROW_DEFAULTS.opacity)
     },
     nose: {
       style: nose.style,
