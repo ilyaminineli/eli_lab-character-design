@@ -1,25 +1,91 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 export const SPEC = Object.freeze({
-  version: "0.8.0",
-  schemaVersion: "2.3.0",
+  version: "1.0.0",
+  schemaVersion: "2.4.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 1.95 },
   head: { width: 1.10, height: 1.50 },
   landmarks: { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 },
   face: {
-    eye: { width: 0.44, height: 0.16, centerX: 0.235, centerY: 0.75, gap: 0.08 },
-    nose: { centerY: 1.00, length: 0.24, width: 0.10 },
+    eye: { width: 0.28, height: 0.13 },
+    nose: { centerY: 1.00, length: 0.18, width: 0.075 },
     mouth: { centerY: 1.25, width: 0.34, maxHeight: 0.25 }
   },
   grid: 0.025
 });
 
+export const HEAD_SHAPE_DEFAULTS = Object.freeze({
+  craniumWidth: 1.00,
+  craniumHeight: 0.65,
+  foreheadWidth: 0.94,
+  templeWidth: 0.87,
+  cheekboneWidth: 0.97,
+  cheekboneHeight: 0.77,
+  jawWidth: 0.64,
+  jawTaper: 0.54,
+  chinWidth: 0.22,
+  chinRoundness: 0.45,
+  neckWidth: 0.32,
+  neckLength: 0.27
+});
+
+export const HEAD_SHAPE_FIELDS = [
+  { group: "CRANIUM", fields: [
+    { key: "craniumWidth", label: "Cranium width", min: 0.88, max: 1.06, step: 0.01 },
+    { key: "craniumHeight", label: "Cranium height", min: 0.58, max: 0.75, step: 0.01 }
+  ]},
+  { group: "FOREHEAD / TEMPLES / CHEEKS", fields: [
+    { key: "foreheadWidth", label: "Forehead width", min: 0.80, max: 1.02, step: 0.01 },
+    { key: "templeWidth", label: "Temple width", min: 0.72, max: 0.98, step: 0.01 },
+    { key: "cheekboneWidth", label: "Cheekbone width", min: 0.82, max: 1.04, step: 0.01 },
+    { key: "cheekboneHeight", label: "Cheekbone height", min: 0.69, max: 0.87, step: 0.01 }
+  ]},
+  { group: "MANDIBLE / CHIN", fields: [
+    { key: "jawWidth", label: "Jaw width", min: 0.46, max: 0.82, step: 0.01 },
+    { key: "jawTaper", label: "Jaw taper", min: 0.20, max: 0.85, step: 0.01 },
+    { key: "chinWidth", label: "Chin width", min: 0.12, max: 0.40, step: 0.01 },
+    { key: "chinRoundness", label: "Chin roundness", min: 0.10, max: 0.90, step: 0.01 }
+  ]},
+  { group: "NECK CONNECTION", fields: [
+    { key: "neckWidth", label: "Neck width", min: 0.20, max: 0.44, step: 0.01 },
+    { key: "neckLength", label: "Neck length", min: 0.16, max: 0.38, step: 0.01 }
+  ]}
+];
+
+export const FACE_LAYOUT_DEFAULTS = Object.freeze({
+  browOffset: -0.09,
+  eyeLine: 0.75,
+  eyeSpan: 0.52,
+  eyeToNose: 0.25,
+  noseToMouth: 0.25
+});
+
+export const FACE_LAYOUT_FIELDS = [
+  { key: "eyeLine", label: "Eye line", min: 0.60, max: 0.88, step: 0.01, unit: "u" },
+  { key: "browOffset", label: "Brow offset from eye line", min: -0.18, max: -0.03, step: 0.005, unit: "u" },
+  { key: "eyeSpan", label: "Eye centre-to-centre span", min: 0.40, max: 0.68, step: 0.01, unit: "u" },
+  { key: "eyeToNose", label: "Eye line → nose", min: 0.12, max: 0.36, step: 0.01, unit: "u" },
+  { key: "noseToMouth", label: "Nose → mouth", min: 0.12, max: 0.34, step: 0.01, unit: "u" }
+];
+
 export const HEAD_JAW_STYLES = Object.freeze({
-  angular: { id: "angular", label: "A / Angular", description: "Straighter jaw with a defined chin." },
-  standard: { id: "standard", label: "B / Standard", description: "Balanced cheek and jaw transition." },
-  soft: { id: "soft", label: "C / Soft", description: "Rounder cheek and chin contours." },
-  narrow: { id: "narrow", label: "D / Narrow", description: "A tapered lower face and chin." }
+  angular: {
+    id: "angular", label: "A / Angular", description: "Defined mandibular turn and narrower chin.",
+    geometry: { templeWidth: 0.84, cheekboneWidth: 0.96, jawWidth: 0.72, jawTaper: 0.72, chinWidth: 0.24, chinRoundness: 0.18 }
+  },
+  standard: {
+    id: "standard", label: "B / Standard", description: "Balanced cheek-to-jaw transition.",
+    geometry: { templeWidth: 0.87, cheekboneWidth: 0.97, jawWidth: 0.64, jawTaper: 0.54, chinWidth: 0.22, chinRoundness: 0.45 }
+  },
+  soft: {
+    id: "soft", label: "C / Soft", description: "Fuller cheek and softer chin transition.",
+    geometry: { templeWidth: 0.91, cheekboneWidth: 1.00, jawWidth: 0.74, jawTaper: 0.34, chinWidth: 0.34, chinRoundness: 0.84 }
+  },
+  narrow: {
+    id: "narrow", label: "D / Narrow", description: "Tapered lower face and narrow chin.",
+    geometry: { templeWidth: 0.82, cheekboneWidth: 0.91, jawWidth: 0.54, jawTaper: 0.68, chinWidth: 0.15, chinRoundness: 0.30 }
+  }
 });
 
 export const HEAD_WIDTH_VARIANTS = [
@@ -111,15 +177,16 @@ export const DEFAULT = {
   id: "eli-face-" + Date.now().toString(36),
   name: "Untitled face",
   face: {
-    head: { width: 1.10, height: 1.50, jawStyle: "standard" },
+    head: { width: 1.10, height: 1.50, jawStyle: "standard", geometry: { ...HEAD_SHAPE_DEFAULTS } },
+    layout: { ...FACE_LAYOUT_DEFAULTS },
     eyes: {
       width: 1, height: 1, spacing: 1,
       opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0,
       irisColor: EYE_PALETTES[0].color, expression: "neutral"
     },
-    nose: { style: "line", scale: 1, offsetX: 0 },
+    nose: { style: "point", scale: 0.78, offsetX: 0 },
     mouth: {
-      phoneme: "AI", offsetY: 0,
+      phoneme: "REST", offsetY: 0,
       expression: "neutral", customShape: null,
       editor: { ...MOUTH_DEFAULT_CONTROLS }, bank: "phonemes"
     }
@@ -206,7 +273,7 @@ export function normalize(input = {}) {
     : oldEye.x !== undefined
       ? oldEye.x
       : oldEye.gaze !== undefined
-        ? Number(oldEye.gaze) * (526 / (SPEC.face.eye.width * 1.12))
+        ? Number(oldEye.gaze) * (526 / (0.44 * 1.12))
         : 0;
   const legacyPupilSize = oldEye.pupilSize !== undefined
     ? oldEye.pupilSize
@@ -217,12 +284,35 @@ export function normalize(input = {}) {
         : 52;
   const rawHeadWidth = Number(oldHead.width ?? SPEC.head.width);
   const rawHeadHeight = Number(oldHead.height ?? SPEC.head.height);
+  const requestedJaw = Object.hasOwn(HEAD_JAW_STYLES, oldHead.jawStyle) ? oldHead.jawStyle : "standard";
+  const profileGeometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES[requestedJaw].geometry };
+  const oldGeometry = oldHead.geometry && typeof oldHead.geometry === "object" ? oldHead.geometry : {};
+  const headGeometry = { ...profileGeometry, ...oldGeometry };
+  for (const group of HEAD_SHAPE_FIELDS) {
+    for (const field of group.fields) {
+      const value = Number(headGeometry[field.key] ?? HEAD_SHAPE_DEFAULTS[field.key]);
+      headGeometry[field.key] = Math.max(field.min, Math.min(field.max,
+        Number.isFinite(value) ? value : HEAD_SHAPE_DEFAULTS[field.key]));
+    }
+  }
+  headGeometry.cheekboneHeight = Math.max(headGeometry.cheekboneHeight, headGeometry.craniumHeight + 0.04);
+  const oldLayout = legacyFace.layout && typeof legacyFace.layout === "object" ? legacyFace.layout : {};
+  const layout = { ...FACE_LAYOUT_DEFAULTS };
+  for (const field of FACE_LAYOUT_FIELDS) {
+    const value = Number(oldLayout[field.key] ?? FACE_LAYOUT_DEFAULTS[field.key]);
+    layout[field.key] = Math.max(field.min, Math.min(field.max,
+      Number.isFinite(value) ? value : FACE_LAYOUT_DEFAULTS[field.key]));
+  }
+  layout.eyeToNose = Math.max(layout.eyeToNose, 0.12);
+  layout.noseToMouth = Math.min(layout.noseToMouth, Math.max(0.12, Number(rawHeadHeight || SPEC.head.height) - layout.eyeLine - layout.eyeToNose - 0.08));
   const face = {
     head: {
       width: Math.max(1.00, Math.min(1.20, Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width)),
       height: Math.max(1.35, Math.min(1.65, Number.isFinite(rawHeadHeight) ? rawHeadHeight : SPEC.head.height)),
-      jawStyle: Object.hasOwn(HEAD_JAW_STYLES, oldHead.jawStyle) ? oldHead.jawStyle : "standard"
+      jawStyle: oldHead.jawStyle === "custom" ? "custom" : requestedJaw,
+      geometry: headGeometry
     },
+    layout,
     eyes: {
       width: Number(eyes.width ?? 1),
       height: Number(eyes.height ?? 1),
@@ -264,17 +354,22 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
   const eyes = face.eyes || DEFAULT.face.eyes;
   const nose = face.nose || DEFAULT.face.nose;
   const mouth = face.mouth || DEFAULT.face.mouth;
+  const layoutDefinition = { ...FACE_LAYOUT_DEFAULTS, ...(face.layout || {}) };
   const headWidthValue = Number(headDefinition.width ?? SPEC.head.width);
   const headHeightValue = Number(headDefinition.height ?? SPEC.head.height);
   const headWidth = Math.max(1.00, Math.min(1.20, Number.isFinite(headWidthValue) ? headWidthValue : SPEC.head.width));
   const headHeight = Math.max(1.35, Math.min(1.65, Number.isFinite(headHeightValue) ? headHeightValue : SPEC.head.height));
   const headScaleX = headWidth / SPEC.head.width;
   const headScaleY = headHeight / SPEC.head.height;
-  const jawStyle = Object.hasOwn(HEAD_JAW_STYLES, headDefinition.jawStyle) ? headDefinition.jawStyle : "standard";
+  const geometry = { ...HEAD_SHAPE_DEFAULTS, ...(headDefinition.geometry || {}) };
+  const jawStyle = HEAD_JAW_STYLES[headDefinition.jawStyle] ? headDefinition.jawStyle : "custom";
+  const eyeLine = Number(layoutDefinition.eyeLine);
+  const browLine = eyeLine + Number(layoutDefinition.browOffset);
+  const noseLine = eyeLine + Number(layoutDefinition.eyeToNose);
+  const mouthLine = noseLine + Number(layoutDefinition.noseToMouth);
   const eyeWidth = SPEC.face.eye.width * Number(eyes.width || 1);
   const eyeHeight = SPEC.face.eye.height * Number(eyes.height || 1);
-  const eyeGap = SPEC.face.eye.gap * Number(eyes.spacing || 1);
-  const eyeCenterX = (SPEC.face.eye.centerX + eyeGap * 0.5) * headScaleX;
+  const eyeCenterX = (Number(layoutDefinition.eyeSpan) * 0.5) * Number(eyes.spacing || 1) * headScaleX;
   const mouthPose = findMouthPose(mouth);
   const sourceShape = Array.isArray(mouth.customShape) && mouth.customShape.length === 8
     ? mouth.customShape
@@ -282,14 +377,30 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
   const unitScale = SPEC.face.mouth.width / 176;
   const mouthWidth = sourceShape[0] * unitScale;
   const mouthHeight = sourceShape[1] * unitScale;
-  const eyeY = SPEC.face.eye.centerY * headScaleY;
   const result = {
     unit: "u",
-    head: { width: headWidth, height: headHeight, jawStyle, scaleX: headScaleX, scaleY: headScaleY },
+    head: {
+      width: headWidth,
+      height: headHeight,
+      jawStyle,
+      geometry,
+      scaleX: headScaleX,
+      scaleY: headScaleY
+    },
+    layout: {
+      browLine: browLine * headScaleY,
+      eyeLine: eyeLine * headScaleY,
+      eyeSpan: Number(layoutDefinition.eyeSpan) * headScaleX,
+      noseLine: noseLine * headScaleY,
+      mouthLine: mouthLine * headScaleY,
+      browOffset: Number(layoutDefinition.browOffset),
+      eyeToNose: Number(layoutDefinition.eyeToNose),
+      noseToMouth: Number(layoutDefinition.noseToMouth)
+    },
     eyes: {
       width: eyeWidth,
       height: eyeHeight,
-      centers: [{ x: -eyeCenterX, y: eyeY }, { x: eyeCenterX, y: eyeY }],
+      centers: [{ x: -eyeCenterX, y: eyeLine * headScaleY }, { x: eyeCenterX, y: eyeLine * headScaleY }],
       opening: options.eyeOpening ?? Number(eyes.opening ?? 72),
       x: options.eyeX ?? Number(eyes.gazeX ?? 0),
       y: options.eyeY ?? Number(eyes.gazeY ?? 0),
@@ -301,7 +412,7 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
     nose: {
       style: nose.style,
       centerX: Number(nose.offsetX || 0),
-      centerY: SPEC.face.nose.centerY * headScaleY,
+      centerY: noseLine * headScaleY,
       length: SPEC.face.nose.length * Number(nose.scale || 1),
       width: SPEC.face.nose.width * Number(nose.scale || 1)
     },
@@ -309,19 +420,23 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       phoneme: mouth.bank === "expressions" ? "EXPRESSION" : mouth.phoneme,
       mode: mouth.bank === "expressions" ? "expression" : (MOUTH_SHAPES[mouth.phoneme]?.mode || "open"),
       centerX: 0,
-      centerY: SPEC.face.mouth.centerY * headScaleY + Number(mouth.offsetY || 0),
+      centerY: mouthLine * headScaleY + Number(mouth.offsetY || 0),
       width: mouthWidth,
       height: mouthHeight,
       shape: sourceShape,
       unitScale
     }
   };
+  const layoutOrderValid = browLine < eyeLine && eyeLine < noseLine && noseLine < mouthLine && mouthLine < headHeight;
   result.validation = {
     eyesSymmetric: Math.abs(result.eyes.centers[0].x + result.eyes.centers[1].x) < 1e-9 &&
       Math.abs(result.eyes.centers[0].y - result.eyes.centers[1].y) < 1e-9,
     featuresInsideGuide: Math.abs(result.eyes.centers[1].x) + result.eyes.width / 2 < result.head.width / 2,
     mouthInsideGuide: result.mouth.centerY + result.mouth.height / 2 <= result.head.height &&
-      result.mouth.centerY - result.mouth.height / 2 >= 0
+      result.mouth.centerY - result.mouth.height / 2 >= 0,
+    layoutOrderValid,
+    faceFitsHead: Math.abs(result.eyes.centers[1].x) + result.eyes.width / 2 < result.head.width / 2 &&
+      result.mouth.centerY < result.head.height
   };
   return result;
 }
