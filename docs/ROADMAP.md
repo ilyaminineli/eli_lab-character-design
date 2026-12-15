@@ -1,10 +1,10 @@
 # Development Roadmap — Face Element Studio
 
 ## M0 — Face-only scope and coordinate standard
-- [x] Narrow the product to eyes, nose and mouth.
+- [x] Keep the active product scoped to eyes, nose and mouth.
 - [x] Establish normalized face coordinate system.
-- [x] Define independent feature geometry and stable SVG groups.
-- [x] Keep head outline as a non-exported placement guide.
+- [x] Define independent feature geometry and stable SVG layer names.
+- [x] Keep the head outline as a non-exported placement guide.
 
 ## M1 — Shared face construction
 - [x] Shared normalized face definition and face assembly.
@@ -12,34 +12,37 @@
 - [x] Local face library and JSON import/export.
 - [x] Paired-eye symmetry and feature placement validation.
 
-## M2 — Eye Lab
-- [x] Dedicated Eye Lab workspace.
-- [x] Aperture, gaze X/Y, pupil scale, curve and tilt controls.
-- [x] Five iris palette choices.
-- [x] Ten expression states.
-- [x] Manual blink, auto blink and pointer-follow interaction.
-- [x] Standalone single-eye SVG plus paired-eye face-layer export.
+## M2 — AdjustableEye source port
+- [x] Port the original aperture, lid, clipped iris, tone gradient and pupil geometry.
+- [x] Preserve the source standalone and thumbnail viewBoxes.
+- [x] Port five iris colors and ten expression presets.
+- [x] Port lid opening, horizontal gaze and pupil-size controls.
+- [x] Port pointer-follow gaze, manual blink and auto blink.
+- [x] Port reduced-motion behavior, reset and reference dialog.
+- [x] Generate the face eye pair from the same source component.
 
-## M3 — Mouth Lab
-- [x] Dedicated Mouth Lab workspace.
-- [x] Nine speaking phoneme shapes plus consonant grouping.
-- [x] Ten expression states.
-- [x] Width, opening, corner radius and curve controls.
-- [x] Eased shape interpolation and pose loop.
-- [x] Shared-coordinate mouth SVG export.
+## M3 — AdjustableMouth source port
+- [x] Port the original eight-value silhouette and clipping/insert layer.
+- [x] Preserve source preview and thumbnail viewBoxes.
+- [x] Port nine phoneme poses and ten expression poses.
+- [x] Port width, opening, corner-radius and curve controls.
+- [x] Port guide overlay, pose thumbnails, morphing, loop and pause.
+- [x] Port source reference-plate section.
+- [x] Preserve current pose when resetting geometry controls.
 
 ## M4 — Production asset handoff
 - [x] Assembled face SVG and PNG reference.
-- [x] Paired eyes, standalone eye, nose and mouth SVGs.
+- [x] Aligned paired-eye, nose and mouth face-layer SVGs.
+- [x] Standalone eye and mouth component SVGs.
 - [x] Face JSON and self-describing ZIP package.
-- [ ] Validate layer alignment in the user's target illustration application.
+- [ ] Validate layer alignment in the target illustration application.
 - [ ] Add optional registration marks.
-- [ ] Add independent left-eye and right-eye export.
+- [ ] Add independent left-eye and right-eye exports.
 
-## M5 — Visual master integration
-- [ ] Compare the editor visually against the linked Figma mockups once the file is accessible.
-- [ ] Replace approximate eye and mouth paths with the user's supplied vector masters.
-- [ ] Freeze the first approved eye and mouth visual standards.
+## M5 — Visual and reference review
+- [ ] Compare the integrated workspaces against the linked Figma mockups once the Figma file is accessible.
+- [ ] Review the copied source reference plates in the target browser environment (the source repositories store these images with Git LFS).
+- [ ] Artist review of the source component proportions when placed in several face shapes.
 
 ## M6 — Additional geometry
 - [ ] Add modular head shapes.
