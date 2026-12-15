@@ -103,6 +103,7 @@ function syncControls(){
   for(const [id,v] of Object.entries(values)){const el=$(id);if(el)el.value=v;}
 }
 function activate(view){
+  if(activeView==="mouth"&&view!=="mouth")stopMouthLoop();
   activeView=view;
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -171,6 +172,7 @@ function activeMouthPoses(){
     : Object.entries(MOUTH_SHAPES).map(([key,shape])=>({id:key,label:shape.label,phoneme:key,shape:null}));
 }
 function setMouthPose(pose,animate=true){
+  if(transitionFrame){cancelAnimationFrame(transitionFrame);transitionFrame=0;}
   const mouth=faceDefinition.face.mouth;
   const from=Array.isArray(mouth.customShape)?mouth.customShape.slice():null;
   let target=null;
