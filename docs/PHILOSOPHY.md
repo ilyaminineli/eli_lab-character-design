@@ -1,13 +1,13 @@
 # ELI LAB Face Element Studio — Design Philosophy
 
-**Version:** 0.5.0  
-**Status:** Face-only foundation
+**Version:** 0.6.0  
+**Status:** Face-only system with dedicated component laboratories
 
 ## 1. A visual language, not a preset pack
 
 ELI LAB defines a reusable geometric language for three facial elements: eyes, nose and mouth. Individual faces are instances of that language. Identity comes from controlled choices and proportions, while the construction logic remains recognizable.
 
-A preset is a starting configuration, not the definition of the style.
+A preset is a starting configuration, not the definition of the style. The Eye Lab and Mouth Lab are focused instruments for shaping those primitives, not separate applications or independent data sources.
 
 ## 2. Geometry before decoration
 
@@ -56,6 +56,10 @@ The target is a minimal, graphic face language. Eyes should remain readable at s
 
 Asymmetry can be introduced when it contributes to expression, but the default eye pair remains mirrored and balanced.
 
-## 9. Future production
+## 9. Component laboratories
+
+The Eye Lab exposes aperture, gaze, pupil, curvature, tilt, color and expression states around one canonical eye geometry. The Mouth Lab exposes phoneme and expression banks around one eight-parameter contour model. Both edit the same face definition used by the assembled preview, library and exports. A temporary animation loop or pointer state is interface state, not a second source of truth.
+
+## 10. Future production
 
 The current output is a feature library, not a complete animation rig. Future work may add registration marks, independent left/right eye exports, layer-order conventions and import helpers for illustration or 3D software. Native PSD and Blender export must not be claimed until those workflows are implemented and tested.
