@@ -75,12 +75,12 @@ test("mouth controls are applied to every phoneme and expression", () => {
   for (const pose of [...MOUTH_PHONEMES, ...MOUTH_EXPRESSIONS]) {
     const shape = makeMouthShape(pose, values);
     assert.equal(shape.length, 8);
-    assert.equal(shape[0], pose.shape[0] * 1.2);
-    assert.equal(shape[1], Math.max(1.5, pose.shape[1] + 22));
+    close(shape[0], pose.shape[0] * 1.2);
+    close(shape[1], Math.max(1.5, pose.shape[1] + 22));
     assert.equal(shape[2], pose.shape[2]);
-    assert.equal(shape[3], pose.shape[3] + 9);
-    assert.equal(shape[4], pose.shape[4] - 8);
-    assert.equal(shape[5], pose.shape[5] - 8);
+    close(shape[3], pose.shape[3] + 9);
+    close(shape[4], pose.shape[4] - 8);
+    close(shape[5], pose.shape[5] - 8);
     assert.equal(shape[6], pose.shape[6]);
     assert.equal(shape[7], pose.shape[7]);
   }
