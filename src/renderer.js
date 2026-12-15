@@ -120,7 +120,7 @@ function drawEyeComponent(parent, eye, options = {}) {
 
 function drawEyes(parent, face) {
   const group = G("eyes", parent, { "data-element": "eyes" });
-  const scaleX = face.eyes.width / 710;
+  const scaleX = face.eyes.width / 526;
   const scaleY = face.eyes.height / 175;
   face.eyes.centers.forEach((center, index) => {
     const left = index === 0;
