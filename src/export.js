@@ -69,7 +69,8 @@ function makeFacePackage(def) {
     "# " + def.name, "", "ELI LAB Face Element Package / schema " + def.schemaVersion, "",
     "- face.json: canonical editable parameters.",
     "- head.svg: standalone normalized head base with width and jaw/chin profile.",
-    "- eyes.svg: paired eyes aligned in shared face coordinates.",
+    "- brows.svg: independent eyebrow pair aligned in shared face coordinates.",
+    "- eyes.svg: paired AdjustableEye components aligned in shared face coordinates.",
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
     "- nose.svg: nose aligned in shared face coordinates.",
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
@@ -78,11 +79,12 @@ function makeFacePackage(def) {
     "- geometry.json: normalized dimensions and validation.", "",
     "Face-layer SVGs share the same face viewBox and origin. Standalone component SVGs retain their source-local viewBoxes."
   ].join("\n");
-  const manifest = ["ELI LAB FACE ELEMENT PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: head / eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "Eyes symmetric: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
+  const manifest = ["ELI LAB FACE ELEMENT PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: head / brows / eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "Eyes symmetric: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
     ["geometry.json", encoder.encode(JSON.stringify(metrics, null, 2))],
     ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
+    ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows")))],
     ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes")))],
     ["eye.svg", encoder.encode(serialize(renderStandaloneEye(def), 1024, 512))],
     ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose")))],
