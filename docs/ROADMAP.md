@@ -1,55 +1,76 @@
 # Development Roadmap — Character Design Studio
 
-## M0 — Face scope and coordinate standard
-- [x] Establish normalized face coordinate system.
-- [x] Define independent head and face geometry groups.
-- [x] Keep the source Eye and Mouth component coordinate systems intact.
-- [x] Separate production head geometry from optional construction guides.
+## Completed foundation
 
-## M1 — Shared face construction
-- [x] Shared normalized face definition and face assembly.
-- [x] Head, paired eyes, nose and mouth as independent SVG groups.
-- [x] Local face library and JSON import/export.
-- [x] Paired-eye symmetry and feature placement validation.
+- [x] Define the normalized `u` coordinate frame and shared face-layer viewBox.
+- [x] Port source AdjustableEye and AdjustableMouth geometry and interaction models.
+- [x] Keep source component local coordinates separate from face placement.
+- [x] Build the front-facing head + feature assembly and browser-local library.
+- [x] Preserve older face definitions through normalization.
 
-## M2 — AdjustableEye source port
-- [x] Port the original aperture, lid, clipped iris, tone gradient and pupil geometry.
-- [x] Preserve the source standalone and thumbnail viewBoxes.
-- [x] Port five iris colors and ten expression presets.
-- [x] Port lid opening, horizontal gaze and pupil-size controls.
-- [x] Port pointer-follow gaze, manual blink and auto blink.
-- [x] Port reduced-motion behavior, reset and reference dialog.
-- [x] Generate the face eye pair from the same source component.
+## M0.9 — Parametric Head Construction <badge>implemented in 1.0.0</badge>
 
-## M3 — AdjustableMouth source port
-- [x] Port the original eight-value silhouette and clipping/insert layer.
-- [x] Preserve source preview and thumbnail viewBoxes.
-- [x] Port nine phoneme poses and ten expression poses.
-- [x] Port width, opening, corner-radius and curve controls.
-- [x] Port guide overlay, pose thumbnails, morphing, loop and pause.
-- [x] Port source reference-plate section.
-- [x] Preserve current pose when resetting geometry controls.
+- [x] Replace the four hard-coded outline choices with a continuous contour driven by head-region parameters.
+- [x] Expose cranium width/height and forehead width.
+- [x] Expose temple width, cheekbone width and cheekbone height.
+- [x] Expose mandible width/taper and chin width/roundness.
+- [x] Expose neck width/length and simple ear attachment.
+- [x] Render named SVG groups for cranium, temples, cheeks, mandible, chin, ears and neck.
+- [x] Retain 1.10 × 1.50 u standard frame and 1.00 / 1.10 / 1.20 u width variants.
+- [x] Make jaw profile presets initialize parameters, then allow Custom / Manual editing.
+- [ ] Artist acceptance of head silhouette language and regional control response.
+- [ ] Test head-layer appearance and contour editability in the target illustration application.
 
-## M4 — Head geometry foundation
-- [x] Add normalized 1.50 u head height and 1.00 / 1.10 / 1.20 u width ratios.
-- [x] Add Angular, Standard, Soft and Narrow jaw/chin profiles.
-- [x] Add the hairline, eye, nose, mouth and chin landmarks.
-- [x] Add Head Lab and Construct controls with local-library persistence.
-- [x] Keep head, eyes, nose and mouth as aligned export layers.
-- [ ] Artist review of the head profiles and proportions.
-- [ ] Validate head-layer alignment in the target illustration application.
+## M1.0 — Constraint-aware Face Layout <badge>implemented in 1.0.0</badge>
 
-## M5 — Visual and production review
-- [ ] Compare the integrated workspaces against the linked Figma mockups once the Figma file is accessible.
-- [ ] Review the source reference plates in the target browser environment (the source repositories store these images with Git LFS).
-- [ ] Test the exported layers in the target illustration application.
-- [ ] Add optional registration marks and independent left-eye/right-eye exports.
+- [x] Store eye line, brow offset, eye span, eye-to-nose and nose-to-mouth relationships.
+- [x] Derive eye centres symmetrically from the centre span.
+- [x] Derive nose and mouth landmarks from adjacent feature distances.
+- [x] Keep head width, eye component size, eye spacing and eye span as separate controls.
+- [x] Add a dedicated Face Layout workspace with live preview/readouts.
+- [x] Clamp feature spacing to available head height and validate landmark order.
+- [x] Preserve the ELI LAB reference-sheet landmark values as the default construction grid.
+- [ ] Artist review of face balance with a variety of character proportions.
+- [ ] Review front-view head/feature alignment against the user's illustration references.
 
-## M6 — Additional geometry
-- [ ] Add eyebrow components as independent layers.
-- [ ] Add hair and detailed ear systems as independent geometry groups.
-- [ ] Add body/torso component geometry only after the head and face layers are artist-approved.
+## M1.1 — Eyebrows and Eye Presentation
+
+- [ ] Add eyebrow component and independent geometry layer.
+- [ ] Add the four reference eye constructions as face-level presentation profiles.
+- [ ] Add lash emphasis, inner/outer corner angle and eye-socket/brow relationship.
+- [ ] Keep AdjustableEye source controls and SVG internals unchanged.
+
+## M1.2 — Visual Nose and Mouth
+
+- [ ] Add the four nose constructions as visual-face variants with line/plane simplification.
+- [ ] Add six visual mouth shapes from the character-system reference sheet.
+- [ ] Keep visual mouth choice separate from the AdjustableMouth phoneme bank used for articulation/lip-sync.
+
+## M1.3 — Expression and Stylization Profiles
+
+- [ ] Coordinate brow, eye and visual-mouth changes into reusable expressions.
+- [ ] Add style axes for cranium emphasis, eye prominence, jaw treatment, feature reduction, line character and detail density.
+- [ ] Save reproducible style profiles without presenting anime as one universal preset.
+- [ ] Test expression compatibility across the head and feature proportions.
+
+## M1.4 — Multi-angle Construction
+
+- [ ] Add front, three-quarter and profile head construction.
+- [ ] Add front/side/top plane controls and head-turn parameters.
+- [ ] Project features around the face curvature and compress the far-side eye.
+- [ ] Validate brow, nose, mouth and ear displacement across view angles.
+
+## M1.5 — Production Layering
+
+- [ ] Complete head, eye, eyebrow, nose, visual-mouth and mark layers.
+- [ ] Add registration marks and independent left/right eye exports.
+- [ ] Validate imports and alignment in the target illustration application.
+
+## M2 — Additional character geometry
+
+- [ ] Add hair, detailed ears, accessories and marks as separate geometry families.
+- [ ] Add body/torso components only after head and face construction are artist-approved.
 
 ## Release principle
 
-A milestone is complete only when exported assets align and remain editable in the intended production tools. UI presence alone is not completion.
+A milestone is complete when its parameters are stored, rendering is deterministic, constraints validate, migration is tested and exports remain aligned. Code completion does not substitute for visual acceptance by the artist or validation in the target illustration application.
