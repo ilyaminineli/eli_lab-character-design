@@ -5,7 +5,7 @@ import {
   MOUTH_DEFAULT_CONTROLS, normalize, makeMouthShape
 } from "../src/geometry.js";
 import {
-  renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth
+  renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
 } from "../src/renderer.js";
 
 class FakeSvgElement {
@@ -47,6 +47,22 @@ test("head base renders independently of optional placement landmark guides", ()
   assert.ok(!headNodes.some(node => node.attrs?.id === "eyes"));
   assert.ok(!headNodes.some(node => node.attrs?.id === "nose"));
   assert.ok(!headNodes.some(node => node.attrs?.id === "mouth"));
+});
+
+test("standalone head renderer preserves the selected profile and all five landmarks", () => {
+  const face = normalize({ face: { head: { width: 1.20, jawStyle: "narrow" } } });
+  const svg = renderStandaloneHead(face, { guides: true });
+  const nodes = all(svg);
+  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 1.92");
+  assert.equal(svg.attrs["data-head-preview"], "true");
+  const head = find(svg, node => node.attrs?.id === "head-base");
+  assert.equal(head.attrs["data-jaw-style"], "narrow");
+  assert.equal(head.attrs["data-head-width"], "1.2");
+  assert.deepEqual(
+    nodes.filter(node => node.attrs?.["data-guide-landmark"] !== undefined)
+      .map(node => node.attrs["data-guide-landmark"]),
+    ["hairline", "eye", "nose", "mouth", "chin"]
+  );
 });
 
 test("all four jaw profiles render distinct head paths", () => {
