@@ -1,72 +1,72 @@
 import { deriveFace, SPEC } from "./geometry.js";
 import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth } from "./renderer.js";
 
-const encoder=new TextEncoder();
-const safeName=value=>(value||"face").toLowerCase().trim().replace(/[^a-z0-9-_]+/g,"-").replace(/^-|-$/g,"")||"face";
-function download(blob,filename){
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+const encoder = new TextEncoder();
+const safeName = value => (value || "face").toLowerCase().trim().replace(/[^a-z0-9-_]+/g, "-").replace(/^-|-$/g, "") || "face";
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
-function serialize(svg,width=960,height=1040){
-  const copy=svg.cloneNode(true);
-  copy.setAttribute("width",String(width));copy.setAttribute("height",String(height));
-  copy.setAttribute("xmlns","http://www.w3.org/2000/svg");
+function serialize(svg, width = 960, height = 1040) {
+  const copy = svg.cloneNode(true);
+  copy.setAttribute("width", String(width)); copy.setAttribute("height", String(height));
+  copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   return new XMLSerializer().serializeToString(copy);
 }
-export function jsonExport(def){
-  download(new Blob([JSON.stringify(def,null,2)],{type:"application/json"}),safeName(def.name)+".face.json");
+export function jsonExport(def) {
+  download(new Blob([JSON.stringify(def, null, 2)], { type: "application/json" }), safeName(def.name) + ".face.json");
 }
-export function svgExport(def){
-  download(new Blob([serialize(renderFace(def,{guide:true}))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".face-preview.svg");
+export function svgExport(def) {
+  download(new Blob([serialize(renderFace(def, { guide: true }))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".face-preview.svg");
 }
-export function elementSvgExport(def,element){
-  download(new Blob([serialize(renderFaceElement(def,element))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+"."+element+".svg");
+export function elementSvgExport(def, element) {
+  download(new Blob([serialize(renderFaceElement(def, element))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + "." + element + ".svg");
 }
-export function eyeSvgExport(def){
-  download(new Blob([serialize(renderStandaloneEye(def),1200,600)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".eye.svg");
+export function eyeSvgExport(def) {
+  download(new Blob([serialize(renderStandaloneEye(def), 1200, 600)], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".eye.svg");
 }
-export function mouthSvgExport(def){
-  download(new Blob([serialize(renderFaceElement(def,"mouth"))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth.svg");
+export function mouthSvgExport(def) {
+  download(new Blob([serialize(renderFaceElement(def, "mouth"))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".mouth.svg");
 }
-export function mouthComponentSvgExport(def){
-  download(new Blob([serialize(renderStandaloneMouth(def),930,552)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth-component.svg");
+export function mouthComponentSvgExport(def) {
+  download(new Blob([serialize(renderStandaloneMouth(def), 930, 552)], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".mouth-component.svg");
 }
-export async function pngExport(def){
-  const url=URL.createObjectURL(new Blob([serialize(renderFace(def,{guide:true}))],{type:"image/svg+xml;charset=utf-8"}));
-  try{
-    const image=new Image();
-    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
-    const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1300;
-    const context=canvas.getContext("2d");context.fillStyle="#f3f0ea";context.fillRect(0,0,canvas.width,canvas.height);
-    context.drawImage(image,0,0,canvas.width,canvas.height);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-    if(!blob)throw new Error("PNG rendering failed");
-    download(blob,safeName(def.name)+".face-preview.png");
-  } finally {URL.revokeObjectURL(url);}
+export async function pngExport(def) {
+  const url = URL.createObjectURL(new Blob([serialize(renderFace(def, { guide: true }))], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url; });
+    const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 1300;
+    const context = canvas.getContext("2d"); context.fillStyle = "#f3f0ea"; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("PNG rendering failed");
+    download(blob, safeName(def.name) + ".face-preview.png");
+  } finally { URL.revokeObjectURL(url); }
 }
-function crc32(bytes){
-  let value=~0;
-  for(const byte of bytes){value^=byte;for(let i=0;i<8;i++)value=(value>>>1)^((value&1)?0xedb88320:0);}
-  return (~value)>>>0;
+function crc32(bytes) {
+  let value = ~0;
+  for (const byte of bytes) { value ^= byte; for (let i = 0; i < 8; i++)value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0); }
+  return (~value) >>> 0;
 }
-const u16=v=>[v&255,v>>>8&255],u32=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24&255];
-async function zipStore(entries){
-  const local=[],central=[];let offset=0;
-  for(const [name,data] of entries){
-    const nameBytes=encoder.encode(name),crc=crc32(data);
-    const header=new Uint8Array([80,75,3,4,...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(nameBytes.length),...u16(0),...nameBytes]);
-    local.push(header,data);
-    const ch=new Uint8Array([80,75,1,2,...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(nameBytes.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...nameBytes]);
-    central.push(ch);offset+=header.length+data.length;
+const u16 = v => [v & 255, v >>> 8 & 255], u32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
+async function zipStore(entries) {
+  const local = [], central = []; let offset = 0;
+  for (const [name, data] of entries) {
+    const nameBytes = encoder.encode(name), crc = crc32(data);
+    const header = new Uint8Array([80, 75, 3, 4, ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameBytes.length), ...u16(0), ...nameBytes]);
+    local.push(header, data);
+    const ch = new Uint8Array([80, 75, 1, 2, ...u16(20), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameBytes.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset), ...nameBytes]);
+    central.push(ch); offset += header.length + data.length;
   }
-  const centralSize=central.reduce((n,x)=>n+x.length,0);
-  const end=new Uint8Array([80,75,5,6,...u16(0),...u16(0),...u16(entries.length),...u16(entries.length),...u32(centralSize),...u32(offset),...u16(0)]);
-  return new Blob([...local,...central,end],{type:"application/zip"});
+  const centralSize = central.reduce((n, x) => n + x.length, 0);
+  const end = new Uint8Array([80, 75, 5, 6, ...u16(0), ...u16(0), ...u16(entries.length), ...u16(entries.length), ...u32(centralSize), ...u32(offset), ...u16(0)]);
+  return new Blob([...local, ...central, end], { type: "application/zip" });
 }
-function makeFacePackage(def){
-  const metrics=deriveFace(def.face);
-  const readme=[
-    "# "+def.name,"","ELI LAB Face Element Package / schema "+def.schemaVersion,"",
+function makeFacePackage(def) {
+  const metrics = deriveFace(def.face);
+  const readme = [
+    "# " + def.name, "", "ELI LAB Face Element Package / schema " + def.schemaVersion, "",
     "- face.json: canonical editable parameters.",
     "- eyes.svg: paired eyes aligned in shared face coordinates.",
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
@@ -74,24 +74,24 @@ function makeFacePackage(def){
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
     "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face and non-production placement guide.",
-    "- geometry.json: normalized dimensions and validation.","",
+    "- geometry.json: normalized dimensions and validation.", "",
     "Face-layer SVGs share the same face viewBox and origin. Standalone component SVGs retain their source-local viewBoxes."
   ].join("\n");
-  const manifest=["ELI LAB FACE ELEMENT PACKAGE","Schema: "+def.schemaVersion,"Name: "+def.name,"Assets: eyes / eye / nose / mouth / mouth-component / face-preview","Unit: "+SPEC.unit,"Eyes symmetric: "+metrics.validation.eyesSymmetric,"Generated: "+new Date().toISOString()].join("\n");
-  const entries=[
-    ["face.json",encoder.encode(JSON.stringify(def,null,2))],
-    ["geometry.json",encoder.encode(JSON.stringify(metrics,null,2))],
-    ["eyes.svg",encoder.encode(serialize(renderFaceElement(def,"eyes")))],
-    ["eye.svg",encoder.encode(serialize(renderStandaloneEye(def),1024,512))],
-    ["nose.svg",encoder.encode(serialize(renderFaceElement(def,"nose")))],
-    ["mouth.svg",encoder.encode(serialize(renderFaceElement(def,"mouth")))],
-    ["mouth-component.svg",encoder.encode(serialize(renderStandaloneMouth(def),960,570))],
-    ["face-preview.svg",encoder.encode(serialize(renderFace(def,{guide:true})))],
-    ["README.md",encoder.encode(readme)],["MANIFEST.txt",encoder.encode(manifest)]
+  const manifest = ["ELI LAB FACE ELEMENT PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "Eyes symmetric: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
+  const entries = [
+    ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
+    ["geometry.json", encoder.encode(JSON.stringify(metrics, null, 2))],
+    ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes")))],
+    ["eye.svg", encoder.encode(serialize(renderStandaloneEye(def), 1024, 512))],
+    ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose")))],
+    ["mouth.svg", encoder.encode(serialize(renderFaceElement(def, "mouth")))],
+    ["mouth-component.svg", encoder.encode(serialize(renderStandaloneMouth(def), 960, 570))],
+    ["face-preview.svg", encoder.encode(serialize(renderFace(def, { guide: true })))],
+    ["README.md", encoder.encode(readme)], ["MANIFEST.txt", encoder.encode(manifest)]
   ];
   return zipStore(entries);
 }
-export async function packageExport(def){
-  const archive=await makeFacePackage(def);
-  download(archive,safeName(def.name)+".face-elements.zip");
+export async function packageExport(def) {
+  const archive = await makeFacePackage(def);
+  download(archive, safeName(def.name) + ".face-elements.zip");
 }

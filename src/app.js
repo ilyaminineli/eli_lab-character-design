@@ -821,7 +821,7 @@ function init() {
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
     if (saved) faceDefinition = normalize(saved);
-  } catch {}
+  } catch { }
   mouthDisplayShape = currentMouthTarget();
   syncControls();
   bind();
