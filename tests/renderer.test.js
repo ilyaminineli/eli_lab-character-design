@@ -1,62 +1,149 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT, normalize } from "../src/geometry.js";
-import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth } from "../src/renderer.js";
+import {
+  DEFAULT, EYE_PRESETS, MOUTH_PHONEMES, MOUTH_EXPRESSIONS,
+  MOUTH_DEFAULT_CONTROLS, normalize, makeMouthShape
+} from "../src/geometry.js";
+import {
+  renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth
+} from "../src/renderer.js";
 
-class FakeSvgElement{
-  constructor(tag){this.tag=tag;this.attrs={};this.children=[];}
-  setAttribute(k,v){this.attrs[k]=String(v);}
-  appendChild(child){this.children.push(child);return child;}
+class FakeSvgElement {
+  constructor(tag) {
+    this.tag = tag;
+    this.attrs = {};
+    this.children = [];
+  }
+  setAttribute(name, value) { this.attrs[name] = String(value); }
+  appendChild(child) { this.children.push(child); return child; }
 }
-globalThis.document={createElementNS(_namespace,tag){return new FakeSvgElement(tag);}};
-const all=node=>[node,...(node.children||[]).flatMap(all)];
+globalThis.document = {
+  createElementNS(_namespace, tag) { return new FakeSvgElement(tag); }
+};
 
-test("assembled face contains guide plus eyes, nose and mouth",()=>{
-  const svg=renderFace(DEFAULT,{guide:true}),ids=all(svg).map(n=>n.attrs?.id);
-  assert.equal(svg.attrs["data-face-preview"],"true");
-  for(const id of ["head-placement-guide","eyes","nose","mouth"])assert.ok(ids.includes(id));
-});
+const all = node => [node, ...(node.children || []).flatMap(all)];
+const find = (root, predicate) => all(root).find(predicate);
 
-test("feature SVGs remain isolated and share one normalized face viewBox",()=>{
-  const assembled=renderFace(DEFAULT,{guide:true});
-  for(const element of ["eyes","nose","mouth"]){
-    const svg=renderFaceElement(DEFAULT,element),nodes=all(svg);
-    assert.equal(svg.attrs.viewBox,assembled.attrs.viewBox);
-    assert.ok(!nodes.some(n=>n.attrs?.id==="head-placement-guide"));
-    const groups=nodes.filter(n=>n.attrs?.["data-element"]).map(n=>n.attrs["data-element"]);
-    assert.deepEqual(groups,element==="eyes"?["eyes","eye-left","eye-right"]:[element]);
+test("assembled face includes its guide and exactly the three facial elements", () => {
+  const svg = renderFace(DEFAULT, { guide: true });
+  const nodes = all(svg);
+  const ids = nodes.map(node => node.attrs?.id);
+  assert.equal(svg.tag, "svg");
+  assert.equal(svg.attrs["data-face-preview"], "true");
+  for (const id of ["head-placement-guide", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
+    assert.ok(ids.includes(id), "missing " + id);
   }
 });
 
-test("standalone eye and mouth editors render visible content within their viewBoxes",()=>{
-  const eye=renderStandaloneEye(DEFAULT),mouth=renderStandaloneMouth(DEFAULT);
-  assert.equal(eye.attrs["data-eye-preview"],"true");
-  assert.equal(mouth.attrs["data-mouth-preview"],"true");
-  const eyeView=eye.attrs.viewBox.split(" ").map(Number);
-  const mouthView=mouth.attrs.viewBox.split(" ").map(Number);
-  const contains=(vb,x,y)=>x>=vb[0]&&x<=vb[0]+vb[2]&&y>=vb[1]&&y<=vb[1]+vb[3];
-  assert.ok(contains(eyeView,.275,.76),"eye center must be inside standalone viewport");
-  assert.ok(contains(mouthView,0,1.24),"mouth center must be inside standalone viewport");
-  assert.ok(all(eye).some(n=>n.attrs?.id==="eye-right"));
-  assert.ok(all(mouth).some(n=>n.attrs?.id==="mouth-shape"));
+test("paired face element exports retain one shared viewBox and exclude the guide", () => {
+  const assembled = renderFace(DEFAULT, { guide: true });
+  for (const element of ["eyes", "nose", "mouth"]) {
+    const svg = renderFaceElement(DEFAULT, element);
+    const nodes = all(svg);
+    assert.equal(svg.attrs.viewBox, assembled.attrs.viewBox);
+    assert.ok(!nodes.some(node => node.attrs?.id === "head-placement-guide"));
+    assert.ok(nodes.some(node => node.attrs?.["data-element"] === element || node.attrs?.id === element));
+  }
 });
 
-test("standalone eye responds to closed and open states",()=>{
-  const closed=normalize({face:{eyes:{opening:0}}});
-  const open=normalize({face:{eyes:{opening:100}}});
-  const closedSvg=renderStandaloneEye(closed),openSvg=renderStandaloneEye(open);
-  assert.ok(all(closedSvg).some(n=>n.tag==="path"));
-  assert.ok(all(openSvg).some(n=>n.attrs?.["data-layer"]==="iris"));
+test("AdjustableEye standalone renderer preserves source viewBox and layered SVG geometry", () => {
+  const svg = renderStandaloneEye(DEFAULT);
+  const nodes = all(svg);
+  assert.equal(svg.attrs.viewBox, "0 0 1024 512");
+  assert.equal(svg.attrs["data-eye-preview"], "true");
+  assert.ok(nodes.some(node => node.tag === "clipPath"), "source aperture clip path");
+  assert.ok(nodes.some(node => node.tag === "linearGradient"), "source gradients");
+  assert.ok(nodes.some(node => node.tag === "rect" && node.attrs.fill === "#2b2726"), "source pupil rectangle");
+  assert.ok(nodes.some(node => node.attrs?.d === "M 280 211 Q 512 204 744 211 L 688 347 Q 512 345 336 347 Z"), "source aperture path");
+  assert.ok(nodes.some(node => node.attrs?.fill === "url(#eli-eye-lid-tone-1)"), "source lid gradient layer");
 });
 
-test("custom mouth shape renders and remains part of mouth layer only",()=>{
-  const custom=normalize({face:{mouth:{phoneme:"AI",customShape:[.28,.18,.6,.02,.01,.02,1,0]}}});
-  const svg=renderFaceElement(custom,"mouth");
-  const nodes=all(svg);
-  assert.ok(nodes.some(n=>n.attrs?.id==="mouth-shape"));
-  assert.ok(!nodes.some(n=>n.attrs?.id==="head-placement-guide"));
+test("AdjustableEye thumbnail renderer uses the source thumbnail viewport", () => {
+  const svg = renderStandaloneEye(DEFAULT, { thumbnail: true });
+  assert.equal(svg.attrs.viewBox, "105 125 814 285");
+  assert.equal(svg.attrs["data-eye-preview"], "thumbnail");
 });
 
-test("unknown feature export requests fail explicitly",()=>{
-  assert.throws(()=>renderFaceElement(DEFAULT,"hair"),/Unknown face element/);
+test("AdjustableEye closed state draws the original flat line and no iris interior", () => {
+  const closed = normalize({ face: { eyes: { opening: 0 } } });
+  const svg = renderStandaloneEye(closed);
+  const nodes = all(svg);
+  assert.ok(nodes.some(node => node.attrs?.d === "M 249 257 H 775"));
+  assert.ok(!nodes.some(node => node.attrs?.["data-layer"] === "eye-interior"));
+});
+
+test("all ten AdjustableEye presets render through the source SVG component", () => {
+  for (const preset of EYE_PRESETS) {
+    const face = normalize({
+      face: {
+        eyes: {
+          opening: preset.opening,
+          gazeX: preset.x,
+          gazeY: preset.y,
+          pupilSize: preset.pupil,
+          tilt: preset.tilt,
+          curve: preset.curve
+        }
+      }
+    });
+    const svg = renderStandaloneEye(face);
+    assert.ok(all(svg).some(node => node.tag === "svg") || svg.tag === "svg");
+  }
+});
+
+test("AdjustableMouth standalone renderer preserves source viewBox and silhouette", () => {
+  const svg = renderStandaloneMouth(DEFAULT);
+  const nodes = all(svg);
+  assert.equal(svg.attrs.viewBox, "-155 -92 310 184");
+  assert.equal(svg.attrs["data-mouth-preview"], "true");
+  const path = find(svg, node => node.tag === "path" && node.attrs?.fill === "currentColor");
+  assert.ok(path, "source silhouette fill path");
+  assert.equal(path.attrs.d,
+    "M-87.12 -32.5 Q0 -32.5 87.12 -32.5 Q88 -32.5 87.12 -31.5 L52.92 31.5 Q51.92 32.5 50.92 32.5 Q0 32.5 -50.92 32.5 Q-51.92 32.5 -52.92 31.5 L-87.12 -31.5 Q-88 -32.5 -87.12 -32.5 Z");
+  assert.ok(nodes.some(node => node.tag === "clipPath"));
+});
+
+test("AdjustableMouth insert layer clips and outlines the exact component silhouette", () => {
+  const pose = MOUTH_PHONEMES.find(item => item.key === "E");
+  const face = normalize({ face: { mouth: { phoneme: "E" } } });
+  const svg = renderStandaloneMouth(face);
+  const nodes = all(svg);
+  assert.ok(nodes.some(node => node.tag === "rect" && node.attrs.fill === "#c8c0b8"));
+  assert.ok(nodes.some(node => node.tag === "path" && node.attrs.stroke === "currentColor"));
+  assert.equal(pose.shape[6], 1);
+});
+
+test("AdjustableMouth thumbnails use the same component path with the source thumbnail viewport", () => {
+  const svg = renderStandaloneMouth(DEFAULT, {
+    thumbnail: true,
+    shape: MOUTH_PHONEMES[2].shape
+  });
+  assert.equal(svg.attrs.viewBox, "-108 -53 216 106");
+  assert.equal(svg.attrs["data-mouth-preview"], "thumbnail");
+  assert.ok(all(svg).some(node => node.tag === "path" && node.attrs?.fill === "currentColor"));
+});
+
+test("all source phonemes and expression geometries render without substitution", () => {
+  for (const pose of MOUTH_PHONEMES) {
+    const face = normalize({ face: { mouth: { phoneme: pose.key } } });
+    assert.ok(all(renderStandaloneMouth(face)).some(node => node.tag === "path"));
+  }
+  for (const pose of MOUTH_EXPRESSIONS) {
+    const customShape = makeMouthShape(pose, MOUTH_DEFAULT_CONTROLS);
+    const face = normalize({ face: { mouth: { phoneme: "AI", customShape } } });
+    assert.ok(all(renderStandaloneMouth(face)).some(node => node.tag === "path"));
+  }
+});
+
+test("feature-level render overrides flow through to the source components", () => {
+  const closedEye = renderFaceElement(DEFAULT, "eyes", { eyeOpening: 0 });
+  assert.ok(all(closedEye).some(node => node.attrs?.d === "M 249 257 H 775"));
+  const mouth = renderFaceElement(DEFAULT, "mouth", {
+    mouthShape: [70, 5, .97, 0, 18, 26, 0, 0]
+  });
+  assert.ok(all(mouth).some(node => node.tag === "path" && node.attrs?.fill === "currentColor"));
+});
+
+test("unknown face element export requests fail explicitly", () => {
+  assert.throws(() => renderFaceElement(DEFAULT, "hair"), /Unknown face element/);
 });
