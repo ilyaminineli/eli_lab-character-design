@@ -210,7 +210,9 @@ function renderFaceStage() {
 
   const pass = metrics.validation.eyesSymmetric &&
     metrics.validation.featuresInsideGuide &&
-    metrics.validation.mouthInsideGuide;
+    metrics.validation.mouthInsideGuide &&
+    metrics.validation.layoutOrderValid &&
+    metrics.validation.faceFitsHead;
   const status = $("eye-validation");
   if (status) {
     status.textContent = pass ? "PASS" : "CHECK";
@@ -268,7 +270,9 @@ function renderHeadLab() {
   setText("head-width-out", Number(head.width).toFixed(2) + " u");
   setText("head-height-value", Number(head.height).toFixed(2) + " u");
   setText("head-width-value", Number(head.width).toFixed(2) + " u");
-  setText("head-jaw-value", HEAD_JAW_STYLES[head.jawStyle]?.label || "B / Standard");
+  setText("head-jaw-value", HEAD_JAW_STYLES[head.jawStyle]?.label || "CUSTOM / MANUAL");
+  const jawSelect = $("head-jaw");
+  if (jawSelect) jawSelect.value = head.jawStyle;
 
   const ratioHost = $("head-width-presets");
   if (ratioHost) {
@@ -856,6 +860,10 @@ function bindLayoutLab() {
       render();
     };
   }
+  $("layout-reset").onclick = () => {
+    faceDefinition.face.layout = { ...FACE_LAYOUT_DEFAULTS };
+    render();
+  };
 }
 
 function bindHeadLab() {
