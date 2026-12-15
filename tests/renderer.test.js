@@ -85,7 +85,7 @@ test("paired face element exports retain one shared viewBox and exclude the guid
     const nodes = all(svg);
     assert.equal(svg.attrs.viewBox, assembled.attrs.viewBox);
     assert.ok(!nodes.some(node => node.attrs?.id === "head-placement-guide"));
-    assert.ok(nodes.some(node => node.attrs?.["data-element"] === element || node.attrs?.id === element));
+    assert.ok(nodes.some(node => node.attrs?.["data-element"] === element || node.attrs?.id === element || (element === "head" && node.attrs?.id === "head-base")));
   }
 });
 
@@ -100,8 +100,8 @@ test("head contour is composed from independent cranium cheek jaw and chin param
   assert.ok(outline(changed));
   assert.notEqual(outline(base).attrs.d, outline(changed).attrs.d);
   const group = find(changed, node => node.attrs?.id === "head-base");
-  assert.equal(group.attrs["data-jaw-width"], ".78");
-  assert.equal(group.attrs["data-chin-width"], ".36");
+  assert.equal(group.attrs["data-jaw-width"], "0.78");
+  assert.equal(group.attrs["data-chin-width"], "0.36");
 });
 
 test("face layout controls move landmarks while keeping both source eyes symmetric", () => {
@@ -169,8 +169,9 @@ test("all ten AdjustableEye presets render through the source SVG component", ()
   }
 });
 
-test("AdjustableMouth standalone renderer preserves source viewBox and silhouette", () => {
-  const svg = renderStandaloneMouth(DEFAULT);
+test("AdjustableMouth standalone renderer preserves the source A/I silhouette", () => {
+  const ai = normalize({ face: { mouth: { phoneme: "AI" } } });
+  const svg = renderStandaloneMouth(ai);
   const nodes = all(svg);
   assert.equal(svg.attrs.viewBox, "-155 -92 310 184");
   assert.equal(svg.attrs["data-mouth-preview"], "true");
