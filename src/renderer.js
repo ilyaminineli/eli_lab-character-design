@@ -236,9 +236,9 @@ export function renderFace(character, options = {}) {
   return svg;
 }
 
-export function renderFaceElement(character, element) {
+export function renderFaceElement(character, element, options = {}) {
   if (!["eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
-  return renderFace(character, { guide: false, only: element });
+  return renderFace(character, { ...options, guide: false, only: element });
 }
 
 export function renderStandaloneEye(character, options = {}) {
