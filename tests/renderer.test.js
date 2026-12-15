@@ -161,15 +161,26 @@ test("brow profiles change brow path geometry without changing standalone source
   assert.ok(!all(eye).some(node => node.attrs?.id === "brows"));
 });
 
-test("four face-eye presentation profiles alter only the face-level component bounds", () => {
+test("four face-eye presentation profiles alter assembled eyes but not standalone Eye Lab geometry", () => {
   const soft = renderFaceElement(DEFAULT, "eyes");
   const open = renderFaceElement(normalize({ face: { eyes: { presentation: "open" } } }), "eyes");
   const narrow = renderFaceElement(normalize({ face: { eyes: { presentation: "narrow" } } }), "eyes");
   const focused = renderFaceElement(normalize({ face: { eyes: { presentation: "focused" } } }), "eyes");
   const leftTransform = root => find(root, node => node.attrs?.id === "eye-left").attrs.transform;
+  const rotation = root => find(root, node => node.attrs?.id === "eye-rotation").attrs.transform;
   assert.notEqual(leftTransform(soft), leftTransform(open));
   assert.notEqual(leftTransform(soft), leftTransform(narrow));
-  assert.notEqual(leftTransform(soft), leftTransform(focused));
+  assert.equal(leftTransform(soft), leftTransform(focused));
+  assert.notEqual(rotation(soft), rotation(focused));
+
+  const standaloneSignature = root => all(root)
+    .filter(node => node.tag === "path")
+    .map(node => node.attrs.d);
+  const standaloneOpen = renderStandaloneEye(normalize({ face: { eyes: { presentation: "open" } } }));
+  const standaloneFocused = renderStandaloneEye(normalize({ face: { eyes: { presentation: "focused" } } }));
+  assert.deepEqual(standaloneSignature(standaloneOpen), standaloneSignature(standaloneFocused));
+  assert.equal(find(standaloneFocused, node => node.attrs?.id === "eye-rotation").attrs.transform,
+    "rotate(0.0000 512 255)");
 });
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
