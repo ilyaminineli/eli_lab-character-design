@@ -355,3 +355,10 @@ footer{border-top:1px solid var(--line);padding:15px 26px;display:flex;justify-c
  .mouth-source-stage-panel>footer>button{margin-left:auto}
  .source-switch-row{min-height:58px}
 }
+
+.mouth-source-corner-marks{position:absolute;z-index:3;inset:0;pointer-events:none}
+.mouth-source-corner-marks span{position:absolute;width:14px;height:14px;border-color:#8f8177}
+.mouth-source-corner-marks span:nth-child(1){top:0;left:0;border-top:1px solid;border-left:1px solid}
+.mouth-source-corner-marks span:nth-child(2){top:0;right:0;border-top:1px solid;border-right:1px solid}
+.mouth-source-corner-marks span:nth-child(3){bottom:0;left:0;border-bottom:1px solid;border-left:1px solid}
+.mouth-source-corner-marks span:nth-child(4){right:0;bottom:0;border-right:1px solid;border-bottom:1px solid}
