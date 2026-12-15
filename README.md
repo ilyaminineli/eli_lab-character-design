@@ -4,7 +4,7 @@ A geometric, reusable facial-feature constructor for building a consistent semi-
 
 **Current version:** 0.6.0  
 **Schema:** 2.1.0  
-**Status:** Face Element Studio with dedicated Eye Lab and Mouth Lab workspaces
+**Status:** Face Element Studio with dedicated Eye Lab and Mouth Lab workspaces (browser smoke checks passed)
 
 ## Scope
 
@@ -70,6 +70,8 @@ Run the Node test suite with:
 ```bash
 npm test
 ```
+
+The repository includes 16 Node tests covering normalized face geometry, eye/mouth preset banks, layer rendering and local viewport placement. Source syntax and renderer smoke checks were also run during implementation; the Node suite has not yet been executed in a local checkout.
 
 ## Project structure
 
