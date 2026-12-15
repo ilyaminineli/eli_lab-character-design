@@ -1,7 +1,7 @@
 # Character Definition Schema
 
 **Schema:** 2.5.0  
-**Implementation:** Character Design Studio 1.0.1
+**Implementation:** Character Design Studio 1.0.2
 
 ## 1. Principles
 
@@ -22,18 +22,18 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `nose` and `mouth`. 
       "height": 1.5,
       "jawStyle": "neutral",
       "geometry": {
-        "craniumWidth": 0.98,
-        "craniumHeight": 0.46,
-        "foreheadWidth": 0.95,
-        "templeWidth": 0.90,
-        "cheekboneWidth": 0.93,
-        "cheekboneHeight": 0.80,
-        "jawWidth": 0.76,
-        "jawTaper": 0.46,
-        "chinWidth": 0.30,
-        "chinRoundness": 0.76,
-        "neckWidth": 0.27,
-        "neckLength": 0.18
+        "craniumWidth": 0.97,
+        "craniumHeight": 0.49,
+        "foreheadWidth": 0.94,
+        "templeWidth": 0.88,
+        "cheekboneWidth": 0.89,
+        "cheekboneHeight": 0.78,
+        "jawWidth": 0.69,
+        "jawTaper": 0.52,
+        "chinWidth": 0.29,
+        "chinRoundness": 0.82,
+        "neckWidth": 0.26,
+        "neckLength": 0.16
       }
     },
     "layout": {
@@ -51,7 +51,7 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `nose` and `mouth`. 
       "gazeX": 0,
       "gazeY": 0,
       "pupilSize": 52,
-      "lidWeight": 0.72,
+      "lidWeight": 0.48,
       "tilt": 0,
       "curve": 0,
       "irisColor": "#a19895",
@@ -92,18 +92,18 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `nose` and `mouth`. 
 
 | Field | Default | Range | Region |
 |---|---:|---:|---|
-| `craniumWidth` | .98 | .88–1.06 | Upper skull mass |
-| `craniumHeight` | .46 | .36–.58 | Cranium side-break height |
-| `foreheadWidth` | .95 | .80–1.02 | Forehead |
-| `templeWidth` | .90 | .72–.98 | Temple transition |
-| `cheekboneWidth` | .93 | .82–1.04 | Cheek width |
-| `cheekboneHeight` | .80 | .70–.90 | Cheek fullness height |
-| `jawWidth` | .76 | .60–.88 | Lower-face width |
-| `jawTaper` | .46 | .20–.85 | Cheek-to-chin transition |
-| `chinWidth` | .30 | .20–.44 | Chin width |
-| `chinRoundness` | .76 | .10–.90 | Chin curvature |
-| `neckWidth` | .27 | .20–.44 | Neck attachment |
-| `neckLength` | .18 | .14–.38 | Neck length below chin |
+| `craniumWidth` | .97 | .88–1.06 | Upper skull mass |
+| `craniumHeight` | .49 | .36–.58 | Cranium side-break height |
+| `foreheadWidth` | .94 | .80–1.02 | Forehead |
+| `templeWidth` | .88 | .72–.98 | Temple transition |
+| `cheekboneWidth` | .89 | .82–1.04 | Cheek width |
+| `cheekboneHeight` | .78 | .70–.90 | Cheek fullness height |
+| `jawWidth` | .69 | .60–.88 | Lower-face width |
+| `jawTaper` | .52 | .20–.85 | Cheek-to-chin transition |
+| `chinWidth` | .29 | .20–.44 | Chin width |
+| `chinRoundness` | .82 | .10–.90 | Chin curvature |
+| `neckWidth` | .26 | .20–.44 | Neck attachment |
+| `neckLength` | .16 | .14–.38 | Neck length below chin |
 
 The cheekbone-height field is constrained to remain below the cranium side-break. Profiles initialize these values but do not determine other face parts. Editing regional sliders changes the style to `custom`; the values remain serialized.
 
@@ -133,7 +133,7 @@ The eye pair remains symmetric in the front view. Head width, eye span, eye-spac
 - `opening`: AdjustableEye lid opening, 0–100.
 - `gazeX`, `gazeY`: source component translation values.
 - `pupilSize`: source pupil scale, 10–100.
-- `lidWeight`: assembled-face opacity for the original upper-lid layer, 0.35–1.0; default .72. Standalone Eye Lab rendering remains source-faithful and does not use this face-level presentation opacity.
+- `lidWeight`: assembled-face opacity for the original upper-lid layer, 0.35–1.0; default .48. Construct provides a live control for this face-only value. Standalone Eye Lab rendering remains source-faithful and does not use this face-level presentation opacity.
 - `tilt`, `curve`: source component values.
 - `irisColor`: one of the five source palette colors.
 - `expression`: source preset id or `custom`.
