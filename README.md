@@ -1,95 +1,112 @@
 # ELI LAB — Character Design Studio
 
-A normalized geometric character-face constructor with a measured head base and independent, reusable eye, nose and mouth layers.
+A measured, stylized character-construction system. The head is built from independent structural parameters; eyes, nose and mouth are placed through shared face-layout relationships. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 0.8.0  
-**Schema:** 2.3.0  
-**Status:** Head geometry integrated with source-faithful AdjustableEye and AdjustableMouth component editors
-
-## Scope
-
-The face definition contains four independently described geometry groups: head, eyes, nose and mouth. The head is a real base layer, not a placement guide. Eye and mouth component geometry retains the original source construction models.
-
-The coordinate system uses normalized units (`u`). The reference head is 1.10 u wide × 1.50 u high. Width variants are 1.00, 1.10 and 1.20 u; jaw/chin profiles are Angular, Standard, Soft and Narrow.
+**Current version:** 1.0.0  
+**Schema:** 2.4.0  
+**Active milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout
 
 ## Workspaces
 
-- **Construct** — shared definition, live assembly, head width/jaw controls, face-level eye size/spacing, nose controls and mouth phoneme selection.
-- **Head Lab** — head proportion controls, three width ratios, four jaw/chin profiles and the five vertical construction landmarks.
-- **Eye Lab** — the original AdjustableEye SVG component and its aperture, iris, lid, pupil, palette, preset, pointer-follow and blink interactions.
-- **Mouth Lab** — the original AdjustableMouth silhouette and its phoneme/expression banks, four controls, guide overlay, morphing and pose loop.
-- **Library** — browser-local reusable face definitions.
-- **System** — geometry and export specification.
+- **Construct** — shared character definition, live assembly, head width and jaw profile, and quick feature controls.
+- **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters. The contour is continuous, while each region has independent controls.
+- **Face Layout** — brow/eye/nose/mouth landmarks expressed as relationships. Eye symmetry and landmark order are validated.
+- **Eye Lab** — original AdjustableEye aperture, iris, lid, pupil, palette, presets, pointer-follow and blink interactions.
+- **Mouth Lab** — original AdjustableMouth silhouette, phoneme and expression banks, source controls, morphing and pose loop.
+- **Library** — browser-local reusable character definitions.
+- **System** — geometry standard, source component contract, stylization guide, research notes and milestones.
 
-## Head geometry
+## M0.9 — Parametric head construction
 
-The head base is rendered behind the face elements. Its normalized construction contains a neck connection, ear forms and one symmetric head contour. Jaw profiles change the lower-face contour while preserving the head coordinate frame.
+The head is not a single generic oval or four disconnected jaw presets. The outer contour is derived from parameters for:
 
-- Height: 1.50 u.
-- Width: 1.00–1.20 u; standard 1.10 u.
-- Jaw/chin: Angular, Standard, Soft or Narrow.
-- Vertical landmarks: hairline 0.25 u, eye line 0.75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u.
-- Width changes proportionally reposition the paired eyes; source component dimensions remain unchanged.
-- Placement guides are optional and are not included in the head layer export.
+| Region | Parameters |
+|---|---|
+| Cranium | Width and height |
+| Forehead | Width |
+| Temples | Width and side transition |
+| Cheekbones | Width and vertical position |
+| Mandible | Jaw width and taper |
+| Chin | Width and roundness |
+| Neck | Width and length |
 
-## AdjustableEye port
+The renderer exposes named SVG groups: `head-base`, `head-neck`, `head-ears`, `head-silhouette`, `head-cranium`, `head-temples`, `head-cheeks`, `head-mandible` and `head-chin`. These are independently inspectable regions inside a connected head construction.
 
-The eye renderer preserves the original component geometry from `AdjustableEye/src/App.tsx`:
+The standard reference frame remains 1.10 u wide × 1.50 u high. Width variants remain 1.00, 1.10 and 1.20 u. Four starting jaw profiles are available: Angular, Standard, Soft and Narrow. Any geometry slider moves the head into a Custom / Manual state instead of pretending it is still an untouched preset.
 
-- 1024 × 512 component viewBox and the original thumbnail viewBox;
-- trapezoidal aperture and lid paths derived from opening and curve;
-- clipped iris path, tone gradient, pupil rectangle, aperture stroke and lid gradient;
-- ten original expression presets;
-- five original iris colors;
+The vertical reference landmarks remain hairline 0.25 u, eye line 0.75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u. They are the starting construction grid, not universal anatomy rules.
+
+## M1.0 — Constraint-aware face layout
+
+Face layout no longer stores nose and mouth positions as unrelated absolute values. It stores five relationships:
+
+| Parameter | Default | Function |
+|---|---:|---|
+| Eye line | 0.75 u | Vertical anchor for the eye pair |
+| Brow offset | −0.09 u | Brow landmark relative to the eye line |
+| Eye centre-to-centre span | 0.52 u | Horizontal separation before the eye-spacing multiplier |
+| Eye line → nose | 0.25 u | Nose placement relative to the eye line |
+| Nose → mouth | 0.25 u | Mouth placement relative to the nose |
+
+The default neutral face uses 0.28 × 0.13 u eye bounds, a 0.52 u centre span, a minimal point nose and the source Rest mouth pose. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
+
+The system clamps layout parameters to declared ranges and reduces vertical spacing when a shorter head would otherwise push the mouth below the chin. Validation checks bilateral eye symmetry, eye containment, mouth containment and top-to-bottom landmark order.
+
+## Stylization principles
+
+ELI LAB does not implement one universal “Anime” switch. Anime and manga styles vary substantially. The intended initial direction is the restrained graphic construction in the supplied ELI LAB reference sheet.
+
+The style guide records six independent design axes: cranium emphasis, eye prominence, jaw treatment, feature reduction, line character and detail density. A named style profile should be a reproducible combination of these axes, not a new drawing engine.
+
+The core drawing principles are:
+
+1. Build head volume and face planes before surface details.
+2. Keep contour direction consistent with feature direction.
+3. Use proportions as adjustable anchors rather than universal laws.
+4. Simplify features deliberately: the nose may be a tip, a plane, a small line or a more explicit construction.
+5. Preserve character-specific visual traits when simplifying.
+6. Keep source component geometry separate from face-level presentation.
+
+Japanese stylization research, including the distinction between general anime construction and chibi-specific デフォルメ (exaggeration), is documented in [Japanese Stylization Research](docs/JAPANESE_STYLIZATION_RESEARCH.md). The practical visual contract is in [Style Guide](docs/STYLE_GUIDE.md).
+
+## AdjustableEye source contract
+
+The Eye Lab preserves the original component geometry from `AdjustableEye/src/App.tsx`:
+
+- 1024 × 512 component viewBox and the source thumbnail viewBox;
+- trapezoidal aperture, lid paths, clipped iris, tone gradient and pupil rectangle;
+- ten original expression presets and five iris colors;
 - lid opening, horizontal gaze and pupil-size controls;
-- pointer-follow (including source X/Y pointer mapping);
-- manual blink, automatic blink every 4.2 seconds, and reduced-motion behavior;
-- design-reference dialog.
+- pointer-follow, manual blink, auto blink and reduced-motion behavior;
+- source reference dialog.
 
-The two eyes in the face are generated from the same component and mirrored around the face centerline. The face renderer applies only an outer placement/scale transform; it does not replace the component paths.
+The two face eyes use the same source component. Face-level positioning and scale are outer transforms; the original source paths and local coordinate system are not rewritten.
 
-## AdjustableMouth port
+## AdjustableMouth source contract
 
-The mouth renderer preserves the original eight-parameter `silhouette()` path and clipped insert layer from `AdjustableMouth/src/App.tsx`:
+The Mouth Lab preserves the source `silhouette()` geometry and clipped insert layer from `AdjustableMouth/src/App.tsx`:
 
 `[width, height, taper, radius, upper, lower, insert, tilt]`
 
-The original nine phoneme poses and ten expression poses are retained. The four source controls retain their ranges: width 55–145%, opening 0–100%, corner radius 0–30 px and curve -35–35%.
+All nine phoneme poses and ten expression poses remain available. Width, opening, corner radius and curve retain the original source ranges. The source guide overlay, thumbnails, eased morph, pose loop, pause and reset behavior remain component-owned.
 
-The editor preserves the original thumbnail and preview viewBoxes, guide overlay, source pose thumbnails, eased 235 ms morph, 730 ms pose loop, pause behavior, reset semantics and reference plates. Morphing respects `prefers-reduced-motion`.
+The phoneme bank is an articulation/lip-sync tool. A separate visual-mouth bank is planned for M1.2; those roles will not be conflated.
 
-## Shared face geometry
+## Coordinate and export contract
 
-- Head base: 1.10 × 1.50 u by default.
-- Eye center line: Y = 0.75 u.
-- Nose center: Y = 1.00 u.
-- Mouth center: Y = 1.25 u.
-- Mouth reference width: 176 component units = 0.34 u.
-- Mouth scale into face units: 0.34 / 176.
+The canonical face uses normalized units (`u`), with positive Y down and positive X toward character-right. The current standard exports:
 
-The standalone editors use the original local component viewBoxes. Head, paired eye, nose and mouth face layers retain the common face viewBox.
+- `face.json` — editable schema 2.4.0 definition;
+- `geometry.json` — derived head, layout and feature measurements;
+- `head.svg`, `eyes.svg`, `nose.svg`, `mouth.svg` — aligned transparent layers sharing one face viewBox;
+- `eye.svg`, `mouth-component.svg` — standalone source components in their original local viewBoxes;
+- `face-preview.svg` and `face-preview.png` — assembled visual reference.
 
-## Export
+The face-layer SVGs share the same viewBox and origin. `head.svg` is production geometry; the optional centerline and construction landmarks are not included in that export. PSD-native and Blender-native export are not implemented.
 
-- `face.json` — canonical editable parameters (schema 2.3.0).
-- `geometry.json` — derived normalized geometry and validation.
-- `head.svg` — head base aligned to the shared face coordinate system.
-- `eyes.svg` — paired source-faithful eyes, aligned in face coordinates.
-- `eye.svg` — standalone AdjustableEye component, source viewBox.
-- `nose.svg` — nose layer, face coordinates.
-- `mouth.svg` — mouth layer, face coordinates.
-- `mouth-component.svg` — standalone AdjustableMouth component, source viewBox.
-- `face-preview.svg` — assembled head and features with optional placement landmarks.
-- `face-preview.png` — flattened visual reference.
+## Roadmap
 
-The ZIP package also includes README and manifest files. SVGs are editable vector interchange assets; PSD-native and Blender-native export are not implemented.
-
-## Reference artwork
-
-The editor includes the original component reference sections. The source repositories store these images with Git LFS, so the page links to the original private repository assets; if a browser session cannot retrieve the private LFS media, the UI displays a link fallback instead of a broken image.
-
-- [AdjustableEye](https://github.com/ilyaminineli/AdjustableEye)
-- [AdjustableMouth](https://github.com/ilyaminineli/AdjustableMouth)
+M0.9 and M1.0 are implemented. The next stages are brows and expanded eye constructions (M1.1), visual nose and mouth shape banks (M1.2), coordinated expressions and style profiles (M1.3), multi-angle head construction and curved-surface feature wrapping (M1.4), then final layer/registration tooling (M1.5). See [Milestones](docs/MILESTONES.md).
 
 ## Run locally
 
@@ -101,32 +118,15 @@ py -m http.server 8000
 
 Open `http://localhost:8000`.
 
-Run the Node test suite with:
+Run the Node test suite:
 
 ```bash
 npm test
 ```
 
-GitHub Actions parses the application modules and runs the geometry and renderer suite on pushes and pull requests.
+GitHub Actions checks JavaScript module syntax and runs the geometry/renderer tests on pushes and pull requests.
 
-## Project structure
+## Reference repositories
 
-```text
-index.html
-src/
-  app.js
-  geometry.js
-  renderer.js
-  export.js
-  styles.css
-tests/
-  geometry.test.js
-  renderer.test.js
-docs/
-  PHILOSOPHY.md
-  FACE_ELEMENT_STANDARD.md
-  GEOMETRY_STANDARD.md
-  CHARACTER_SCHEMA.md
-  EXPORT_PIPELINE.md
-  ROADMAP.md
-```
+- [AdjustableEye](https://github.com/ilyaminineli/AdjustableEye)
+- [AdjustableMouth](https://github.com/ilyaminineli/AdjustableMouth)
