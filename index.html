@@ -13,6 +13,8 @@
   <a class="wordmark" href="./"><b>ELI</b><span>LAB / FACE ELEMENT STUDIO</span></a>
   <nav>
     <button class="nav active" data-view="construct">CONSTRUCT</button>
+    <button class="nav" data-view="eye">EYE LAB</button>
+    <button class="nav" data-view="mouth">MOUTH LAB</button>
     <button class="nav" data-view="library">LIBRARY</button>
     <button class="nav" data-view="system">SYSTEM</button>
   </nav>
@@ -26,7 +28,7 @@
     <h1>Face <em>elements</em></h1>
     <p class="lede">A modular library for eyes, nose and mouth. One coordinate system; independent vector assets.</p>
   </div>
-  <div class="revision">SPECIFICATION<strong>v0.5.0</strong>UNIT · u / FACE ELEMENTS · 03</div>
+  <div class="revision">SPECIFICATION<strong>v0.6.0</strong>UNIT · u / FACE ELEMENTS · 03</div>
 </section>
 
 <section class="view active" id="view-construct">
@@ -34,62 +36,32 @@
   <aside class="panel controls">
     <div class="panel-head">01 / FACE DEFINITION <small>INSTANCE</small></div>
     <label>Face name<input id="name" value="Untitled face" maxlength="48"></label>
-
     <section class="control">
       <h3>01 / EYES <small>PAIRED ELEMENT</small></h3>
-      <label>Construction<select id="eye-style">
-        <option value="standard">A / Standard</option>
-        <option value="narrow">B / Narrow</option>
-        <option value="round">C / Open</option>
-        <option value="angular">D / Angular</option>
-      </select></label>
-      <label>Eyelid<select id="eye-lid">
-        <option value="soft">Soft / curved</option>
-        <option value="low">Low / half-lidded</option>
-        <option value="heavy">Heavy / graphic</option>
-      </select></label>
-      <label>Iris<select id="eye-iris">
-        <option value="solid">Solid</option>
-        <option value="outline">Outline</option>
-      </select></label>
+      <label>Construction<select id="eye-style"><option value="standard">A / Standard</option><option value="narrow">B / Narrow</option><option value="round">C / Open</option><option value="angular">D / Slanted</option></select></label>
+      <label>Eyelid<select id="eye-lid"><option value="soft">Soft / curved</option><option value="low">Low / half-lidded</option><option value="heavy">Heavy / graphic</option></select></label>
+      <label>Iris<select id="eye-iris"><option value="solid">Solid</option><option value="outline">Outline</option></select></label>
       <label class="range">Eye width <output id="eye-width-out">1.00</output><input id="eye-width" type="range" min=".80" max="1.20" step=".01" value="1"></label>
       <label class="range">Eye height <output id="eye-height-out">1.00</output><input id="eye-height" type="range" min=".70" max="1.30" step=".01" value="1"></label>
       <label class="range">Eye spacing <output id="eye-spacing-out">1.00</output><input id="eye-spacing" type="range" min=".80" max="1.20" step=".01" value="1"></label>
       <label class="range">Iris scale <output id="iris-scale-out">1.00</output><input id="iris-scale" type="range" min=".70" max="1.30" step=".01" value="1"></label>
       <label class="range">Gaze offset <output id="gaze-out">0.00</output><input id="gaze" type="range" min="-.045" max=".045" step=".005" value="0"></label>
+      <button class="link-action" data-open-lab="eye">↗ Open EYE LAB</button>
     </section>
-
     <section class="control">
       <h3>02 / NOSE <small>SINGLE ELEMENT</small></h3>
-      <label>Construction<select id="nose-style">
-        <option value="line">A / Line</option>
-        <option value="angular">B / Angular plane</option>
-        <option value="soft">C / Soft</option>
-        <option value="point">D / Minimal point</option>
-      </select></label>
+      <label>Construction<select id="nose-style"><option value="line">A / Line</option><option value="angular">B / Angular plane</option><option value="soft">C / Soft</option><option value="point">D / Minimal point</option></select></label>
       <label class="range">Nose scale <output id="nose-scale-out">1.00</output><input id="nose-scale" type="range" min=".70" max="1.30" step=".01" value="1"></label>
       <label class="range">Horizontal offset <output id="nose-offset-out">0.00</output><input id="nose-offset" type="range" min="-.05" max=".05" step=".005" value="0"></label>
     </section>
-
     <section class="control">
       <h3>03 / MOUTH <small>PHONEME SHAPE</small></h3>
-      <label>Shape<select id="mouth-phoneme">
-        <option value="AI">A / I</option>
-        <option value="E">E</option>
-        <option value="O">O</option>
-        <option value="U">U</option>
-        <option value="CGKNRSTYZ">C G K N R S T Y Z</option>
-        <option value="FV">F / V</option>
-        <option value="L">L</option>
-        <option value="MBP">M / B / P</option>
-        <option value="WQ">W / Q</option>
-        <option value="REST">Rest</option>
-      </select></label>
+      <label>Shape<select id="mouth-phoneme"><option value="AI">A / I</option><option value="E">E</option><option value="O">O</option><option value="U">U</option><option value="CGKNRSTYZ">C G K N R S T Y Z</option><option value="FV">F / V</option><option value="L">L</option><option value="MBP">M / B / P</option><option value="WQ">W / Q</option><option value="REST">Rest</option></select></label>
       <label class="range">Mouth width <output id="mouth-width-out">1.00</output><input id="mouth-width" type="range" min=".75" max="1.25" step=".01" value="1"></label>
       <label class="range">Opening <output id="mouth-opening-out">1.00</output><input id="mouth-opening" type="range" min=".50" max="1.15" step=".01" value="1"></label>
       <label class="range">Vertical offset <output id="mouth-offset-out">0.00</output><input id="mouth-offset" type="range" min="-.06" max=".06" step=".005" value="0"></label>
+      <button class="link-action" data-open-lab="mouth">↗ Open MOUTH LAB</button>
     </section>
-
     <div class="control display-control">
       <h3>DISPLAY <small>GUIDE ONLY</small></h3>
       <label class="check-row"><span>Head placement guide</span><input id="guide-toggle" type="checkbox" checked></label>
@@ -98,21 +70,16 @@
   </aside>
 
   <section class="stage-panel">
-    <div class="stage-head">
-      <span>FACE ASSEMBLY <small>EYES / NOSE / MOUTH</small></span>
-      <div><button id="center-face" class="active">CENTER</button><button id="clear-guide">GUIDE ON / OFF</button></div>
-    </div>
+    <div class="stage-head"><span>FACE ASSEMBLY <small>EYES / NOSE / MOUTH</small></span><div><button id="center-face" class="active">CENTER</button><button id="clear-guide">GUIDE ON / OFF</button></div></div>
     <div class="stage face-stage" id="stage">
-      <span class="meta tl">FIG. 002 / ELEMENT ASSEMBLY</span>
-      <span class="meta tr">COORDINATE SPACE · u</span>
+      <span class="meta tl">FIG. 002 / ELEMENT ASSEMBLY</span><span class="meta tr">COORDINATE SPACE · u</span>
       <div class="face-preview-wrap"><div id="face-preview" class="face-preview"></div></div>
       <div class="feature-strip">
-        <article class="feature-card"><header><b>01 / EYES</b><span>PAIRED</span></header><div id="element-eyes" class="element-preview"></div><footer id="eye-summary">STANDARD / SOFT LID</footer></article>
+        <article class="feature-card"><header><b>01 / EYES</b><span>PAIRED</span></header><div id="element-eyes" class="element-preview"></div><footer id="eye-summary">STANDARD / SOFT LID</footer><button data-open-lab="eye" class="feature-open">OPEN EYE LAB ↗</button></article>
         <article class="feature-card"><header><b>02 / NOSE</b><span>SINGLE</span></header><div id="element-nose" class="element-preview"></div><footer id="nose-summary">LINE / 1.00 u SCALE</footer></article>
-        <article class="feature-card"><header><b>03 / MOUTH</b><span>PHONEME</span></header><div id="element-mouth" class="element-preview"></div><footer id="mouth-summary">REST / NEUTRAL</footer></article>
+        <article class="feature-card"><header><b>03 / MOUTH</b><span>PHONEME</span></header><div id="element-mouth" class="element-preview"></div><footer id="mouth-summary">REST / NEUTRAL</footer><button data-open-lab="mouth" class="feature-open">OPEN MOUTH LAB ↗</button></article>
       </div>
-      <span class="meta bl">ELEMENTS ARE INDEPENDENT / HEAD GUIDE IS NOT EXPORTED WITH PARTS</span>
-      <span class="meta br">SVG / TRANSPARENT ASSETS</span>
+      <span class="meta bl">ELEMENTS ARE INDEPENDENT / HEAD GUIDE IS NOT EXPORTED WITH PARTS</span><span class="meta br">SVG / TRANSPARENT ASSETS</span>
     </div>
     <div class="stage-foot"><span>■ EYES</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE COORDINATES · 1.10 × 1.50 u GUIDE</span></div>
   </section>
@@ -127,6 +94,7 @@
     <div class="rule"></div>
     <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
     <button class="element-export" data-export-element="eyes"><span>01 / Eyes</span><b>↓ SVG</b></button>
+    <button class="element-export" id="export-single-eye"><span>01B / Single eye</span><b>↓ SVG</b></button>
     <button class="element-export" data-export-element="nose"><span>02 / Nose</span><b>↓ SVG</b></button>
     <button class="element-export" data-export-element="mouth"><span>03 / Mouth</span><b>↓ SVG</b></button>
     <div class="rule"></div>
@@ -146,25 +114,73 @@
 </div>
 </section>
 
+<section class="view lab-view" id="view-eye">
+  <div class="lab-heading"><div><p class="eyebrow">STUDY 01 / EYE CONSTRUCTION</p><h2>Eye playground<span>.</span></h2><p class="lede">Fine-tune aperture, gaze and pupil geometry; choose an expression state or test a blink.</p></div><button class="quiet" id="eye-reset">↺ RESET EYE</button></div>
+  <div class="lab-grid">
+    <section class="lab-preview-panel">
+      <header><b>LIVE PREVIEW</b><span id="eye-state-label">NEUTRAL</span></header>
+      <div id="eye-lab-preview" class="eye-stage" role="img" aria-label="Live adjustable eye preview"></div>
+      <footer><label><input type="checkbox" id="eye-track"> FOLLOW POINTER</label><button id="eye-blink">◉ BLINK</button><label><input type="checkbox" id="eye-auto-blink"> AUTO BLINK</label></footer>
+    </section>
+    <aside class="lab-controls">
+      <div class="lab-control-head">GEOMETRY <small>LIVE PARAMETER</small></div>
+      <label class="lab-range">Lid opening <output id="eye-open-out">72%</output><input id="eye-open" type="range" min="0" max="100" value="72"></label>
+      <label class="lab-range">Gaze horizontal <output id="eye-gaze-x-out">0</output><input id="eye-gaze-x" type="range" min="-100" max="100" value="0"></label>
+      <label class="lab-range">Gaze vertical <output id="eye-gaze-y-out">0</output><input id="eye-gaze-y" type="range" min="-100" max="100" value="0"></label>
+      <label class="lab-range">Pupil size <output id="eye-pupil-size-out">52%</output><input id="eye-pupil-size" type="range" min="10" max="100" value="52"></label>
+      <label class="lab-range">Lid curve <output id="eye-curve-out">0</output><input id="eye-curve" type="range" min="-35" max="35" value="0"></label>
+      <label class="lab-range">Eye tilt <output id="eye-tilt-out">0</output><input id="eye-tilt" type="range" min="-12" max="12" value="0"></label>
+      <div class="lab-control-head">IRIS COLOR <small>PALETTE</small></div>
+      <div class="palette-row">
+        <button data-iris-color="#a19895" aria-label="Graphite" title="Graphite" style="--swatch:#a19895"></button>
+        <button data-iris-color="#ad8c69" aria-label="Sand" title="Sand" style="--swatch:#ad8c69"></button>
+        <button data-iris-color="#829680" aria-label="Sage" title="Sage" style="--swatch:#829680"></button>
+        <button data-iris-color="#8194a8" aria-label="Slate" title="Slate" style="--swatch:#8194a8"></button>
+        <button data-iris-color="#ad7875" aria-label="Rose" title="Rose" style="--swatch:#ad7875"></button>
+      </div>
+      <button class="export" id="eye-export">EXPORT SINGLE EYE SVG ↗</button>
+    </aside>
+  </div>
+  <div class="preset-heading"><b>EXPRESSION PRESETS</b><small>10 STATES</small></div>
+  <div id="eye-presets" class="eye-presets"></div>
+</section>
+
+<section class="view lab-view" id="view-mouth">
+  <div class="lab-heading"><div><p class="eyebrow">STUDY 02 / MOUTH CONSTRUCTION</p><h2>Mouth lab<span>.</span></h2><p class="lede">A parametric mouth silhouette for phonemes, expressions and continuous shape adjustment.</p></div><button class="quiet" id="mouth-reset">↺ RESET MOUTH</button></div>
+  <div class="lab-grid">
+    <section class="lab-preview-panel">
+      <header><b>LIVE PREVIEW</b><span id="mouth-current-label">REST</span></header>
+      <div id="mouth-lab-preview" class="mouth-stage"></div>
+      <footer><span>SHAPE MORPHS / SHARED FACE DATA</span><button id="mouth-export">EXPORT MOUTH SVG ↗</button></footer>
+    </section>
+    <aside class="lab-controls">
+      <div class="lab-control-head">GEOMETRY <small>PARAMETERS</small></div>
+      <label class="lab-range">Width <output id="mouth-geom-width-out">100%</output><input id="mouth-geom-width" type="range" min="55" max="145" value="100"></label>
+      <label class="lab-range">Opening <output id="mouth-geom-opening-out">50%</output><input id="mouth-geom-opening" type="range" min="0" max="100" value="50"></label>
+      <label class="lab-range">Corner radius <output id="mouth-corner-out">0 px</output><input id="mouth-corner" type="range" min="0" max="30" value="0"></label>
+      <label class="lab-range">Upper / lower curve <output id="mouth-curve-out">0%</output><input id="mouth-curve" type="range" min="-35" max="35" value="0"></label>
+    </aside>
+  </div>
+  <div class="pose-bank-toolbar"><b>POSE LIBRARY</b><div><button data-mouth-bank="phonemes" class="active">PHONEMES</button><button data-mouth-bank="expressions">EXPRESSIONS</button></div></div>
+  <div id="mouth-pose-bank" class="mouth-pose-bank"></div>
+</section>
+
 <section class="view" id="view-library">
-  <div class="section-head"><div><p class="eyebrow">LOCAL COLLECTION / 002</p><h2>Face library</h2><p class="lede">Reusable combinations of eyes, nose and mouth.</p></div><button class="dark" id="new">＋ NEW FACE</button></div>
+  <div class="section-head"><div><p class="eyebrow">LOCAL COLLECTION / 004</p><h2>Face library</h2><p class="lede">Reusable combinations of eyes, nose and mouth.</p></div><button class="dark" id="new">＋ NEW FACE</button></div>
   <div id="library" class="library"></div>
 </section>
 
 <section class="view" id="view-system">
-  <div class="section-head"><div><p class="eyebrow">SPECIFICATION / 003</p><h2>Face element system</h2><p class="lede">A small, repeatable visual language for facial parts.</p></div></div>
+  <div class="section-head"><div><p class="eyebrow">SPECIFICATION / 005</p><h2>Face element system</h2><p class="lede">A small, repeatable visual language for facial parts.</p></div></div>
   <div class="system-grid">
-    <article><small>SYS / 01</small><h3>Eyes</h3><p>Paired geometry with independent construction, eyelid, iris, width, height, spacing and gaze controls. Left and right forms are mirrored from a shared definition.</p><b>PAIR / SHAPE / LID / IRIS</b></article>
-    <article><small>SYS / 02</small><h3>Nose</h3><p>A minimal centerline feature with four construction languages. Scale and horizontal offset remain independent from the eyes and mouth.</p><b>LINE / ANGULAR / SOFT / POINT</b></article>
-    <article><small>SYS / 03</small><h3>Mouth</h3><p>A phoneme-oriented shape library with controlled width and opening. Shapes can be reused for expressions and future lip-sync sheets.</p><b>A-I / E / O / U / CONSONANTS / REST</b></article>
-    <article><small>SYS / 04</small><h3>Portable elements</h3><p>Each transparent SVG shares the same normalized face coordinate space. JSON stores parameters; the ZIP package keeps each element separate.</p><b>JSON → SVG ELEMENTS → ASSEMBLY</b></article>
+    <article><small>SYS / 01</small><h3>Eyes</h3><p>Paired normalized eye geometry, adjustable aperture, gaze, pupil, curvature, tilt, iris palette, expression presets and blink controls.</p><b>APERTURE / GAZE / PUPIL / STATES</b></article>
+    <article><small>SYS / 02</small><h3>Nose</h3><p>A minimal centerline feature with four construction languages. Scale and horizontal offset remain independent from eyes and mouth.</p><b>LINE / ANGULAR / SOFT / POINT</b></article>
+    <article><small>SYS / 03</small><h3>Mouth</h3><p>Phoneme and expression banks share a continuous parametric silhouette with width, opening, corner radius and curve controls.</p><b>PHONEMES / EXPRESSIONS / MORPH</b></article>
+    <article><small>SYS / 04</small><h3>Portable elements</h3><p>Transparent vectors share a normalized face coordinate system. JSON stores feature parameters and SVG provides editable interchange.</p><b>JSON → SVG ELEMENTS → ASSEMBLY</b></article>
   </div>
   <div class="docs">
-    <a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a>
-    <a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face element standard ↗</a>
-    <a href="docs/CHARACTER_SCHEMA.md">03 / Face data schema ↗</a>
-    <a href="docs/EXPORT_PIPELINE.md">04 / Export pipeline ↗</a>
-    <a href="docs/ROADMAP.md">05 / Roadmap ↗</a>
+    <a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face element standard ↗</a>
+    <a href="docs/CHARACTER_SCHEMA.md">03 / Face data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">04 / Export pipeline ↗</a><a href="docs/ROADMAP.md">05 / Roadmap ↗</a>
   </div>
 </section>
 </main>
