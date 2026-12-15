@@ -1,8 +1,8 @@
 # ELI LAB — Stylized Character Construction Guide
 
-**Guide version:** 1.1  
+**Guide version:** 1.2  
 **Current baseline:** Balanced / androgynous starting geometry  
-**Applies to:** M0.9 Head Construction / M1.0 Face Layout; informs M1.1–M1.4
+**Applies to:** M0.9 Head Construction / M1.0 Face Layout / M1.1 Brows and Eye Presentation; informs M1.2–M1.4
 
 ## 1. Purpose
 
@@ -74,9 +74,11 @@ A character can combine any of these. Do not automatically add large eyes, tiny 
 
 ## 6. Feature modules
 
-### Eyes and brows — M1.1
+### Eyes and brows — M1.1 (implemented)
 
-Keep AdjustableEye's source paths and standalone editor intact. Face assembly may adjust outer transform and its face-level upper-lid opacity (default .48, adjustable in Construct). M1.1 should add independent eyebrow geometry and face-level presentation controls for corner angle, lash emphasis, socket/brow relationship and shape. These parameters should be independent of gender labels.
+The face system provides four brow shapes (Straight, Soft, Arched, Angled) and four face-eye presentation profiles (Soft, Open, Narrow, Focused). Brow thickness, curve, angle, offset and opacity are independent. Face assembly may adjust outer transform and its face-level upper-lid opacity (default .48, adjustable in Construct). Keep AdjustableEye's source paths and standalone editor intact.
+
+Further refinements—lash emphasis, inner/outer eye-corner geometry and detailed socket/brow relationships—remain open for artist review.
 
 ### Nose and visual mouth — M1.2
 
