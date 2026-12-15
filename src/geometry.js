@@ -1,14 +1,14 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 export const SPEC = Object.freeze({
-  version: "1.0.0",
-  schemaVersion: "2.4.0",
+  version: "1.0.1",
+  schemaVersion: "2.5.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 2.20 },
   head: { width: 1.10, height: 1.50 },
   landmarks: { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 },
   face: {
-    eye: { width: 0.28, height: 0.13 },
+    eye: { width: 0.30, height: 0.145 },
     nose: { centerY: 1.00, length: 0.18, width: 0.075 },
     mouth: { centerY: 1.25, width: 0.34, maxHeight: 0.25 }
   },
@@ -16,40 +16,48 @@ export const SPEC = Object.freeze({
 });
 
 export const HEAD_SHAPE_DEFAULTS = Object.freeze({
-  craniumWidth: 1.00,
-  craniumHeight: 0.65,
-  foreheadWidth: 0.94,
-  templeWidth: 0.87,
-  cheekboneWidth: 0.97,
-  cheekboneHeight: 0.77,
-  jawWidth: 0.64,
-  jawTaper: 0.54,
-  chinWidth: 0.22,
-  chinRoundness: 0.45,
-  neckWidth: 0.32,
-  neckLength: 0.27
+  craniumWidth: 0.98,
+  craniumHeight: 0.46,
+  foreheadWidth: 0.95,
+  templeWidth: 0.90,
+  cheekboneWidth: 0.93,
+  cheekboneHeight: 0.80,
+  jawWidth: 0.76,
+  jawTaper: 0.46,
+  chinWidth: 0.30,
+  chinRoundness: 0.76,
+  neckWidth: 0.27,
+  neckLength: 0.18
+});
+
+// Previous 2.4 defaults are recognized so untouched saved faces can migrate
+// to the balanced profile without overwriting deliberately customized heads.
+const LEGACY_HEAD_SHAPE_DEFAULTS = Object.freeze({
+  craniumWidth: 1.00, craniumHeight: 0.65, foreheadWidth: 0.94, templeWidth: 0.87,
+  cheekboneWidth: 0.97, cheekboneHeight: 0.77, jawWidth: 0.64, jawTaper: 0.54,
+  chinWidth: 0.22, chinRoundness: 0.45, neckWidth: 0.32, neckLength: 0.27
 });
 
 export const HEAD_SHAPE_FIELDS = [
   { group: "CRANIUM", fields: [
     { key: "craniumWidth", label: "Cranium width", min: 0.88, max: 1.06, step: 0.01 },
-    { key: "craniumHeight", label: "Cranium height", min: 0.58, max: 0.75, step: 0.01 }
+    { key: "craniumHeight", label: "Cranium depth / side break", min: 0.36, max: 0.58, step: 0.01 }
   ]},
   { group: "FOREHEAD / TEMPLES / CHEEKS", fields: [
     { key: "foreheadWidth", label: "Forehead width", min: 0.80, max: 1.02, step: 0.01 },
     { key: "templeWidth", label: "Temple width", min: 0.72, max: 0.98, step: 0.01 },
-    { key: "cheekboneWidth", label: "Cheekbone width", min: 0.82, max: 1.04, step: 0.01 },
-    { key: "cheekboneHeight", label: "Cheekbone height", min: 0.69, max: 0.87, step: 0.01 }
+    { key: "cheekboneWidth", label: "Cheek width", min: 0.82, max: 1.04, step: 0.01 },
+    { key: "cheekboneHeight", label: "Cheek fullness height", min: 0.70, max: 0.90, step: 0.01 }
   ]},
   { group: "MANDIBLE / CHIN", fields: [
-    { key: "jawWidth", label: "Jaw width", min: 0.46, max: 0.82, step: 0.01 },
-    { key: "jawTaper", label: "Jaw taper", min: 0.20, max: 0.85, step: 0.01 },
-    { key: "chinWidth", label: "Chin width", min: 0.12, max: 0.40, step: 0.01 },
+    { key: "jawWidth", label: "Lower-face width", min: 0.60, max: 0.88, step: 0.01 },
+    { key: "jawTaper", label: "Cheek-to-chin transition", min: 0.20, max: 0.85, step: 0.01 },
+    { key: "chinWidth", label: "Chin width", min: 0.20, max: 0.44, step: 0.01 },
     { key: "chinRoundness", label: "Chin roundness", min: 0.10, max: 0.90, step: 0.01 }
   ]},
   { group: "NECK CONNECTION", fields: [
-    { key: "neckWidth", label: "Neck width", min: 0.20, max: 0.44, step: 0.01 },
-    { key: "neckLength", label: "Neck length", min: 0.16, max: 0.38, step: 0.01 }
+    { key: "neckWidth", label: "Neck width", min: 0.20, max: 0.38, step: 0.01 },
+    { key: "neckLength", label: "Neck length", min: 0.14, max: 0.30, step: 0.01 }
   ]}
 ];
 
@@ -71,20 +79,20 @@ export const FACE_LAYOUT_FIELDS = [
 
 export const HEAD_JAW_STYLES = Object.freeze({
   angular: {
-    id: "angular", label: "A / Angular", description: "Defined mandibular turn and narrower chin.",
-    geometry: { templeWidth: 0.84, cheekboneWidth: 0.96, jawWidth: 0.72, jawTaper: 0.72, chinWidth: 0.24, chinRoundness: 0.18 }
+    id: "angular", label: "A / Angular", description: "Sharper cheek-to-jaw transition; use sparingly.",
+    geometry: { templeWidth: 0.86, cheekboneWidth: 0.94, jawWidth: 0.70, jawTaper: 0.68, chinWidth: 0.25, chinRoundness: 0.34 }
   },
-  standard: {
-    id: "standard", label: "B / Standard", description: "Balanced cheek-to-jaw transition.",
-    geometry: { templeWidth: 0.87, cheekboneWidth: 0.97, jawWidth: 0.64, jawTaper: 0.54, chinWidth: 0.22, chinRoundness: 0.45 }
+  neutral: {
+    id: "neutral", label: "B / Balanced", description: "Moderate cheeks, a soft jaw transition and a rounded chin.",
+    geometry: { ...HEAD_SHAPE_DEFAULTS }
   },
   soft: {
-    id: "soft", label: "C / Soft", description: "Fuller cheek and softer chin transition.",
-    geometry: { templeWidth: 0.91, cheekboneWidth: 1.00, jawWidth: 0.74, jawTaper: 0.34, chinWidth: 0.34, chinRoundness: 0.84 }
+    id: "soft", label: "C / Soft", description: "Fuller cheek transition and a rounder, wider chin.",
+    geometry: { templeWidth: 0.92, cheekboneWidth: 0.96, jawWidth: 0.80, jawTaper: 0.32, chinWidth: 0.36, chinRoundness: 0.88 }
   },
   narrow: {
-    id: "narrow", label: "D / Narrow", description: "Tapered lower face and narrow chin.",
-    geometry: { templeWidth: 0.82, cheekboneWidth: 0.91, jawWidth: 0.54, jawTaper: 0.68, chinWidth: 0.15, chinRoundness: 0.30 }
+    id: "narrow", label: "D / Narrow", description: "A tapered lower face without a pointed chin.",
+    geometry: { templeWidth: 0.87, cheekboneWidth: 0.90, jawWidth: 0.68, jawTaper: 0.62, chinWidth: 0.27, chinRoundness: 0.70 }
   }
 });
 
@@ -177,14 +185,14 @@ export const DEFAULT = {
   id: "eli-face-" + Date.now().toString(36),
   name: "Untitled face",
   face: {
-    head: { width: 1.10, height: 1.50, jawStyle: "standard", geometry: { ...HEAD_SHAPE_DEFAULTS } },
+    head: { width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS } },
     layout: { ...FACE_LAYOUT_DEFAULTS },
     eyes: {
       width: 1, height: 1, spacing: 1,
-      opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0,
+      opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0, lidWeight: 0.72,
       irisColor: EYE_PALETTES[0].color, expression: "neutral"
     },
-    nose: { style: "point", scale: 0.78, offsetX: 0 },
+    nose: { style: "point", scale: 0.72, offsetX: 0 },
     mouth: {
       phoneme: "REST", offsetY: 0,
       expression: "neutral", customShape: null,
@@ -284,10 +292,15 @@ export function normalize(input = {}) {
         : 52;
   const rawHeadWidth = Number(oldHead.width ?? SPEC.head.width);
   const rawHeadHeight = Number(oldHead.height ?? SPEC.head.height);
-  const requestedJaw = Object.hasOwn(HEAD_JAW_STYLES, oldHead.jawStyle) ? oldHead.jawStyle : "standard";
+  const requestedJaw = oldHead.jawStyle === "standard"
+    ? "neutral"
+    : (Object.hasOwn(HEAD_JAW_STYLES, oldHead.jawStyle) ? oldHead.jawStyle : "neutral");
   const profileGeometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES[requestedJaw].geometry };
   const oldGeometry = oldHead.geometry && typeof oldHead.geometry === "object" ? oldHead.geometry : {};
-  const headGeometry = { ...profileGeometry, ...oldGeometry };
+  const isUntouchedLegacyStandard = oldHead.jawStyle === "standard" &&
+    Object.entries(LEGACY_HEAD_SHAPE_DEFAULTS).every(([key, value]) =>
+      oldGeometry[key] === undefined || Math.abs(Number(oldGeometry[key]) - value) < 1e-6);
+  const headGeometry = { ...profileGeometry, ...(isUntouchedLegacyStandard ? {} : oldGeometry) };
   for (const group of HEAD_SHAPE_FIELDS) {
     for (const field of group.fields) {
       const value = Number(headGeometry[field.key] ?? HEAD_SHAPE_DEFAULTS[field.key]);
@@ -324,6 +337,7 @@ export function normalize(input = {}) {
       gazeX: Number(legacyGazeX),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
       pupilSize: Math.max(10, Math.min(100, Number(legacyPupilSize))),
+      lidWeight: Math.max(0.35, Math.min(1, Number(eyes.lidWeight ?? 0.72))),
       tilt: Number(eyes.tilt || 0),
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some(item => item.color === eyes.irisColor) ? eyes.irisColor : EYE_PALETTES[0].color,
