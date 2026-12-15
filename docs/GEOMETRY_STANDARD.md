@@ -1,104 +1,142 @@
-# Geometry Standard — Head and Face Elements
+# Geometry Standard — Stylized Head and Face
 
-**Version:** 0.8.0  
-**Schema:** 2.3.0  
-**Scope:** Head base / eyes / nose / mouth
+**Version:** 1.0.0  
+**Schema:** 2.4.0  
+**Completed implementation stages:** M0.9 Head Construction / M1.0 Face Layout
 
-## 1. Face coordinate frame
+## 1. Coordinate frame
 
-The assembled character face uses normalized units (`u`). Preview pixels are not written into the face definition.
+The assembled character uses normalized units (`u`). Preview pixels are not written into the definition. The origin is the head centreline at the crown; positive Y points down and positive X points to character-right.
 
-| Property | Value |
+| Measurement | Standard |
 |---|---:|
-| Head width range | 1.00–1.20 u |
-| Standard head width | 1.10 u |
+| Head width | 1.10 u |
 | Head height | 1.50 u |
-| Hairline | Y = 0.25 u |
-| Eye center line | Y = 0.75 u |
-| Nose center line | Y = 1.00 u |
-| Mouth center line | Y = 1.25 u |
+| Hairline landmark | Y = .25 u |
+| Eye line | Y = .75 u |
+| Nose line | Y = 1.00 u |
+| Mouth line | Y = 1.25 u |
 | Chin | Y = 1.50 u |
-| Default eye component width | 0.44 u |
-| Mouth reference width | 0.34 u |
+| Eye component bounds | .28 × .13 u |
+| Eye centre-to-centre span | .52 u |
 | Mouth source reference width | 176 component units |
-| Source-to-face mouth scale | 0.34 / 176 |
+| Mouth face reference width | .34 u |
+| Source-to-face mouth scale | .34 / 176 |
 
-Origin is the centerline at the crown. Positive Y points down; positive X points to character-right.
+These are the ELI LAB reference-sheet coordinates, not universal anime proportions.
 
-## 2. Head base geometry
+## 2. M0.9 — Parametric head construction
 
-The head width is stored as a normalized face-unit value and is constrained to 1.00–1.20 u. The three reference ratios are 1.00, 1.10 and 1.20 u. Height defaults to 1.50 u.
+The outer head contour is continuous so its transitions remain connected, but it is driven by independent regional measurements. The shape model separates upper skull mass from lower-face and neck behaviour.
 
-The jaw/chin profile is one of four symmetric contour definitions:
-- `angular`: straighter jaw sides and a more defined chin;
-- `standard`: balanced cheek-to-jaw transition;
-- `soft`: rounder cheeks and chin;
-- `narrow`: tapered lower face.
+### Parameters and limits
 
-The head base includes a neck connection and simple ear forms behind the primary contour. Width is applied as a horizontal outer transform. The paired eye centers are proportionally shifted by the same width ratio; the eye components retain their 0.44 × 0.16 u dimensions. Eye and mouth source geometry is not changed.
+| Region | Field | Default | Allowed range |
+|---|---|---:|---:|
+| Cranium | Width | 1.00 | .88–1.06 |
+| Cranium | Height | .65 | .58–.75 |
+| Forehead | Width | .94 | .80–1.02 |
+| Temples | Width | .87 | .72–.98 |
+| Cheekbones | Width | .97 | .82–1.04 |
+| Cheekbones | Height | .77 | .69–.87 |
+| Mandible | Width | .64 | .46–.82 |
+| Mandible | Taper | .54 | .20–.85 |
+| Chin | Width | .22 | .12–.40 |
+| Chin | Roundness | .45 | .10–.90 |
+| Neck | Width | .32 | .20–.44 |
+| Neck | Length | .27 | .16–.38 |
 
-Landmarks are stored in `SPEC.landmarks`:
-- hairline: 0.25 u;
-- eye: 0.75 u;
-- nose: 1.00 u;
-- mouth: 1.25 u;
-- chin: 1.50 u.
+The cheekbone-height value is kept at least .04 u below cranium height. Width and height of the whole head are separate outer transforms. This lets the artist change the regional contour without changing the canonical face component coordinate systems.
 
-The `head-placement-guide` SVG group draws the centerline and horizontal landmark lines. It is optional and independent of the production `head-base` group.
+### Jaw profile initialization
 
-## 3. AdjustableEye source geometry
+- **Angular:** firmer mandibular transition and narrower chin.
+- **Standard:** balanced cheek-to-jaw transition.
+- **Soft:** fuller cheeks, broader jaw and rounder chin.
+- **Narrow:** tapered lower-face silhouette.
 
-The source component uses viewBox `0 0 1024 512` and thumbnail viewBox `105 125 814 285`.
+These profiles initialize geometry parameters; they are not fixed path substitutions. After changing an individual regional slider, the definition uses `jawStyle: "custom"`.
 
-Its aperture and lid paths are derived from opening amount, upper curve, tilt and source constants for aperture inset and lid width.
+### Named construction groups
 
-Its clipped interior contains the source iris path, color fill, tone gradient and pupil rectangle. The upper lid uses its own linear gradient. When the source opening reaches the closed state, the component draws its source flat lid line.
+The renderer emits these SVG groups under `head-base`:
 
-In face assembly, the source drawable bounds (526 × 175 units at the default opening) are scaled to the canonical 0.44 × 0.16 u eye dimensions. The outer component transform applies the face eye center, side mirroring and scale. The component path data itself remains in source coordinates.
+- `head-neck`
+- `head-ears`
+- `head-silhouette`
+- `head-cranium`
+- `head-temples`
+- `head-cheeks`
+- `head-mandible`
+- `head-chin`
 
-The eye pair is derived from one source component and mirrored around X = 0. Validation checks center symmetry and containment within the current head width.
+The outer silhouette is one continuous connected contour. Internal volume planes and transitions are separate named groups. This is a 2D front construction; a volumetric skull, side plane or projected 3/4 geometry is not yet implemented.
 
-## 4. AdjustableMouth source geometry
+## 3. M1.0 — Constraint-aware face layout
 
-The source component uses preview viewBox `-155 -92 310 184` and thumbnail viewBox `-108 -53 216 106`.
+The layout stores landmark relationships instead of independent screen positions.
 
-Its canonical source shape is an eight-value tuple:
+```text
+browLine  = eyeLine + browOffset
+noseLine  = eyeLine + eyeToNose
+mouthLine = noseLine + noseToMouth
+eyeCentres = ± (eyeSpan / 2 × eyeSpacing × headWidthScale)
+```
+
+Default relationships:
+
+| Value | Default |
+|---|---:|
+| Eye line | .75 u |
+| Brow offset | −.09 u |
+| Eye span | .52 u |
+| Eye → nose | .25 u |
+| Nose → mouth | .25 u |
+
+The eye pair is mirrored around X = 0. Eye component bounds, eye spacing, head width and centre span are separate data. Head width shifts the eye pair proportionally, but it does not scale the original AdjustableEye geometry.
+
+The nose uses the derived nose landmark. The mouth uses the derived mouth landmark plus its independent fine offset. The mouth source geometry remains in its native eight-value component tuple.
+
+The normalizer clamps the relationship ranges. When a short head would otherwise place the lower landmarks beyond the chin, available vertical space is allocated in order from the eye line to nose, then mouth. Validation checks:
+- eye symmetry;
+- eye bounds within head width;
+- mouth bounds within head height;
+- brow < eye < nose < mouth < chin;
+- face fit within the selected head dimensions.
+
+## 4. Construction and stylization rules
+
+1. Use the head contour and the feature layout together. A frontal layout must not be combined with a contour that implies a different turn or angle.
+2. Use the cranium/temple/cheek/jaw regions as shape controls; do not scale the whole face indiscriminately.
+3. Treat the reference landmarks as a reproducible starting grid. A style profile may deliberately move them.
+4. Simplify the nose by choosing which structural marks to retain, rather than merely reducing its stroke width.
+5. Keep eye shape, eye size, upper-lid weight, eye spacing and face curvature conceptually distinct.
+6. Do not encode binary gender categories as mandatory geometry presets. Keep shape axes adjustable and character-specific.
+
+Source findings and distinctions are documented in [Japanese Stylization Research](JAPANESE_STYLIZATION_RESEARCH.md). Practical visual constraints are documented in [Style Guide](STYLE_GUIDE.md).
+
+## 5. AdjustableEye source geometry
+
+The source component uses viewBox `0 0 1024 512` and thumbnail viewBox `105 125 814 285`. The aperture, lid, clipped iris, gradients and pupil are retained. Face placement is an outer translation/scale transform.
+
+## 6. AdjustableMouth source geometry
+
+The source component uses preview viewBox `-155 -92 310 184` and thumbnail viewBox `-108 -53 216 106`. Its source tuple is:
 
 `[width, height, taper, radius, upper, lower, insert, tilt]`
 
-The source control transform is:
-- `width' = width × controlWidth / 100`
-- `height' = max(1.5, height + (opening - 50) × 1.1)`
-- `radius' = radius + cornerRadius`
-- `upper' = upper + curve`
-- `lower' = lower + curve`
+The source silhouette and clipped insert are unchanged. The assembled mouth is uniformly mapped to face units through `.34 / 176`.
 
-Taper, insert and tilt remain unchanged.
-
-The source silhouette computes half-width, lower half-width, half-height, a clamped corner radius and corner taper correction. The source path is used directly. The insert rectangle is clipped to the path and the component outline is redrawn over it.
-
-In the face layer, the component is scaled uniformly by `0.34 / 176` and translated to the canonical mouth center. The raw tuple remains in component units in schema 2.3.0.
-
-## 5. Feature ownership and SVG contract
-
-`deriveFace()` returns normalized head dimensions, the selected jaw profile and feature placement.
+## 7. SVG contract
 
 Aligned face layers:
-- `head.svg` — head base, neck connection and ear forms;
-- `eyes.svg` — paired eye components;
-- `nose.svg` — nose feature;
-- `mouth.svg` — mouth feature.
+- `head.svg`
+- `eyes.svg`
+- `nose.svg`
+- `mouth.svg`
 
-These share the face viewBox and origin, have transparent backgrounds and exclude `head-placement-guide`.
+These share one viewBox and origin and exclude the optional measurement guide. Standalone component exports `eye.svg` and `mouth-component.svg` preserve their source-local viewBoxes.
 
-Standalone source components:
-- `eye.svg` — AdjustableEye source viewBox;
-- `mouth-component.svg` — AdjustableMouth source viewBox.
+## 8. Next stages
 
-## 6. Validation and compatibility
-
-The runtime checks eye symmetry, eye containment and mouth vertical placement. Definitions from schema 2.2.0 and earlier receive a default Standard head when the head object is absent. Schema 2.1 normalized custom-mouth tuples are converted back into source component units. Earlier eye gaze values and iris scale are converted into the source eye control ranges. Previous face-schema mouth width/opening multipliers are translated into AdjustableMouth width/opening control values.
-
-## 7. Extension policy
-
-Keep the head base independent from the source face components. New geometry families such as brows, hair, detailed ears and body/torso must be added as separate data and renderer groups rather than being baked into the head outline.
+M1.1 adds eyebrow/eye visual construction modules. M1.2 adds a separate visual nose/mouth bank. M1.3 adds coordinated expressions and style profiles. M1.4 introduces multi-angle head construction and curved-surface feature wrapping. M1.5 completes production layering and registration tooling.
