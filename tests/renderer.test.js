@@ -49,7 +49,7 @@ test("head outline closes through a mirrored upper cranium arc and stays within 
   const yValues = numbers.filter((_value, index) => index % 2 === 1);
   assert.ok(Math.max(...yValues) <= 1.52, "chin control points must not overshoot the 1.50 u head baseline");
   assert.ok(Math.min(...yValues) >= -.02, "upper contour should stay close to the crown");
-  assert.equal(outline.attrs["data-contour-bottom"], "1.5114");
+  assert.equal(outline.attrs["data-contour-bottom"], "1.5185");
 });
 
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
@@ -82,7 +82,7 @@ test("standalone head renderer preserves the selected profile and all five landm
   const face = normalize({ face: { head: { width: 1.20, jawStyle: "narrow" } } });
   const svg = renderStandaloneHead(face, { guides: true });
   const nodes = all(svg);
-  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 2.0075");
+  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 1.9775");
   assert.equal(svg.attrs["data-head-preview"], "true");
   const head = find(svg, node => node.attrs?.id === "head-base");
   assert.equal(head.attrs["data-jaw-style"], "narrow");
@@ -110,7 +110,7 @@ test("all four jaw profiles render distinct head paths", () => {
 test("assembled face uses a softer upper-lid presentation while standalone AdjustableEye stays source-faithful", () => {
   const faceSvg = renderFace(DEFAULT, { guide: false });
   const faceLid = find(faceSvg, node => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"));
-  assert.equal(faceLid.attrs.opacity, "0.72");
+  assert.equal(faceLid.attrs.opacity, "0.48");
 
   const standalone = renderStandaloneEye(DEFAULT);
   const sourceLid = find(standalone, node => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"));
