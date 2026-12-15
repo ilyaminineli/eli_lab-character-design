@@ -303,8 +303,11 @@ export function normalize(input = {}) {
     layout[field.key] = Math.max(field.min, Math.min(field.max,
       Number.isFinite(value) ? value : FACE_LAYOUT_DEFAULTS[field.key]));
   }
-  layout.eyeToNose = Math.max(layout.eyeToNose, 0.12);
-  layout.noseToMouth = Math.min(layout.noseToMouth, Math.max(0.12, Number(rawHeadHeight || SPEC.head.height) - layout.eyeLine - layout.eyeToNose - 0.08));
+  const safeHeadHeight = Number.isFinite(rawHeadHeight) ? Math.max(1.35, Math.min(1.65, rawHeadHeight)) : SPEC.head.height;
+  layout.eyeLine = Math.min(layout.eyeLine, safeHeadHeight - 0.32);
+  const availableFaceLength = Math.max(0.24, safeHeadHeight - layout.eyeLine - 0.08);
+  layout.eyeToNose = Math.min(layout.eyeToNose, Math.max(0.12, availableFaceLength - 0.12));
+  layout.noseToMouth = Math.min(layout.noseToMouth, Math.max(0.12, availableFaceLength - layout.eyeToNose));
   const face = {
     head: {
       width: Math.max(1.00, Math.min(1.20, Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width)),
