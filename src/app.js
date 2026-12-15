@@ -258,7 +258,7 @@ function bindEyeLab(){
     const rect=event.currentTarget.getBoundingClientRect();
     faceDefinition.face.eyes.gazeX=((event.clientX-rect.left)/rect.width-.5)*100;
     faceDefinition.face.eyes.gazeY=((event.clientY-rect.top)/rect.height-.5)*100;
-    renderEyeLab();
+    render();
   });
   $("eye-export").onclick=()=>eyeSvgExport(faceDefinition);
 }
@@ -324,6 +324,8 @@ function bind(){
   $("grid-toggle").onchange=()=>$("stage").classList.toggle("no-grid",!$("grid-toggle").checked);
   $("clear-guide").onclick=()=>{$("guide-toggle").checked=!$("guide-toggle").checked;render();};
   $("center-face").onclick=()=>{faceDefinition.face.nose.offsetX=0;faceDefinition.face.mouth.offsetY=0;faceDefinition.face.eyes.gaze=0;syncControls();render();};
+  document.querySelectorAll("[data-open-lab]").forEach(button=>button.onclick=()=>activate(button.dataset.openLab));
+  $("export-single-eye").onclick=()=>eyeSvgExport(faceDefinition);
   $("package").onclick=()=>packageExport(faceDefinition);
   $("svg").onclick=()=>svgExport(faceDefinition);
   $("png").onclick=()=>pngExport(faceDefinition);
