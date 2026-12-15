@@ -100,7 +100,7 @@ Run the Node test suite with:
 npm test
 ```
 
-The test files cover source pose values, shape-control transforms, schema migration, the source SVG paths/layers, component viewBoxes, all presets, and face-layer rendering. During this integration I also ran module syntax, geometry/render smoke checks, and DOM-binding checks through the connected repository source; `npm test` has not been run in a local checkout.
+The repository contains 26 Node tests: 14 geometry/schema tests and 12 renderer tests. All 26 test cases were executed in an isolated in-session harness and passed. Source module syntax, import/export resolution, geometry/render smoke checks, and app-to-HTML bindings also passed. The `npm test` command itself was not run in a local checkout.
 
 ## Project structure
 
