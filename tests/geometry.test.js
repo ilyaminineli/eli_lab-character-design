@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS,
   FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
+  BROW_DEFAULTS, BROW_STYLES, EYE_PRESENTATION_STYLES,
   MOUTH_PHONEMES, MOUTH_EXPRESSIONS, MOUTH_SHAPES,
   MOUTH_DEFAULT_CONTROLS, normalize, deriveFace, makeMouthShape, findMouthPose
 } from "../src/geometry.js";
@@ -10,14 +11,18 @@ import {
 const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
-test("schema 2.5 stores the balanced head profile and face layout", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.5.0");
-  assert.equal(SPEC.version, "1.0.2");
-  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "head", "layout", "mouth", "nose"]);
+test("schema 2.6 stores the balanced head, face layout, brows and eye presentation", () => {
+  assert.equal(DEFAULT.schemaVersion, "2.6.0");
+  assert.equal(SPEC.version, "1.1.0");
+  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose"]);
   assert.deepEqual(DEFAULT.face.head, {
     width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS }
   });
   assert.deepEqual(DEFAULT.face.layout, { ...FACE_LAYOUT_DEFAULTS });
+  assert.deepEqual(DEFAULT.face.brows, { ...BROW_DEFAULTS });
+  assert.equal(DEFAULT.face.eyes.presentation, "soft");
+  assert.deepEqual(Object.keys(EYE_PRESENTATION_STYLES), ["soft", "open", "narrow", "focused"]);
+  assert.deepEqual(Object.keys(BROW_STYLES), ["straight", "soft", "arched", "angled"]);
   assert.deepEqual(SPEC.landmarks, { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 });
   assert.equal(SPEC.unit, "u");
   assert.equal(SPEC.head.width, 1.10);
@@ -38,6 +43,8 @@ test("head geometry is normalized, backward-compatible and independently editabl
   assert.deepEqual(legacy.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
   assert.equal(legacy.face.head.jawStyle, "neutral");
   assert.deepEqual(legacy.face.layout, { ...FACE_LAYOUT_DEFAULTS });
+  assert.deepEqual(legacy.face.brows, { ...BROW_DEFAULTS });
+  assert.equal(legacy.face.eyes.presentation, "soft");
 
   const custom = normalize({
     face: { head: { width: 1.20, height: 1.50, jawStyle: "angular" } }
@@ -76,6 +83,49 @@ test("schema 2.4 untouched Standard head migrates to balanced defaults without r
   assert.equal(custom.face.head.jawStyle, "neutral");
   assert.equal(custom.face.head.geometry.jawWidth, .70);
   assert.notEqual(custom.face.head.geometry.craniumHeight, HEAD_SHAPE_DEFAULTS.craniumHeight);
+});
+
+test("schema 2.5 faces migrate to default brows and soft face-eye presentation", () => {
+  const old = normalize({
+    schemaVersion: "2.5.0",
+    face: {
+      eyes: { width: 1.05, lidWeight: .6 },
+      head: { jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS } }
+    }
+  });
+  assert.deepEqual(old.face.brows, { ...BROW_DEFAULTS });
+  assert.equal(old.face.eyes.presentation, "soft");
+  assert.equal(old.face.eyes.width, 1.05);
+  assert.equal(old.face.eyes.lidWeight, .6);
+  assert.equal(old.schemaVersion, "2.6.0");
+});
+
+test("custom brow parameters and eye presentation are independently normalized", () => {
+  const face = normalize({
+    face: {
+      eyes: { presentation: "open", lidWeight: .55 },
+      brows: { style: "arched", width: 1.12, thickness: .009, curve: .021, angle: -3, offsetY: -.012, opacity: .82 }
+    }
+  });
+  assert.equal(face.face.eyes.presentation, "open");
+  assert.equal(face.face.brows.style, "arched");
+  assert.equal(face.face.brows.width, 1.12);
+  assert.equal(face.face.brows.thickness, .009);
+  assert.equal(face.face.brows.curve, .021);
+  assert.equal(face.face.brows.angle, -3);
+  assert.equal(face.face.brows.offsetY, -.012);
+  assert.equal(face.face.brows.opacity, .82);
+  const derived = deriveFace(face.face);
+  assert.ok(derived.eyes.height > deriveFace(DEFAULT.face).eyes.height);
+  assert.equal(derived.brows.style, "arched");
+  assert.equal(derived.eyes.lidWeight, .55);
+});
+
+test("invalid imported brow numbers fall back to the documented defaults", () => {
+  const face = normalize({
+    face: { brows: { width: "not-a-number", thickness: NaN, curve: "bad", angle: "bad", offsetY: "bad", opacity: "bad" } }
+  });
+  assert.deepEqual(face.face.brows, { ...BROW_DEFAULTS });
 });
 
 test("head width is constrained to the three documented ratio limits", () => {
@@ -217,6 +267,11 @@ test("face derivation places the eye pair symmetrically in normalized face units
   close(face.eyes.width, .30);
   close(face.eyes.height, .145);
   close(face.eyes.lidWeight, .48);
+  assert.equal(face.eyes.presentation, "soft");
+  assert.equal(face.brows.style, "soft");
+  close(face.brows.centers[0].y, .66);
+  close(face.brows.centers[1].y, .66);
+  close(face.brows.width, .30 * BROW_DEFAULTS.width);
   close(face.eyes.centers[0].x, -.26);
   close(face.eyes.centers[1].x, .26);
   close(face.eyes.centers[0].y, .75);
