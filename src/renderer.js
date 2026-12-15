@@ -21,6 +21,13 @@ const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
 const N = value => Number(value).toFixed(4);
 let componentId = 0;
 
+function headBottom(head = {}) {
+  const heightScale = Number(head.scaleY || Number(head.height || SPEC.head.height) / SPEC.head.height);
+  const neckLength = Number(head.geometry?.neckLength ?? .27);
+  const neckBottom = SPEC.head.height * (1 + neckLength + .025) * heightScale;
+  return neckBottom + .08;
+}
+
 function drawHeadBase(parent, head = {}) {
   const width = Number(head.width || SPEC.head.width);
   const height = Number(head.height || SPEC.head.height);
@@ -43,20 +50,27 @@ function drawHeadBase(parent, head = {}) {
   const chinRoundness = Number(shape.chinRoundness ?? .45);
   const neckWidth = Number(shape.neckWidth ?? .32);
   const neckLength = Number(shape.neckLength ?? .27);
+
   const jawControl = cheekboneWidth + (jawWidth - cheekboneWidth) * jawTaper;
   const chinControl = chinWidth + (jawWidth - chinWidth) * (.15 + chinRoundness * .20);
+  const chinLift = chinRoundness * .004;
+  const chinDrop = chinRoundness * .006;
+
+  // One continuous, explicitly mirrored contour. Every lower-face anchor is
+  // expressed against the chin baseline (1.0 u), never beyond it.
   const outline = [
     `M 0 ${y(.015)}`,
-    `C ${x(foreheadWidth * .66)} ${y(-.012)} ${x(craniumWidth * .94)} ${y(.10)} ${x(craniumWidth)} ${y(craniumHeight)}`,
-    `C ${x(craniumWidth * .99)} ${y(craniumHeight + .10)} ${x(templeWidth * .98)} ${y(cheekboneHeight - .08)} ${x(templeWidth)} ${y(cheekboneHeight - .02)}`,
-    `C ${x(templeWidth)} ${y(cheekboneHeight + .02)} ${x(cheekboneWidth)} ${y(cheekboneHeight)} ${x(cheekboneWidth)} ${y(cheekboneHeight + .07)}`,
-    `C ${x(cheekboneWidth)} ${y(cheekboneHeight + .17)} ${x(jawControl)} ${y(.99)} ${x(jawWidth)} ${y(1.14)}`,
-    `C ${x(jawWidth * .96)} ${y(1.30)} ${x(chinControl)} ${y(1 - chinRoundness * .12)} ${x(chinWidth)} ${y(1 - chinRoundness * .035)}`,
-    `Q 0 ${y(1.015)} -${x(chinWidth)} ${y(1 - chinRoundness * .035)}`,
-    `C -${x(chinControl)} ${y(1 - chinRoundness * .12)} -${x(jawWidth * .96)} ${y(1.30)} -${x(jawWidth)} ${y(1.14)}`,
-    `C -${x(jawControl)} ${y(.99)} -${x(cheekboneWidth)} ${y(cheekboneHeight + .17)} -${x(cheekboneWidth)} ${y(cheekboneHeight + .07)}`,
-    `C -${x(cheekboneWidth)} ${y(cheekboneHeight)} -${x(templeWidth)} ${y(cheekboneHeight + .02)} -${x(templeWidth)} ${y(cheekboneHeight - .02)}`,
-    `C -${x(templeWidth * .98)} ${y(cheekboneHeight - .08)} -${x(craniumWidth * .99)} ${y(craniumHeight + .10)} -${x(craniumWidth)} ${y(craniumHeight)}`,
+    `C ${x(foreheadWidth * .42)} ${y(.005)} ${x(craniumWidth * .90)} ${y(.025)} ${x(craniumWidth)} ${y(craniumHeight)}`,
+    `C ${x(craniumWidth * .99)} ${y(craniumHeight + .07)} ${x(templeWidth * 1.01)} ${y(.65)} ${x(templeWidth)} ${y(.72)}`,
+    `C ${x(templeWidth)} ${y(.75)} ${x(cheekboneWidth)} ${y(cheekboneHeight - .02)} ${x(cheekboneWidth)} ${y(cheekboneHeight)}`,
+    `C ${x(cheekboneWidth)} ${y(.86)} ${x(jawControl)} ${y(.91)} ${x(jawWidth)} ${y(.95)}`,
+    `C ${x(jawWidth * .98)} ${y(.982)} ${x(chinControl)} ${y(1 - chinLift)} ${x(chinWidth)} ${y(1)}`,
+    `Q 0 ${y(1 + chinDrop)} -${x(chinWidth)} ${y(1)}`,
+    `C -${x(chinControl)} ${y(1 - chinLift)} -${x(jawWidth * .98)} ${y(.982)} -${x(jawWidth)} ${y(.95)}`,
+    `C -${x(jawControl)} ${y(.91)} -${x(cheekboneWidth)} ${y(.86)} -${x(cheekboneWidth)} ${y(cheekboneHeight)}`,
+    `C -${x(cheekboneWidth)} ${y(cheekboneHeight - .02)} -${x(templeWidth)} ${y(.75)} -${x(templeWidth)} ${y(.72)}`,
+    `C -${x(templeWidth * 1.01)} ${y(.65)} -${x(craniumWidth * .99)} ${y(craniumHeight + .07)} -${x(craniumWidth)} ${y(craniumHeight)}`,
+    `C -${x(craniumWidth * .90)} ${y(.025)} -${x(foreheadWidth * .42)} ${y(.005)} 0 ${y(.015)}`,
     "Z"
   ].join(" ");
 
@@ -69,6 +83,8 @@ function drawHeadBase(parent, head = {}) {
     "data-jaw-width": jawWidth,
     "data-chin-width": chinWidth
   });
+
+  // Neck and ears sit behind the head silhouette.
   const neckTop = h * .91;
   const neckBottom = h * (1 + neckLength);
   const neckHalfTop = half * neckWidth * .50;
@@ -92,15 +108,23 @@ function drawHeadBase(parent, head = {}) {
     cx: N(earX), cy: N(earY), rx: ".055", ry: ".105",
     fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
   }, ears);
+  P(`M ${N(-earX - .018)} ${N(earY - .035)} Q ${N(-earX + .012)} ${N(earY)} ${N(-earX - .012)} ${N(earY + .045)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".60", "stroke-linecap": "round"
+  }, ears);
+  P(`M ${N(earX + .018)} ${N(earY - .035)} Q ${N(earX - .012)} ${N(earY)} ${N(earX + .012)} ${N(earY + .045)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".60", "stroke-linecap": "round"
+  }, ears);
 
-  const silhouetteGroup = G("head-silhouette", group, { "data-region": "continuous outer contour" });
+  const silhouetteGroup = G("head-silhouette", group, { "data-region": "continuous symmetric outer contour" });
   const silhouette = P(outline, {
     fill: C.skin,
     stroke: C.ink,
     "stroke-width": ".012",
     "stroke-linejoin": "round",
-    "data-head-outline": "true"
+    "data-head-outline": "true",
+    "data-contour-bottom": N(h * (1 + chinDrop))
   }, silhouetteGroup);
+
   const defs = E("defs", {}, group);
   const clipId = "eli-head-clip-" + (++componentId);
   const clip = E("clipPath", { id: clipId }, defs);
@@ -120,27 +144,27 @@ function drawHeadBase(parent, head = {}) {
   }, cranium);
 
   const temples = G("head-temples", group, { "data-region": "temple transition" });
-  P(`M -${N(half * craniumWidth * .96)} ${y(.54)} Q -${N(half * templeWidth)} ${y(.65)} -${N(half * templeWidth)} ${y(.73)}`, {
+  P(`M -${N(half * craniumWidth * .92)} ${y(.43)} Q -${N(half * templeWidth)} ${y(.60)} -${N(half * templeWidth * .98)} ${y(.70)}`, {
     fill: "none", stroke: C.detail, "stroke-width": ".0055", opacity: ".23"
   }, temples);
-  P(`M ${N(half * craniumWidth * .96)} ${y(.54)} Q ${N(half * templeWidth)} ${y(.65)} ${N(half * templeWidth)} ${y(.73)}`, {
+  P(`M ${N(half * craniumWidth * .92)} ${y(.43)} Q ${N(half * templeWidth)} ${y(.60)} ${N(half * templeWidth * .98)} ${y(.70)}`, {
     fill: "none", stroke: C.detail, "stroke-width": ".0055", opacity: ".23"
   }, temples);
 
   const cheeks = G("head-cheeks", group, { "data-region": "cheekbone transition" });
-  P(`M -${N(half * templeWidth)} ${y(.70)} Q -${N(half * cheekboneWidth)} ${y(.77)} -${N(half * jawWidth)} ${y(1.12)}`, {
-    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".38"
+  P(`M -${N(half * templeWidth * .96)} ${y(.73)} Q -${N(half * cheekboneWidth * .92)} ${y(.82)} -${N(half * jawWidth * .96)} ${y(.90)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".30"
   }, cheeks);
-  P(`M ${N(half * templeWidth)} ${y(.70)} Q ${N(half * cheekboneWidth)} ${y(.77)} ${N(half * jawWidth)} ${y(1.12)}`, {
-    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".38"
+  P(`M ${N(half * templeWidth * .96)} ${y(.73)} Q ${N(half * cheekboneWidth * .92)} ${y(.82)} ${N(half * jawWidth * .96)} ${y(.90)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".30"
   }, cheeks);
 
   const mandible = G("head-mandible", group, {
     "data-region": "mandible plane",
     "clip-path": `url(#${clipId})`,
-    opacity: ".22"
+    opacity: ".18"
   });
-  P(`M -${N(half)} ${y(.79)} Q 0 ${y(.91)} ${N(half)} ${y(.79)} L ${N(half)} ${y(1.55)} L -${N(half)} ${y(1.55)} Z`, {
+  P(`M -${N(half * cheekboneWidth * .92)} ${y(.82)} Q 0 ${y(.92)} ${N(half * cheekboneWidth * .92)} ${y(.82)} L ${N(half * cheekboneWidth * .92)} ${y(1.02)} L -${N(half * cheekboneWidth * .92)} ${y(1.02)} Z`, {
     fill: C.skinShade, stroke: "none"
   }, mandible);
 
@@ -381,7 +405,10 @@ export function renderFace(character, options = {}) {
   }
   const svg = E("svg", {
     xmlns: NS,
-    viewBox: [SPEC.canvas.x, SPEC.canvas.y, SPEC.canvas.width, SPEC.canvas.height].join(" "),
+    viewBox: (() => {
+      const bottom = Math.max(SPEC.canvas.y + SPEC.canvas.height, headBottom(face.head));
+      return [SPEC.canvas.x, SPEC.canvas.y, SPEC.canvas.width, bottom - SPEC.canvas.y].join(" ");
+    })(),
     role: "img",
     "aria-label": (character.name || "Face") + " geometric face element preview",
     "preserveAspectRatio": "xMidYMid meet",
@@ -410,7 +437,10 @@ export function renderStandaloneHead(character, options = {}) {
   const face = deriveFace(character.face || character);
   const svg = E("svg", {
     xmlns: NS,
-    viewBox: "-0.72 -0.12 1.44 1.92",
+    viewBox: (() => {
+      const bottom = Math.max(1.80, headBottom(face.head));
+      return [-0.72, -0.12, 1.44, bottom + 0.12].join(" ");
+    })(),
     role: "img",
     "aria-label": "ELI LAB geometric head base",
     "data-head-preview": "true"
