@@ -4,7 +4,7 @@ export const SPEC = Object.freeze({
   version: "0.8.0",
   schemaVersion: "2.3.0",
   unit: "u",
-  canvas: { x: -0.85, y: -0.15, width: 1.70, height: 1.85 },
+  canvas: { x: -0.85, y: -0.15, width: 1.70, height: 1.95 },
   head: { width: 1.10, height: 1.50 },
   landmarks: { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 },
   face: {
