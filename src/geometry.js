@@ -104,7 +104,7 @@ export const DEFAULT = {
     },
     nose: { style: "line", scale: 1, offsetX: 0 },
     mouth: {
-      phoneme: "AI", width: 1, opening: 1, offsetY: 0,
+      phoneme: "AI", offsetY: 0,
       expression: "neutral", customShape: null,
       editor: { ...MOUTH_DEFAULT_CONTROLS }, bank: "phonemes"
     }
@@ -172,7 +172,9 @@ export function normalize(input = {}) {
         : 52;
   const face = {
     eyes: {
-      ...eyes,
+      width: Number(eyes.width ?? 1),
+      height: Number(eyes.height ?? 1),
+      spacing: Number(eyes.spacing ?? 1),
       opening: Math.max(0, Math.min(100, Number(eyes.opening ?? EYE_PRESETS[0].opening))),
       gazeX: Number(legacyGazeX),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
@@ -180,15 +182,15 @@ export function normalize(input = {}) {
       tilt: Number(eyes.tilt || 0),
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some(item => item.color === eyes.irisColor) ? eyes.irisColor : EYE_PALETTES[0].color,
-      expression: eyes.expression || "neutral"
+      expression: EYE_PRESETS.some(pose => pose.id === eyes.expression) || eyes.expression === "custom" ? eyes.expression : "neutral"
     },
     nose: { ...base.face.nose, ...oldNose },
     mouth: {
-      ...mouth,
       phoneme: oldMouth.phoneme || legacyMouth || mouth.phoneme || "AI",
+      offsetY: Number(oldMouth.offsetY ?? 0),
       editor: { ...MOUTH_DEFAULT_CONTROLS, ...(mouth.editor || {}) },
       customShape: Array.isArray(mouth.customShape) ? legacyNormalizedMouthShape(mouth.customShape) : null,
-      expression: mouth.expression || "neutral",
+      expression: MOUTH_EXPRESSIONS.some(pose => pose.id === mouth.expression) ? mouth.expression : "neutral",
       bank: mouth.bank === "expressions" ? "expressions" : "phonemes"
     }
   };
