@@ -113,3 +113,38 @@ They do **not** establish a universal anime head ratio, universal eye-size rule,
 ## 6. Source access record
 
 The URLs above were reviewed on 2026-12-16. Palmie pages are Japanese drawing tutorials; CLIP STUDIO TIPS pages are community tutorials hosted by CELSYS. Some of the CLIP STUDIO pages are user-authored rather than official anatomy standards. They are used here as practical drawing references, not scientific consensus.
+
+
+## 7. Rechecking the gender-neutral design approach
+
+The new review distinguishes a **mixable visual language** from a gender template. Androgyny is not simply a numerical midpoint between two fixed face presets. Individual visual cues should be selectable and combinable without the system classifying the resulting face.
+
+### 7.1 MediBang — 男女の描き分け（その① 顔のパーツ）
+
+Source: [MediBang Paint — 男女の描き分け（その① 顔のパーツ）](https://medibangpaint.com/use/2020/10/tips-for-drawing-the-difference-between-men-and-women-1/)
+
+The Japanese tutorial lists drawing conventions around eyebrow direction/thickness, brow-to-eye interval, eye size, upper/lower lid emphasis, nose detail, mouth shape/placement and neck width. It also describes combining cues from its two example sets to create different character impressions.
+
+**Source limitation:** the lesson is framed around binary gender differentiation. Its conventions are not universal anatomy, objective gender markers or rules about real people.
+
+**ELI LAB interpretation:** use the useful design principle—features can be mixed independently—without adopting gender-labeled templates. Brow shape, eye size, lid emphasis, nose reduction, mouth placement, jaw, chin and neck remain independent artistic decisions.
+
+### 7.2 MediBang — 男女の描き分け（その③ いろいろな顔）
+
+Source: [MediBang Paint — 男女の描き分け（その③ いろいろな顔）](https://medibangpaint.com/use/2020/12/tips-for-drawing-the-difference-between-men-and-women-3/)
+
+This article demonstrates varied face shapes and discusses jaw size, neck width, brow/eye positions and cheekbone details as drawing choices. It reinforces that character appearance comes from combinations of cues, not from a single outline.
+
+**ELI LAB interpretation:** jaw, chin, cheek, neck, brow and eye parameters must not be bundled together by a preset. M1.1–M1.3 should continue this independent-component approach.
+
+### 7.3 Review of the uploaded SVG and revised default
+
+The previous exported face read hard and masculine to the user. This was not caused by one isolated slider: the old baseline combined a low cranium side-break, near-maximum cheek width, a narrow chin, highly exposed ears, a long rectangular neck, strong internal cheek/jaw lines, a heavy outline, a thick assembled upper lid and an off-axis nose slash.
+
+The revised Balanced baseline therefore uses a higher, rounder cranium transition, moderate cheeks, gradual lower-face flow, a rounder moderately wide chin, smaller/partially occluded ears, a shorter tapered neck, lighter contour/anatomy lines, a centered point nose and lower upper-lid opacity in face assembly. The standalone AdjustableEye source renderer remains unchanged.
+
+These values are ELI LAB design decisions based on the user's exported example. The tutorials do not prescribe these exact numeric proportions and do not establish a universal androgynous anime face.
+
+## 8. What the research does not establish
+
+The sources do not establish a universal androgynous anime ratio, a fixed neutral jaw width, or an objective relationship between gender and facial geometry. The numbers in schema 2.5.0 are authored software defaults, not findings extracted from the tutorials. Artist acceptance remains necessary.
