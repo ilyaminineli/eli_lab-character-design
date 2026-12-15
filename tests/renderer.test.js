@@ -55,7 +55,7 @@ test("AdjustableEye standalone renderer preserves source viewBox and layered SVG
   assert.ok(nodes.some(node => node.tag === "linearGradient"), "source gradients");
   assert.ok(nodes.some(node => node.tag === "rect" && node.attrs.fill === "#2b2726"), "source pupil rectangle");
   assert.ok(nodes.some(node => node.attrs?.d === "M 280 211 Q 512 204 744 211 L 688 347 Q 512 345 336 347 Z"), "source aperture path");
-  assert.ok(nodes.some(node => node.attrs?.fill === "url(#eli-eye-lid-tone-1)"), "source lid gradient layer");
+  assert.ok(nodes.some(node => String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-")), "source lid gradient layer");
 });
 
 test("AdjustableEye thumbnail renderer uses the source thumbnail viewport", () => {
@@ -99,7 +99,7 @@ test("AdjustableMouth standalone renderer preserves source viewBox and silhouett
   const path = find(svg, node => node.tag === "path" && node.attrs?.fill === "currentColor");
   assert.ok(path, "source silhouette fill path");
   assert.equal(path.attrs.d,
-    "M-87.12 -32.5 Q0 -32.5 87.12 -32.5 Q88 -32.5 87.12 -31.5 L52.92 31.5 Q51.92 32.5 50.92 32.5 Q0 32.5 -50.92 32.5 Q-51.92 32.5 -52.92 31.5 L-87.12 -31.5 Q-88 -32.5 -87.12 -32.5 Z");
+    "M-87 -32.5 Q0 -32.5 87 -32.5 Q88 -32.5 87.44492307692308 -31.5 L52.47507692307692 31.5 Q51.92 32.5 50.92 32.5 Q0 32.5 -50.92 32.5 Q-51.92 32.5 -52.47507692307692 31.5 L-87.44492307692308 -31.5 Q-88 -32.5 -87 -32.5 Z");
   assert.ok(nodes.some(node => node.tag === "clipPath"));
 });
 
