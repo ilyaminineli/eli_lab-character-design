@@ -8,7 +8,7 @@
 - [x] Build the front-facing head + feature assembly and browser-local library.
 - [x] Preserve older face definitions through normalization.
 
-## M0.9 — Parametric Head Construction <badge>implemented in 1.0.0</badge>
+## M0.9 — Parametric Head Construction (**implemented in 1.0.0**)
 
 - [x] Replace the four hard-coded outline choices with a continuous contour driven by head-region parameters.
 - [x] Expose cranium width/height and forehead width.
