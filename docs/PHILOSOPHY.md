@@ -1,6 +1,6 @@
 # ELI LAB Character Construction — Design Philosophy
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Parametric front head + relational face layout + source-faithful feature instruments
 
 ## 1. Construction before styling
@@ -46,8 +46,13 @@ Canonical assets are transparent SVG layers with a shared coordinate frame. They
 
 ## 7. Non-deterministic character design
 
-No shape control should claim to determine gender, age, ethnicity, personality or character role. Such associations can be explored as visual language, but must not become deterministic switches. Preserve the artist's ability to make mixed, unconventional and ambiguous combinations.
+No shape control should claim to determine gender, age, ethnicity, personality or character role. The Balanced profile is a moderate starting point, not a gender category, and androgyny is not an arithmetic midpoint between two fixed templates. Keep brow, eye, nose, jaw, chin, neck and line cues independently mixable. Do not overcorrect a masculine-looking face by automatically adding every stereotypically feminine cue. Preserve the artist's ability to make mixed, unconventional and ambiguous combinations.
 
 ## 8. Release principle
 
 A geometry milestone is complete when its parameters are stored, rendering is deterministic, layouts validate, old definitions migrate and layer exports remain aligned. Visual acceptance by the artist and import validation in target illustration software remain distinct gates.
+
+
+## 9. Balanced default revision
+
+The 1.0.1 default uses a higher upper-cranium transition, moderate cheeks, gradual lower-face flow, a moderately wide rounded chin, smaller partially occluded ears, a shorter tapered neck, restrained internal marks, a centered point nose and reduced upper-lid opacity in face assembly. This is a starting profile for artist review, not a universal model of gender-neutral faces.
