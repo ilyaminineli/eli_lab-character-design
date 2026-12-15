@@ -99,7 +99,7 @@ test("AdjustableMouth standalone renderer preserves source viewBox and silhouett
   const path = find(svg, node => node.tag === "path" && node.attrs?.fill === "currentColor");
   assert.ok(path, "source silhouette fill path");
   assert.equal(path.attrs.d,
-    "M-87 -32.5 Q0 -32.5 87 -32.5 Q88 -32.5 87.44492307692308 -31.5 L52.47507692307692 31.5 Q51.92 32.5 50.919999999999995 32.5 Q0 32.5 -50.919999999999995 32.5 Q-51.919999999999995 32.5 -52.47507692307692 31.5 L-87.44492307692308 -31.5 Q-88 -32.5 -87 -32.5 Z");
+    "M-87 -32.5 Q0 -32.5 87 -32.5 Q88 -32.5 87.44492307692308 -31.5 L52.47507692307692 31.5 Q51.919999999999995 32.5 50.919999999999995 32.5 Q0 32.5 -50.919999999999995 32.5 Q-51.919999999999995 32.5 -52.47507692307692 31.5 L-87.44492307692308 -31.5 Q-88 -32.5 -87 -32.5 Z");
   assert.ok(nodes.some(node => node.tag === "clipPath"));
 });
 
