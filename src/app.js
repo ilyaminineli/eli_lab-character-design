@@ -802,21 +802,6 @@ function bind() {
   });
 }
 
-function activate(view) {
-  if (activeView === "mouth" && view !== "mouth") stopMouthLoop();
-  if (activeView === "eye" && view !== "eye") stopEyeActivities();
-  activeView = view;
-  document.querySelectorAll(".view").forEach(section => {
-    section.classList.toggle("active", section.id === "view-" + view);
-  });
-  document.querySelectorAll("[data-view]").forEach(button => {
-    button.classList.toggle("active", button.dataset.view === view);
-  });
-  if (view === "library") showLibrary();
-  if (view === "eye") renderEyeLab();
-  if (view === "mouth") renderMouthLab();
-}
-
 function init() {
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
