@@ -831,11 +831,17 @@ function init() {
     image.addEventListener("error", () => {
       const figure = image.closest("figure");
       if (!figure || figure.querySelector(".source-ref-fallback")) return;
-      const fallback = document.createElement("p");
+      const fallback = document.createElement("span");
       fallback.className = "source-ref-fallback";
-      fallback.textContent = "The preview image is not available here. Open the source asset from the link above.";
+      fallback.textContent = "Preview unavailable — open the original source asset.";
       image.hidden = true;
-      figure.append(fallback);
+      const link = image.closest("a");
+      if (link) {
+        link.append(fallback);
+        link.setAttribute("aria-label", "Open original source reference image");
+      } else {
+        figure.append(fallback);
+      }
     }, { once: true });
   });
 
