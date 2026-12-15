@@ -204,26 +204,28 @@ function setEyeExpression(preset){
   const eye=faceDefinition.face.eyes;
   eye.expression=preset.id;eye.opening=preset.opening;eye.gazeX=preset.x;eye.gazeY=preset.y;
   eye.pupilSize=preset.pupil;eye.tilt=preset.tilt;eye.curve=preset.curve;
-  stopBlink();render();
+  render();
 }
 function stopBlink(){
   if(blinkTimer){clearInterval(blinkTimer);blinkTimer=null;}
   if(blinkFrame)cancelAnimationFrame(blinkFrame);
   blinkAmount=0;
+  const preview=$("eye-lab-preview");if(preview)preview.style.transform="";
 }
 function blink(){
   stopBlink();
-  const eyePreview=$("eye-lab-preview");if(!eyePreview)return;
-  const start=performance.now(),duration=260,base=faceDefinition.face.eyes.opening;
+  const preview=$("eye-lab-preview");if(!preview)return;
+  const start=performance.now(),duration=260;
   function frame(now){
     const t=Math.min(1,(now-start)/duration),phase=t<.42?t/.42:(1-t)/.58;
     blinkAmount=Math.max(0,phase);
-    eyePreview.style.transform="scaleY("+Math.max(.03,1-blinkAmount*.97)+")";
+    preview.style.transform="scaleY("+Math.max(.025,1-blinkAmount*.975)+")";
     if(t<1)blinkFrame=requestAnimationFrame(frame);
-    else{eyePreview.style.transform="";blinkAmount=0;}
+    else{preview.style.transform="";blinkAmount=0;blinkFrame=0;}
   }
   blinkFrame=requestAnimationFrame(frame);
 }
+
 function bindEyeLab(){
   const controls={
     "eye-open":["opening",Number],"eye-gaze-x":["gazeX",Number],"eye-gaze-y":["gazeY",Number],
