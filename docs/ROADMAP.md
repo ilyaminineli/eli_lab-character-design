@@ -39,12 +39,18 @@
 - [ ] Artist review of face balance with a variety of character proportions.
 - [ ] Review front-view head/feature alignment against the user's illustration references.
 
-## M1.1 — Eyebrows and Eye Presentation
+## M1.1 — Eyebrows and Eye Presentation (**implemented in 1.1.0**)
 
-- [ ] Add eyebrow component and independent geometry layer.
-- [ ] Add the four reference eye constructions as face-level presentation profiles.
-- [ ] Add lash emphasis, inner/outer corner angle and eye-socket/brow relationship.
-- [ ] Keep AdjustableEye source controls and SVG internals unchanged.
+- [x] Add independent paired eyebrow geometry and SVG group.
+- [x] Add Straight, Soft, Arched and Angled brow families.
+- [x] Expose brow width, thickness, curve, angle, vertical offset and opacity in Construct.
+- [x] Add Soft, Open, Narrow and Focused face-eye presentation profiles.
+- [x] Keep assembled upper-lid weight as a face-level control, separate from standalone Eye Lab.
+- [x] Add aligned `brows.svg` output and include it in the face package.
+- [x] Migrate schema 2.5 definitions to 2.6 with default brow geometry and Soft eye presentation.
+- [x] Keep AdjustableEye source controls, viewBoxes and component paths unchanged.
+- [ ] Artist review of brow-to-eye spacing, brow shapes and eye presentation variants.
+- [ ] Refine lash emphasis, inner/outer corner geometry and eye-socket/brow relationship after artist review.
 
 ## M1.2 — Visual Nose and Mouth
 
