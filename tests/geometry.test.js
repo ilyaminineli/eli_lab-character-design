@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT, SPEC, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
+  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
   MOUTH_PHONEMES, MOUTH_EXPRESSIONS, MOUTH_SHAPES,
   MOUTH_DEFAULT_CONTROLS, normalize, deriveFace, makeMouthShape, findMouthPose
 } from "../src/geometry.js";
@@ -10,13 +10,44 @@ const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
 test("schema 2.2 keeps exactly three face element groups", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.2.0");
-  assert.equal(SPEC.version, "0.7.0");
-  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "mouth", "nose"]);
+  assert.equal(DEFAULT.schemaVersion, "2.3.0");
+  assert.equal(SPEC.version, "0.8.0");
+  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "head", "mouth", "nose"]);
+  assert.deepEqual(DEFAULT.face.head, { width: 1.10, height: 1.50, jawStyle: "standard" });
+  assert.deepEqual(SPEC.landmarks, { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 });
   assert.equal(SPEC.unit, "u");
   assert.equal(SPEC.head.width, 1.10);
   assert.equal(SPEC.head.height, 1.50);
   assert.equal(DEFAULT.face.mouth.phoneme, "AI");
+});
+
+test("head width variants and jaw profile options match the character-system sheet", () => {
+  assert.deepEqual(HEAD_WIDTH_VARIANTS.map(item => [item.label, item.width]), [
+    ["−10%", 1.00], ["Standard", 1.10], ["+10%", 1.20]
+  ]);
+  assert.deepEqual(Object.keys(HEAD_JAW_STYLES), ["angular", "standard", "soft", "narrow"]);
+});
+
+test("head geometry is normalized, backward-compatible and independently editable", () => {
+  const legacy = normalize({ schemaVersion: "2.2.0", face: { eyes: { opening: 50 } } });
+  assert.deepEqual(legacy.face.head, { width: 1.10, height: 1.50, jawStyle: "standard" });
+
+  const custom = normalize({
+    face: { head: { width: 1.20, height: 1.50, jawStyle: "angular" } }
+  });
+  assert.deepEqual(custom.face.head, { width: 1.20, height: 1.50, jawStyle: "angular" });
+  const derived = deriveFace(custom.face);
+  close(derived.head.width, 1.20);
+  close(derived.head.height, 1.50);
+  assert.equal(derived.head.jawStyle, "angular");
+  close(derived.eyes.centers[1].x, .275 * (1.20 / 1.10));
+  close(derived.eyes.centers[1].y, .75);
+});
+
+test("head width is constrained to the three documented ratio limits", () => {
+  assert.equal(normalize({ face: { head: { width: .5 } } }).face.head.width, 1.00);
+  assert.equal(normalize({ face: { head: { width: 2.0 } } }).face.head.width, 1.20);
+  assert.equal(normalize({ face: { head: { jawStyle: "unlisted" } } }).face.head.jawStyle, "standard");
 });
 
 test("AdjustableEye preset bank and palette match the source component", () => {
@@ -94,15 +125,15 @@ test("face derivation places the eye pair symmetrically in normalized face units
   close(face.eyes.height, .16);
   close(face.eyes.centers[0].x, -.275);
   close(face.eyes.centers[1].x, .275);
-  close(face.eyes.centers[0].y, .76);
-  close(face.eyes.centers[1].y, .76);
+  close(face.eyes.centers[0].y, .75);
+  close(face.eyes.centers[1].y, .75);
 });
 
 test("face derivation maps the original mouth component into shared face units", () => {
   const face = deriveFace(DEFAULT.face);
   close(face.mouth.width, .34);
   close(face.mouth.height, 65 * (.34 / 176));
-  close(face.mouth.centerY, 1.24);
+  close(face.mouth.centerY, 1.25);
   assert.equal(face.validation.mouthInsideGuide, true);
   assert.deepEqual(face.mouth.shape, MOUTH_PHONEMES[0].shape);
 });
