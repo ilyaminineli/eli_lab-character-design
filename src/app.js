@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id);
 const libraryKey="eliLab.faceElements.library.v1";
 const sessionKey="eliLab.faceElements.current.v1";
 let activeView="construct";
-let playing=false,playTimer=null,blinkTimer=null,blinkFrame=0,blinkAmount=0,pointerPoint=null;
+let playing=false,playTimer=null,transitionFrame=0,blinkTimer=null,blinkFrame=0,blinkAmount=0,pointerPoint=null;
 
 function freshFace(){
   const next=clone(DEFAULT);
@@ -158,6 +158,67 @@ function renderEyeLab(){
   }
 }
 
+function stopMouthLoop(){
+  playing=false;
+  if(playTimer){clearInterval(playTimer);playTimer=null;}
+  if(transitionFrame){cancelAnimationFrame(transitionFrame);transitionFrame=0;}
+  const button=$("mouth-play");if(button)button.textContent="▶ PLAY LOOP";
+}
+function activeMouthPoses(){
+  const mouth=faceDefinition.face.mouth;
+  return mouth.bank==="expressions"
+    ? MOUTH_EXPRESSIONS.map(p=>({id:p.id,label:p.label,phoneme:"AI",shape:makeMouthShape(p,mouth.editor)}))
+    : Object.entries(MOUTH_SHAPES).map(([key,shape])=>({id:key,label:shape.label,phoneme:key,shape:null}));
+}
+function setMouthPose(pose,animate=true){
+  const mouth=faceDefinition.face.mouth;
+  const from=Array.isArray(mouth.customShape)?mouth.customShape.slice():null;
+  let target=null;
+  if(mouth.bank==="expressions"){
+    const source=MOUTH_EXPRESSIONS.find(p=>p.id===pose.id);
+    if(!source)return;
+    target=makeMouthShape(source,mouth.editor);
+    mouth.phoneme="AI";mouth.expression=pose.id;
+  }else{
+    mouth.phoneme=pose.phoneme;mouth.expression="neutral";mouth.customShape=null;
+  }
+  if(!target){render();return;}
+  if(!animate||!from||matchMedia("(prefers-reduced-motion: reduce)").matches){
+    mouth.customShape=target;render();return;
+  }
+  const started=performance.now(),duration=235;
+  function frame(now){
+    const t=Math.min(1,(now-started)/duration),ease=1-Math.pow(1-t,3);
+    mouth.customShape=target.map((value,i)=>from[i]+(value-from[i])*ease);
+    if(t<1){
+      renderMouthLab();
+      transitionFrame=requestAnimationFrame(frame);
+    }else{
+      transitionFrame=0;
+      mouth.customShape=target;
+      render();
+    }
+  }
+  transitionFrame=requestAnimationFrame(frame);
+}
+function toggleMouthLoop(){
+  if(playing){stopMouthLoop();return;}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+    $("status").textContent="LOOP DISABLED BY REDUCED MOTION";
+    return;
+  }
+  playing=true;
+  $("mouth-play").textContent="Ⅱ PAUSE LOOP";
+  let index=0;
+  const poses=activeMouthPoses();
+  playTimer=setInterval(()=>{
+    const current=activeMouthPoses();
+    if(!current.length)return;
+    index=(index+1)%current.length;
+    setMouthPose(current[index],true);
+  },730);
+}
+
 function renderMouthLab(){
   const mouth=faceDefinition.face.mouth,controls=mouth.editor||MOUTH_DEFAULT_CONTROLS;
   const preview=$("mouth-lab-preview");
@@ -168,6 +229,7 @@ function renderMouthLab(){
     const out=$(id+"-out");if(out)out.textContent=String(controls[key])+(key==="cornerRadius"?" px":key==="curve"?"%":"%");
   }
   const selected=mouth.bank==="expressions"?MOUTH_EXPRESSIONS.find(p=>p.id===mouth.expression):null;
+  const play=$("mouth-play");if(play)play.textContent=playing?"Ⅱ PAUSE LOOP":"▶ PLAY LOOP";
   const host=$("mouth-pose-bank");if(host){
     host.replaceChildren();
     const poses=mouth.bank==="expressions"?MOUTH_EXPRESSIONS:Object.entries(MOUTH_SHAPES).map(([id,p])=>({id:id.toLowerCase(),key:id,label:p.label,detail:p.mode}));
@@ -185,14 +247,10 @@ function renderMouthLab(){
       const detail=document.createElement("small");detail.textContent=pose.detail||"PHONEME";
       btn.append(art,label,detail);
       btn.onclick=()=>{
-        if(mouth.bank==="expressions"){
-          mouth.expression=pose.id;
-          mouth.customShape=makeMouthShape(pose,controls);
-          mouth.phoneme="AI";
-        }else{
-          mouth.phoneme=pose.key;mouth.expression="neutral";mouth.customShape=null;
-        }
-        render();
+        stopMouthLoop();
+        setMouthPose(mouth.bank==="expressions"
+          ? pose
+          : {id:pose.id,phoneme:pose.key},true);
       };
       host.append(btn);
     }
@@ -277,6 +335,7 @@ function bindMouthLab(){
     };
   }
   document.querySelectorAll("[data-mouth-bank]").forEach(button=>button.onclick=()=>{
+    stopMouthLoop();
     faceDefinition.face.mouth.bank=button.dataset.mouthBank;
     if(faceDefinition.face.mouth.bank==="phonemes")faceDefinition.face.mouth.customShape=null;
     else{
@@ -288,12 +347,14 @@ function bindMouthLab(){
     render();
   });
   $("mouth-reset").onclick=()=>{
+    stopMouthLoop();
     faceDefinition.face.mouth.editor={...MOUTH_DEFAULT_CONTROLS};
     faceDefinition.face.mouth.customShape=null;
     faceDefinition.face.mouth.phoneme="REST";
     faceDefinition.face.mouth.expression="neutral";render();
   };
   $("mouth-export").onclick=()=>mouthSvgExport(faceDefinition);
+  $("mouth-play").onclick=toggleMouthLoop;
 }
 
 function importFile(event){
@@ -319,7 +380,7 @@ function bind(){
     const input=$(id);if(!input)continue;
     input.addEventListener(input.type==="range"||id==="name"?"input":"change",event=>{setPath(path,convert(event.target.value));render();});
   }
-  $("reset").onclick=()=>{faceDefinition=freshFace();syncControls();render();stopBlink();};
+  $("reset").onclick=()=>{stopMouthLoop();faceDefinition=freshFace();syncControls();render();stopBlink();};
   $("guide-toggle").onchange=render;
   $("grid-toggle").onchange=()=>$("stage").classList.toggle("no-grid",!$("grid-toggle").checked);
   $("clear-guide").onclick=()=>{$("guide-toggle").checked=!$("guide-toggle").checked;render();};
