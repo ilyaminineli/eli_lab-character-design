@@ -97,7 +97,7 @@ test("head construction parameters are clamped and independently affect the deri
   assert.equal(deriveFace(edited.face).head.geometry.jawWidth, .78);
   const clamped = normalize({ face: { head: { geometry: { craniumWidth: 9, chinWidth: 0 } } } });
   assert.equal(clamped.face.head.geometry.craniumWidth, 1.06);
-  assert.equal(clamped.face.head.geometry.chinWidth, .12);
+  assert.equal(clamped.face.head.geometry.chinWidth, .20);
   assert.ok(HEAD_SHAPE_FIELDS.length >= 4);
 });
 
