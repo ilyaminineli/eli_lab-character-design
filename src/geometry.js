@@ -146,6 +146,35 @@ function legacyNormalizedMouthShape(shape) {
   return [shape[0] / scale, shape[1] / scale, shape[2], shape[3] / scale, shape[4] / scale, shape[5] / scale, shape[6], shape[7]];
 }
 
+const LEGACY_MOUTH_DIMENSIONS = {
+  AI: { width: 1.00, height: .15 },
+  E: { width: .94, height: .10 },
+  O: { width: .55, height: .16 },
+  U: { width: .43, height: .14 },
+  CGKNRSTYZ: { width: .92, height: .07 },
+  FV: { width: .78, height: .085 },
+  L: { width: .88, height: .15 },
+  MBP: { width: .82, height: .018 },
+  WQ: { width: .57, height: .12 },
+  REST: { width: .68, height: .025 }
+};
+
+function migrateLegacyMouthEditor(oldMouth, phoneme) {
+  const editor = { ...MOUTH_DEFAULT_CONTROLS, ...(oldMouth.editor || {}) };
+  if (oldMouth.editor || (oldMouth.width === undefined && oldMouth.opening === undefined)) return editor;
+  const legacy = LEGACY_MOUTH_DIMENSIONS[phoneme] || LEGACY_MOUTH_DIMENSIONS.REST;
+  const source = findMouthPose({ bank: "phonemes", phoneme }).shape;
+  if (oldMouth.width !== undefined) {
+    const targetWidth = Number(oldMouth.width) * legacy.width;
+    editor.width = Math.max(55, Math.min(145, targetWidth * 176 / source[0] * 100));
+  }
+  if (oldMouth.opening !== undefined) {
+    const targetHeight = Number(oldMouth.opening) * legacy.height * 176 / SPEC.face.mouth.width;
+    editor.opening = Math.max(0, Math.min(100, 50 + (targetHeight - source[1]) / 1.1));
+  }
+  return editor;
+}
+
 export function normalize(input = {}) {
   const base = clone(DEFAULT);
   const legacyFace = input.face || {};
@@ -188,7 +217,7 @@ export function normalize(input = {}) {
     mouth: {
       phoneme: oldMouth.phoneme || legacyMouth || mouth.phoneme || "AI",
       offsetY: Number(oldMouth.offsetY ?? 0),
-      editor: { ...MOUTH_DEFAULT_CONTROLS, ...(mouth.editor || {}) },
+      editor: migrateLegacyMouthEditor(oldMouth, oldMouth.phoneme || legacyMouth || mouth.phoneme || "AI"),
       customShape: Array.isArray(mouth.customShape) ? legacyNormalizedMouthShape(mouth.customShape) : null,
       expression: MOUTH_EXPRESSIONS.some(pose => pose.id === mouth.expression) ? mouth.expression : "neutral",
       bank: mouth.bank === "expressions" ? "expressions" : "phonemes"
