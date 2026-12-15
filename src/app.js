@@ -138,6 +138,7 @@ function syncControls() {
     "brow-width": faceDefinition.face.brows.width,
     "brow-thickness": faceDefinition.face.brows.thickness,
     "brow-curve": faceDefinition.face.brows.curve,
+    "brow-angle": faceDefinition.face.brows.angle,
     "brow-offset": faceDefinition.face.brows.offsetY,
     "brow-opacity": faceDefinition.face.brows.opacity,
     "nose-style": faceDefinition.face.nose.style,
@@ -153,7 +154,7 @@ function syncControls() {
   const headWidth = $("head-width-construct");
   const headWidthOut = $("head-width-construct-out");
   if (headWidth && headWidthOut) headWidthOut.textContent = Number(headWidth.value).toFixed(2) + " u";
-  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "brow-width", "brow-thickness", "brow-curve", "brow-offset", "brow-opacity", "nose-scale", "nose-offset", "mouth-offset"]) {
+  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "brow-width", "brow-thickness", "brow-curve", "brow-angle", "brow-offset", "brow-opacity", "nose-scale", "nose-offset", "mouth-offset"]) {
     const input = $(id);
     const output = $(id + "-out");
     if (input && output) output.textContent = Number(input.value).toFixed(2);
@@ -927,6 +928,7 @@ function bind() {
     "brow-width": ["face.brows.width", Number],
     "brow-thickness": ["face.brows.thickness", Number],
     "brow-curve": ["face.brows.curve", Number],
+    "brow-angle": ["face.brows.angle", Number],
     "brow-offset": ["face.brows.offsetY", Number],
     "brow-opacity": ["face.brows.opacity", Number],
     "nose-style": ["face.nose.style", String],
