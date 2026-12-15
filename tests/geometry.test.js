@@ -149,6 +149,18 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
   close(legacy.face.eyes.pupilSize, 62.4);
 });
 
+test("legacy face mouth width/opening multipliers migrate into source controls", () => {
+  const legacy = normalize({
+    schemaVersion: "2.0.0",
+    face: { mouth: { phoneme: "O", width: 1.10, opening: 1.05 } }
+  });
+  const derived = deriveFace(legacy.face).mouth;
+  close(derived.width, .34 * .55 * 1.10);
+  close(derived.height, .16 * 1.05);
+  assert.ok(legacy.face.mouth.editor.width >= 55 && legacy.face.mouth.editor.width <= 145);
+  assert.ok(legacy.face.mouth.editor.opening >= 0 && legacy.face.mouth.editor.opening <= 100);
+});
+
 test("legacy consonant grouping remains importable without entering source phoneme bank", () => {
   const legacy = normalize({ face: { mouth: "CGKNRSTYZ" } });
   assert.equal(legacy.face.mouth.phoneme, "CGKNRSTYZ");
