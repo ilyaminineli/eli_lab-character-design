@@ -94,7 +94,7 @@ The eight shape values remain in AdjustableMouth component units in schema 2.2.0
 
 ## 4. Compatibility
 
-The normalizer accepts prior face definitions that use legacy eye `gaze` and `irisScale` fields, legacy `eyeStyle` / `eyelid` / `iris` fields, and string-valued mouth presets. Legacy normalized schema 2.1 custom-mouth tuples are converted back into source component units. Body and appearance fields remain outside the face schema.
+The normalizer accepts prior face definitions that use legacy eye `gaze` and `irisScale` fields, legacy `eyeStyle` / `eyelid` / `iris` fields, and string-valued mouth presets. Legacy normalized schema 2.1 custom-mouth tuples are converted back into source component units. Earlier mouth `width` and `opening` multipliers are translated into the new source width/opening controls by matching the old phoneme dimensions to the corresponding AdjustableMouth pose. Body and appearance fields remain outside the face schema.
 
 New exports always use schema 2.2.0.
 
