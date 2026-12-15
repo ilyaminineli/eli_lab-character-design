@@ -53,6 +53,8 @@ function drawHeadBase(parent, head = {}) {
 
   const jawControl = cheekboneWidth + (jawWidth - cheekboneWidth) * jawTaper;
   const chinControl = chinWidth + (jawWidth - chinWidth) * (.15 + chinRoundness * .20);
+  const sideArcControl1 = craniumHeight + (0.72 - craniumHeight) * .35;
+  const sideArcControl2 = craniumHeight + (0.72 - craniumHeight) * .75;
   const chinLift = chinRoundness * .004;
   const chinDrop = chinRoundness * .006;
 
@@ -61,7 +63,7 @@ function drawHeadBase(parent, head = {}) {
   const outline = [
     `M 0 ${y(.015)}`,
     `C ${x(foreheadWidth * .42)} ${y(.005)} ${x(craniumWidth * .90)} ${y(.025)} ${x(craniumWidth)} ${y(craniumHeight)}`,
-    `C ${x(craniumWidth * .99)} ${y(craniumHeight + .07)} ${x(templeWidth * 1.01)} ${y(.65)} ${x(templeWidth)} ${y(.72)}`,
+    `C ${x(craniumWidth * .99)} ${y(sideArcControl1)} ${x(templeWidth * 1.01)} ${y(sideArcControl2)} ${x(templeWidth)} ${y(.72)}`,
     `C ${x(templeWidth)} ${y(.75)} ${x(cheekboneWidth)} ${y(cheekboneHeight - .02)} ${x(cheekboneWidth)} ${y(cheekboneHeight)}`,
     `C ${x(cheekboneWidth)} ${y(.86)} ${x(jawControl)} ${y(.91)} ${x(jawWidth)} ${y(.95)}`,
     `C ${x(jawWidth * .98)} ${y(.982)} ${x(chinControl)} ${y(1 - chinLift)} ${x(chinWidth)} ${y(1)}`,
@@ -69,7 +71,7 @@ function drawHeadBase(parent, head = {}) {
     `C -${x(chinControl)} ${y(1 - chinLift)} -${x(jawWidth * .98)} ${y(.982)} -${x(jawWidth)} ${y(.95)}`,
     `C -${x(jawControl)} ${y(.91)} -${x(cheekboneWidth)} ${y(.86)} -${x(cheekboneWidth)} ${y(cheekboneHeight)}`,
     `C -${x(cheekboneWidth)} ${y(cheekboneHeight - .02)} -${x(templeWidth)} ${y(.75)} -${x(templeWidth)} ${y(.72)}`,
-    `C -${x(templeWidth * 1.01)} ${y(.65)} -${x(craniumWidth * .99)} ${y(craniumHeight + .07)} -${x(craniumWidth)} ${y(craniumHeight)}`,
+    `C -${x(templeWidth * 1.01)} ${y(sideArcControl2)} -${x(craniumWidth * .99)} ${y(sideArcControl1)} -${x(craniumWidth)} ${y(craniumHeight)}`,
     `C -${x(craniumWidth * .90)} ${y(.025)} -${x(foreheadWidth * .42)} ${y(.005)} 0 ${y(.015)}`,
     "Z"
   ].join(" ");
