@@ -102,6 +102,7 @@ function showLibrary() {
     open.textContent = "OPEN";
     open.onclick = () => {
       stopMouthLoop();
+      cancelMouthMorph();
       stopEyeActivities();
       faceDefinition = normalize(item);
       mouthDisplayShape = currentMouthTarget();
@@ -482,6 +483,11 @@ function renderMouthLab() {
 
 let mouthGuides = true;
 
+function cancelMouthMorph() {
+  if (mouthMorphFrame) cancelAnimationFrame(mouthMorphFrame);
+  mouthMorphFrame = 0;
+}
+
 function stopMouthLoop() {
   mouthPlaying = false;
   if (mouthPlayTimer) clearInterval(mouthPlayTimer);
@@ -591,6 +597,7 @@ function importFile(event) {
   reader.onload = () => {
     try {
       stopMouthLoop();
+      cancelMouthMorph();
       stopEyeActivities();
       faceDefinition = normalize(JSON.parse(reader.result));
       mouthDisplayShape = currentMouthTarget();
@@ -744,6 +751,7 @@ function bind() {
 
   $("reset").onclick = () => {
     stopMouthLoop();
+    cancelMouthMorph();
     stopEyeActivities();
     faceDefinition = freshFace();
     mouthDisplayShape = currentMouthTarget();
@@ -780,6 +788,7 @@ function bind() {
   $("file").onchange = importFile;
   $("new").onclick = () => {
     stopMouthLoop();
+    cancelMouthMorph();
     stopEyeActivities();
     faceDefinition = freshFace();
     mouthDisplayShape = currentMouthTarget();
