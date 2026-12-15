@@ -366,6 +366,32 @@
   </main>
   <footer><span>ELI LAB / FACE ELEMENT STUDIO</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>EYES / NOSE /
       MOUTH</span></footer>
+<script>
+  (() => {
+    const report = (message, detail = "") => {
+      const status = document.getElementById("status");
+      if (!status) return;
+      status.textContent = "EDITOR ERROR";
+      status.title = [message, detail].filter(Boolean).join(" — ");
+      status.dataset.state = "error";
+      status.style.color = "#a33e36";
+      const indicator = status.previousElementSibling;
+      if (indicator) indicator.style.background = "#a33e36";
+      console.error("[ELI LAB editor]", message, detail);
+    };
+
+    window.addEventListener("error", event => {
+      const source = event.filename || "";
+      if (source && !/\/src\/(?:app|geometry|renderer|export)\.js(?:$|\?)/.test(source)) return;
+      report(event.message || "Editor module failed to load", source + (event.lineno ? ":" + event.lineno : ""));
+    });
+
+    window.addEventListener("unhandledrejection", event => {
+      const reason = event.reason;
+      report("Unhandled editor error", reason?.stack || reason?.message || String(reason));
+    });
+  })();
+</script>
   <script type="module" src="src/app.js"></script>
 </body>
 
