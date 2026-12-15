@@ -24,7 +24,7 @@ globalThis.document = {
 const all = node => [node, ...(node.children || []).flatMap(all)];
 const find = (root, predicate) => all(root).find(predicate);
 
-test("assembled face includes its guide and exactly the three facial elements", () => {
+test("assembled face includes a head base, landmark guide and three feature layers", () => {
   const svg = renderFace(DEFAULT, { guide: true });
   const nodes = all(svg);
   const ids = nodes.map(node => node.attrs?.id);
