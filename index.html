@@ -62,6 +62,7 @@
         <option value="MBP">M / B / P</option>
         <option value="WQ">W / Q</option>
         <option value="REST">Rest</option>
+        <option value="CGKNRSTYZ">C / G / K / N / R / S / T / Y / Z (legacy)</option>
       </select></label>
       <label class="range">Vertical offset <output id="mouth-offset-out">0.00</output><input id="mouth-offset" type="range" min="-.06" max=".06" step=".005" value="0"></label>
       <button class="link-action" data-open-lab="mouth">↗ OPEN MOUTH LAB</button>
@@ -147,7 +148,7 @@
           <button type="button" data-iris-color="#ad7875" aria-label="Rose" title="Rose" style="--swatch:#ad7875"></button>
         </div>
       </div>
-      <div class="source-switch-row"><span>Auto blink</span><button type="button" id="eye-auto-blink" role="switch" aria-label="Auto blink" aria-checked="false"><span></span></button></div>
+      <div class="source-switch-row"><span id="eye-auto-label">Auto blink</span><button type="button" id="eye-auto-blink" role="switch" aria-label="Auto blink" aria-checked="false"><span></span></button></div>
       <button type="button" class="source-export-button" id="eye-export">EXPORT SINGLE EYE SVG ↗</button>
     </section>
   </div>
@@ -160,11 +161,11 @@
     <div class="source-reference-stack">
       <figure>
         <figcaption>01 / Geometric eye</figcaption>
-        <a href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/8798628ca03563d3.png" target="_blank" rel="noreferrer"><img src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/8798628ca03563d3.png" alt="A trapezoidal gray eye with a flat dark upper lid" loading="lazy"></a>
+        <a href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/8798628ca03563d3.png" target="_blank" rel="noreferrer"><img class="source-ref-image" src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/8798628ca03563d3.png" alt="A trapezoidal gray eye with a flat dark upper lid" loading="lazy"></a>
       </figure>
       <figure>
         <figcaption>02 / Eye components and states</figcaption>
-        <a href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/a520a38e89718bd7.png" target="_blank" rel="noreferrer"><img src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/a520a38e89718bd7.png" alt="ELI LAB eye component sheet showing lid, iris, pupil and ten expressions" loading="lazy"></a>
+        <a href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/a520a38e89718bd7.png" target="_blank" rel="noreferrer"><img class="source-ref-image" src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/a520a38e89718bd7.png" alt="ELI LAB eye component sheet showing lid, iris, pupil and ten expressions" loading="lazy"></a>
       </figure>
     </div>
   </dialog>
@@ -196,14 +197,14 @@
     </section>
   </div>
   <section class="mouth-source-bank">
-    <div class="mouth-source-bank-head"><h2>03 / POSE LIBRARY</h2><div role="group" aria-label="Pose library category"><button type="button" data-mouth-bank="phonemes" class="active" aria-pressed="true">PHONEMES</button><button type="button" data-mouth-bank="expressions" aria-pressed="false">EXPRESSIONS</button></div></div>
+    <div class="mouth-source-bank-head"><h2>03 / POSE LIBRARY</h2><small id="mouth-bank-count">9 STATES</small><div role="group" aria-label="Pose library category"><button type="button" data-mouth-bank="phonemes" class="active" aria-pressed="true">PHONEMES</button><button type="button" data-mouth-bank="expressions" aria-pressed="false">EXPRESSIONS</button></div></div>
     <div id="mouth-pose-bank" class="mouth-pose-bank"></div>
   </section>
   <details class="mouth-source-references">
     <summary>SOURCE REFERENCE PLATES <span>↗</span></summary>
     <div class="mouth-reference-grid">
-      <figure><figcaption>ELI LAB — MOUTH PHONEMES (BASE SHAPES)</figcaption><a href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/40846d45b0829733.png" target="_blank" rel="noreferrer"><img src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/40846d45b0829733.png" alt="Mouth phoneme base shapes" loading="lazy"></a></figure>
-      <figure><figcaption>ELI LAB — MOUTH COMPONENTS AND STATES</figcaption><a href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/7e431db69b4eac3c.png" target="_blank" rel="noreferrer"><img src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/7e431db69b4eac3c.png" alt="Mouth components including outline, fill, inserts and expression states" loading="lazy"></a></figure>
+      <figure><figcaption>ELI LAB — MOUTH PHONEMES (BASE SHAPES)</figcaption><a href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/40846d45b0829733.png" target="_blank" rel="noreferrer"><img class="source-ref-image" src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/40846d45b0829733.png" alt="Mouth phoneme base shapes" loading="lazy"></a></figure>
+      <figure><figcaption>ELI LAB — MOUTH COMPONENTS AND STATES</figcaption><a href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/7e431db69b4eac3c.png" target="_blank" rel="noreferrer"><img class="source-ref-image" src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/7e431db69b4eac3c.png" alt="Mouth components including outline, fill, inserts and expression states" loading="lazy"></a></figure>
     </div>
   </details>
 </section>
