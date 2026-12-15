@@ -3,7 +3,8 @@ import {
   MOUTH_SHAPES, MOUTH_PHONEMES, MOUTH_EXPRESSIONS,
   MOUTH_DEFAULT_CONTROLS, findMouthPose, makeMouthShape,
   HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS,
-  HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS
+  HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS,
+  BROW_STYLES, BROW_DEFAULTS, EYE_PRESENTATION_STYLES
 } from "./geometry.js";
 import {
   renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
@@ -132,6 +133,13 @@ function syncControls() {
     "eye-height": faceDefinition.face.eyes.height,
     "eye-spacing": faceDefinition.face.eyes.spacing,
     "eye-lid-weight": faceDefinition.face.eyes.lidWeight,
+    "eye-presentation": faceDefinition.face.eyes.presentation,
+    "brow-style": faceDefinition.face.brows.style,
+    "brow-width": faceDefinition.face.brows.width,
+    "brow-thickness": faceDefinition.face.brows.thickness,
+    "brow-curve": faceDefinition.face.brows.curve,
+    "brow-offset": faceDefinition.face.brows.offsetY,
+    "brow-opacity": faceDefinition.face.brows.opacity,
     "nose-style": faceDefinition.face.nose.style,
     "nose-scale": faceDefinition.face.nose.scale,
     "nose-offset": faceDefinition.face.nose.offsetX,
@@ -145,7 +153,7 @@ function syncControls() {
   const headWidth = $("head-width-construct");
   const headWidthOut = $("head-width-construct-out");
   if (headWidth && headWidthOut) headWidthOut.textContent = Number(headWidth.value).toFixed(2) + " u";
-  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "nose-scale", "nose-offset", "mouth-offset"]) {
+  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "brow-width", "brow-thickness", "brow-curve", "brow-offset", "brow-opacity", "nose-scale", "nose-offset", "mouth-offset"]) {
     const input = $(id);
     const output = $(id + "-out");
     if (input && output) output.textContent = Number(input.value).toFixed(2);
@@ -176,6 +184,7 @@ function renderElementThumbnail(element) {
   };
   const svg = renderFaceElement(faceDefinition, element, options);
   const zoom = {
+    brows: "-0.66 0.54 1.32 0.34",
     eyes: "-0.66 0.48 1.32 0.56",
     nose: "-0.34 0.66 0.68 0.72",
     mouth: "-0.52 0.91 1.04 0.66"
@@ -194,7 +203,7 @@ function renderFaceStage() {
     mouthShape: mouthDisplayShape || currentMouthTarget()
   };
   $("face-preview").replaceChildren(renderFace(faceDefinition, options));
-  for (const element of ["eyes", "nose", "mouth"]) {
+  for (const element of ["brows", "eyes", "nose", "mouth"]) {
     const host = $("element-" + element);
     if (host) host.replaceChildren(renderElementThumbnail(element));
   }
@@ -205,6 +214,7 @@ function renderFaceStage() {
     eyeY: eye.y
   });
   const eyeName = eyeStateName(faceDefinition.face.eyes);
+  setText("brow-summary", faceDefinition.face.brows.style.toUpperCase() + " / " + Number(faceDefinition.face.brows.opacity).toFixed(2) + " WEIGHT");
   setText("eye-summary", eyeName.toUpperCase() + " / " + faceDefinition.face.eyes.irisColor.toUpperCase());
   setText("nose-summary", faceDefinition.face.nose.style.toUpperCase() + " / " + Number(faceDefinition.face.nose.scale).toFixed(2) + " SCALE");
   setText("mouth-summary", currentMouthLabel().toUpperCase());
@@ -912,6 +922,13 @@ function bind() {
     "eye-height": ["face.eyes.height", Number],
     "eye-spacing": ["face.eyes.spacing", Number],
     "eye-lid-weight": ["face.eyes.lidWeight", Number],
+    "eye-presentation": ["face.eyes.presentation", String],
+    "brow-style": ["face.brows.style", String],
+    "brow-width": ["face.brows.width", Number],
+    "brow-thickness": ["face.brows.thickness", Number],
+    "brow-curve": ["face.brows.curve", Number],
+    "brow-offset": ["face.brows.offsetY", Number],
+    "brow-opacity": ["face.brows.opacity", Number],
     "nose-style": ["face.nose.style", String],
     "nose-scale": ["face.nose.scale", Number],
     "nose-offset": ["face.nose.offsetX", Number],
