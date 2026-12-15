@@ -2,8 +2,8 @@
 
 A measured, stylized character-construction system. The head is built from independent structural parameters; eyes, nose and mouth are placed through shared face-layout relationships. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.0.0  
-**Schema:** 2.4.0  
+**Current version:** 1.0.1  
+**Schema:** 2.5.0  
 **Active milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout
 
 ## Workspaces
@@ -32,7 +32,7 @@ The head is not a single generic oval or four disconnected jaw presets. The oute
 
 The renderer exposes named SVG groups: `head-base`, `head-neck`, `head-ears`, `head-silhouette`, `head-cranium`, `head-temples`, `head-cheeks`, `head-mandible` and `head-chin`. These are independently inspectable regions inside a connected head construction.
 
-The standard reference frame remains 1.10 u wide × 1.50 u high. Width variants remain 1.00, 1.10 and 1.20 u. Four starting jaw profiles are available: Angular, Standard, Soft and Narrow. Any geometry slider moves the head into a Custom / Manual state instead of pretending it is still an untouched preset.
+The standard reference frame remains 1.10 u wide × 1.50 u high. Width variants remain 1.00, 1.10 and 1.20 u. Four starting lower-face profiles are available: Angular, Balanced, Soft and Narrow. Balanced is the default androgynous starting geometry; it is not a gender category. Any geometry slider moves the head into a Custom / Manual state instead of pretending it is still an untouched preset.
 
 The vertical reference landmarks remain hairline 0.25 u, eye line 0.75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u. They are the starting construction grid, not universal anatomy rules.
 
@@ -48,13 +48,13 @@ Face layout no longer stores nose and mouth positions as unrelated absolute valu
 | Eye line → nose | 0.25 u | Nose placement relative to the eye line |
 | Nose → mouth | 0.25 u | Mouth placement relative to the nose |
 
-The default neutral face uses 0.28 × 0.13 u eye bounds, a 0.52 u centre span, a minimal point nose and the source Rest mouth pose. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
+The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. The assembled face uses a softer upper-lid opacity (0.72); the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
 
 The system clamps layout parameters to declared ranges and reduces vertical spacing when a shorter head would otherwise push the mouth below the chin. Validation checks bilateral eye symmetry, eye containment, mouth containment and top-to-bottom landmark order.
 
 ## Stylization principles
 
-ELI LAB does not implement one universal “Anime” switch. Anime and manga styles vary substantially. The intended initial direction is the restrained graphic construction in the supplied ELI LAB reference sheet.
+ELI LAB does not implement one universal “Anime” switch. Anime and manga styles vary substantially. The current starting direction is a balanced, softly structured androgynous face that follows the supplied ELI LAB construction sheet without assuming a gendered face template.
 
 The style guide records six independent design axes: cranium emphasis, eye prominence, jaw treatment, feature reduction, line character and detail density. A named style profile should be a reproducible combination of these axes, not a new drawing engine.
 
@@ -66,6 +66,7 @@ The core drawing principles are:
 4. Simplify features deliberately: the nose may be a tip, a plane, a small line or a more explicit construction.
 5. Preserve character-specific visual traits when simplifying.
 6. Keep source component geometry separate from face-level presentation.
+7. Avoid bundling brow, eye, nose, jaw and neck cues into gender labels; keep them independently mixable.
 
 Japanese stylization research, including the distinction between general anime construction and chibi-specific デフォルメ (exaggeration), is documented in [Japanese Stylization Research](docs/JAPANESE_STYLIZATION_RESEARCH.md). The practical visual contract is in [Style Guide](docs/STYLE_GUIDE.md).
 
@@ -96,7 +97,7 @@ The phoneme bank is an articulation/lip-sync tool. A separate visual-mouth bank 
 
 The canonical face uses normalized units (`u`), with positive Y down and positive X toward character-right. The current standard exports:
 
-- `face.json` — editable schema 2.4.0 definition;
+- `face.json` — editable schema 2.5.0 definition;
 - `geometry.json` — derived head, layout and feature measurements;
 - `head.svg`, `eyes.svg`, `nose.svg`, `mouth.svg` — aligned transparent layers sharing one face viewBox;
 - `eye.svg`, `mouth-component.svg` — standalone source components in their original local viewBoxes;
