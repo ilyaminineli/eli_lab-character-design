@@ -2,7 +2,8 @@ import {
   DEFAULT, clone, normalize, deriveFace, EYE_PRESETS, EYE_PALETTES,
   MOUTH_SHAPES, MOUTH_PHONEMES, MOUTH_EXPRESSIONS,
   MOUTH_DEFAULT_CONTROLS, findMouthPose, makeMouthShape,
-  HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS
+  HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS,
+  HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS
 } from "./geometry.js";
 import {
   renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
@@ -222,9 +223,40 @@ function render(options = {}) {
   const labs = options.labs !== false;
   renderFaceStage();
   if (labs && activeView === "head") renderHeadLab();
+  if (labs && activeView === "layout") renderLayoutLab();
+  if (labs && activeView === "layout") renderLayoutLab();
   if (labs && activeView === "eye") renderEyeLab();
   if (labs && activeView === "mouth") renderMouthLab();
   if (persistState) persist();
+}
+
+function renderLayoutLab() {
+  const preview = $("face-layout-preview");
+  if (preview) preview.replaceChildren(renderFace(faceDefinition, { guide: true }));
+
+  const metrics = deriveFace(faceDefinition.face);
+  const values = {
+    "layout-brow-offset": faceDefinition.face.layout.browOffset,
+    "layout-eye-line": faceDefinition.face.layout.eyeLine,
+    "layout-eye-span": faceDefinition.face.layout.eyeSpan,
+    "layout-eye-to-nose": faceDefinition.face.layout.eyeToNose,
+    "layout-nose-to-mouth": faceDefinition.face.layout.noseToMouth
+  };
+  for (const [id, value] of Object.entries(values)) {
+    const input = $(id);
+    if (input) input.value = value;
+    setText(id + "-out", Number(value).toFixed(2) + " u");
+  }
+  setText("layout-brow-value", metrics.layout.browLine.toFixed(2) + " u");
+  setText("layout-eye-value", metrics.layout.eyeLine.toFixed(2) + " u");
+  setText("layout-nose-value", metrics.layout.noseLine.toFixed(2) + " u");
+  setText("layout-mouth-value", metrics.layout.mouthLine.toFixed(2) + " u");
+  setText("layout-eye-gap-value", (metrics.layout.eyeSpan - metrics.eyes.width).toFixed(2) + " u");
+  const status = $("layout-validation");
+  if (status) {
+    status.textContent = metrics.validation.layoutOrderValid && metrics.validation.faceFitsHead ? "PASS" : "CHECK";
+    status.classList.toggle("pass", status.textContent === "PASS");
+  }
 }
 
 function renderHeadLab() {
@@ -261,6 +293,48 @@ function renderHeadLab() {
     }
   }
 
+  const shapeHost = $("head-shape-controls");
+  if (shapeHost && shapeHost.dataset.initialized !== "true") {
+    for (const group of HEAD_SHAPE_FIELDS) {
+      const section = document.createElement("section");
+      section.className = "head-shape-group";
+      const heading = document.createElement("h3");
+      heading.textContent = group.group;
+      section.append(heading);
+      for (const field of group.fields) {
+        const label = document.createElement("label");
+        label.className = "range";
+        label.textContent = field.label;
+        const output = document.createElement("output");
+        output.id = "head-shape-" + field.key + "-out";
+        const input = document.createElement("input");
+        input.type = "range";
+        input.id = "head-shape-" + field.key;
+        input.min = field.min;
+        input.max = field.max;
+        input.step = field.step;
+        input.dataset.headShapeField = field.key;
+        label.append(output, input);
+        section.append(label);
+        input.oninput = () => {
+          faceDefinition.face.head.geometry[field.key] = Number(input.value);
+          faceDefinition.face.head.jawStyle = "custom";
+          render();
+        };
+      }
+      shapeHost.append(section);
+    }
+    shapeHost.dataset.initialized = "true";
+  }
+  for (const group of HEAD_SHAPE_FIELDS) {
+    for (const field of group.fields) {
+      const input = $("head-shape-" + field.key);
+      if (input) input.value = faceDefinition.face.head.geometry[field.key];
+      setText("head-shape-" + field.key + "-out",
+        Number(faceDefinition.face.head.geometry[field.key]).toFixed(2));
+    }
+  }
+
   const jawHost = $("head-jaw-presets");
   if (!jawHost) return;
   jawHost.replaceChildren();
@@ -273,6 +347,7 @@ function renderHeadLab() {
     art.className = "head-jaw-art";
     const temp = clone(faceDefinition);
     temp.face.head.jawStyle = id;
+    temp.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES[id].geometry };
     art.append(renderStandaloneHead(temp));
     const label = document.createElement("b");
     label.textContent = style.label;
@@ -281,6 +356,7 @@ function renderHeadLab() {
     button.append(art, label, detail);
     button.onclick = () => {
       faceDefinition.face.head.jawStyle = id;
+      faceDefinition.face.head.geometry = { ...faceDefinition.face.head.geometry, ...HEAD_JAW_STYLES[id].geometry };
       render();
     };
     jawHost.append(button);
@@ -772,6 +848,17 @@ function bindMouthLab() {
   };
 }
 
+function bindLayoutLab() {
+  for (const field of FACE_LAYOUT_FIELDS) {
+    const input = $("layout-" + field.key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()));
+    if (!input) continue;
+    input.oninput = () => {
+      faceDefinition.face.layout[field.key] = Number(input.value);
+      render();
+    };
+  }
+}
+
 function bindHeadLab() {
   const width = $("head-width");
   if (width) width.oninput = () => {
@@ -790,6 +877,7 @@ function bindHeadLab() {
     faceDefinition.face.head.width = 1.10;
     faceDefinition.face.head.height = 1.50;
     faceDefinition.face.head.jawStyle = "standard";
+    faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES.standard.geometry };
     syncControls();
     render();
   };
@@ -812,7 +900,6 @@ function activate(view) {
 function bind() {
   const bindings = {
     name: ["name", String],
-    "head-jaw": ["face.head.jawStyle", String],
     "eye-width": ["face.eyes.width", Number],
     "eye-height": ["face.eyes.height", Number],
     "eye-spacing": ["face.eyes.spacing", Number],
@@ -831,6 +918,17 @@ function bind() {
       render();
     });
   }
+
+  $("head-jaw").addEventListener("change", event => {
+    const style = event.target.value;
+    if (!HEAD_JAW_STYLES[style]) return;
+    faceDefinition.face.head.jawStyle = style;
+    faceDefinition.face.head.geometry = {
+      ...faceDefinition.face.head.geometry,
+      ...HEAD_JAW_STYLES[style].geometry
+    };
+    render();
+  });
 
   const constructHeadWidth = $("head-width-construct");
   if (constructHeadWidth) constructHeadWidth.addEventListener("input", event => {
@@ -909,6 +1007,7 @@ function init() {
   syncControls();
   bind();
   bindHeadLab();
+  bindLayoutLab();
   bindEyeLab();
   bindMouthLab();
 
