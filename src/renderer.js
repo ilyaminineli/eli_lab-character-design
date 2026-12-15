@@ -1,4 +1,4 @@
-import { SPEC, deriveFace } from "./geometry.js";
+import { SPEC, deriveFace, BROW_STYLES } from "./geometry.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const C = {
@@ -322,6 +322,45 @@ function drawEyes(parent, face) {
   return group;
 }
 
+function drawBrows(parent, face) {
+  const brows = face.brows;
+  const group = G("brows", parent, { "data-element": "brows", "data-style": brows.style });
+  const style = BROW_STYLES[brows.style] || BROW_STYLES.soft;
+
+  brows.centers.forEach((center, index) => {
+    const halfWidth = brows.width / 2;
+    const left = center.x - halfWidth;
+    const right = center.x + halfWidth;
+    const curve = brows.curve * style.curve;
+    const angle = (brows.angle + style.angle) * (index === 0 ? -1 : 1);
+    let d;
+
+    if (brows.style === "straight") {
+      d = `M ${N(left)} ${N(center.y)} Q ${N(center.x)} ${N(center.y - curve)} ${N(right)} ${N(center.y)}`;
+    } else if (brows.style === "arched") {
+      d = `M ${N(left)} ${N(center.y + curve * .30)} Q ${N(center.x)} ${N(center.y - curve)} ${N(right)} ${N(center.y + curve * .30)}`;
+    } else if (brows.style === "angled") {
+      d = `M ${N(left)} ${N(center.y + curve * .35)} Q ${N(center.x)} ${N(center.y + curve * .08)} ${N(right)} ${N(center.y - curve * .55)}`;
+    } else {
+      d = `M ${N(left)} ${N(center.y + curve * .18)} Q ${N(center.x)} ${N(center.y - curve * .68)} ${N(right)} ${N(center.y + curve * .12)}`;
+    }
+
+    const pathGroup = G(index === 0 ? "brow-left" : "brow-right", group, {
+      transform: `rotate(${N(angle)} ${N(center.x)} ${N(center.y)})`,
+      "data-brow": index === 0 ? "left" : "right"
+    });
+    P(d, {
+      fill: "none",
+      stroke: C.detail,
+      "stroke-width": N(brows.thickness),
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      opacity: N(brows.opacity)
+    }, pathGroup);
+  });
+  return group;
+}
+
 function drawNose(parent, face) {
   const nose = face.nose;
   const group = G("nose", parent, { "data-element": "nose" });
@@ -419,6 +458,7 @@ export function renderFace(character, options = {}) {
   const root = G("face-artwork", svg);
   if (!options.only || options.only === "head") drawHeadBase(root, face.head);
   if (!options.only && options.guide !== false) drawGuide(root, face.head, face.layout);
+  if (!options.only || options.only === "brows") drawBrows(root, face);
   if (!options.only || options.only === "eyes") drawEyes(root, face);
   if (!options.only || options.only === "nose") drawNose(root, face);
   if (!options.only || options.only === "mouth") {
@@ -431,7 +471,7 @@ export function renderFace(character, options = {}) {
 }
 
 export function renderFaceElement(character, element, options = {}) {
-  if (!["head", "eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
+  if (!["head", "brows", "eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
   return renderFace(character, { ...options, guide: false, only: element });
 }
 
