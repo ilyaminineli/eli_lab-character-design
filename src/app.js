@@ -132,26 +132,36 @@ function renderEyeLab(){
   const eye=faceDefinition.face.eyes;
   const preview=$("eye-lab-preview");
   if(preview)preview.replaceChildren(renderStandaloneEye(faceDefinition));
-  const values={
-    "eye-open":eye.opening,"eye-gaze-x":eye.gazeX,"eye-gaze-y":eye.gazeY,
-    "eye-pupil-size":eye.pupilSize,"eye-curve":eye.curve,"eye-tilt":eye.tilt
-  };
-  for(const [id,v] of Object.entries(values)){
-    const input=$(id);if(input)input.value=v;
-    const output=$(id+"-out");if(output)output.textContent=String(v)+(id.includes("size")||id.includes("open")?"%":"");
-  }
-  for(const palette of EYE_PALETTES){
-    const button=document.querySelector('[data-iris-color="'+palette.color+'"]');
-    if(button)button.classList.toggle("selected",eye.irisColor===palette.color);
+  const values={"eye-open":eye.opening,"eye-gaze-x":eye.gazeX,"eye-gaze-y":eye.gazeY,"eye-pupil-size":eye.pupilSize,"eye-curve":eye.curve,"eye-tilt":eye.tilt};
+  for(const [id,value] of Object.entries(values)){
+    const input=$(id);if(input)input.value=value;
+    const output=$(id+"-out");if(output)output.textContent=String(value)+(id.includes("open")||id.includes("size")?"%":"");
   }
   for(const preset of EYE_PRESETS){
     const button=document.querySelector('[data-eye-preset="'+preset.id+'"]');
     if(button)button.classList.toggle("selected",eye.expression===preset.id);
   }
-  const state=EYE_PRESETS.find(p=>p.id===eye.expression);
-  setText("eye-state-label",state?state.label:"CUSTOM");
-  setText("eye-loop-state",playing?"PAUSED / LOOP READY":"MANUAL");
+  setText("eye-state-label",(EYE_PRESETS.find(p=>p.id===eye.expression)?.label)||"CUSTOM");
+  setText("eye-loop-state",playing?"PLAYING PRESETS":"MANUAL");
+  for(const palette of EYE_PALETTES){
+    const button=document.querySelector('[data-iris-color="'+palette.color+'"]');
+    if(button)button.classList.toggle("selected",eye.irisColor===palette.color);
+  }
+  const host=$("eye-presets");if(!host)return;
+  host.replaceChildren();
+  for(const preset of EYE_PRESETS){
+    const button=document.createElement("button");button.type="button";
+    button.className="eye-preset"+(eye.expression===preset.id?" selected":"");
+    button.dataset.eyePreset=preset.id;
+    const thumb=document.createElement("span");thumb.className="preset-art";
+    const temp=clone(faceDefinition);
+    Object.assign(temp.face.eyes,{opening:preset.opening,gazeX:preset.x,gazeY:preset.y,pupilSize:preset.pupil,tilt:preset.tilt,curve:preset.curve,expression:preset.id});
+    thumb.append(renderStandaloneEye(temp));
+    const label=document.createElement("b");label.textContent=preset.label||preset.name;
+    button.append(thumb,label);button.onclick=()=>setEyeExpression(preset);host.append(button);
+  }
 }
+
 function renderMouthLab(){
   const mouth=faceDefinition.face.mouth,controls=mouth.editor||MOUTH_DEFAULT_CONTROLS;
   const preview=$("mouth-lab-preview");
