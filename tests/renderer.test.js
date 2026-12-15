@@ -30,7 +30,7 @@ test("assembled face includes a head base, landmark guide and three feature laye
   const ids = nodes.map(node => node.attrs?.id);
   assert.equal(svg.tag, "svg");
   assert.equal(svg.attrs["data-face-preview"], "true");
-  for (const id of ["head-base", "head-neck", "head-ears", "head-silhouette", "head-cranium", "head-temples", "head-cheeks", "head-mandible", "head-chin", "head-placement-guide", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
+  for (const id of ["head-base", "head-neck", "head-ears", "head-silhouette", "head-cranium", "head-temples", "head-cheeks", "head-mandible", "head-chin", "head-placement-guide", "brows", "brow-left", "brow-right", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
     assert.ok(ids.includes(id), "missing " + id);
   }
 });
@@ -123,6 +123,53 @@ test("neutral point nose is centered on the facial midline", () => {
   const point = find(nose, node => node.tag === "ellipse");
   assert.equal(point.attrs.cx, "0.0000");
   assert.equal(point.attrs.fill, "#8d8178");
+});
+
+test("brows render as an independent paired layer with the selected soft style", () => {
+  const svg = renderFace(DEFAULT, { guide: false });
+  const brows = find(svg, node => node.attrs?.id === "brows");
+  assert.ok(brows);
+  assert.equal(brows.attrs["data-element"], "brows");
+  assert.equal(brows.attrs["data-style"], "soft");
+  assert.ok(find(brows, node => node.attrs?.id === "brow-left"));
+  assert.ok(find(brows, node => node.attrs?.id === "brow-right"));
+
+  const layer = renderFaceElement(DEFAULT, "brows");
+  const ids = all(layer).map(node => node.attrs?.id);
+  assert.ok(ids.includes("brows"));
+  assert.ok(ids.includes("brow-left"));
+  assert.ok(ids.includes("brow-right"));
+  assert.ok(!ids.includes("head-base"));
+  assert.ok(!ids.includes("eyes"));
+  assert.ok(!ids.includes("nose"));
+  assert.ok(!ids.includes("mouth"));
+});
+
+test("brow profiles change brow path geometry without changing standalone source eye rendering", () => {
+  const paths = new Set();
+  for (const style of ["straight", "soft", "arched", "angled"]) {
+    const face = normalize({ face: { brows: { style } } });
+    const layer = renderFaceElement(face, "brows");
+    const path = find(layer, node => node.tag === "path");
+    assert.ok(path);
+    paths.add(path.attrs.d);
+  }
+  assert.equal(paths.size, 4);
+
+  const eye = renderStandaloneEye(normalize({ face: { eyes: { presentation: "open" } } }));
+  assert.equal(eye.attrs.viewBox, "0 0 1024 512");
+  assert.ok(!all(eye).some(node => node.attrs?.id === "brows"));
+});
+
+test("four face-eye presentation profiles alter only the face-level component bounds", () => {
+  const soft = renderFaceElement(DEFAULT, "eyes");
+  const open = renderFaceElement(normalize({ face: { eyes: { presentation: "open" } } }), "eyes");
+  const narrow = renderFaceElement(normalize({ face: { eyes: { presentation: "narrow" } } }), "eyes");
+  const focused = renderFaceElement(normalize({ face: { eyes: { presentation: "focused" } } }), "eyes");
+  const leftTransform = root => find(root, node => node.attrs?.id === "eye-left").attrs.transform;
+  assert.notEqual(leftTransform(soft), leftTransform(open));
+  assert.notEqual(leftTransform(soft), leftTransform(narrow));
+  assert.notEqual(leftTransform(soft), leftTransform(focused));
 });
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
