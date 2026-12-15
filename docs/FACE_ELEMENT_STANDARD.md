@@ -1,118 +1,154 @@
 # Face Element Standard
 
-**Specification:** 0.2.0  
-**Implementation:** Face Element Studio v0.6.0  
-**Status:** Editable Eye Lab and Mouth Lab foundation
+**Specification:** 0.3.0  
+**Implementation:** Face Element Studio 0.7.0  
+**Status:** Source-faithful AdjustableEye and AdjustableMouth components integrated
 
 ## 1. Purpose
 
-Create a small, consistent collection of reusable geometric face elements. The system constructs only eyes, nose and mouth so those elements can be assembled into different characters in a 2D or semi-2D workflow.
+ELI LAB defines a reusable geometric language for three facial elements: eyes, nose and mouth. Individual faces are instances of that language. The face system owns placement and assembly; the two component laboratories own their original source geometry and interaction models.
 
-The visual language follows the established ELI LAB direction:
-- minimal shapes with deliberate silhouettes;
-- geometric construction and measured proportions;
-- thin charcoal contours;
-- restrained warm neutrals and dark feature fills;
-- one muted red accent reserved for the interface and guides;
-- no decorative texture in source feature artwork.
-
-## 2. Scope boundary
+## 2. Scope
 
 Included:
-- paired eyes;
-- a single nose;
-- a mouth / phoneme shape;
-- an optional head-placement guide for assembled preview;
-- independent SVG and JSON exports;
-- dedicated adjustable Eye Lab and Mouth Lab workspaces.
+- a mirrored pair of AdjustableEye components;
+- one minimal nose feature;
+- one AdjustableMouth component;
+- optional head placement guide;
+- dedicated Eye Lab and Mouth Lab workspaces;
+- face-layer and standalone component SVG exports;
+- JSON face definitions and a local face library.
 
-Excluded:
-- body anatomy and body proportions;
-- hair, eyebrows, ears, clothing and accessories;
-- head-turn systems;
-- full facial expression rigs;
-- PSD-native and Blender-native export.
+Body anatomy, hair, eyebrows, ears, clothing, head-turn rigs, PSD-native export and Blender-native export remain outside the current scope.
 
-The head guide is only a coordinate reference. It is not included in standalone feature exports.
+## 3. Shared face coordinates
 
-## 3. Coordinate system
+All assembled face elements use normalized face units (`u`).
 
-The coordinate system uses normalized face units (`u`), not preview pixels.
-
-- Head guide width: 1.10 u.
-- Head guide height: 1.50 u.
-- Origin: horizontal centerline at the crown.
-- Positive Y points down.
-- Positive X points to character-right.
-- Eye centers are mirrored across X = 0.
-- Feature-layer SVGs share the same face viewBox and origin.
-
-Canonical feature placement:
+- Head guide: 1.10 × 1.50 u.
 - Eye center line: Y = 0.76 u.
 - Nose center: Y = 1.02 u.
 - Mouth center: Y = 1.24 u.
+- Positive Y points down.
+- Positive X points to character-right.
 
-## 4. Eye Lab
+The head outline is a placement guide, not production artwork. It is excluded from all feature exports.
 
-The paired eye remains derived from one mirrored vector definition. Eye Lab exposes a focused single-eye stage for editing the shared eye component:
+## 4. AdjustableEye component
 
-- lid opening;
-- horizontal and vertical gaze;
-- pupil size;
-- upper aperture curve;
-- eye tilt;
-- five iris palette colors;
-- ten expression presets;
-- manual blink and optional auto blink;
-- optional pointer-follow gaze.
+The Eye Lab ports the eye construction in `AdjustableEye/src/App.tsx`:
 
-The expression states are Neutral, Tired, Relaxed, Focused, Surprised, Smile, Doubt, Thinking, Down and Closed.
+- original SVG viewBox: `0 0 1024 512`;
+- original thumbnail viewBox: `105 125 814 285`;
+- aperture points and trapezoid geometry driven by lid opening and curve;
+- clipped iris path, color fill, tone gradient and pupil rectangle;
+- aperture contour and gradient upper lid;
+- source rotation around (512, 255);
+- the same source component used for the two mirrored face eyes.
 
-The eye's normalized width and height remain governed by the shared face geometry controls. Lab preview pixels are never written to the face definition.
+Source controls and interactions:
+- Lid opening, 0–100.
+- Horizontal gaze, -100–100.
+- Pupil size, 10–100.
+- Five source iris colors: Graphite, Sand, Sage, Slate and Rose.
+- Ten source expression presets: Neutral, Tired, Relaxed, Focused, Surprised, Smile, Doubt, Thinking, Down and Closed.
+- Follow pointer: source mapping to horizontal and vertical component translations; touch pointer movement is ignored.
+- Manual blink with the original 300 ms requestAnimationFrame envelope.
+- Auto blink every 4.2 seconds; disabled when reduced motion is requested.
+- Reset to Neutral, Graphite, pointer-follow off and auto blink off.
+- Source design-reference dialog.
+
+The face renderer wraps the original eye component in an outer transform for face placement. The aperture, iris, pupil, gradients and lid remain the source paths.
 
 ## 5. Nose
 
-The nose remains intentionally minimal. It supports line, angular, soft and minimal-point constructions, with scale and horizontal offset.
+The nose remains intentionally minimal:
+- A / Line;
+- B / Angular plane;
+- C / Soft;
+- D / Minimal point.
 
-There are no nostril, bridge or shading editors in this first version.
+Scale and horizontal offset remain independent from eyes and mouth.
 
-## 6. Mouth Lab
+## 6. AdjustableMouth component
 
-The phoneme library preserves the nine speaking base groups: A/I, E, O, U, F/V, L, M/B/P, W/Q and Rest, alongside the consonant grouping C/G/K/N/R/S/T/Y/Z already present in the face schema.
+The Mouth Lab ports the source `Mouth` component and `silhouette()` geometry in `AdjustableMouth/src/App.tsx`.
 
-The expression bank includes Neutral, Slight Open, Speaking, Laugh, Soft Smile, Tired, Surprised, Murmur, Doubt and Closed.
+Source component viewBoxes:
+- preview: `-155 -92 310 184`;
+- thumbnail: `-108 -53 216 106`.
 
-Mouth Lab exposes four controls:
-- width (55–145%);
-- opening (0–100%);
-- corner radius (0–30 px in the prototype control language, mapped to face units in geometry);
-- upper/lower curve (-35–35%).
+The source contour retains its eight values:
+1. width;
+2. height;
+3. taper;
+4. corner radius;
+5. upper bow;
+6. lower bow;
+7. insert;
+8. tilt.
 
-Expression poses use an eight-value shape tuple: width, opening, taper, corner radius, upper bow, lower bow, insert and tilt. The tuple is normalized to face units using the canonical mouth-width reference. Morph transitions are eased; the pose bank can be played in a loop. Looping respects reduced-motion preferences.
+The component renders the silhouette as a current-color path, clips the insert rectangle to that silhouette, and draws the source outline on top. The insert fill remains `#c8c0b8`.
 
-The phoneme and expression banks are different uses of the same mouth feature, not separate objects.
+Source phoneme poses:
+- A / I;
+- E;
+- O;
+- U;
+- F / V;
+- L;
+- M / B / P;
+- W / Q;
+- Rest.
+
+Source expression poses:
+- Neutral;
+- Slight open;
+- Speaking;
+- Laugh;
+- Soft smile;
+- Tired;
+- Surprised;
+- Murmur;
+- Doubt;
+- Closed.
+
+Source controls:
+- Width 55–145%;
+- Opening 0–100%;
+- Corner radius 0–30 px;
+- Curve -35–35%.
+
+Source interaction model:
+- two pose banks;
+- selected-pose state;
+- source thumbnails generated from the same silhouette function;
+- guide overlay with center axes and X/Y labels;
+- eased 235 ms interpolation of all eight geometry values;
+- 730 ms pose loop with pause;
+- source reset semantics (restore geometry controls without replacing the current pose);
+- reduced-motion preference skips interpolation;
+- source reference-plate section.
 
 ## 7. Geometry and rendering rules
 
-- Feature geometry is authored in normalized units.
-- Preview pixels are never written back into the face definition.
-- Eye symmetry is generated rather than manually maintained.
-- SVG feature files contain only their own semantic group.
-- Paired eyes, nose and mouth use the same face viewBox for aligned assembly.
-- Dedicated standalone eye previews may use a local component viewport; paired and feature-layer exports retain the shared face coordinate system.
-- The head guide appears only in assembled preview.
-- Linework remains independent from feature geometry wherever possible.
+- Eye and mouth source paths are not redrawn as substitute geometry.
+- Face placement is an outer transform and does not alter source component path definitions.
+- `eyes.svg`, `nose.svg` and `mouth.svg` share the same face viewBox and origin.
+- `eye.svg` and `mouth-component.svg` use their original local component viewBoxes.
+- The head-placement guide appears only in assembled previews.
+- SVG outputs have transparent backgrounds.
 
 ## 8. Acceptance criteria
 
-The system is ready for visual refinement when:
-1. The assembled preview updates from Eye Lab and Mouth Lab changes.
-2. The eye pair remains mirrored and its standalone preview is visible.
-3. All ten eye expression states render.
-4. Phoneme and expression banks update the same mouth geometry.
-5. Mouth expressions remain within the face guide.
-6. Eye, paired-eye, nose and mouth exports retain their intended viewBox contracts.
-7. Face JSON round-trips without losing editor state.
-8. The output package describes all included SVGs and source parameters.
+The component port is considered integrated when:
+1. All ten eye presets use the same source SVG component.
+2. Eye palette, pointer-follow, blink, auto blink and reduced-motion behavior work.
+3. All nine source phoneme poses and ten source expression poses render.
+4. All four mouth controls modify the original eight-value shape tuple.
+5. Mouth pose selection, morphing, loop and pause share the same face definition.
+6. Face-layer exports share one coordinate frame.
+7. Standalone exports retain source component viewBoxes.
+8. Earlier schema 2.1 face definitions remain importable.
 
-Visual presets remain editable, not frozen final artwork. The user's own vector master should replace approximate component paths once supplied.
+The Figma visual comparison and target illustration-application import validation remain separate review steps.
