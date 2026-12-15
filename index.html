@@ -34,7 +34,7 @@
         <h1>Character <em>construction</em></h1>
         <p class="lede">A parametric head and coordinated face layout, with independent source-faithful eye and mouth components.</p>
       </div>
-      <div class="revision">SPECIFICATION<strong>v1.0.2</strong>SCHEMA · 2.5.0 / BALANCED HEAD + FACE LAYOUT</div>
+      <div class="revision">SPECIFICATION<strong>v1.1.0</strong>SCHEMA · 2.6.0 / BROWS + EYE PRESENTATION</div>
     </section>
 
     <section class="view active" id="view-construct">
@@ -66,12 +66,37 @@
                 min=".70" max="1.30" step=".01" value="1"></label>
             <label class="range">Eye spacing <output id="eye-spacing-out">1.00</output><input id="eye-spacing"
                 type="range" min=".80" max="1.20" step=".01" value="1"></label>
+            <label>Face-eye construction<select id="eye-presentation">
+                <option value="soft" selected>A / Soft</option>
+                <option value="open">B / Open</option>
+                <option value="narrow">C / Narrow</option>
+                <option value="focused">D / Focused</option>
+              </select></label>
             <label class="range">Upper-lid opacity <output id="eye-lid-weight-out">0.48</output><input id="eye-lid-weight"
                 type="range" min=".35" max="1" step=".01" value=".48"></label>
             <button class="link-action" data-open-lab="eye">↗ OPEN EYE LAB</button>
           </section>
           <section class="control">
-            <h3>02 / NOSE <small>SINGLE ELEMENT</small></h3>
+            <h3>02 / BROWS <small>PAIRED FACE ELEMENT</small></h3>
+            <label>Construction<select id="brow-style">
+                <option value="straight">A / Straight</option>
+                <option value="soft" selected>B / Soft</option>
+                <option value="arched">C / Arched</option>
+                <option value="angled">D / Angled</option>
+              </select></label>
+            <label class="range">Brow width <output id="brow-width-out">0.92</output><input id="brow-width"
+                type="range" min=".65" max="1.35" step=".01" value=".92"></label>
+            <label class="range">Brow thickness <output id="brow-thickness-out">0.006</output><input id="brow-thickness"
+                type="range" min=".003" max=".014" step=".001" value=".006"></label>
+            <label class="range">Brow curve <output id="brow-curve-out">0.014</output><input id="brow-curve"
+                type="range" min="0" max=".04" step=".001" value=".014"></label>
+            <label class="range">Vertical offset <output id="brow-offset-out">0.00</output><input id="brow-offset"
+                type="range" min="-.06" max=".06" step=".005" value="0"></label>
+            <label class="range">Opacity <output id="brow-opacity-out">0.68</output><input id="brow-opacity"
+                type="range" min=".20" max="1" step=".01" value=".68"></label>
+          </section>
+          <section class="control">
+            <h3>03 / NOSE <small>SINGLE ELEMENT</small></h3>
             <label>Construction<select id="nose-style">
                 <option value="line">A / Line</option>
                 <option value="angular">B / Angular plane</option>
@@ -84,7 +109,7 @@
                 type="range" min="-.05" max=".05" step=".005" value="0"></label>
           </section>
           <section class="control">
-            <h3>03 / MOUTH <small>PHONEME COMPONENT</small></h3>
+            <h3>04 / MOUTH <small>PHONEME COMPONENT</small></h3>
             <label>Base pose<select id="mouth-phoneme">
                 <option value="AI">A / I</option>
                 <option value="E">E</option>
@@ -132,6 +157,11 @@
                   class="feature-open">OPEN EYE LAB ↗</button>
               </article>
               <article class="feature-card">
+                <header><b>02 / BROWS</b><span>PAIRED</span></header>
+                <div id="element-brows" class="element-preview"></div>
+                <footer id="brow-summary">SOFT / 0.68 WEIGHT</footer>
+              </article>
+              <article class="feature-card">
                 <header><b>02 / NOSE</b><span>SINGLE</span></header>
                 <div id="element-nose" class="element-preview"></div>
                 <footer id="nose-summary">LINE / 1.00 SCALE</footer>
@@ -146,7 +176,7 @@
             <span class="meta bl">HEAD BASE + MODULAR FEATURES / PLACEMENT LANDMARKS ARE GUIDE ONLY</span><span
               class="meta br">SVG / TRANSPARENT ASSETS</span>
           </div>
-          <div class="stage-foot"><span>■ HEAD</span><span>■ EYES</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE COORDINATES · 1.10 × 1.50 u BASE</span></div>
+          <div class="stage-foot"><span>■ HEAD</span><span>■ EYES</span><span>■ BROWS</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE COORDINATES · 1.10 × 1.50 u BASE</span></div>
         </section>
 
         <aside class="panel export">
@@ -159,6 +189,7 @@
           <div class="rule"></div>
           <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
           <button class="element-export" data-export-element="head"><span>00 / Head base</span><b>↓ SVG</b></button>
+          <button class="element-export" data-export-element="brows"><span>02 / Paired brows</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="eyes"><span>01 / Paired eyes</span><b>↓ SVG</b></button>
           <button class="element-export" id="export-single-eye"><span>01B / Single eye</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="nose"><span>02 / Nose</span><b>↓ SVG</b></button>
