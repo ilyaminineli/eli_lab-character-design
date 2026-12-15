@@ -672,6 +672,7 @@ function bindEyeLab() {
   const dialog = $("eye-reference-dialog");
   if (openReferences && dialog) openReferences.onclick = () => dialog.showModal();
   if (closeReferences && dialog) closeReferences.onclick = () => dialog.close();
+  if (openReferences && dialog) dialog.addEventListener("close", () => openReferences.focus());
 }
 
 function bindMouthLab() {
