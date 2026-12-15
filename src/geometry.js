@@ -347,6 +347,10 @@ export function normalize(input = {}) {
   const availableFaceLength = Math.max(0.24, safeHeadHeight - layout.eyeLine - 0.08);
   layout.eyeToNose = Math.min(layout.eyeToNose, Math.max(0.12, availableFaceLength - 0.12));
   layout.noseToMouth = Math.min(layout.noseToMouth, Math.max(0.12, availableFaceLength - layout.eyeToNose));
+  const finiteClamp = (raw, fallback, min, max) => {
+    const value = Number(raw ?? fallback);
+    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));
+  };
   const face = {
     head: {
       width: Math.max(1.00, Math.min(1.20, Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width)),
@@ -372,12 +376,12 @@ export function normalize(input = {}) {
     },
     brows: {
       style: Object.hasOwn(BROW_STYLES, oldBrows.style) ? oldBrows.style : BROW_DEFAULTS.style,
-      width: Math.max(0.65, Math.min(1.35, Number(oldBrows.width ?? BROW_DEFAULTS.width))),
-      thickness: Math.max(0.003, Math.min(0.014, Number(oldBrows.thickness ?? BROW_DEFAULTS.thickness))),
-      curve: Math.max(0, Math.min(0.04, Number(oldBrows.curve ?? BROW_DEFAULTS.curve))),
-      angle: Math.max(-12, Math.min(12, Number(oldBrows.angle ?? BROW_DEFAULTS.angle))),
-      offsetY: Math.max(-0.06, Math.min(0.06, Number(oldBrows.offsetY ?? BROW_DEFAULTS.offsetY))),
-      opacity: Math.max(0.2, Math.min(1, Number(oldBrows.opacity ?? BROW_DEFAULTS.opacity)))
+      width: finiteClamp(oldBrows.width, BROW_DEFAULTS.width, 0.65, 1.35),
+      thickness: finiteClamp(oldBrows.thickness, BROW_DEFAULTS.thickness, 0.003, 0.014),
+      curve: finiteClamp(oldBrows.curve, BROW_DEFAULTS.curve, 0, 0.04),
+      angle: finiteClamp(oldBrows.angle, BROW_DEFAULTS.angle, -12, 12),
+      offsetY: finiteClamp(oldBrows.offsetY, BROW_DEFAULTS.offsetY, -0.06, 0.06),
+      opacity: finiteClamp(oldBrows.opacity, BROW_DEFAULTS.opacity, 0.2, 1)
     },
     nose: { ...base.face.nose, ...oldNose },
     mouth: {
@@ -461,7 +465,7 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       x: options.eyeX ?? Number(eyes.gazeX ?? 0),
       y: options.eyeY ?? Number(eyes.gazeY ?? 0),
       pupil: Number(eyes.pupilSize ?? 52),
-      lidWeight: Number(eyes.lidWeight ?? 0.72),
+      lidWeight: Number(eyes.lidWeight ?? 0.48),
       tilt: Number(eyes.tilt || 0) + Number(eyePresentation.tilt || 0),
       curve: Number(eyes.curve || 0),
       color: eyes.irisColor || EYE_PALETTES[0].color
