@@ -379,7 +379,7 @@ export function renderStandaloneHead(character, options = {}) {
     "data-head-preview": "true"
   });
   drawHeadBase(svg, face.head);
-  if (options.guides) drawGuide(svg, face.head);
+  if (options.guides) drawGuide(svg, face.head, face.layout);
   return svg;
 }
 
