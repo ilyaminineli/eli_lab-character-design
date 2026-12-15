@@ -1,17 +1,17 @@
 # ELI LAB — Character Design Studio
 
-A measured, stylized character-construction system. The head is built from independent structural parameters; eyes, nose and mouth are placed through shared face-layout relationships. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
+A measured, stylized character-construction system. The head is built from independent structural parameters; eyes, brows, nose and mouth are placed through shared face-layout relationships. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.0.2  
-**Schema:** 2.5.0  
-**Active milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout
+**Current version:** 1.1.0  
+**Schema:** 2.6.0  
+**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation
 
 ## Workspaces
 
-- **Construct** — shared character definition, live assembly, head width and jaw profile, and quick feature controls.
+- **Construct** — shared character definition, live assembly, head width/profile, four face-eye presentation profiles and independent eyebrow controls.
 - **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters. The contour is continuous, while each region has independent controls.
 - **Face Layout** — brow/eye/nose/mouth landmarks expressed as relationships. Eye symmetry and landmark order are validated.
-- **Eye Lab** — original AdjustableEye aperture, iris, lid, pupil, palette, presets, pointer-follow and blink interactions.
+- **Eye Lab** — original AdjustableEye aperture, iris, lid, pupil, palette, presets, pointer-follow and blink interactions. Its source geometry and viewBoxes remain unchanged; Construct adds separate face-level presentation.
 - **Mouth Lab** — original AdjustableMouth silhouette, phoneme and expression banks, source controls, morphing and pose loop.
 - **Library** — browser-local reusable character definitions.
 - **System** — geometry standard, source component contract, stylization guide, research notes and milestones.
@@ -35,6 +35,14 @@ The renderer exposes named SVG groups: `head-base`, `head-neck`, `head-ears`, `h
 The standard reference frame remains 1.10 u wide × 1.50 u high. Width variants remain 1.00, 1.10 and 1.20 u. Four starting lower-face profiles are available: Angular, Balanced, Soft and Narrow. Balanced is the default androgynous starting geometry; it is not a gender category. Any geometry slider moves the head into a Custom / Manual state instead of pretending it is still an untouched preset.
 
 The vertical reference landmarks remain hairline 0.25 u, eye line 0.75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u. They are the starting construction grid, not universal anatomy rules.
+
+## M1.1 — Eyebrows and eye presentation
+
+A paired eyebrow component is now part of the assembled face and has its own `brows` SVG group and `brows.svg` aligned export layer. Four authored shapes are available: Straight, Soft, Arched and Angled. Construct exposes width, thickness, curve, angle, vertical offset and opacity independently.
+
+Face-eye presentation has four profiles: Soft, Open, Narrow and Focused. They change the assembled eye component's presentation bounds/tilt without modifying AdjustableEye's source path geometry. The upper-lid weight is independently adjustable in Construct. The standalone Eye Lab remains the original source instrument.
+
+These are visual controls, not gender presets. Brow thickness, curvature, eye shape, eye size and lid emphasis can be mixed independently; no combination is intended to classify a character.
 
 ## M1.0 — Constraint-aware face layout
 
@@ -97,9 +105,9 @@ The phoneme bank is an articulation/lip-sync tool. A separate visual-mouth bank 
 
 The canonical face uses normalized units (`u`), with positive Y down and positive X toward character-right. The current standard exports:
 
-- `face.json` — editable schema 2.5.0 definition;
+- `face.json` — editable schema 2.6.0 definition;
 - `geometry.json` — derived head, layout and feature measurements;
-- `head.svg`, `eyes.svg`, `nose.svg`, `mouth.svg` — aligned transparent layers sharing one face viewBox;
+- `head.svg`, `eyes.svg`, `brows.svg`, `nose.svg`, `mouth.svg` — aligned transparent layers sharing one face viewBox;
 - `eye.svg`, `mouth-component.svg` — standalone source components in their original local viewBoxes;
 - `face-preview.svg` and `face-preview.png` — assembled visual reference.
 
@@ -107,7 +115,7 @@ The face-layer SVGs share the same viewBox and origin. `head.svg` is production 
 
 ## Roadmap
 
-M0.9 and M1.0 are implemented. The next stages are brows and expanded eye constructions (M1.1), visual nose and mouth shape banks (M1.2), coordinated expressions and style profiles (M1.3), multi-angle head construction and curved-surface feature wrapping (M1.4), then final layer/registration tooling (M1.5). See [Milestones](docs/MILESTONES.md).
+M0.9, M1.0 and M1.1 are implemented in code; artist acceptance remains open. The next stages are visual nose and mouth shape banks (M1.2), coordinated expressions and style profiles (M1.3), multi-angle head construction and curved-surface feature wrapping (M1.4), then final layer/registration tooling (M1.5). See [Milestones](docs/MILESTONES.md).
 
 ## Run locally
 
