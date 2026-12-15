@@ -85,7 +85,7 @@ Standalone source components:
 
 ## 5. Validation and compatibility
 
-The runtime checks eye symmetry, eye containment and mouth vertical placement. Schema 2.1 normalized custom-mouth tuples are converted back to source component units during import. Earlier normalized eye gaze values and iris scale are converted into the source eye control ranges.
+The runtime checks eye symmetry, eye containment and mouth vertical placement. Schema 2.1 normalized custom-mouth tuples are converted back to source component units during import. Earlier eye gaze values and iris scale are converted into the source eye control ranges. Previous face-schema mouth width/opening multipliers are translated into AdjustableMouth width/opening control values so their derived face-space dimensions remain stable.
 
 ## 6. Extension policy
 
