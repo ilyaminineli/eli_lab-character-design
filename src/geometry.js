@@ -161,7 +161,7 @@ export function normalize(input = {}) {
     : oldEye.x !== undefined
       ? oldEye.x
       : oldEye.gaze !== undefined
-        ? Number(oldEye.gaze) * (710 / (SPEC.face.eye.width * 1.12))
+        ? Number(oldEye.gaze) * (526 / (SPEC.face.eye.width * 1.12))
         : 0;
   const legacyPupilSize = oldEye.pupilSize !== undefined
     ? oldEye.pupilSize
