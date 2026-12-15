@@ -1,121 +1,100 @@
 # ELI LAB — Stylized Character Construction Guide
 
-**Guide version:** 1.0  
-**Applies to:** M0.9 Head Construction / M1.0 Face Layout  
-**Initial target:** restrained graphic anime from the supplied ELI LAB character-system sheet
+**Guide version:** 1.1  
+**Current baseline:** Balanced / androgynous starting geometry  
+**Applies to:** M0.9 Head Construction / M1.0 Face Layout; informs M1.1–M1.4
 
 ## 1. Purpose
 
-This guide defines how the construction system should be used and extended. It is not an attempt to define a universal anime style. Anime and manga contain different visual languages; the same anatomy can be simplified, exaggerated or rendered with very different line and feature choices.
+ELI LAB should support characters whose appearance is not forced into masculine/feminine templates. The default is therefore a **Balanced construction**, not a “female” preset, not an arithmetic midpoint between two gendered faces, and not a claim that androgynous faces share one anatomy.
 
-The current reference target is restrained and graphic: a clear cranial mass, deliberate cheek-to-jaw transition, compact nose and mouth, and stylized eyes with strong upper-lid emphasis. Treat this as an authored profile, not as a rule for every character.
+Anime and manga contain many visual languages. A character can combine a rounded chin with a broad cheek, narrow eyes with curved brows, a small nose with a wider mouth, or other combinations. The system should let the artist combine these features independently.
 
 ## 2. Construction order
 
-Build from large forms to small forms:
+1. **Cranium and forehead:** establish upper skull mass and the turn into the temples.
+2. **Temples and cheeks:** create a continuous transition from skull to cheek volume.
+3. **Jaw and chin:** use a gradual transition as the default; avoid making a square mandibular corner or sharp V the default.
+4. **Neck:** connect beneath the chin; avoid a long rectangular stem detached from the head.
+5. **Face layout:** position eye, brow, nose and mouth landmarks through relationships.
+6. **Feature presentation:** tune eye construction, brows, nose marks and visual mouth after the whole face reads coherently.
 
-1. **Cranium and head frame** — establish height, width, forehead fullness and upper skull curvature.
-2. **Temple and cheek structure** — determine the front/side transition and cheekbone width/height.
-3. **Mandible and chin** — define jaw width, taper and chin character independently from the upper skull.
-4. **Neck connection** — attach the neck under the mandible; do not use a neck rectangle as a substitute for the jaw/under-chin plane.
-5. **Face layout** — place the eye line, brow relation, eye span, nose and mouth as connected landmarks.
-6. **Feature construction** — choose visual eye, nose, mouth and mark designs only after the head/layout is coherent.
+Japanese drawing tutorials discuss front/side/top head planes and the need for feature direction to agree with head direction. The current implementation is front-facing; curved-surface projection belongs to M1.4.
 
-This order follows the structural teaching in Palmie's Japanese head-construction lesson: the head can be understood through front, side and top planes, and stylized forms retain that base structure. The front-view system in 1.0 only exposes the frontal silhouette and landmarks; full side-plane and curved-surface projection belongs to M1.4.
+## 3. Balanced head construction
 
-## 3. M0.9 head-shape language
+Balanced starts with:
+- higher, rounder upper cranium transition;
+- moderate cheek width rather than maximum-width cheeks;
+- gradual cheek-to-jaw flow;
+- moderately wide, rounder chin;
+- smaller partially occluded ears;
+- shorter neck with a slight base flare;
+- restrained internal anatomy lines and lighter outer contour.
 
-The head is a continuous silhouette driven by independent regions. Avoid treating each profile as a different disconnected outline.
+These are software defaults chosen after reviewing the user's exported SVG. They are not anatomical measurements or universal rules about gender-neutral characters.
 
-### Cranium
+### Regional controls
 
-The cranium establishes the upper mass. Adjust width and height before altering the jaw. A wide or tall cranium should remain coherent with the forehead and temple transitions.
+Cranium width and side-break height, forehead width, temple width, cheek width/height, lower-face width, cheek-to-chin transition, chin width/roundness and neck width/length remain independently editable.
 
-### Forehead and temples
+The four lower-face profiles only initialize geometry. Balanced is the neutral starting profile; Angular, Soft and Narrow remain available for more specific authored designs. None of these presets determines the eyes, brows, nose, mouth or neck.
 
-Forehead width controls the upper frontal plane; temple width controls how the upper skull transitions toward the cheek. Avoid making the side planes disappear completely. A head with a large front and extremely narrow sides reads flat or skewed.
+## 4. Face layout
 
-### Cheekbones
+Use the five relationship controls:
+- eye line;
+- brow offset from eye line;
+- eye centre span;
+- eye line to nose;
+- nose to mouth.
 
-Cheekbone width and height determine the transition from temple to lower face. Fuller cheeks, sharper cheekbones and flatter cheek planes are different shape-language choices; they should not be collapsed into one “anime” preset.
+Eye size, eye separation, spacing multiplier and head width are separate. Avoid changing component size as a workaround for incorrect feature placement.
 
-### Mandible
+The brow landmark is currently a construction line, not a rendered eyebrow.
 
-Jaw width and taper control the path from cheekbone to chin. Angular profiles can use a more abrupt mandibular turn; soft profiles should transition gradually. The jaw may be narrow or broad without implying a fixed gender, age or personality.
+## 5. Independent visual axes, not gender presets
 
-### Chin
+Future style profiles should expose independently combinable dimensions:
 
-Chin width and roundness are independent from jaw width. A narrow jaw does not require a pointed chin, and a broad jaw does not require a flat one. Choose the combination that expresses the intended character.
+| Axis | Examples |
+|---|---|
+| Cranium | compact ↔ broad / tall |
+| Cheeks | flat ↔ full |
+| Jaw | angular ↔ gradual |
+| Chin | flat ↔ rounded; narrow ↔ wide |
+| Brows | straight ↔ curved; close ↔ spaced |
+| Eyes | narrow ↔ open; low ↔ high upper-lid emphasis |
+| Nose | reduced mark ↔ articulated plane |
+| Mouth | compact ↔ expressive |
+| Neck | broad ↔ narrow; short ↔ long |
+| Line | heavy ↔ light; uniform ↔ varied |
 
-### Neck
+A character can combine any of these. Do not automatically add large eyes, tiny nose, narrow jaw or long neck to make a design “more androgynous”. Avoid stereotyped correction in either direction.
 
-Neck width and length control the connection below the chin. In chibi-specific stylization, a shorter/slimmer neck can help support a large head; that is not a universal anime proportion.
+## 6. Feature modules
 
-## 4. M1.0 face-layout language
+### Eyes and brows — M1.1
 
-Use the relationship controls in FACE LAYOUT rather than positioning each feature independently.
+Keep AdjustableEye's source paths and standalone editor intact. Face assembly may adjust outer transform and its face-level upper-lid opacity. M1.1 should add independent eyebrow geometry and face-level presentation controls for corner angle, lash emphasis, socket/brow relationship and shape. These parameters should be independent of gender labels.
 
-- **Eye line:** vertical anchor for the pair.
-- **Brow offset:** establishes the brow-to-eye interval. A brow component is a later feature module, so this is currently a construction landmark.
-- **Eye span:** sets centre-to-centre distance. Do not use eye component scale as a substitute for spacing.
-- **Eye line → nose:** controls the vertical relation from the eyes to the nose.
-- **Nose → mouth:** controls the relation between the nose and mouth.
+### Nose and visual mouth — M1.2
 
-The initial frame preserves the reference sheet's hairline, eye, nose, mouth and chin levels. These values are a reproducible baseline, not universal facial proportions. Change the relationships deliberately and check the full face rather than optimizing one feature in isolation.
-
-## 5. Six stylization axes
-
-Do not add a single `anime=true` setting. Future style profiles should combine independent axes:
-
-| Axis | One end | Other end | Design effect |
-|---|---|---|---|
-| Cranium emphasis | Compact | Tall / dominant | Changes forehead and upper-head presence |
-| Eye prominence | Restrained | Exaggerated | Changes eye size relative to the face, not spacing by accident |
-| Jaw treatment | Angular / planar | Soft / rounded | Changes cheek-to-jaw flow |
-| Feature reduction | Structural detail | Minimal marks | Changes how much anatomy is retained in nose/mouth |
-| Line character | Uniform | Tapered / varied | Changes contour hierarchy |
-| Detail density | Sparse | Elaborated | Changes lashes, folds, marks and secondary accents |
-
-M1.3 is responsible for implementing style axes as editable profile data and saving named combinations. M0.9 and M1.0 provide the geometry and relationship foundation on which those profiles can operate.
-
-## 6. Feature-specific design rules for future modules
-
-### Eyes — M1.1
-
-Keep the original AdjustableEye component intact. A face-level presentation module may add alternative silhouettes, corner angle, lash emphasis and socket/brow relationship outside the source component. Eye size, eye span, eye spacing and eye shape must remain distinct.
-
-### Eyebrows — M1.1
-
-Create brows as an independent component, with shape, thickness, curvature, angle and vertical offset. The eyebrow landmark in M1.0 is only a placement guide and does not mean brows have already been implemented.
-
-### Nose — M1.2
-
-Use a selectable construction: minimal tip, line, angular plane or softer contour. Choose which structural marks to preserve. Simplification should be intentional, not simply a reduction in stroke size.
-
-### Visual mouth — M1.2
-
-Create a face-design bank of visual mouth shapes. Keep it separate from the AdjustableMouth phoneme bank, whose purpose includes articulation and lip-sync.
+Nose simplification is a choice of mark: centered point, short curve, underside, angular plane or soft contour. The visual-mouth bank must stay separate from AdjustableMouth's phoneme bank, which serves articulation and lip-sync.
 
 ### Expressions — M1.3
 
-Coordinate brows, eyes and visual mouth. A neutral face should not be the only composition that works. Expression presets must be combinations of feature parameters, not baked illustrations.
+Coordinate brows, eyes and visual mouth. Neutral, curious, thinking, surprised, confused, soft smile and tired should work across several head silhouettes. Expressions should be parameter combinations, not baked illustrations.
 
-## 7. Perspective and head angles
+## 7. Perspective
 
-The current editor is a front-facing construction. Do not imitate a three-quarter head by shifting one eye horizontally. A turned head requires:
-- a curved face surface and a centreline that follows that surface;
-- near/far eye projection;
-- far-side eye compression;
-- temple and ear displacement;
-- coherent feature direction and contour direction.
-
-These are M1.4 requirements. They should be implemented as a view/projection model rather than as unrelated per-feature offsets.
+Do not imitate a three-quarter view by arbitrarily shifting one eye. A turned head requires a curved face surface, a projected centreline, far-side eye compression, and coherent temple/ear/feature displacement. Implement those in M1.4.
 
 ## 8. Editorial guardrails
 
-- Do not make anime a single universal proportion preset.
-- Do not encode masculine/feminine, age, ethnicity or personality as deterministic geometry labels.
+- Do not make anime a single universal preset.
+- Do not use gender as a geometry switch or infer gender from jaw/eye/neck values.
 - Do not confuse chibi-specific exaggeration with general anime construction.
-- Do not change AdjustableEye or AdjustableMouth source paths to solve a face-layout problem.
-- Do not add brows, visual mouth or 3/4 projection until their own data/render contracts are defined.
-- Always judge the full head silhouette and feature layout together.
+- Do not overcorrect a masculine-looking face by adding every stereotypically feminine cue.
+- Do not change AdjustableEye/Mouth source paths to solve face-level styling.
+- Judge the whole silhouette and feature arrangement, not isolated sliders.
