@@ -30,7 +30,7 @@ test("assembled face includes a head base, landmark guide and three feature laye
   const ids = nodes.map(node => node.attrs?.id);
   assert.equal(svg.tag, "svg");
   assert.equal(svg.attrs["data-face-preview"], "true");
-  for (const id of ["head-base", "head-placement-guide", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
+  for (const id of ["head-base", "head-neck", "head-ears", "head-silhouette", "head-cranium", "head-temples", "head-cheeks", "head-mandible", "head-chin", "head-placement-guide", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
     assert.ok(ids.includes(id), "missing " + id);
   }
 });
@@ -80,7 +80,7 @@ test("all four jaw profiles render distinct head paths", () => {
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
   const assembled = renderFace(DEFAULT, { guide: true });
-  for (const element of ["eyes", "nose", "mouth"]) {
+  for (const element of ["head", "eyes", "nose", "mouth"]) {
     const svg = renderFaceElement(DEFAULT, element);
     const nodes = all(svg);
     assert.equal(svg.attrs.viewBox, assembled.attrs.viewBox);
