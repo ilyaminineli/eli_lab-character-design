@@ -1,122 +1,177 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT, SPEC, EYE_STYLES, EYE_PRESETS, EYE_PALETTES,
-  NOSE_STYLES, MOUTH_SHAPES, MOUTH_EXPRESSIONS,
-  MOUTH_DEFAULT_CONTROLS, deriveFace, normalize, makeMouthShape
+  DEFAULT, SPEC, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
+  MOUTH_PHONEMES, MOUTH_EXPRESSIONS, MOUTH_SHAPES,
+  MOUTH_DEFAULT_CONTROLS, normalize, deriveFace, makeMouthShape, findMouthPose
 } from "../src/geometry.js";
 
-const close=(actual,expected,tolerance=1e-9)=>assert.ok(Math.abs(actual-expected)<=tolerance,`expected ${actual} to be within ${tolerance} of ${expected}`);
+const close = (actual, expected, tolerance = 1e-9) =>
+  assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
-test("schema 2.1 keeps exactly three canonical feature groups",()=>{
-  assert.equal(DEFAULT.schemaVersion,"2.1.0");
-  assert.equal(SPEC.version,"0.6.0");
-  assert.deepEqual(Object.keys(DEFAULT.face).sort(),["eyes","mouth","nose"]);
-  assert.equal(SPEC.head.width,1.1);
-  assert.equal(SPEC.head.height,1.5);
+test("schema 2.2 keeps exactly three face element groups", () => {
+  assert.equal(DEFAULT.schemaVersion, "2.2.0");
+  assert.equal(SPEC.version, "0.7.0");
+  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "mouth", "nose"]);
+  assert.equal(SPEC.unit, "u");
+  assert.equal(SPEC.head.width, 1.10);
+  assert.equal(SPEC.head.height, 1.50);
+  assert.equal(DEFAULT.face.mouth.phoneme, "AI");
 });
 
-test("paired eye geometry stays symmetric and inside the head guide",()=>{
-  const face=deriveFace(DEFAULT.face);
-  assert.equal(face.validation.eyesSymmetric,true);
-  assert.equal(face.validation.featuresInsideGuide,true);
-  close(face.eyes.centers[0].x,-face.eyes.centers[1].x);
-  close(face.eyes.centers[0].y,face.eyes.centers[1].y);
-  const max=normalize({face:{eyes:{width:1.2,spacing:1.2,height:1.3,irisScale:1.3}}});
-  const expanded=deriveFace(max.face);
-  assert.equal(expanded.validation.eyesSymmetric,true);
-  assert.equal(expanded.validation.featuresInsideGuide,true);
-});
-
-test("eye lab contains ten states and five iris palettes",()=>{
-  assert.equal(EYE_PRESETS.length,10);
-  assert.equal(EYE_PALETTES.length,5);
-  assert.equal(new Set(EYE_PRESETS.map(p=>p.id)).size,10);
-  assert.ok(EYE_PRESETS.some(p=>p.id==="closed"&&p.opening===0));
-  assert.ok(EYE_PRESETS.some(p=>p.id==="surprised"&&p.opening===100));
-  assert.equal(EYE_PALETTES[0].name,"Graphite");
-});
-
-test("all eye, eyelid and nose constructions remain defined",()=>{
-  assert.deepEqual(Object.keys(EYE_STYLES),["standard","narrow","round","angular"]);
-  assert.deepEqual(Object.keys(NOSE_STYLES),["line","angular","soft","point"]);
-  for(const style of Object.keys(EYE_STYLES)){
-    const eye=deriveFace({...DEFAULT.face,eyes:{...DEFAULT.face.eyes,style}});
-    assert.equal(eye.eyes.style,style);
-  }
-  for(const style of Object.keys(NOSE_STYLES)){
-    const nose=deriveFace({...DEFAULT.face,nose:{...DEFAULT.face.nose,style}});
-    assert.equal(nose.nose.style,style);
-  }
-});
-
-test("mouth library contains nine phoneme groups and ten expressions",()=>{
-  assert.equal(Object.keys(MOUTH_SHAPES).length,10);
-  assert.equal(MOUTH_EXPRESSIONS.length,10);
-  for(const [phoneme,shape] of Object.entries(MOUTH_SHAPES)){
-    const mouth=deriveFace({...DEFAULT.face,mouth:{...DEFAULT.face.mouth,phoneme}});
-    assert.equal(mouth.mouth.phoneme,phoneme);
-    assert.equal(mouth.mouth.mode,shape.mode);
-    assert.ok(mouth.mouth.width>0);
-    assert.ok(mouth.mouth.height>=0);
-  }
-});
-
-test("mouth expression shapes map prototype dimensions into shared face units",()=>{
-  for(const expression of MOUTH_EXPRESSIONS){
-    const shape=makeMouthShape(expression,MOUTH_DEFAULT_CONTROLS);
-    assert.equal(shape.length,8);
-    assert.ok(shape[0]>0&&shape[0]<=SPEC.face.mouth.width);
-    assert.ok(shape[1]>=0&&shape[1]<=SPEC.face.mouth.maxHeight);
-    assert.ok(shape[3]>=0&&shape[3]<=SPEC.face.mouth.maxHeight/2);
-  }
-});
-
-test("custom mouth geometry participates in placement validation",()=>{
-  const expression=MOUTH_EXPRESSIONS.find(p=>p.id==="laugh");
-  const customShape=makeMouthShape(expression,{...MOUTH_DEFAULT_CONTROLS,opening:100,width:145});
-  const face=normalize({face:{mouth:{phoneme:"AI",customShape}}});
-  const metrics=deriveFace(face.face);
-  assert.equal(metrics.mouth.height,customShape[1]);
-  assert.equal(metrics.validation.mouthInsideGuide,true);
-});
-
-test("maximum standard phoneme openings remain within the head guide",()=>{
-  for(const phoneme of ["AI","O","L"]){
-    const face=normalize({face:{mouth:{phoneme,opening:1.15,offsetY:.06}}});
-    assert.equal(deriveFace(face.face).validation.mouthInsideGuide,true,phoneme);
-  }
-});
-
-test("editing one feature leaves other feature geometry independent",()=>{
-  const base=deriveFace(DEFAULT.face);
-  const changed=normalize({face:{
-    eyes:{width:1.15,spacing:1.1},
-    nose:{style:"angular",scale:1.2,offsetX:.03},
-    mouth:{phoneme:"O",width:1.1,opening:1.1,offsetY:-.02}
-  }});
-  const result=deriveFace(changed.face);
-  close(result.eyes.width,base.eyes.width*1.15);
-  close(result.nose.length,base.nose.length*1.2);
-  assert.equal(result.nose.style,"angular");
-  assert.equal(result.mouth.phoneme,"O");
-  assert.equal(result.eyes.style,base.eyes.style);
-});
-
-test("legacy face definitions import into schema 2.1 without body fields",()=>{
-  const legacy=normalize({
-    schemaVersion:"1.1.0",id:"legacy-character",name:"Legacy",
-    morphology:{headScale:1.05},
-    face:{eyeStyle:"standard",eyelid:"heavy",iris:"outline",mouth:"O"},
-    appearance:{hairEnabled:true,clothesEnabled:true}
+test("AdjustableEye preset bank and palette match the source component", () => {
+  assert.deepEqual(EYE_PRESETS.map(p => p.name), [
+    "Neutral", "Tired", "Relaxed", "Focused", "Surprised",
+    "Smile", "Doubt", "Thinking", "Down", "Closed"
+  ]);
+  assert.deepEqual(EYE_PRESETS[0], {
+    id: "neutral", name: "Neutral", opening: 72, x: 0, y: 0, pupil: 52, tilt: 0, curve: 0
   });
-  assert.equal(legacy.schemaVersion,"2.1.0");
-  assert.equal(legacy.id,"legacy-character");
-  assert.equal(legacy.face.eyes.style,"standard");
-  assert.equal(legacy.face.eyes.lid,"heavy");
-  assert.equal(legacy.face.eyes.iris,"outline");
-  assert.equal(legacy.face.mouth.phoneme,"O");
-  assert.deepEqual(Object.keys(legacy.face).sort(),["eyes","mouth","nose"]);
-  assert.equal("morphology" in legacy,false);
-  assert.equal("appearance" in legacy,false);
+  assert.deepEqual(EYE_PRESETS[4], {
+    id: "surprised", name: "Surprised", opening: 100, x: 0, y: 36, pupil: 34, tilt: 0, curve: 10
+  });
+  assert.deepEqual(EYE_PRESETS[9], {
+    id: "closed", name: "Closed", opening: 0, x: 0, y: 0, pupil: 52, tilt: 0, curve: 0
+  });
+  assert.deepEqual(EYE_PALETTES, [
+    { name: "Graphite", color: "#a19895" },
+    { name: "Sand", color: "#ad8c69" },
+    { name: "Sage", color: "#829680" },
+    { name: "Slate", color: "#8194a8" },
+    { name: "Rose", color: "#ad7875" }
+  ]);
+});
+
+test("AdjustableMouth contains the source phoneme and expression banks", () => {
+  assert.equal(MOUTH_PHONEMES.length, 9);
+  assert.deepEqual(MOUTH_PHONEMES.map(p => p.label), [
+    "A / I", "E", "O", "U", "F / V", "L", "M / B / P", "W / Q", "Rest"
+  ]);
+  assert.deepEqual(MOUTH_PHONEMES[0].shape, [176, 65, .59, 1, 0, 0, 0, 0]);
+  assert.deepEqual(MOUTH_PHONEMES[4].shape, [152, 5, 1, 1, -1, 1, 0, 0]);
+  assert.equal(MOUTH_EXPRESSIONS.length, 10);
+  assert.deepEqual(MOUTH_EXPRESSIONS.map(p => p.label), [
+    "Neutral", "Slight open", "Speaking", "Laugh", "Soft smile",
+    "Tired", "Surprised", "Murmur", "Doubt", "Closed"
+  ]);
+  assert.equal(Object.keys(MOUTH_SHAPES).length, 10);
+  assert.equal(MOUTH_SHAPES.CGKNRSTYZ.legacy, true);
+});
+
+test("source Mouth Lab geometry defaults preserve all eight shape values", () => {
+  const ai = MOUTH_PHONEMES[0];
+  assert.deepEqual(makeMouthShape(ai, MOUTH_DEFAULT_CONTROLS), ai.shape);
+  const adjusted = makeMouthShape(ai, {
+    width: 145,
+    opening: 100,
+    cornerRadius: 30,
+    curve: 35
+  });
+  assert.deepEqual(adjusted, [255.2, 120, .59, 31, 35, 35, 0, 0]);
+});
+
+test("mouth controls are applied to every phoneme and expression", () => {
+  const values = { width: 120, opening: 70, cornerRadius: 9, curve: -8 };
+  for (const pose of [...MOUTH_PHONEMES, ...MOUTH_EXPRESSIONS]) {
+    const shape = makeMouthShape(pose, values);
+    assert.equal(shape.length, 8);
+    assert.equal(shape[0], pose.shape[0] * 1.2);
+    assert.equal(shape[1], Math.max(1.5, pose.shape[1] + 22));
+    assert.equal(shape[2], pose.shape[2]);
+    assert.equal(shape[3], pose.shape[3] + 9);
+    assert.equal(shape[4], pose.shape[4] - 8);
+    assert.equal(shape[5], pose.shape[5] - 8);
+    assert.equal(shape[6], pose.shape[6]);
+    assert.equal(shape[7], pose.shape[7]);
+  }
+});
+
+test("face derivation places the eye pair symmetrically in normalized face units", () => {
+  const face = deriveFace(DEFAULT.face);
+  assert.equal(face.validation.eyesSymmetric, true);
+  assert.equal(face.validation.featuresInsideGuide, true);
+  close(face.eyes.width, .44);
+  close(face.eyes.height, .16);
+  close(face.eyes.centers[0].x, -.275);
+  close(face.eyes.centers[1].x, .275);
+  close(face.eyes.centers[0].y, .76);
+  close(face.eyes.centers[1].y, .76);
+});
+
+test("face derivation maps the original mouth component into shared face units", () => {
+  const face = deriveFace(DEFAULT.face);
+  close(face.mouth.width, .34);
+  close(face.mouth.height, 65 * (.34 / 176));
+  close(face.mouth.centerY, 1.24);
+  assert.equal(face.validation.mouthInsideGuide, true);
+  assert.deepEqual(face.mouth.shape, MOUTH_PHONEMES[0].shape);
+});
+
+test("custom eight-value mouth geometry retains raw component units in schema 2.2", () => {
+  const customShape = [124, 24, .57, 4, 0, 13, 1, 0];
+  const imported = normalize({ face: { mouth: { phoneme: "AI", customShape } } });
+  assert.deepEqual(imported.face.mouth.customShape, customShape);
+  const derived = deriveFace(imported.face);
+  close(derived.mouth.width, 124 * (.34 / 176));
+  close(derived.mouth.height, 24 * (.34 / 176));
+  assert.equal(derived.validation.mouthInsideGuide, true);
+});
+
+test("schema 2.1 normalized custom mouth arrays migrate to source component units", () => {
+  const previousShape = [.28, .18, .6, .02, .01, .02, 1, 0];
+  const imported = normalize({
+    schemaVersion: "2.1.0",
+    face: { mouth: { phoneme: "AI", customShape: previousShape } }
+  });
+  const derived = deriveFace(imported.face);
+  close(derived.mouth.width, .28);
+  close(derived.mouth.height, .18);
+  assert.equal(derived.validation.mouthInsideGuide, true);
+});
+
+test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
+  const legacy = normalize({
+    schemaVersion: "2.0.0",
+    id: "legacy-face",
+    name: "Legacy",
+    face: {
+      eyes: { gaze: .03, irisScale: 1.2 },
+      eyeStyle: "standard",
+      eyelid: "heavy",
+      iris: "outline",
+      mouth: "O"
+    }
+  });
+  assert.equal(legacy.schemaVersion, "2.2.0");
+  assert.equal(legacy.id, "legacy-face");
+  assert.equal(legacy.face.mouth.phoneme, "O");
+  close(legacy.face.eyes.gazeX, .03 * (710 / (.44 * 1.12)));
+  close(legacy.face.eyes.pupilSize, 62.4);
+});
+
+test("legacy consonant grouping remains importable without entering source phoneme bank", () => {
+  const legacy = normalize({ face: { mouth: "CGKNRSTYZ" } });
+  assert.equal(legacy.face.mouth.phoneme, "CGKNRSTYZ");
+  assert.equal(findMouthPose(legacy.face.mouth).id, "cgknrstyz");
+});
+
+test("new and legacy mouth placements remain within the placement guide", () => {
+  const maximumExpression = MOUTH_EXPRESSIONS.find(p => p.id === "laugh");
+  const custom = makeMouthShape(maximumExpression, {
+    width: 145, opening: 100, cornerRadius: 30, curve: 35
+  });
+  const face = normalize({ face: { mouth: { bank: "expressions", expression: "laugh", customShape: custom } } });
+  assert.equal(deriveFace(face.face).validation.mouthInsideGuide, true);
+  for (const key of ["AI", "O", "L", "REST"]) {
+    const item = normalize({ face: { mouth: { phoneme: key } } });
+    assert.equal(deriveFace(item.face).validation.mouthInsideGuide, true, key);
+  }
+});
+
+test("nose construction styles remain unchanged by component integration", () => {
+  assert.deepEqual(Object.keys(NOSE_STYLES), ["line", "angular", "soft", "point"]);
+  for (const style of Object.keys(NOSE_STYLES)) {
+    const result = deriveFace(normalize({ face: { nose: { style } } }).face);
+    assert.equal(result.nose.style, style);
+  }
 });
