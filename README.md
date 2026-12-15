@@ -2,7 +2,7 @@
 
 A measured, stylized character-construction system. The head is built from independent structural parameters; eyes, nose and mouth are placed through shared face-layout relationships. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.0.1  
+**Current version:** 1.0.2  
 **Schema:** 2.5.0  
 **Active milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout
 
@@ -48,7 +48,7 @@ Face layout no longer stores nose and mouth positions as unrelated absolute valu
 | Eye line → nose | 0.25 u | Nose placement relative to the eye line |
 | Nose → mouth | 0.25 u | Mouth placement relative to the nose |
 
-The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. The assembled face uses a softer upper-lid opacity (0.72); the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
+The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .69 u with a rounded .29 u chin. The assembled face uses a softer upper-lid opacity (.48), adjustable in Construct; the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
 
 The system clamps layout parameters to declared ranges and reduces vertical spacing when a shorter head would otherwise push the mouth below the chin. Validation checks bilateral eye symmetry, eye containment, mouth containment and top-to-bottom landmark order.
 
