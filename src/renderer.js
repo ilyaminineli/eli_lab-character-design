@@ -21,64 +21,139 @@ const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
 const N = value => Number(value).toFixed(4);
 let componentId = 0;
 
-const HEAD_OUTLINES = {
-  angular: "M 0 .02 C .34 -.01 .55 .20 .55 .57 C .55 .84 .48 1.07 .34 1.27 L .13 1.48 Q 0 1.51 -.13 1.48 L -.34 1.27 C -.48 1.07 -.55 .84 -.55 .57 C -.55 .20 -.34 -.01 0 .02 Z",
-  standard: "M 0 .025 C .35 -.025 .55 .20 .55 .57 C .55 .84 .49 1.09 .34 1.30 Q .18 1.49 0 1.50 Q -.18 1.49 -.34 1.30 C -.49 1.09 -.55 .84 -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z",
-  soft: "M 0 .025 C .35 -.025 .55 .20 .55 .57 C .55 .88 .47 1.17 .29 1.37 Q .15 1.51 0 1.51 Q -.15 1.51 -.29 1.37 C -.47 1.17 -.55 .88 -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z",
-  narrow: "M 0 .025 C .35 -.025 .55 .20 .55 .57 C .55 .86 .45 1.13 .24 1.38 Q .11 1.51 0 1.51 Q -.11 1.51 -.24 1.38 C -.45 1.13 -.55 .86 -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z"
-};
-
 function drawHeadBase(parent, head = {}) {
-  const width = Number(head.width || SPEC.head.width);
-  const height = Number(head.height || SPEC.head.height);
-  const jawStyle = Object.hasOwn(HEAD_OUTLINES, head.jawStyle) ? head.jawStyle : "standard";
-  const group = G("head-base", parent, {
-    transform: `scale(${N(width / SPEC.head.width)} ${N(height / SPEC.head.height)})`,
-    "data-head-width": width,
-    "data-jaw-style": jawStyle
-  });
-
-  // Neck and ears are behind the main contour, so the head remains a clean face base.
-  P("M -.145 1.31 L -.135 1.68 Q 0 1.77 .135 1.68 L .145 1.31 Z", {
-    fill: C.skinShade, stroke: C.inkSoft, "stroke-width": ".010", "stroke-linejoin": "round"
-  }, group);
-  E("ellipse", {
-    cx: "-.545", cy: ".84", rx: ".070", ry: ".115",
-    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
-  }, group);
-  E("ellipse", {
-    cx: ".545", cy: ".84", rx: ".070", ry: ".115",
-    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
-  }, group);
-  P(HEAD_OUTLINES[jawStyle], {
-    fill: C.skin, stroke: C.ink, "stroke-width": ".012",
-    "stroke-linejoin": "round"
-  }, group);
-  P("M -.585 .80 Q -.555 .84 -.575 .91", {
-    fill: "none", stroke: C.detail, "stroke-width": ".008"
-  }, group);
-  P("M .585 .80 Q .555 .84 .575 .91", {
-    fill: "none", stroke: C.detail, "stroke-width": ".008"
-  }, group);
-  return group;
-}
-
-function drawGuide(parent, head = {}) {
   const width = Number(head.width || SPEC.head.width);
   const height = Number(head.height || SPEC.head.height);
   const scaleX = width / SPEC.head.width;
   const scaleY = height / SPEC.head.height;
+  const shape = head.geometry || {};
+  const half = SPEC.head.width / 2;
+  const h = SPEC.head.height;
+  const x = ratio => N(half * Number(ratio));
+  const y = ratio => N(h * Number(ratio));
+  const craniumWidth = Number(shape.craniumWidth ?? 1);
+  const craniumHeight = Number(shape.craniumHeight ?? .65);
+  const foreheadWidth = Number(shape.foreheadWidth ?? .94);
+  const templeWidth = Number(shape.templeWidth ?? .87);
+  const cheekboneWidth = Number(shape.cheekboneWidth ?? .97);
+  const cheekboneHeight = Number(shape.cheekboneHeight ?? .77);
+  const jawWidth = Number(shape.jawWidth ?? .64);
+  const jawTaper = Number(shape.jawTaper ?? .54);
+  const chinWidth = Number(shape.chinWidth ?? .22);
+  const chinRoundness = Number(shape.chinRoundness ?? .45);
+  const neckWidth = Number(shape.neckWidth ?? .32);
+  const neckLength = Number(shape.neckLength ?? .27);
+  const jawControl = cheekboneWidth + (jawWidth - cheekboneWidth) * jawTaper;
+  const chinControl = chinWidth + (jawWidth - chinWidth) * (.15 + chinRoundness * .20);
+  const outline = [
+    `M 0 ${y(.015)}`,
+    `C ${x(foreheadWidth * .66)} ${y(-.012)} ${x(craniumWidth * .94)} ${y(.10)} ${x(craniumWidth)} ${y(craniumHeight)}`,
+    `C ${x(craniumWidth * .99)} ${y(craniumHeight + .10)} ${x(templeWidth * .98)} ${y(cheekboneHeight - .08)} ${x(templeWidth)} ${y(cheekboneHeight - .02)}`,
+    `C ${x(templeWidth)} ${y(cheekboneHeight + .02)} ${x(cheekboneWidth)} ${y(cheekboneHeight)} ${x(cheekboneWidth)} ${y(cheekboneHeight + .07)}`,
+    `C ${x(cheekboneWidth)} ${y(cheekboneHeight + .17)} ${x(jawControl)} ${y(.99)} ${x(jawWidth)} ${y(1.14)}`,
+    `C ${x(jawWidth * .96)} ${y(1.30)} ${x(chinControl)} ${y(1 - chinRoundness * .12)} ${x(chinWidth)} ${y(1 - chinRoundness * .035)}`,
+    `Q 0 ${y(1.015)} -${x(chinWidth)} ${y(1 - chinRoundness * .035)}`,
+    `C -${x(chinControl)} ${y(1 - chinRoundness * .12)} -${x(jawWidth * .96)} ${y(1.30)} -${x(jawWidth)} ${y(1.14)}`,
+    `C -${x(jawControl)} ${y(.99)} -${x(cheekboneWidth)} ${y(cheekboneHeight + .17)} -${x(cheekboneWidth)} ${y(cheekboneHeight + .07)}`,
+    `C -${x(cheekboneWidth)} ${y(cheekboneHeight)} -${x(templeWidth)} ${y(cheekboneHeight + .02)} -${x(templeWidth)} ${y(cheekboneHeight - .02)}`,
+    `C -${x(templeWidth * .98)} ${y(cheekboneHeight - .08)} -${x(craniumWidth * .99)} ${y(craniumHeight + .10)} -${x(craniumWidth)} ${y(craniumHeight)}`,
+    "Z"
+  ].join(" ");
+
+  const group = G("head-base", parent, {
+    transform: `scale(${N(scaleX)} ${N(scaleY)})`,
+    "data-head-width": width,
+    "data-head-height": height,
+    "data-jaw-style": head.jawStyle || "standard",
+    "data-cranium-width": craniumWidth,
+    "data-jaw-width": jawWidth,
+    "data-chin-width": chinWidth
+  });
+  const neckTop = h * .91;
+  const neckBottom = h * (1 + neckLength);
+  const neckHalfTop = half * neckWidth * .50;
+  const neckHalfBottom = half * neckWidth * .43;
+  P(`M ${N(-neckHalfTop)} ${N(neckTop)} L ${N(-neckHalfBottom)} ${N(neckBottom)} Q 0 ${N(neckBottom + h * .025)} ${N(neckHalfBottom)} ${N(neckBottom)} L ${N(neckHalfTop)} ${N(neckTop)} Z`, {
+    fill: C.skinShade,
+    stroke: C.inkSoft,
+    "stroke-width": ".010",
+    "stroke-linejoin": "round"
+  }, group);
+
+  const earY = h * .72;
+  const earX = half * templeWidth + .012;
+  E("ellipse", {
+    cx: N(-earX), cy: N(earY), rx: ".055", ry: ".105",
+    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
+  }, group);
+  E("ellipse", {
+    cx: N(earX), cy: N(earY), rx: ".055", ry: ".105",
+    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
+  }, group);
+
+  const silhouette = P(outline, {
+    fill: C.skin,
+    stroke: C.ink,
+    "stroke-width": ".012",
+    "stroke-linejoin": "round",
+    "data-head-outline": "true"
+  }, group);
+  const defs = E("defs", {}, group);
+  const clipId = "eli-head-clip-" + (++componentId);
+  const clip = E("clipPath", { id: clipId }, defs);
+  P(outline, {}, clip);
+  const jawPlane = G("jaw-plane", group, { "clip-path": `url(#${clipId})`, opacity: ".22" });
+  P(`M -${N(half)} ${y(.79)} Q 0 ${y(.91)} ${N(half)} ${y(.79)} L ${N(half)} ${y(1.55)} L -${N(half)} ${y(1.55)} Z`, {
+    fill: C.skinShade, stroke: "none"
+  }, jawPlane);
+  P(`M -${N(half * templeWidth)} ${y(.70)} Q -${N(half * cheekboneWidth)} ${y(.77)} -${N(half * jawWidth)} ${y(1.12)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".38"
+  }, group);
+  P(`M ${N(half * templeWidth)} ${y(.70)} Q ${N(half * cheekboneWidth)} ${y(.77)} ${N(half * jawWidth)} ${y(1.12)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".38"
+  }, group);
+  return silhouette;
+}
+
+function drawGuide(parent, head = {}, layout = {}) {
+  const width = Number(head.width || SPEC.head.width);
+  const height = Number(head.height || SPEC.head.height);
+  const scaleY = Number(head.scaleY || height / SPEC.head.height);
+  const geometry = head.geometry || {};
   const guide = G("head-placement-guide", parent, {
     opacity: ".86",
-    transform: `scale(${N(scaleX)} ${N(scaleY)})`,
-    "data-guide": "landmarks"
+    "data-guide": "construction"
   });
-  P("M 0 0 L 0 1.50", {
+  const half = width / 2;
+  const craniumWidth = Number(geometry.craniumWidth ?? 1);
+  const craniumHeight = Number(geometry.craniumHeight ?? .65);
+  E("ellipse", {
+    cx: "0",
+    cy: N(height * craniumHeight * .50),
+    rx: N(half * craniumWidth),
+    ry: N(height * craniumHeight * .50),
+    fill: "none",
+    stroke: C.guide,
+    "stroke-width": ".008",
+    "stroke-dasharray": ".018 .014",
+    "data-guide-plane": "cranium"
+  }, guide);
+  P(`M 0 0 V ${N(height)}`, {
     fill: "none", stroke: C.guide, "stroke-width": ".006", "stroke-dasharray": ".018 .014"
   }, guide);
-  for (const [name, y] of Object.entries(SPEC.landmarks)) {
-    P(`M -.56 ${N(y)} H .56`, {
-      fill: "none", stroke: C.guide, "stroke-width": ".006",
+  const marks = {
+    hairline: SPEC.landmarks.hairline * scaleY,
+    brow: layout.browLine ?? (SPEC.landmarks.eye - .09) * scaleY,
+    eye: layout.eyeLine ?? SPEC.landmarks.eye * scaleY,
+    nose: layout.noseLine ?? SPEC.landmarks.nose * scaleY,
+    mouth: layout.mouthLine ?? SPEC.landmarks.mouth * scaleY,
+    chin: height
+  };
+  for (const [name, yValue] of Object.entries(marks)) {
+    P(`M ${N(-half * .52)} ${N(yValue)} H ${N(half * .52)}`, {
+      fill: "none",
+      stroke: C.guide,
+      "stroke-width": ".006",
       "stroke-dasharray": name === "eye" || name === "nose" || name === "mouth" ? ".022 .014" : ".010 .020",
       "data-guide-landmark": name
     }, guide);
@@ -277,7 +352,7 @@ export function renderFace(character, options = {}) {
   });
   const root = G("face-artwork", svg);
   if (!options.only || options.only === "head") drawHeadBase(root, face.head);
-  if (!options.only && options.guide !== false) drawGuide(root, face.head);
+  if (!options.only && options.guide !== false) drawGuide(root, face.head, face.layout);
   if (!options.only || options.only === "eyes") drawEyes(root, face);
   if (!options.only || options.only === "nose") drawNose(root, face);
   if (!options.only || options.only === "mouth") {
