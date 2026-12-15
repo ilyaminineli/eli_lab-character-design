@@ -90,6 +90,8 @@
                 type="range" min=".003" max=".014" step=".001" value=".006"></label>
             <label class="range">Brow curve <output id="brow-curve-out">0.014</output><input id="brow-curve"
                 type="range" min="0" max=".04" step=".001" value=".014"></label>
+            <label class="range">Brow angle <output id="brow-angle-out">0.00</output><input id="brow-angle"
+                type="range" min="-12" max="12" step=".5" value="0"></label>
             <label class="range">Vertical offset <output id="brow-offset-out">0.00</output><input id="brow-offset"
                 type="range" min="-.06" max=".06" step=".005" value="0"></label>
             <label class="range">Opacity <output id="brow-opacity-out">0.68</output><input id="brow-opacity"
@@ -140,7 +142,7 @@
         </aside>
 
         <section class="stage-panel">
-          <div class="stage-head"><span>FACE ASSEMBLY <small>HEAD / EYES / NOSE / MOUTH</small></span>
+          <div class="stage-head"><span>FACE ASSEMBLY <small>HEAD / EYES / BROWS / NOSE / MOUTH</small></span>
             <div><button id="center-face" class="active">CENTER</button><button id="clear-guide">GUIDE ON / OFF</button>
             </div>
           </div>
@@ -162,12 +164,12 @@
                 <footer id="brow-summary">SOFT / 0.68 WEIGHT</footer>
               </article>
               <article class="feature-card">
-                <header><b>02 / NOSE</b><span>SINGLE</span></header>
+                <header><b>03 / NOSE</b><span>SINGLE</span></header>
                 <div id="element-nose" class="element-preview"></div>
                 <footer id="nose-summary">LINE / 1.00 SCALE</footer>
               </article>
               <article class="feature-card">
-                <header><b>03 / MOUTH</b><span>PHONEME</span></header>
+                <header><b>04 / MOUTH</b><span>PHONEME</span></header>
                 <div id="element-mouth" class="element-preview"></div>
                 <footer id="mouth-summary">A / I</footer><button data-open-lab="mouth" class="feature-open">OPEN MOUTH
                   LAB ↗</button>
@@ -189,15 +191,15 @@
           <div class="rule"></div>
           <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
           <button class="element-export" data-export-element="head"><span>00 / Head base</span><b>↓ SVG</b></button>
-          <button class="element-export" data-export-element="brows"><span>02 / Paired brows</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="eyes"><span>01 / Paired eyes</span><b>↓ SVG</b></button>
+          <button class="element-export" data-export-element="brows"><span>02 / Paired brows</span><b>↓ SVG</b></button>
           <button class="element-export" id="export-single-eye"><span>01B / Single eye</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="nose"><span>02 / Nose</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="mouth"><span>03 / Mouth</span><b>↓ SVG</b></button>
           <div class="rule"></div>
           <div class="panel-head">04 / GEOMETRY <small>LIVE VALIDATION</small></div>
           <div class="metric">FEATURE PLACEMENT <b id="eye-validation">PASS</b></div>
-          <div class="metric">GEOMETRY GROUPS <b>04 / 04</b></div>
+          <div class="metric">GEOMETRY GROUPS <b>05 / 05</b></div>
           <div class="metric">OUTPUT UNIT <b>u / NORMALIZED</b></div>
           <div class="metric">BACKGROUND <b>TRANSPARENT</b></div>
           <div class="rule"></div>
@@ -230,7 +232,7 @@
           <footer>
             <span>HEAD WIDTH <b id="head-width-value">1.10 u</b></span>
             <span>HEAD HEIGHT <b id="head-height-value">1.50 u</b></span>
-            <span>JAW <b id="head-jaw-value">B / Standard</b></span>
+            <span>LOWER FACE <b id="head-jaw-value">B / Balanced</b></span>
           </footer>
         </section>
 
