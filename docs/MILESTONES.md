@@ -70,3 +70,17 @@ This document records the implementation boundary and acceptance criteria for th
 ## Release gate
 
 Do not mark artist review or target-application import validation complete based on automated tests. Automated validation proves the code's declared relationships and SVG output; it cannot certify that the proportions are visually right for the intended character language.
+
+
+## Visual refinement — Balanced baseline (1.0.1)
+
+**Status:** Implemented in code; artist acceptance remains open.
+
+- [x] Replace the prior low cranium break and heavy lower-face default with a higher upper cranium and gradual cheek-to-jaw contour.
+- [x] Use moderate cheek width and a moderately wide, rounded chin.
+- [x] Reduce ear protrusion; attach a shorter, slightly tapered neck beneath the chin.
+- [x] Lighten outer contour and internal anatomy lines.
+- [x] Center the default point nose and reduce its scale.
+- [x] Add a face-only upper-lid opacity while keeping standalone AdjustableEye source presentation unchanged.
+- [x] Migrate untouched schema 2.4 Standard heads to Balanced while retaining customized regional values.
+- [ ] Artist acceptance against the intended character aesthetic and review with multiple androgynous character designs.
