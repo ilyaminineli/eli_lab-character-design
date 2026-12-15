@@ -17,7 +17,7 @@ export function jsonExport(def) {
   download(new Blob([JSON.stringify(def, null, 2)], { type: "application/json" }), safeName(def.name) + ".face.json");
 }
 export function svgExport(def) {
-  download(new Blob([serialize(renderFace(def, { guide: true }))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".face-preview.svg");
+  download(new Blob([serialize(renderFace(def, { guide: false }))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".face-preview.svg");
 }
 export function elementSvgExport(def, element) {
   download(new Blob([serialize(renderFaceElement(def, element))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + "." + element + ".svg");
@@ -32,7 +32,7 @@ export function mouthComponentSvgExport(def) {
   download(new Blob([serialize(renderStandaloneMouth(def), 930, 552)], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".mouth-component.svg");
 }
 export async function pngExport(def) {
-  const url = URL.createObjectURL(new Blob([serialize(renderFace(def, { guide: true }))], { type: "image/svg+xml;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([serialize(renderFace(def, { guide: false }))], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const image = new Image();
     await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url; });
@@ -88,7 +88,7 @@ function makeFacePackage(def) {
     ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose")))],
     ["mouth.svg", encoder.encode(serialize(renderFaceElement(def, "mouth")))],
     ["mouth-component.svg", encoder.encode(serialize(renderStandaloneMouth(def), 960, 570))],
-    ["face-preview.svg", encoder.encode(serialize(renderFace(def, { guide: true })))],
+    ["face-preview.svg", encoder.encode(serialize(renderFace(def, { guide: false })))],
     ["README.md", encoder.encode(readme)], ["MANIFEST.txt", encoder.encode(manifest)]
   ];
   return zipStore(entries);
