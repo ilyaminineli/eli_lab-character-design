@@ -1,14 +1,14 @@
-# Development Roadmap — Face Element Studio
+# Development Roadmap — Character Design Studio
 
-## M0 — Face-only scope and coordinate standard
-- [x] Keep the active product scoped to eyes, nose and mouth.
+## M0 — Face scope and coordinate standard
 - [x] Establish normalized face coordinate system.
-- [x] Define independent feature geometry and stable SVG layer names.
-- [x] Keep the head outline as a non-exported placement guide.
+- [x] Define independent head and face geometry groups.
+- [x] Keep the source Eye and Mouth component coordinate systems intact.
+- [x] Separate production head geometry from optional construction guides.
 
 ## M1 — Shared face construction
 - [x] Shared normalized face definition and face assembly.
-- [x] Independent eyes, nose and mouth vector groups.
+- [x] Head, paired eyes, nose and mouth as independent SVG groups.
 - [x] Local face library and JSON import/export.
 - [x] Paired-eye symmetry and feature placement validation.
 
@@ -30,23 +30,25 @@
 - [x] Port source reference-plate section.
 - [x] Preserve current pose when resetting geometry controls.
 
-## M4 — Production asset handoff
-- [x] Assembled face SVG and PNG reference.
-- [x] Aligned paired-eye, nose and mouth face-layer SVGs.
-- [x] Standalone eye and mouth component SVGs.
-- [x] Face JSON and self-describing ZIP package.
-- [ ] Validate layer alignment in the target illustration application.
-- [ ] Add optional registration marks.
-- [ ] Add independent left-eye and right-eye exports.
+## M4 — Head geometry foundation
+- [x] Add normalized 1.50 u head height and 1.00 / 1.10 / 1.20 u width ratios.
+- [x] Add Angular, Standard, Soft and Narrow jaw/chin profiles.
+- [x] Add the hairline, eye, nose, mouth and chin landmarks.
+- [x] Add Head Lab and Construct controls with local-library persistence.
+- [x] Keep head, eyes, nose and mouth as aligned export layers.
+- [ ] Artist review of the head profiles and proportions.
+- [ ] Validate head-layer alignment in the target illustration application.
 
-## M5 — Visual and reference review
+## M5 — Visual and production review
 - [ ] Compare the integrated workspaces against the linked Figma mockups once the Figma file is accessible.
-- [ ] Review the copied source reference plates in the target browser environment (the source repositories store these images with Git LFS).
-- [ ] Artist review of the source component proportions when placed in several face shapes.
+- [ ] Review the source reference plates in the target browser environment (the source repositories store these images with Git LFS).
+- [ ] Test the exported layers in the target illustration application.
+- [ ] Add optional registration marks and independent left-eye/right-eye exports.
 
 ## M6 — Additional geometry
-- [ ] Add modular head shapes.
-- [ ] Add body/torso component geometry only after the face system is approved.
+- [ ] Add eyebrow components as independent layers.
+- [ ] Add hair and detailed ear systems as independent geometry groups.
+- [ ] Add body/torso component geometry only after the head and face layers are artist-approved.
 
 ## Release principle
 
