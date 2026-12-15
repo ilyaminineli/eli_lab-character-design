@@ -76,7 +76,7 @@ The core drawing principles are:
 6. Keep source component geometry separate from face-level presentation.
 7. Avoid bundling brow, eye, nose, jaw and neck cues into gender labels; keep them independently mixable.
 
-Japanese stylization research, including the distinction between general anime construction and chibi-specific デフォルメ (exaggeration), is documented in [Japanese Stylization Research](docs/JAPANESE_STYLIZATION_RESEARCH.md). The practical visual contract is in [Style Guide](docs/STYLE_GUIDE.md).
+Japanese stylization research, including the distinction between general anime construction and chibi-specific デフォルメ (exaggeration), is documented in [Japanese Stylization Research](docs/JAPANESE_STYLIZATION_RESEARCH.md). The practical visual contract is in [Style Guide](docs/STYLE_GUIDE.md). The expanded [Head Construction, Anime/Manga Stylization & Japanese デフォルメ Manual](docs/HEAD_CONSTRUCTION_AND_DEFORME_MANUAL.md) adds structural construction sequences, front/three-quarter/profile SVG diagrams, feature-by-feature guidance, shape-language axes, an implementation model and research references.
 
 ## AdjustableEye source contract
 
