@@ -8,7 +8,7 @@
 - [x] Build the front-facing head + feature assembly and browser-local library.
 - [x] Preserve older face definitions through normalization.
 
-## M0.9 — Parametric Head Construction (**implemented in 1.0.0**)
+## M0.9 — Parametric Head Construction (**implemented in 1.0.1**)
 
 - [x] Replace the four hard-coded outline choices with a continuous contour driven by head-region parameters.
 - [x] Expose cranium width/height and forehead width.
@@ -17,7 +17,10 @@
 - [x] Expose neck width/length and simple ear attachment.
 - [x] Render named SVG groups for cranium, temples, cheeks, mandible, chin, ears and neck.
 - [x] Retain 1.10 × 1.50 u standard frame and 1.00 / 1.10 / 1.20 u width variants.
-- [x] Make jaw profile presets initialize parameters, then allow Custom / Manual editing.
+- [x] Make lower-face profile presets initialize parameters, then allow Custom / Manual editing.
+- [x] Replace the prior hard default with the Balanced contour: higher cranium transition, moderate cheeks, rounder chin, smaller ears and shorter neck.
+- [x] Lighten contour lines and center the default nose mark.
+- [x] Keep the softer assembled-eye lid presentation separate from the source Eye Lab.
 - [ ] Artist acceptance of head silhouette language and regional control response.
 - [ ] Test head-layer appearance and contour editability in the target illustration application.
 
@@ -26,6 +29,7 @@
 - [x] Store eye line, brow offset, eye span, eye-to-nose and nose-to-mouth relationships.
 - [x] Derive eye centres symmetrically from the centre span.
 - [x] Derive nose and mouth landmarks from adjacent feature distances.
+- [x] Keep eye size/spacing distinct and the assembled lid weight face-level only.
 - [x] Keep head width, eye component size, eye spacing and eye span as separate controls.
 - [x] Add a dedicated Face Layout workspace with live preview/readouts.
 - [x] Clamp feature spacing to available head height and validate landmark order.
