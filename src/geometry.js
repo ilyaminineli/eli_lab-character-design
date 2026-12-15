@@ -155,6 +155,9 @@ export function deriveFace(face = DEFAULT.face) {
   const eyeY = SPEC.face.eye.centerY;
   const mouthWidth = SPEC.face.mouth.width * mouthShape.width * Number(mouth.width || 1);
   const mouthHeight = Math.min(SPEC.face.mouth.maxHeight, mouthShape.height * Number(mouth.opening || 1));
+  const customMouth = Array.isArray(mouth.customShape) && mouth.customShape.length === 8 ? mouth.customShape : null;
+  const finalMouthWidth = customMouth ? customMouth[0] : mouthWidth;
+  const finalMouthHeight = customMouth ? customMouth[1] : mouthHeight;
   const result = {
     unit: "u",
     head: { ...SPEC.head },
@@ -190,8 +193,8 @@ export function deriveFace(face = DEFAULT.face) {
       mode: mouthShape.mode,
       centerX: 0,
       centerY: SPEC.face.mouth.centerY + Number(mouth.offsetY || 0),
-      width: mouthWidth,
-      height: mouthHeight,
+      width: finalMouthWidth,
+      height: finalMouthHeight,
       curve: mouthShape.curve,
       expression:mouth.expression||"neutral",
       shape:mouth.customShape||null
@@ -208,14 +211,15 @@ export function deriveFace(face = DEFAULT.face) {
 
 export function makeMouthShape(pose, controls=MOUTH_DEFAULT_CONTROLS) {
   const [baseWidth,baseHeight,taper,radius,upper,lower,insert,tilt]=pose.shape;
+  const pixelsToUnits=SPEC.face.mouth.width/176;
   const height=Math.max(1.5,baseHeight+(controls.opening-50)*1.1);
   return [
-    (baseWidth*controls.width/100)/180,
-    height/180,
+    baseWidth*controls.width/100*pixelsToUnits,
+    Math.min(SPEC.face.mouth.maxHeight,height*pixelsToUnits),
     taper,
-    (radius+controls.cornerRadius)/180,
-    (upper+controls.curve)/180,
-    (lower+controls.curve)/180,
+    (radius+controls.cornerRadius)*pixelsToUnits,
+    (upper+controls.curve)*pixelsToUnits,
+    (lower+controls.curve)*pixelsToUnits,
     insert,
     tilt
   ];
