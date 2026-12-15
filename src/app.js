@@ -131,6 +131,7 @@ function syncControls() {
     "eye-width": faceDefinition.face.eyes.width,
     "eye-height": faceDefinition.face.eyes.height,
     "eye-spacing": faceDefinition.face.eyes.spacing,
+    "eye-lid-weight": faceDefinition.face.eyes.lidWeight,
     "nose-style": faceDefinition.face.nose.style,
     "nose-scale": faceDefinition.face.nose.scale,
     "nose-offset": faceDefinition.face.nose.offsetX,
@@ -144,7 +145,7 @@ function syncControls() {
   const headWidth = $("head-width-construct");
   const headWidthOut = $("head-width-construct-out");
   if (headWidth && headWidthOut) headWidthOut.textContent = Number(headWidth.value).toFixed(2) + " u";
-  for (const id of ["eye-width", "eye-height", "eye-spacing", "nose-scale", "nose-offset", "mouth-offset"]) {
+  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "nose-scale", "nose-offset", "mouth-offset"]) {
     const input = $(id);
     const output = $(id + "-out");
     if (input && output) output.textContent = Number(input.value).toFixed(2);
@@ -910,6 +911,7 @@ function bind() {
     "eye-width": ["face.eyes.width", Number],
     "eye-height": ["face.eyes.height", Number],
     "eye-spacing": ["face.eyes.spacing", Number],
+    "eye-lid-weight": ["face.eyes.lidWeight", Number],
     "nose-style": ["face.nose.style", String],
     "nose-scale": ["face.nose.scale", Number],
     "nose-offset": ["face.nose.offsetX", Number],
