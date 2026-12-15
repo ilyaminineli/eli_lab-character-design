@@ -2914,3 +2914,33 @@ footer {
     display: none
   }
 }
+
+
+/* M1.1 face feature strip: head + eyes + brows + nose + mouth */
+.feature-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px
+}
+
+@media(max-width:900px) {
+  .feature-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding-left: 8px;
+    padding-right: 8px
+  }
+
+  .feature-card header {
+    padding-left: 6px;
+    padding-right: 6px
+  }
+}
+
+@media(max-width:650px) {
+  .feature-strip {
+    height: 210px;
+    flex-basis: 210px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-y: auto
+  }
+}
