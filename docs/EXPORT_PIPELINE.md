@@ -1,48 +1,36 @@
 # Face Element Export Pipeline
 
-**Version:** 0.5.0
+**Version:** 0.6.0  
+**Schema:** 2.1.0
 
 ## 1. Source of truth
 
-The face JSON stores parameter values for eyes, nose and mouth. `deriveFace()` generates the normalized feature geometry. SVGs are generated from the same source. Editing an exported SVG does not change the source JSON.
+Face JSON stores editable parameters for eyes, nose and mouth. `deriveFace()` converts them into normalized geometry. SVGs are generated from the same source. Editing exported SVG does not change source JSON.
 
-## 2. Individual elements
+## 2. Export contracts
 
-The package contains three independent transparent SVGs:
+- `eyes.svg`: paired eyes in shared face coordinates, transparent background.
+- `eye.svg`: standalone single-eye component at its own local viewport, for close-up vector refinement.
+- `nose.svg`: nose only, shared face coordinates.
+- `mouth.svg`: mouth only, shared face coordinates.
 
-- `eyes.svg` — paired eye artwork only;
-- `nose.svg` — nose artwork only;
-- `mouth.svg` — mouth artwork only.
+The paired eyes, nose and mouth layer SVGs have identical viewBoxes and origins, allowing them to be imported as aligned layers in a 2D or semi-2D application. The standalone `eye.svg` is intentionally a local component export and is not the paired face-layer file.
 
-All three use the same face viewBox and coordinate origin. They are intended to align when imported as separate layers in a 2D or semi-2D application.
-
-The individual SVGs do not contain the head guide, skin, hair, body, clothing or a background.
+No feature layer includes a head guide, skin, hair, body, clothing or background.
 
 ## 3. Assembled preview
 
-`face-preview.svg` includes the light head-placement guide plus the three feature groups. The guide is for visual review and is not part of the production feature assets.
+`face-preview.svg` includes the head-placement guide and three facial features. The guide is visual-only. A flattened `face-preview.png` is a reference image, not the editable source.
 
-A flattened `face-preview.png` can be exported for quick reference. PNG is not the editable source.
+## 4. Face package
 
-## 4. JSON and geometry
-
-- `face.json`: editable normalized source parameters.
-- `geometry.json`: derived feature dimensions and validation flags.
-- `README.md`: package instructions.
-- `MANIFEST.txt`: version and package contents.
-
-## 5. ZIP package
-
-The ZIP archive contains:
-- `face.json`;
-- `geometry.json`;
-- `eyes.svg`;
-- `nose.svg`;
-- `mouth.svg`;
+The ZIP includes:
+- `face.json`: editable schema 2.1.0 source;
+- `geometry.json`: derived normalized geometry and validation;
+- `eyes.svg`, `eye.svg`, `nose.svg`, `mouth.svg`;
 - `face-preview.svg`;
-- `README.md`;
-- `MANIFEST.txt`.
+- `README.md`, `MANIFEST.txt`.
 
-## 6. Production limitations
+## 5. Limitations
 
-The current SVGs are editable vector assets, not PSD-native layers or Blender objects. A future adapter may import each SVG as a named layer or curve, but native PSD/Blend export is not implemented. No body, head mesh, hair or clothing assets are generated.
+SVGs are editable vector interchange assets, not PSD-native layers or Blender objects. Native PSD/Blend export and direct target-application import validation remain future work.
