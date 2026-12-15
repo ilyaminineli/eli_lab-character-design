@@ -2,18 +2,58 @@
 
 A geometric, reusable facial-feature constructor for building a consistent semi-2D character language.
 
-**Current version:** 0.5.0  
-**Status:** Face-only constructor prototype
+**Current version:** 0.6.0  
+**Schema:** 2.1.0  
+**Status:** Face Element Studio with dedicated Eye Lab and Mouth Lab workspaces
 
 ## Scope
 
-The system is deliberately limited to three reusable feature groups:
+The active product constructs only three reusable feature groups: eyes, nose and mouth. A faint head outline is available as an optional placement guide in the assembled preview; it is never included in production feature layers.
 
-1. **Eyes** — paired, mirrored vector geometry with construction style, eyelid, iris, scale, spacing and gaze controls.
-2. **Nose** — minimal central feature with line, angular, soft and point constructions.
-3. **Mouth** — phoneme-oriented shape library with width and opening controls.
+## Workspaces
 
-A faint head outline is available as a placement guide in the assembled preview. It is not part of the feature assets. There is no body, hair, clothing, eyebrow or ear construction workflow.
+- **Construct** — shared face instance, live assembly, nose controls and quick eye/mouth settings.
+- **Eye Lab** — aperture opening, gaze X/Y, pupil size, curve, tilt, iris palette, ten expression presets, blink, optional auto blink and pointer-follow.
+- **Mouth Lab** — phoneme bank, expression bank, width, opening, corner radius, upper/lower curve, eased shape transitions and pose loop.
+- **Library** — browser-local reusable face definitions.
+- **System** — current scope, coordinate contract and documentation.
+
+## Feature libraries
+
+### Eye
+Four construction styles remain available in the face definition: Standard, Narrow, Open and Slanted. Eye Lab adds ten states: Neutral, Tired, Relaxed, Focused, Surprised, Smile, Doubt, Thinking, Down and Closed, plus five iris palette options.
+
+### Nose
+Four minimal constructions: Line, Angular, Soft and Point. Scale and horizontal offset remain independent of the other features.
+
+### Mouth
+Nine speaking shapes: A/I, E, O, U, F/V, L, M/B/P, W/Q and Rest. The consonant grouping C/G/K/N/R/S/T/Y/Z remains in the face phoneme vocabulary. The expression bank adds Neutral, Slight Open, Speaking, Laugh, Soft Smile, Tired, Surprised, Murmur, Doubt and Closed.
+
+The Mouth Lab shape tuple is normalized to the shared face unit. The eight values are width, height, taper, corner radius, upper bow, lower bow, insert and tilt.
+
+## Coordinate contract
+
+- Normalized face unit: `u`.
+- Head placement guide: 1.10 × 1.50 u.
+- Eye center line: Y = 0.76 u.
+- Nose center: Y = 1.02 u.
+- Mouth center: Y = 1.24 u.
+- All assembled feature layers share one face viewBox and origin.
+
+The standalone single-eye SVG is a local component viewport for eye refinement. The paired `eyes.svg` remains the aligned face-layer asset.
+
+## Export
+
+- `face.json` — canonical editable parameters.
+- `geometry.json` — derived geometry and validation.
+- `eyes.svg` — paired eyes in shared face coordinates.
+- `eye.svg` — standalone eye close-up.
+- `nose.svg` — nose in shared face coordinates.
+- `mouth.svg` — mouth in shared face coordinates.
+- `face-preview.svg` — assembled face and optional guide.
+- `face-preview.png` — flattened visual reference.
+
+The ZIP package contains all of the above plus a README and manifest. The SVG files are editable interchange assets; PSD-native and Blender-native export are not implemented.
 
 ## Run locally
 
@@ -25,28 +65,11 @@ py -m http.server 8000
 
 Open `http://localhost:8000`.
 
-Node.js is only required for the built-in tests:
+Run the Node test suite with:
 
 ```bash
 npm test
 ```
-
-## Current features
-
-- Live face assembly preview.
-- Independent eyes, nose and mouth vector previews.
-- Four eye construction styles, three eyelid treatments and two iris treatments.
-- Four minimal nose constructions.
-- Ten mouth/phoneme groups: A/I, E, O, U, consonants, F/V, L, M/B/P, W/Q and rest.
-- Normalized face-coordinate system and mirrored eye pair.
-- Local face library and JSON import/export.
-- Transparent standalone SVG export for each feature.
-- Assembled face SVG and PNG reference export.
-- ZIP package containing `face.json`, `geometry.json`, three feature SVGs and an assembled preview.
-
-## Source of truth
-
-The face JSON stores feature parameters. Geometry is derived through `deriveFace()`. Feature SVG files are transparent and share one viewBox, origin and normalized unit. The assembled preview's head outline is a placement guide only and is deliberately excluded from individual exports.
 
 ## Project structure
 
@@ -70,4 +93,4 @@ docs/
   ROADMAP.md
 ```
 
-Read the [face element standard](docs/FACE_ELEMENT_STANDARD.md), [geometry standard](docs/GEOMETRY_STANDARD.md), [character schema](docs/CHARACTER_SCHEMA.md) and [export pipeline](docs/EXPORT_PIPELINE.md) before extending the system.
+Read the [Face Element Standard](docs/FACE_ELEMENT_STANDARD.md), [Geometry Standard](docs/GEOMETRY_STANDARD.md), [Face Schema](docs/CHARACTER_SCHEMA.md) and [Export Pipeline](docs/EXPORT_PIPELINE.md) before extending the system.
