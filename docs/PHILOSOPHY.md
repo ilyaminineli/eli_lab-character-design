@@ -1,6 +1,6 @@
 # ELI LAB Character Construction — Design Philosophy
 
-**Version:** 1.0.1  
+**Version:** 1.0.2  
 **Status:** Parametric front head + relational face layout + source-faithful feature instruments
 
 ## 1. Construction before styling
@@ -55,4 +55,4 @@ A geometry milestone is complete when its parameters are stored, rendering is de
 
 ## 9. Balanced default revision
 
-The 1.0.1 default uses a higher upper-cranium transition, moderate cheeks, gradual lower-face flow, a moderately wide rounded chin, smaller partially occluded ears, a shorter tapered neck, restrained internal marks, a centered point nose and reduced upper-lid opacity in face assembly. This is a starting profile for artist review, not a universal model of gender-neutral faces.
+The 1.0.2 default uses a higher upper-cranium transition, moderate cheeks, a slightly narrower lower face, gradual cheek-to-chin flow and a rounded chin, smaller partially occluded ears, a shorter tapered neck, restrained internal marks, a centered point nose and reduced, user-adjustable upper-lid opacity in face assembly. This is a starting profile for artist review, not a universal model of gender-neutral faces.
