@@ -1,79 +1,92 @@
 # Geometry Standard — Face Elements
 
-**Version:** 0.6.0  
-**Schema:** 2.1.0  
+**Version:** 0.7.0  
+**Schema:** 2.2.0  
 **Scope:** Eyes / nose / mouth only
 
-## 1. Units and coordinate frame
+## 1. Face coordinate frame
 
-All dimensions use normalized face units (`u`). Preview pixels are a rendering detail and are never stored in character definitions.
+The face assembly uses normalized units (`u`). Preview pixels are not written into the face definition.
 
 | Property | Value |
 |---|---:|
-| Unit | u |
 | Head guide width | 1.10 u |
 | Head guide height | 1.50 u |
 | Eye center line | Y = 0.76 u |
 | Nose center | Y = 1.02 u |
 | Mouth center | Y = 1.24 u |
-| Grid subdivision | 0.025 u |
+| Mouth reference width | 0.34 u |
+| Mouth source reference width | 176 component units |
+| Source-to-face mouth scale | 0.34 / 176 |
 
-Origin is the centerline at the crown. Positive Y points downward; positive X points to character-right.
+Origin is the centerline at the crown. Positive Y points down; positive X points to character-right.
 
-## 2. Canonical feature dimensions
+## 2. AdjustableEye source geometry
 
-| Element | Dimension | Default |
-|---|---|---:|
-| Eye | Width | 0.44 u |
-| Eye | Height | 0.16 u |
-| Eye | Center X magnitude | 0.275 u |
-| Eye pair | Symmetry axis | X = 0 |
-| Nose | Length | 0.24 u |
-| Nose | Width reference | 0.10 u |
-| Mouth | Base width | 0.34 u |
-| Mouth | Maximum height | 0.22 u |
+The source component uses viewBox `0 0 1024 512` and thumbnail viewBox `105 125 814 285`.
 
-## 3. Eye derivation
+Its aperture and lid paths are derived from:
+- opening amount;
+- upper curve;
+- tilt;
+- source constants for aperture inset and lid width.
 
-Eye Lab controls use 0–100 style values, but `deriveFace()` maps gaze, pupil and opening into face units. The eye path is centered at the canonical eye center. Both sides are generated from one vector and mirrored.
+Its clipped interior contains the source iris path, color fill, tone gradient and pupil rectangle. The upper lid uses its own linear gradient. When the source opening reaches the closed state, the component draws its source flat lid line.
 
-The default eye size remains 0.44 × 0.16 u. Eye Lab supports aperture opening, horizontal and vertical gaze, pupil size, upper curve, tilt and iris color. Expression states are parameter presets and do not create independent eye assets.
+In face assembly, the drawable source bounds are scaled to the canonical 0.44 × 0.16 u eye dimensions. The outer component transform applies the face eye center, side mirroring and scale. The component path data itself remains in source coordinates.
 
-## 4. Mouth derivation
+The eye pair is derived from one source component and mirrored around X = 0. Validation checks center symmetry and face-guide containment.
 
-The mouth prototype's eight-value shape tuple is converted to normalized face units. The conversion scale is based on the canonical 0.34 u mouth width corresponding to the prototype's 176-unit A/I reference width.
+## 3. AdjustableMouth source geometry
 
-Tuple order:
-1. width;
-2. height / opening;
-3. lower taper;
-4. corner radius;
-5. upper bow;
-6. lower bow;
-7. insert selector;
-8. tilt.
+The source component uses:
+- preview viewBox `-155 -92 310 184`;
+- thumbnail viewBox `-108 -53 216 106`.
 
-Maximum height is clamped to 0.22 u. UI control values and prototype-pixel-like source values are never interpreted directly as screen pixels in the canonical face JSON.
+Its canonical source shape is an eight-value tuple:
 
-## 5. Feature ownership and SVG contract
+`[width, height, taper, radius, upper, lower, insert, tilt]`
 
-`deriveFace()` is the canonical geometry derivation function. It returns paired eye centers, eye state parameters, nose position and dimensions, mouth shape and validation flags.
+The source control transform is:
 
-Paired eyes, nose and mouth layer SVGs use:
-- the exact same viewBox;
-- the same origin and normalized scale;
-- no background rectangle;
-- stable group IDs: `eyes`, `nose`, `mouth`;
-- child eye IDs: `eye-left` and `eye-right`.
+- `width' = width × controlWidth / 100`
+- `height' = max(1.5, height + (opening - 50) × 1.1)`
+- `radius' = radius + cornerRadius`
+- `upper' = upper + curve`
+- `lower' = lower + curve`
 
-Eye Lab also provides a local single-eye preview/export. That component file is a close-up drawing asset; `eyes.svg` remains the paired layer intended for aligned face assembly.
+Taper, insert and tilt remain unchanged.
 
-The assembled preview may include `head-placement-guide`; the guide must never appear in individual feature exports.
+The source silhouette computes:
+- half-width (a = width / 2);
+- lower half-width (b = a × taper);
+- half-height (y = height / 2);
+- clamped corner radius (r = min(radius, y, b));
+- corner taper correction (dx = (a-b) × r/height).
 
-## 6. Validation
+The source path is used directly. The insert rectangle is clipped to the path and the component outline is redrawn over it.
 
-The runtime validates eye-center symmetry, eye containment within the 1.10 u guide width, mouth height and vertical placement, and known feature style keys. Custom mouth dimensions are included in the same placement validation.
+In the face layer, the component is scaled uniformly by `0.34 / 176` and translated to the canonical mouth center. The raw tuple remains in component units in schema 2.2.0.
 
-## 7. Extension policy
+## 4. Feature ownership and SVG contract
 
-New elements must not be added without an explicit scope decision. Future geometry may add left/right independent eye export, registration marks, or shape-authoring points while preserving current feature IDs and coordinate frame.
+`deriveFace()` returns normalized face placement and the original source-component parameters.
+
+Aligned face layers:
+- `eyes.svg` — paired eye components;
+- `nose.svg` — nose feature;
+- `mouth.svg` — mouth feature.
+
+These share the face viewBox and origin, have transparent backgrounds, and exclude `head-placement-guide`.
+
+Standalone source components:
+- `eye.svg` — AdjustableEye source viewBox;
+- `mouth-component.svg` — AdjustableMouth source viewBox.
+
+## 5. Validation and compatibility
+
+The runtime checks eye symmetry, eye containment and mouth vertical placement. Schema 2.1 normalized custom-mouth tuples are converted back to source component units during import. Earlier normalized eye gaze values and iris scale are converted into the source eye control ranges.
+
+## 6. Extension policy
+
+Do not add new feature families without a scope decision. Head and body construction remain subsequent geometry stages; they must not modify the face component coordinate contract.
