@@ -1,4 +1,4 @@
-import { deriveFace, SPEC, EYE_PRESETS, MOUTH_EXPRESSIONS, MOUTH_DEFAULT_CONTROLS, makeMouthShape } from "./geometry.js";
+import { deriveFace, SPEC } from "./geometry.js";
 import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth } from "./renderer.js";
 
 const encoder=new TextEncoder();
@@ -23,7 +23,7 @@ export function elementSvgExport(def,element){
   download(new Blob([serialize(renderFaceElement(def,element))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+"."+element+".svg");
 }
 export function eyeSvgExport(def){
-  download(new Blob([serialize(renderStandaloneEye(def),1200,570)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".eye.svg");
+  download(new Blob([serialize(renderStandaloneEye(def),1200,600)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".eye.svg");
 }
 export function mouthSvgExport(def){
   download(new Blob([serialize(renderFaceElement(def,"mouth"))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth.svg");
@@ -68,15 +68,16 @@ function makeFacePackage(def){
   const readme=[
     "# "+def.name,"","ELI LAB Face Element Package / schema "+def.schemaVersion,"",
     "- face.json: canonical editable parameters.",
-    "- eyes.svg: paired eye artwork on the shared face coordinate system.",
-    "- eye.svg: standalone adjustable eye component preview.",
-    "- nose.svg: nose artwork.",
-    "- mouth.svg: adjustable mouth component on the shared face coordinate system.",
+    "- eyes.svg: paired eyes aligned in shared face coordinates.",
+    "- eye.svg: standalone AdjustableEye component in its source viewBox.",
+    "- nose.svg: nose aligned in shared face coordinates.",
+    "- mouth.svg: mouth layer aligned in shared face coordinates.",
+    "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face and non-production placement guide.",
     "- geometry.json: normalized dimensions and validation.","",
-    "Standalone and paired feature vectors retain their normalized face-space positioning."
+    "Face-layer SVGs share the same face viewBox and origin. Standalone component SVGs retain their source-local viewBoxes."
   ].join("\n");
-  const manifest=["ELI LAB FACE ELEMENT PACKAGE","Schema: "+def.schemaVersion,"Name: "+def.name,"Elements: eyes / nose / mouth","Unit: "+SPEC.unit,"Eyes symmetric: "+metrics.validation.eyesSymmetric,"Generated: "+new Date().toISOString()].join("\n");
+  const manifest=["ELI LAB FACE ELEMENT PACKAGE","Schema: "+def.schemaVersion,"Name: "+def.name,"Assets: eyes / eye / nose / mouth / mouth-component / face-preview","Unit: "+SPEC.unit,"Eyes symmetric: "+metrics.validation.eyesSymmetric,"Generated: "+new Date().toISOString()].join("\n");
   const entries=[
     ["face.json",encoder.encode(JSON.stringify(def,null,2))],
     ["geometry.json",encoder.encode(JSON.stringify(metrics,null,2))],
