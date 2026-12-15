@@ -16,6 +16,7 @@
     <a class="wordmark" href="./"><b>ELI</b><span>LAB / FACE ELEMENT STUDIO</span></a>
     <nav aria-label="Main navigation">
       <button class="nav active" data-view="construct">CONSTRUCT</button>
+      <button class="nav" data-view="head">HEAD LAB</button>
       <button class="nav" data-view="eye">EYE LAB</button>
       <button class="nav" data-view="mouth">MOUTH LAB</button>
       <button class="nav" data-view="library">LIBRARY</button>
@@ -30,10 +31,10 @@
       <div>
         <p class="eyebrow">ELI LAB / GEOMETRIC CHARACTER STANDARD / 002</p>
         <h1>Face <em>elements</em></h1>
-        <p class="lede">One face definition, three independent vector components. Eye and mouth editors retain their
-          original construction models.</p>
+        <p class="lede">A measured head base with independent eye, nose and mouth components. Original Eye and Mouth
+          construction models remain intact.</p>
       </div>
-      <div class="revision">SPECIFICATION<strong>v0.7.0</strong>SCHEMA · 2.2.0 / FACE ELEMENTS · 03</div>
+      <div class="revision">SPECIFICATION<strong>v0.8.0</strong>SCHEMA · 2.3.0 / HEAD + FACE ELEMENTS · 04</div>
     </section>
 
     <section class="view active" id="view-construct">
@@ -41,6 +42,18 @@
         <aside class="panel controls">
           <div class="panel-head">01 / FACE DEFINITION <small>INSTANCE</small></div>
           <label>Face name<input id="name" value="Untitled face" maxlength="48"></label>
+          <section class="control">
+            <h3>00 / HEAD <small>BASE GEOMETRY</small></h3>
+            <label class="range">Head width <output id="head-width-construct-out">1.10 u</output><input id="head-width-construct"
+                type="range" min="1.00" max="1.20" step=".01" value="1.10"></label>
+            <label>Jaw / chin profile<select id="head-jaw">
+                <option value="angular">A / Angular</option>
+                <option value="standard" selected>B / Standard</option>
+                <option value="soft">C / Soft</option>
+                <option value="narrow">D / Narrow</option>
+              </select></label>
+            <button class="link-action" data-open-lab="head">↗ OPEN HEAD LAB</button>
+          </section>
           <section class="control">
             <h3>01 / EYES <small>PAIRED COMPONENT</small></h3>
             <!-- <p class="control-note">The AdjustableEye component is mirrored across the face centerline. Shared scale and
@@ -94,7 +107,7 @@
         </aside>
 
         <section class="stage-panel">
-          <div class="stage-head"><span>FACE ASSEMBLY <small>EYES / NOSE / MOUTH</small></span>
+          <div class="stage-head"><span>FACE ASSEMBLY <small>HEAD / EYES / NOSE / MOUTH</small></span>
             <div><button id="center-face" class="active">CENTER</button><button id="clear-guide">GUIDE ON / OFF</button>
             </div>
           </div>
@@ -122,11 +135,10 @@
                   LAB ↗</button>
               </article>
             </div>
-            <span class="meta bl">COMPONENT ART IS INDEPENDENT / GUIDE IS NOT INCLUDED IN FEATURE EXPORTS</span><span
+            <span class="meta bl">HEAD BASE + MODULAR FEATURES / PLACEMENT LANDMARKS ARE GUIDE ONLY</span><span
               class="meta br">SVG / TRANSPARENT ASSETS</span>
           </div>
-          <div class="stage-foot"><span>■ EYES</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE
-              COORDINATES · 1.10 × 1.50 u GUIDE</span></div>
+          <div class="stage-foot"><span>■ HEAD</span><span>■ EYES</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE COORDINATES · 1.10 × 1.50 u BASE</span></div>
         </section>
 
         <aside class="panel export">
@@ -138,6 +150,7 @@
           <button class="export" id="json">04　Face JSON <b>↗</b></button>
           <div class="rule"></div>
           <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
+          <button class="element-export" data-export-element="head"><span>00 / Head base</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="eyes"><span>01 / Paired eyes</span><b>↓ SVG</b></button>
           <button class="element-export" id="export-single-eye"><span>01B / Single eye</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="nose"><span>02 / Nose</span><b>↓ SVG</b></button>
@@ -150,8 +163,7 @@
           <div class="metric">BACKGROUND <b>TRANSPARENT</b></div>
           <div class="rule"></div>
           <div class="stage-note"><b>ELEMENT CONTRACT</b>
-            <p>The component silhouettes retain their source construction. The face renderer only scales and positions
-              them within the shared coordinate frame.</p>
+            <p>The head silhouette and jaw profile define the base. Eye and mouth source geometry remains independent; the face renderer positions each layer in shared coordinates.</p>
           </div>
           <div class="panel-head">05 / LOCAL LIBRARY <small>SESSION</small></div>
           <button class="link-action" id="save">＋ Save face to library</button>
@@ -160,6 +172,56 @@
           <p class="tiny">Saved definitions remain in this browser. Export a package to back them up.</p>
         </aside>
       </div>
+    </section>
+
+    <section class="view lab-view head-lab" id="view-head">
+      <div class="lab-heading">
+        <div>
+          <p class="eyebrow">STUDY 00 / HEAD BASE / NORMALIZED GEOMETRY</p>
+          <h2>Head geometry<span>.</span></h2>
+          <p class="lede">Define the head silhouette before refining the independent face elements.</p>
+        </div>
+        <div class="lab-heading-actions"><button class="quiet" id="head-reset">↺ RESET HEAD</button></div>
+      </div>
+
+      <div class="head-lab-grid">
+        <section class="head-source-preview">
+          <header><b>01 / LIVE FACE ASSEMBLY</b><span>H = 1.50 u</span></header>
+          <div id="head-lab-preview" class="head-source-stage" role="img" aria-label="Live head geometry with face elements"></div>
+          <footer>
+            <span>HEAD WIDTH <b id="head-width-value">1.10 u</b></span>
+            <span>HEAD HEIGHT <b id="head-height-value">1.50 u</b></span>
+            <span>JAW <b id="head-jaw-value">B / Standard</b></span>
+          </footer>
+        </section>
+
+        <section class="head-source-controls">
+          <header><b>02 / HEAD PROPORTIONS</b><small>UNIT · u</small></header>
+          <label class="source-range"><span>Head width</span><output id="head-width-out">1.10 u</output><input
+              id="head-width" type="range" min="1.00" max="1.20" step=".01" value="1.10"></label>
+          <div class="head-width-presets" id="head-width-presets">
+            <button type="button" data-head-width-preset="1.00" aria-pressed="false"><b>−10%</b><small>1.00 u</small></button>
+            <button type="button" data-head-width-preset="1.10" class="active" aria-pressed="true"><b>STANDARD</b><small>1.10 u</small></button>
+            <button type="button" data-head-width-preset="1.20" aria-pressed="false"><b>+10%</b><small>1.20 u</small></button>
+          </div>
+
+          <div class="head-landmarks">
+            <div class="head-section-label">03 / VERTICAL LANDMARKS</div>
+            <div><span>Hairline</span><b>0.25 u</b></div>
+            <div><span>Eye line</span><b>0.75 u</b></div>
+            <div><span>Nose line</span><b>1.00 u</b></div>
+            <div><span>Mouth line</span><b>1.25 u</b></div>
+            <div><span>Chin</span><b>1.50 u</b></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="head-jaw-section">
+        <div class="source-section-head">
+          <h2>04 / JAW &amp; CHIN PROFILES</h2><span>4 CONSTRUCTION TYPES</span>
+        </div>
+        <div id="head-jaw-presets" class="head-jaw-presets"></div>
+      </section>
     </section>
 
     <section class="view lab-view eye-lab" id="view-eye">
@@ -335,10 +397,13 @@
         </div>
       </div>
       <div class="system-grid">
+        <article><small>SYS / 00</small>
+          <h3>Head base</h3>
+          <p>A normalized 1.50 u head silhouette with three width ratios, four jaw/chin profiles and named vertical landmarks.</p><b>WIDTH / JAW / LANDMARKS</b>
+        </article>
         <article><small>SYS / 01</small>
           <h3>Eyes</h3>
-          <p>The AdjustableEye source SVG geometry, five iris colors, ten presets, blink, auto blink and pointer
-            tracking.</p><b>APERTURE / IRIS / LID / PRESETS</b>
+          <p>The AdjustableEye source SVG geometry, five iris colors, ten presets, blink, auto blink and pointer tracking.</p><b>APERTURE / IRIS / LID / PRESETS</b>
         </article>
         <article><small>SYS / 02</small>
           <h3>Nose</h3>
@@ -352,8 +417,7 @@
         </article>
         <article><small>SYS / 04</small>
           <h3>Portable elements</h3>
-          <p>Transparent vectors share a normalized face coordinate system. JSON stores feature parameters and SVG
-            provides editable interchange.</p><b>JSON → SVG ELEMENTS → ASSEMBLY</b>
+          <p>The head base and face elements share one normalized coordinate frame. JSON stores editable geometry and SVG provides independent layer interchange.</p><b>HEAD → FEATURES → ASSEMBLY</b>
         </article>
       </div>
       <div class="docs">
@@ -364,8 +428,7 @@
       </div>
     </section>
   </main>
-  <footer><span>ELI LAB / FACE ELEMENT STUDIO</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>EYES / NOSE /
-      MOUTH</span></footer>
+  <footer><span>ELI LAB / CHARACTER SYSTEM</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>HEAD / EYES / NOSE / MOUTH</span></footer>
 <script>
   (() => {
     const report = (message, detail = "") => {
