@@ -151,7 +151,7 @@ export function normalize(input = {}) {
   const legacyFace = input.face || {};
   const oldEye = legacyFace.eyes && typeof legacyFace.eyes === "object" ? legacyFace.eyes : {};
   const oldMouth = legacyFace.mouth && typeof legacyFace.mouth === "object" ? legacyFace.mouth : {};
-  const legacyMouth = typeof legacyFace.mouth === "string" ? legacyFace.mouth : "REST";
+  const legacyMouth = typeof legacyFace.mouth === "string" ? legacyFace.mouth : null;
   const oldStyle = legacyFace.eyeStyle === "standard" || legacyFace.eyeStyle === "A" ? "standard" : (legacyFace.eyeStyle || "standard");
   const oldNose = legacyFace.nose && typeof legacyFace.nose === "object" ? legacyFace.nose : {};
   const eyes = { ...base.face.eyes, ...oldEye };
@@ -171,7 +171,7 @@ export function normalize(input = {}) {
     nose: { ...base.face.nose, ...oldNose },
     mouth: {
       ...mouth,
-      phoneme: mouth.phoneme || legacyMouth || "AI",
+      phoneme: oldMouth.phoneme || legacyMouth || mouth.phoneme || "AI",
       editor: { ...MOUTH_DEFAULT_CONTROLS, ...(mouth.editor || {}) },
       customShape: Array.isArray(mouth.customShape) ? legacyNormalizedMouthShape(mouth.customShape) : null,
       expression: mouth.expression || "neutral",
