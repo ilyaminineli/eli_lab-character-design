@@ -172,3 +172,6 @@ footer{border-top:1px solid var(--line);padding:15px 26px;display:flex;justify-c
 @media(prefers-reduced-motion:reduce){
  .eye-stage,.mouth-stage,.eye-stage *,.mouth-stage *{transition:none!important;animation:none!important}
 }
+
+.lab-preview-panel>footer>div{display:flex;gap:6px;align-items:center}
+.lab-preview-panel>footer button+button{background:transparent;color:var(--ink);border:1px solid var(--line)}
