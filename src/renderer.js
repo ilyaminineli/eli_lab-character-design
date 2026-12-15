@@ -73,45 +73,82 @@ function drawHeadBase(parent, head = {}) {
   const neckBottom = h * (1 + neckLength);
   const neckHalfTop = half * neckWidth * .50;
   const neckHalfBottom = half * neckWidth * .43;
+  const neck = G("head-neck", group, { "data-region": "neck" });
   P(`M ${N(-neckHalfTop)} ${N(neckTop)} L ${N(-neckHalfBottom)} ${N(neckBottom)} Q 0 ${N(neckBottom + h * .025)} ${N(neckHalfBottom)} ${N(neckBottom)} L ${N(neckHalfTop)} ${N(neckTop)} Z`, {
     fill: C.skinShade,
     stroke: C.inkSoft,
     "stroke-width": ".010",
     "stroke-linejoin": "round"
-  }, group);
+  }, neck);
 
   const earY = h * .72;
   const earX = half * templeWidth + .012;
+  const ears = G("head-ears", group, { "data-region": "ears" });
   E("ellipse", {
     cx: N(-earX), cy: N(earY), rx: ".055", ry: ".105",
     fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
-  }, group);
+  }, ears);
   E("ellipse", {
     cx: N(earX), cy: N(earY), rx: ".055", ry: ".105",
     fill: C.skin, stroke: C.inkSoft, "stroke-width": ".010"
-  }, group);
+  }, ears);
 
+  const silhouetteGroup = G("head-silhouette", group, { "data-region": "continuous outer contour" });
   const silhouette = P(outline, {
     fill: C.skin,
     stroke: C.ink,
     "stroke-width": ".012",
     "stroke-linejoin": "round",
     "data-head-outline": "true"
-  }, group);
+  }, silhouetteGroup);
   const defs = E("defs", {}, group);
   const clipId = "eli-head-clip-" + (++componentId);
   const clip = E("clipPath", { id: clipId }, defs);
   P(outline, {}, clip);
-  const jawPlane = G("jaw-plane", group, { "clip-path": `url(#${clipId})`, opacity: ".22" });
-  P(`M -${N(half)} ${y(.79)} Q 0 ${y(.91)} ${N(half)} ${y(.79)} L ${N(half)} ${y(1.55)} L -${N(half)} ${y(1.55)} Z`, {
-    fill: C.skinShade, stroke: "none"
-  }, jawPlane);
+
+  const cranium = G("head-cranium", group, {
+    "data-region": "upper cranial mass",
+    "clip-path": `url(#${clipId})`
+  });
+  E("ellipse", {
+    cx: "0",
+    cy: N(h * craniumHeight * .49),
+    rx: N(half * craniumWidth * .98),
+    ry: N(h * craniumHeight * .49),
+    fill: "#fffaf3",
+    opacity: ".12"
+  }, cranium);
+
+  const temples = G("head-temples", group, { "data-region": "temple transition" });
+  P(`M -${N(half * craniumWidth * .96)} ${y(.54)} Q -${N(half * templeWidth)} ${y(.65)} -${N(half * templeWidth)} ${y(.73)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".0055", opacity: ".23"
+  }, temples);
+  P(`M ${N(half * craniumWidth * .96)} ${y(.54)} Q ${N(half * templeWidth)} ${y(.65)} ${N(half * templeWidth)} ${y(.73)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".0055", opacity: ".23"
+  }, temples);
+
+  const cheeks = G("head-cheeks", group, { "data-region": "cheekbone transition" });
   P(`M -${N(half * templeWidth)} ${y(.70)} Q -${N(half * cheekboneWidth)} ${y(.77)} -${N(half * jawWidth)} ${y(1.12)}`, {
     fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".38"
-  }, group);
+  }, cheeks);
   P(`M ${N(half * templeWidth)} ${y(.70)} Q ${N(half * cheekboneWidth)} ${y(.77)} ${N(half * jawWidth)} ${y(1.12)}`, {
     fill: "none", stroke: C.detail, "stroke-width": ".006", opacity: ".38"
-  }, group);
+  }, cheeks);
+
+  const mandible = G("head-mandible", group, {
+    "data-region": "mandible plane",
+    "clip-path": `url(#${clipId})`,
+    opacity: ".22"
+  });
+  P(`M -${N(half)} ${y(.79)} Q 0 ${y(.91)} ${N(half)} ${y(.79)} L ${N(half)} ${y(1.55)} L -${N(half)} ${y(1.55)} Z`, {
+    fill: C.skinShade, stroke: "none"
+  }, mandible);
+
+  const chin = G("head-chin", group, { "data-region": "chin plane" });
+  const chinMark = .035 + chinRoundness * .018;
+  P(`M -${N(half * chinWidth * .46)} ${y(1 - chinMark)} Q 0 ${y(1.005 - chinRoundness * .015)} ${N(half * chinWidth * .46)} ${y(1 - chinMark)}`, {
+    fill: "none", stroke: C.detail, "stroke-width": ".0055", opacity: ".20", "stroke-linecap": "round"
+  }, chin);
   return silhouette;
 }
 
