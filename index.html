@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#efeee9">
   <meta name="description"
-    content="ELI LAB geometric face-element studio with source-faithful adjustable eye and mouth components.">
+    content="ELI LAB stylized character construction with parametric head geometry and constraint-aware face layout.">
   <title>ELI LAB — Face Element Studio</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
@@ -17,6 +17,7 @@
     <nav aria-label="Main navigation">
       <button class="nav active" data-view="construct">CONSTRUCT</button>
       <button class="nav" data-view="head">HEAD LAB</button>
+      <button class="nav" data-view="layout">FACE LAYOUT</button>
       <button class="nav" data-view="eye">EYE LAB</button>
       <button class="nav" data-view="mouth">MOUTH LAB</button>
       <button class="nav" data-view="library">LIBRARY</button>
@@ -30,11 +31,10 @@
     <section class="intro">
       <div>
         <p class="eyebrow">ELI LAB / GEOMETRIC CHARACTER STANDARD / 002</p>
-        <h1>Face <em>elements</em></h1>
-        <p class="lede">A measured head base with independent eye, nose and mouth components. Original Eye and Mouth
-          construction models remain intact.</p>
+        <h1>Character <em>construction</em></h1>
+        <p class="lede">A parametric head and coordinated face layout, with independent source-faithful eye and mouth components.</p>
       </div>
-      <div class="revision">SPECIFICATION<strong>v0.8.0</strong>SCHEMA · 2.3.0 / HEAD + FACE ELEMENTS · 04</div>
+      <div class="revision">SPECIFICATION<strong>v1.0.0</strong>SCHEMA · 2.4.0 / HEAD CONSTRUCTION + FACE LAYOUT</div>
     </section>
 
     <section class="view active" id="view-construct">
@@ -53,6 +53,7 @@
                 <option value="narrow">D / Narrow</option>
               </select></label>
             <button class="link-action" data-open-lab="head">↗ OPEN HEAD LAB</button>
+            <button class="link-action" data-open-lab="layout">↗ OPEN FACE LAYOUT</button>
           </section>
           <section class="control">
             <h3>01 / EYES <small>PAIRED COMPONENT</small></h3>
@@ -96,6 +97,11 @@
             <label class="range">Vertical offset <output id="mouth-offset-out">0.00</output><input id="mouth-offset"
                 type="range" min="-.06" max=".06" step=".005" value="0"></label>
             <button class="link-action" data-open-lab="mouth">↗ OPEN MOUTH LAB</button>
+          </section>
+          <section class="control">
+            <h3>04 / FACE LAYOUT <small>CONSTRAINTS</small></h3>
+            <p class="control-note">Set feature positions as relationships to shared construction landmarks.</p>
+            <button class="link-action" data-open-lab="layout">↗ EDIT FACE LAYOUT</button>
           </section>
           <div class="control display-control">
             <h3>DISPLAY <small>GUIDE ONLY</small></h3>
@@ -209,6 +215,8 @@
             <div><span>Mouth line</span><b>1.25 u</b></div>
             <div><span>Chin</span><b>1.50 u</b></div>
           </div>
+          <div class="head-section-label">04 / CONSTRUCTION GEOMETRY</div>
+          <div id="head-shape-controls" class="head-shape-controls"></div>
         </section>
       </div>
 
@@ -218,6 +226,46 @@
         </div>
         <div id="head-jaw-presets" class="head-jaw-presets"></div>
       </section>
+    </section>
+
+    <section class="view lab-view face-layout-lab" id="view-layout">
+      <div class="lab-heading">
+        <div>
+          <p class="eyebrow">STUDY 01 / FACE PLACEMENT / PROPORTION CONSTRAINTS</p>
+          <h2>Face layout<span>.</span></h2>
+          <p class="lede">Place features through shared landmarks and measured relationships, not isolated coordinates.</p>
+        </div>
+        <div class="lab-heading-actions"><button class="quiet" id="layout-reset">↺ RESET LAYOUT</button></div>
+      </div>
+
+      <div class="face-layout-grid">
+        <section class="layout-preview-panel">
+          <header><b>01 / LIVE CONSTRUCTION</b><span>FRONT / SYMMETRIC</span></header>
+          <div id="face-layout-preview" class="layout-preview-stage" role="img" aria-label="Face layout construction with head and feature landmarks"></div>
+          <footer class="layout-readout">
+            <span>BROW <b id="layout-brow-value">0.66 u</b></span>
+            <span>EYES <b id="layout-eye-value">0.75 u</b></span>
+            <span>NOSE <b id="layout-nose-value">1.00 u</b></span>
+            <span>MOUTH <b id="layout-mouth-value">1.25 u</b></span>
+            <span>INNER GAP <b id="layout-eye-gap-value">0.24 u</b></span>
+          </footer>
+        </section>
+        <section class="layout-controls-panel">
+          <header><b>02 / RELATIONSHIP CONTROLS</b><small>UNIT · u</small></header>
+          <label class="source-range"><span>Eye line</span><output id="layout-eye-line-out">0.75 u</output><input id="layout-eye-line"
+              type="range" min=".60" max=".88" step=".01" value=".75"></label>
+          <label class="source-range"><span>Brow offset from eye line</span><output id="layout-brow-offset-out">-0.09 u</output><input id="layout-brow-offset"
+              type="range" min="-.18" max="-.03" step=".005" value="-.09"></label>
+          <label class="source-range"><span>Eye centre-to-centre span</span><output id="layout-eye-span-out">0.52 u</output><input id="layout-eye-span"
+              type="range" min=".40" max=".68" step=".01" value=".52"></label>
+          <label class="source-range"><span>Eye line → nose</span><output id="layout-eye-to-nose-out">0.25 u</output><input id="layout-eye-to-nose"
+              type="range" min=".12" max=".36" step=".01" value=".25"></label>
+          <label class="source-range"><span>Nose → mouth</span><output id="layout-nose-to-mouth-out">0.25 u</output><input id="layout-nose-to-mouth"
+              type="range" min=".12" max=".34" step=".01" value=".25"></label>
+          <div class="layout-validation"><span>LANDMARK ORDER</span><b id="layout-validation">PASS</b></div>
+          <p class="control-note">The eye pair remains symmetric. Nose and mouth follow the eye-to-nose and nose-to-mouth distances. The head contour is independent of the feature layout.</p>
+        </section>
+      </div>
     </section>
 
     <section class="view lab-view eye-lab" id="view-eye">
@@ -424,7 +472,7 @@
       </div>
     </section>
   </main>
-  <footer><span>ELI LAB / CHARACTER SYSTEM</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>HEAD / EYES / NOSE / MOUTH</span></footer>
+  <footer><span>ELI LAB / CHARACTER SYSTEM</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>HEAD / FACE LAYOUT / FEATURES</span></footer>
 <script>
   (() => {
     const report = (message, detail = "") => {
