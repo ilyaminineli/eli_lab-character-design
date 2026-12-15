@@ -160,7 +160,7 @@ export function normalize(input = {}) {
     eyes: {
       ...eyes,
       opening: Math.max(0, Math.min(100, Number(eyes.opening ?? EYE_PRESETS[0].opening))),
-      gazeX: Number(eyes.gazeX ?? eyes.x ?? 0),
+      gazeX: Number(eyes.gazeX ?? eyes.x ?? eyes.gaze ?? 0),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
       pupilSize: Math.max(10, Math.min(100, Number(eyes.pupilSize ?? eyes.pupil ?? 52))),
       tilt: Number(eyes.tilt || 0),
