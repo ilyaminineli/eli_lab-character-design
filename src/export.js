@@ -80,7 +80,7 @@ function makeFacePackage(def){
     ["eyes.svg",encoder.encode(serialize(renderFaceElement(def,"eyes")))],
     ["eye.svg",encoder.encode(serialize(renderStandaloneEye(def),1200,570))],
     ["nose.svg",encoder.encode(serialize(renderFaceElement(def,"nose")))],
-    ["mouth.svg",encoder.encode(serialize(renderFaceElement(def,"mouth"))],
+    ["mouth.svg",encoder.encode(serialize(renderFaceElement(def,"mouth")))],
     ["face-preview.svg",encoder.encode(serialize(renderFace(def,{guide:true})))],
     ["README.md",encoder.encode(readme)],["MANIFEST.txt",encoder.encode(manifest)]
   ];
