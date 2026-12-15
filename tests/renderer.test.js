@@ -30,9 +30,36 @@ test("assembled face includes its guide and exactly the three facial elements", 
   const ids = nodes.map(node => node.attrs?.id);
   assert.equal(svg.tag, "svg");
   assert.equal(svg.attrs["data-face-preview"], "true");
-  for (const id of ["head-placement-guide", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
+  for (const id of ["head-base", "head-placement-guide", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
     assert.ok(ids.includes(id), "missing " + id);
   }
+});
+
+test("head base renders independently of optional placement landmark guides", () => {
+  const visible = renderFace(DEFAULT, { guide: false });
+  const visibleNodes = all(visible);
+  assert.ok(visibleNodes.some(node => node.attrs?.id === "head-base"));
+  assert.ok(!visibleNodes.some(node => node.attrs?.id === "head-placement-guide"));
+
+  const headOnly = renderFaceElement(DEFAULT, "head");
+  const headNodes = all(headOnly);
+  assert.ok(headNodes.some(node => node.attrs?.id === "head-base"));
+  assert.ok(!headNodes.some(node => node.attrs?.id === "eyes"));
+  assert.ok(!headNodes.some(node => node.attrs?.id === "nose"));
+  assert.ok(!headNodes.some(node => node.attrs?.id === "mouth"));
+});
+
+test("all four jaw profiles render distinct head paths", () => {
+  const paths = new Set();
+  for (const jawStyle of ["angular", "standard", "soft", "narrow"]) {
+    const face = normalize({ face: { head: { jawStyle } } });
+    const svg = renderFaceElement(face, "head");
+    const path = find(svg, node => node.tag === "path" && node.attrs?.["data-layer"] !== undefined);
+    const outline = all(svg).find(node => node.tag === "path" && node.attrs?.fill === "#e9e0d7");
+    assert.ok(outline, "head outline for " + jawStyle);
+    paths.add(outline.attrs.d);
+  }
+  assert.equal(paths.size, 4);
 });
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
