@@ -251,6 +251,7 @@ function renderEyeLab() {
   }
 
   setText("eye-state-label", eyeStateName(eye));
+  setText("eye-auto-label", reducedMotion ? "Auto blink (reduced motion)" : "Auto blink");
   const follow = $("eye-track");
   if (follow) {
     follow.setAttribute("aria-pressed", String(eyeTrackEnabled));
@@ -429,6 +430,8 @@ function renderMouthLab() {
   host.replaceChildren();
 
   const poses = activeMouthPoses();
+  host.dataset.bank = mouth.bank;
+  setText("mouth-bank-count", poses.length + " STATES");
   for (const pose of poses) {
     const selected = mouth.bank === "expressions"
       ? mouth.expression === pose.id
@@ -693,6 +696,20 @@ function bindMouthLab() {
   };
 }
 
+function activate(view) {
+  if (activeView === "mouth" && view !== "mouth") stopMouthLoop();
+  if (activeView === "eye" && view !== "eye") stopEyeActivities();
+  activeView = view;
+  document.querySelectorAll(".view").forEach(section => {
+    section.classList.toggle("active", section.id === "view-" + view);
+  });
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+  if (view === "library") showLibrary();
+  render({ persistState: false });
+}
+
 function bind() {
   const bindings = {
     name: ["name", String],
@@ -799,6 +816,18 @@ function init() {
   bind();
   bindEyeLab();
   bindMouthLab();
+
+  document.querySelectorAll(".source-ref-image").forEach(image => {
+    image.addEventListener("error", () => {
+      const figure = image.closest("figure");
+      if (!figure || figure.querySelector(".source-ref-fallback")) return;
+      const fallback = document.createElement("p");
+      fallback.className = "source-ref-fallback";
+      fallback.textContent = "The preview image is not available here. Open the source asset from the link above.";
+      image.hidden = true;
+      figure.append(fallback);
+    }, { once: true });
+  });
 
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   motionPreference.addEventListener("change", event => {
