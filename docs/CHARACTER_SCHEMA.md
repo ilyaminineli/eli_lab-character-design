@@ -1,19 +1,19 @@
 # Character Definition Schema
 
-**Schema:** 2.5.0  
-**Implementation:** Character Design Studio 1.0.2
+**Schema:** 2.6.0  
+**Implementation:** Character Design Studio 1.1.0
 
 ## 1. Principles
 
 The character definition is the editable source of truth. Head geometry and face-layout relationships are stored as normalized values. Preview pixels, pointer coordinates, timers and animation-frame handles are not serialized.
 
-The canonical geometry groups are `head`, `layout`, `eyes`, `nose` and `mouth`. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
+The canonical geometry groups are `head`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
 
 ## 2. Example
 
 ```json
 {
-  "schemaVersion": "2.5.0",
+  "schemaVersion": "2.6.0",
   "id": "eli-character-example",
   "name": "Untitled character",
   "face": {
@@ -44,6 +44,7 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `nose` and `mouth`. 
       "noseToMouth": 0.25
     },
     "eyes": {
+      "presentation": "soft",
       "width": 1,
       "height": 1,
       "spacing": 1,
@@ -56,6 +57,15 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `nose` and `mouth`. 
       "curve": 0,
       "irisColor": "#a19895",
       "expression": "neutral"
+    },
+    "brows": {
+      "style": "soft",
+      "width": 0.92,
+      "thickness": 0.006,
+      "curve": 0.014,
+      "angle": 0,
+      "offsetY": 0,
+      "opacity": 0.68
     },
     "nose": {
       "style": "point",
@@ -128,6 +138,7 @@ The eye pair remains symmetric in the front view. Head width, eye span, eye-spac
 
 ### Eyes
 
+- `presentation`: `soft`, `open`, `narrow` or `focused`. These alter face-level component bounds/tilt only; they do not replace AdjustableEye source paths.
 - `width`, `height`: face-level component scale multipliers; default bounds are .30 × .145 u.
 - `spacing`: multiplier applied to the centre-to-centre eye span.
 - `opening`: AdjustableEye lid opening, 0–100.
@@ -139,6 +150,27 @@ The eye pair remains symmetric in the front view. Head width, eye span, eye-spac
 - `expression`: source preset id or `custom`.
 
 Blink amount, auto-blink timer, pointer-follow state and pointer coordinates are runtime-only.
+
+### Face-eye presentation
+
+- `presentation`: one of `soft`, `open`, `narrow` or `focused`. This face-level profile adjusts overall component bounds and a small presentation tilt without rewriting the AdjustableEye source paths.
+- `lidWeight`: 0.35–1.0; default .48. This controls upper-lid opacity only in the assembled face. Standalone Eye Lab remains source-faithful.
+
+### Brows
+
+The brow pair is a separate geometry group and export layer. Its fields are independent from the source AdjustableEye component.
+
+| Field | Default | Range | Meaning |
+|---|---:|---:|---|
+| `style` | `soft` | straight / soft / arched / angled | Curve family |
+| `width` | .92 | .65–1.35 | Width relative to presented eye width |
+| `thickness` | .006 | .003–.014 | Stroke width in face units |
+| `curve` | .014 | 0–.04 | Curve magnitude |
+| `angle` | 0° | −12° to 12° | Independent brow rotation |
+| `offsetY` | 0 u | −.06–.06 | Fine vertical adjustment from the brow landmark |
+| `opacity` | .68 | .20–1.0 | Brow stroke opacity |
+
+The layout's `browOffset` establishes the brow row relative to the eye line; `brows.offsetY` is an additional fine adjustment. These are visual parameters, not gender labels.
 
 ### Nose
 
@@ -160,6 +192,6 @@ The mouth tuple remains in AdjustableMouth component units and is mapped into fa
 
 ## 4. Compatibility
 
-Definitions from schema 2.4.0 and earlier normalize to schema 2.5.0. An untouched schema 2.4.0 Standard head receives the Balanced geometry. If any old regional value was customized, those custom values are preserved. Older definitions with no head geometry receive the Balanced defaults. Existing Eye/Mouth component parameters and mouth tuples remain importable.
+Definitions from schema 2.5.0 and earlier normalize to schema 2.6.0. An untouched schema 2.4.0 Standard head receives the Balanced geometry. If any old regional value was customized, those custom values are preserved. Older definitions with no head geometry receive the Balanced defaults. Existing Eye/Mouth component parameters and mouth tuples remain importable.
 
-New exports always use schema 2.5.0.
+New exports always use schema 2.6.0.
