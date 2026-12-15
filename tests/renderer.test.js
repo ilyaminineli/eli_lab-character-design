@@ -180,7 +180,7 @@ test("four face-eye presentation profiles alter assembled eyes but not standalon
   const standaloneFocused = renderStandaloneEye(normalize({ face: { eyes: { presentation: "focused" } } }));
   assert.deepEqual(standaloneSignature(standaloneOpen), standaloneSignature(standaloneFocused));
   assert.equal(find(standaloneFocused, node => node.attrs?.id === "eye-rotation").attrs.transform,
-    "rotate(0.0000 512 255)");
+    "rotate(0 512 255)");
 });
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
