@@ -883,7 +883,7 @@ function bindHeadLab() {
   $("head-reset").onclick = () => {
     faceDefinition.face.head.width = 1.10;
     faceDefinition.face.head.height = 1.50;
-    faceDefinition.face.head.jawStyle = "standard";
+    faceDefinition.face.head.jawStyle = "neutral";
     faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES.standard.geometry };
     syncControls();
     render();
