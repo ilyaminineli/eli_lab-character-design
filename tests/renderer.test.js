@@ -43,13 +43,13 @@ test("head outline closes through a mirrored upper cranium arc and stays within 
   const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
   assert.ok(outline, "head contour exists");
   const path = outline.attrs.d;
-  assert.match(path, /^M 0 0\.0225 C /);
-  assert.match(path, /C -[\d.]+ 0\.0375 -[\d.]+ 0\.0075 0 0\.0225 Z$/);
+  assert.match(path, /^M 0 0\.0210 C /);
+  assert.match(path, /C -[\d.]+ 0\.0300 -[\d.]+ 0\.0030 0 0\.0210 Z$/);
   const numbers = path.match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi).map(Number);
   const yValues = numbers.filter((_value, index) => index % 2 === 1);
   assert.ok(Math.max(...yValues) <= 1.52, "chin control points must not overshoot the 1.50 u head baseline");
   assert.ok(Math.min(...yValues) >= -.02, "upper contour should stay close to the crown");
-  assert.equal(outline.attrs["data-contour-bottom"], "1.5040");
+  assert.equal(outline.attrs["data-contour-bottom"], "1.5114");
 });
 
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
@@ -82,7 +82,7 @@ test("standalone head renderer preserves the selected profile and all five landm
   const face = normalize({ face: { head: { width: 1.20, jawStyle: "narrow" } } });
   const svg = renderStandaloneHead(face, { guides: true });
   const nodes = all(svg);
-  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 2.1425");
+  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 2.0075");
   assert.equal(svg.attrs["data-head-preview"], "true");
   const head = find(svg, node => node.attrs?.id === "head-base");
   assert.equal(head.attrs["data-jaw-style"], "narrow");
@@ -96,7 +96,7 @@ test("standalone head renderer preserves the selected profile and all five landm
 
 test("all four jaw profiles render distinct head paths", () => {
   const paths = new Set();
-  for (const jawStyle of ["angular", "standard", "soft", "narrow"]) {
+  for (const jawStyle of ["angular", "neutral", "soft", "narrow"]) {
     const face = normalize({ face: { head: { jawStyle } } });
     const svg = renderFaceElement(face, "head");
     const path = find(svg, node => node.tag === "path" && node.attrs?.["data-layer"] !== undefined);
@@ -105,6 +105,24 @@ test("all four jaw profiles render distinct head paths", () => {
     paths.add(outline.attrs.d);
   }
   assert.equal(paths.size, 4);
+});
+
+test("assembled face uses a softer upper-lid presentation while standalone AdjustableEye stays source-faithful", () => {
+  const faceSvg = renderFace(DEFAULT, { guide: false });
+  const faceLid = find(faceSvg, node => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"));
+  assert.equal(faceLid.attrs.opacity, "0.72");
+
+  const standalone = renderStandaloneEye(DEFAULT);
+  const sourceLid = find(standalone, node => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"));
+  assert.equal(sourceLid.attrs.opacity, undefined);
+});
+
+test("neutral point nose is centered on the facial midline", () => {
+  const svg = renderFace(DEFAULT, { guide: false });
+  const nose = find(svg, node => node.attrs?.id === "nose");
+  const point = find(nose, node => node.tag === "ellipse");
+  assert.equal(point.attrs.cx, "0.0000");
+  assert.equal(point.attrs.fill, "#8d8178");
 });
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
