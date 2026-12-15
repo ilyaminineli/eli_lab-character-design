@@ -43,7 +43,7 @@ test("head outline closes through a mirrored upper cranium arc and stays within 
   const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
   assert.ok(outline, "head contour exists");
   const path = outline.attrs.d;
-  assert.match(path, /^M 0 0\.015 C /);
+  assert.match(path, /^M 0 0\.0225 C /);
   assert.match(path, /C -[\d.]+ 0\.0375 -[\d.]+ 0\.0075 0 0\.0225 Z$/);
   const numbers = path.match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi).map(Number);
   const yValues = numbers.filter((_value, index) => index % 2 === 1);
