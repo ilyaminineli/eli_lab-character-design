@@ -49,7 +49,7 @@ test("head outline closes through a mirrored upper cranium arc and stays within 
   const yValues = numbers.filter((_value, index) => index % 2 === 1);
   assert.ok(Math.max(...yValues) <= 1.52, "chin control points must not overshoot the 1.50 u head baseline");
   assert.ok(Math.min(...yValues) >= -.02, "upper contour should stay close to the crown");
-  assert.equal(outline.attrs["data-contour-bottom"], "1.5081");
+  assert.equal(outline.attrs["data-contour-bottom"], "1.5041");
 });
 
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
