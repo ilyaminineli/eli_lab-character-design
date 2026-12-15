@@ -346,7 +346,7 @@ footer{border-top:1px solid var(--line);padding:15px 26px;display:flex;justify-c
 .eye-lab .source-range,.eye-lab .source-palette,.eye-lab .source-switch-row{font-family:"DM Sans",var(--sans)}
 .mouth-lab .mouth-source-controls,.mouth-lab .mouth-source-stage-panel,.mouth-lab .mouth-source-bank{font-family:"Space Grotesk",var(--sans)}
 .mouth-source-stage.no-guides .mouth-source-guides{display:none}
-.source-ref-fallback{margin:0;border:1px dashed var(--line);padding:16px;color:var(--muted);font:10px/1.6 var(--mono)}
+.source-ref-fallback{display:block;margin:0;border:1px dashed var(--line);padding:16px;color:var(--muted);font:10px/1.6 var(--mono)}
 .source-export-secondary{margin-top:0;background:transparent}
 .source-reference-stack img[hidden],.mouth-reference-grid img[hidden]{display:none}
 .source-reference-stack figure,.mouth-reference-grid figure{min-width:0}
