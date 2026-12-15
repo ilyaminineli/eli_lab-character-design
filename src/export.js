@@ -1,5 +1,5 @@
 import { deriveFace, SPEC } from "./geometry.js";
-import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead } from "./renderer.js";
+import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth } from "./renderer.js";
 
 const encoder = new TextEncoder();
 const safeName = value => (value || "face").toLowerCase().trim().replace(/[^a-z0-9-_]+/g, "-").replace(/^-|-$/g, "") || "face";
