@@ -1,64 +1,53 @@
-# ELI LAB Character Design Studio — Design Philosophy
+# ELI LAB Character Construction — Design Philosophy
 
-**Version:** 0.8.0  
-**Status:** Normalized head base with source-faithful eye and mouth components
+**Version:** 1.0.0  
+**Status:** Parametric front head + relational face layout + source-faithful feature instruments
 
-## 1. A visual language, not a preset pack
+## 1. Construction before styling
 
-ELI LAB defines a reusable geometric language for a head base and three independent face elements: eyes, nose and mouth. Individual characters are instances of that language. Identity comes from controlled choices and proportions, while construction logic remains recognizable.
+A convincing stylized face is not an outline with eyes and a mouth dropped inside it. Build a head volume first, understand its front/side/top planes, then place facial features so their direction agrees with the head contour.
 
-A preset is a starting configuration, not the definition of the style. AdjustableEye and AdjustableMouth are component instruments; their source geometry remains distinct from face placement.
+ELI LAB therefore separates head construction from face layout and separates both from source component geometry.
 
-## 2. Geometry before decoration
+## 2. A style is a controlled combination
 
-Each part is described through normalized face placement and named semantic groups. Component-level geometry may use its own coordinate system. The face renderer maps it into the shared face frame without rewriting its internal paths.
+“Anime” is not one proportion preset. The design language is formed by combining:
+- cranium and forehead emphasis;
+- temple, cheek and jaw silhouette;
+- eye shape and prominence;
+- feature spacing;
+- nose and mouth simplification;
+- line weight, taper and detail density.
 
-The head base is production geometry. The centerline and vertical construction landmarks are a separate optional guide and are not included in the head layer export.
+A profile is a reproducible starting combination, not a fixed rule or a substitute for character-specific decisions.
 
-## 3. Mathematical consistency with authored character
+## 3. Simplification must preserve identity
 
-Measurements establish relationships, constraints and predictable placement. They do not eliminate artistic judgment. Geometry provides a common coordinate system; drawing decisions provide character.
+When simplifying a character, first identify which features carry its identity. Exaggerate those selectively; reduce less important information. A simplified nose is a choice of structural marks to retain, not simply a smaller realistic nose. Eyes should preserve their characteristic tilt, width, upper-lid weight and expression.
 
-The face uses normalized units (`u`). AdjustableEye and AdjustableMouth keep their source component units and local viewBoxes. Preview pixels are never written back into the face definition.
+Chibi-specific proportion advice (large head, large eyes, fuller cheeks, shorter neck) is useful for a chibi target, but it is not a universal rule for all anime or manga construction.
 
-## 4. Four geometry responsibilities
+## 4. The front face is a projected surface
 
-- **Head base** establishes the silhouette, width ratio, jaw/chin profile and vertical construction landmarks.
-- **Eyes** establish gaze, attention and much of the character's expression.
-- **Nose** provides a restrained center feature and helps anchor the face.
-- **Mouth** carries phoneme shape, articulation and a compact expression signal.
+The eye pair and feature lines are aligned for the front view. A human face is curved; a three-quarter view compresses the far-side eye and changes feature spacing. These projection behaviors will be implemented in the multi-angle milestone, not guessed in the frontal workspace.
 
-These parts remain independently editable and exportable. Separate eyebrows, hair, detailed ear systems, body anatomy, clothing and accessories remain future component families.
+## 5. Four geometry responsibilities
 
-## 5. 2D first, depth-aware
+- **Head base** establishes cranium, temple, cheekbone, mandible, chin and neck construction.
+- **Face layout** places brow/eye/nose/mouth landmarks relationally.
+- **Eyes** carry gaze and a substantial portion of expression.
+- **Nose and mouth** communicate selected structural details and articulation.
 
-The canonical assets are layered vector geometry. They should be easy to edit in a 2D application and organized so they can later become planes, curves or objects in a 3D application.
+All these parts remain inspectable and independently editable. The existing source Eye and Mouth instruments remain intact.
 
-Do not bake separate features into one bitmap when they can remain independent objects.
+## 6. 2D first, depth-aware
 
-## 6. Source-faithful component ownership
+Canonical assets are transparent SVG layers with a shared coordinate frame. They can be edited independently and later mapped into planes or curves. Do not flatten independent features into one bitmap when they can remain separate geometry.
 
-Eye Lab preserves the AdjustableEye aperture, iris, lid, gradients, presets and blink interactions. Mouth Lab preserves the AdjustableMouth eight-value silhouette, insert clipping, pose libraries and morph behavior.
+## 7. Non-deterministic character design
 
-The component source defines its own drawing geometry. The face system owns outer placement, pairing, alignment and export. The head base is a separate geometry family and does not rewrite either source component.
+No shape control should claim to determine gender, age, ethnicity, personality or character role. Such associations can be explored as visual language, but must not become deterministic switches. Preserve the artist's ability to make mixed, unconventional and ambiguous combinations.
 
-## 7. System principles
+## 8. Release principle
 
-1. Keep a stable normalized face coordinate system.
-2. Name every semantic geometry group.
-3. Separate production geometry from preview guides.
-4. Use parameters with explicit ranges and defaults.
-5. Make exports deterministic and inspectable.
-6. Keep source data human-readable.
-7. Document implemented behavior separately from planned behavior.
-8. Avoid adding feature families without a deliberate scope decision.
-
-## 8. Expression without over-design
-
-The target is a minimal, graphic face language. Eyes should remain readable at small sizes; nose constructions should be deliberately restrained; mouth shapes should communicate phoneme groups without unnecessary detail. Head contour variants should remain structurally distinct but compatible with the same face-feature layout.
-
-The source components are starting construction tools, not frozen character designs. The artist remains responsible for reviewing their proportions and combinations.
-
-## 9. Future production
-
-The current output is a character head/face layer system, not a complete animation rig. Future work may add eyebrows, hair, detailed ears, body geometry, registration marks, independent eye-layer export and import helpers for illustration or 3D software. Native PSD and Blender export must not be claimed until implemented and tested.
+A geometry milestone is complete when its parameters are stored, rendering is deterministic, layouts validate, old definitions migrate and layer exports remain aligned. Visual acceptance by the artist and import validation in target illustration software remain distinct gates.
