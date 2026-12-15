@@ -82,7 +82,7 @@ function makeFacePackage(def) {
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
     ["geometry.json", encoder.encode(JSON.stringify(metrics, null, 2))],
-    ["head.svg", encoder.encode(serialize(renderStandaloneHead(def), 900, 1200))],
+    ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
     ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes")))],
     ["eye.svg", encoder.encode(serialize(renderStandaloneEye(def), 1024, 512))],
     ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose")))],
