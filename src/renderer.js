@@ -1,101 +1,273 @@
-import { SPEC, deriveFace, MOUTH_SHAPES } from "./geometry.js";
+import { SPEC, deriveFace } from "./geometry.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const C = {
-  ink: "#252423", inkSoft: "#4a4642", skin: "#e9e0d7", skinShade: "#d8ccc1",
-  iris: "#343230", detail: "#8d8178", mouth: "#30201f", tongue: "#a65b61",
-  teeth: "#faf7f0", guide: "#c7bdb3"
+  ink: "#252423",
+  inkSoft: "#4a4642",
+  skin: "#e9e0d7",
+  skinShade: "#d8ccc1",
+  detail: "#8d8178",
+  guide: "#c7bdb3"
 };
+
 const E = (tag, attrs = {}, parent) => {
   const node = document.createElementNS(NS, tag);
-  Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));
-  parent?.appendChild(node); return node;
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+  parent?.appendChild(node);
+  return node;
 };
-const G = (name,parent,attrs={}) => E("g",{id:name,"data-layer":name,...attrs},parent);
-const P = (d,attrs,parent) => E("path",{d,...attrs},parent);
-const N = v => Number(v).toFixed(4);
+const G = (name, parent, attrs = {}) => E("g", { id: name, "data-layer": name, ...attrs }, parent);
+const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
+const N = value => Number(value).toFixed(4);
+let componentId = 0;
 
 function drawGuide(parent) {
-  const g=G("head-placement-guide",parent,{opacity:".92"});
-  P("M 0 .025 C .35 -.025 .55 .20 .55 .57 L .525 .91 Q .505 1.18 .31 1.38 Q .15 1.50 0 1.50 Q -.15 1.50 -.31 1.38 Q -.505 1.18 -.525 .91 L -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z",{fill:C.skin,"fill-opacity":".40",stroke:C.guide,"stroke-width":".014"},g);
-  E("ellipse",{cx:"-.55",cy:".83",rx:".055",ry:".11",fill:C.skinShade,"fill-opacity":".28",stroke:C.guide,"stroke-width":".012"},g);
-  E("ellipse",{cx:".55",cy:".83",rx:".055",ry:".11",fill:C.skinShade,"fill-opacity":".28",stroke:C.guide,"stroke-width":".012"},g);
+  const guide = G("head-placement-guide", parent, { opacity: ".92" });
+  P("M 0 0.025 C .35 -.025 .55 .20 .55 .57 L .525 .91 Q .505 1.18 .31 1.38 Q .15 1.50 0 1.50 Q -.15 1.50 -.31 1.38 Q -.505 1.18 -.525 .91 L -.55 .57 C -.55 .20 -.35 -.025 0 .025 Z", {
+    fill: C.skin,
+    "fill-opacity": ".40",
+    stroke: C.guide,
+    "stroke-width": ".014",
+    "stroke-linejoin": "round"
+  }, guide);
+  E("ellipse", { cx: "-.55", cy: ".83", rx: ".055", ry: ".11", fill: C.skinShade, "fill-opacity": ".28", stroke: C.guide, "stroke-width": ".012" }, guide);
+  E("ellipse", { cx: ".55", cy: ".83", rx: ".055", ry: ".11", fill: C.skinShade, "fill-opacity": ".28", stroke: C.guide, "stroke-width": ".012" }, guide);
+  P("M -.16 1.50 Q 0 1.53 .16 1.50", { fill: "none", stroke: C.guide, "stroke-width": ".012" }, guide);
 }
 
-function eyePath(width,height,style,opening,curve) {
-  const w=width/2,h=height/2,open=Math.min(1,Math.max(0,opening)/72);
-  const top=-h+(1-open)*h*.62,bottom=h*open,arch=curve*.0005*open;
-  if(opening<=1) return `M ${N(-w)} 0 Q 0 ${N(-.006)} ${N(w)} 0`;
-  if(style==="narrow") return `M ${N(-w)} ${N(top)} Q ${N(-w*.28)} ${N(top-h*.34-arch)} ${N(w)} ${N(top)} Q ${N(w*.25)} ${N(bottom)} ${N(-w)} ${N(top)} Z`;
-  if(style==="round") return `M ${N(-w)} ${N(top)} Q ${N(-w*.55)} ${N(top-h*.92-arch)} 0 ${N(top-h)} Q ${N(w*.65)} ${N(top-h*.92-arch)} ${N(w)} ${N(top)} Q ${N(w*.55)} ${N(bottom)} 0 ${N(bottom)} Q ${N(-w*.62)} ${N(bottom)} ${N(-w)} ${N(top)} Z`;
-  if(style==="angular") return `M ${N(-w)} ${N(top)} L ${N(-w*.60)} ${N(top-h*.58)} Q 0 ${N(top-h*.96-arch)} ${N(w)} ${N(top-h*.12)} Q ${N(w*.52)} ${N(bottom)} 0 ${N(bottom*.65)} Q ${N(-w*.65)} ${N(bottom)} ${N(-w)} ${N(top)} Z`;
-  return `M ${N(-w)} ${N(top)} Q ${N(-w*.48)} ${N(top-h*.88-arch)} 0 ${N(top-h*.72)} Q ${N(w*.48)} ${N(top-h*.88-arch)} ${N(w)} ${N(top)} Q ${N(w*.52)} ${N(bottom)} 0 ${N(bottom*.72)} Q ${N(-w*.52)} ${N(bottom)} ${N(-w)} ${N(top)} Z`;
+function drawEyeComponent(parent, eye, options = {}) {
+  const {
+    thumbnail = false,
+    transform = "",
+    elementId = "eye-component"
+  } = options;
+  const clip = "eli-eye-clip-" + (++componentId);
+  const tone = "eli-eye-tone-" + componentId;
+  const lidTone = "eli-eye-lid-tone-" + componentId;
+
+  // Keep this geometry aligned with AdjustableEye/src/App.tsx.
+  const amount = Math.max(0, Math.min(100, eye.opening)) / 72;
+  const open = Math.min(1, amount * 5);
+  const lift = (amount - 1) * 46;
+  const top = 211 - lift;
+  const bottom = 211 + 136 * amount - lift;
+  const inset = 56 * open;
+  const upperWidth = 92 * open;
+  const arch = eye.curve * open;
+  const aperture = \`M 280 \${top} Q 512 \${top - 7 * open - arch} 744 \${top} L \${744 - inset} \${bottom} Q 512 \${bottom - 2 * open} \${280 + inset} \${bottom} Z\`;
+  const lid = \`M \${280 - upperWidth - 31} \${top + 8 * open} L \${280 - 31 * open} \${top - 39 * open} Q 512 \${top - 39 * open - arch} \${744 + 31 * open} \${top - 39 * open} L \${744 + upperWidth + 31} \${top + 8 * open} Q 512 \${top - 16 * open - arch} \${280 - upperWidth - 31} \${top + 8 * open} Z\`;
+  const pupilWidth = 78 * (eye.pupil / 52);
+  const pupilHeight = 112 * (eye.pupil / 52);
+  const pupilTop = amount < .65 ? top - 31 : 176;
+  const lidBase = thumbnail ? "#302a28" : "#2e2928";
+
+  const artwork = G(elementId, parent, {
+    transform,
+    "data-element": elementId
+  });
+  const defs = E("defs", {}, artwork);
+  const clipPath = E("clipPath", { id: clip }, defs);
+  P(aperture, {}, clipPath);
+  const toneGradient = E("linearGradient", { id: tone, x2: ".85", y2: "1" }, defs);
+  E("stop", { "stop-color": "#fff", "stop-opacity": ".11" }, toneGradient);
+  E("stop", { offset: ".52", "stop-color": "#fff", "stop-opacity": "0" }, toneGradient);
+  E("stop", { offset: "1", "stop-color": "#1f1614", "stop-opacity": ".16" }, toneGradient);
+  const lidGradient = E("linearGradient", { id: lidTone, x2: "0", y2: "1" }, defs);
+  E("stop", { "stop-color": thumbnail ? "#302a28" : "#322d2c" }, lidGradient);
+  E("stop", { offset: "1", "stop-color": lidBase }, lidGradient);
+
+  const rotated = G("eye-rotation", artwork, {
+    transform: \`rotate(\${eye.tilt * open} 512 255)\`
+  });
+
+  if (amount > 0) {
+    P(aperture, { fill: "#ded8d7" }, rotated);
+    const clipped = G("eye-interior", rotated, { "clip-path": \`url(#\${clip})\` });
+    const pupilGroup = G("eye-pupil", clipped, {
+      transform: \`translate(\${eye.x * 1.12} \${eye.y * 1.16})\`
+    });
+    const irisShape = "M 340 147 H 684 Q 665 320 629 365 H 395 Q 359 320 340 147 Z";
+    P(irisShape, { fill: eye.color, stroke: "#514846", "stroke-width": "4" }, pupilGroup);
+    P(irisShape, { fill: \`url(#\${tone})\` }, pupilGroup);
+    E("rect", {
+      x: 512 - pupilWidth / 2,
+      y: pupilTop,
+      width: pupilWidth,
+      height: pupilHeight,
+      rx: pupilWidth * .36,
+      fill: "#2b2726"
+    }, pupilGroup);
+    P(aperture, {
+      fill: "none",
+      stroke: thumbnail ? "#49413d" : "#453c38",
+      "stroke-width": 8 * open,
+      "stroke-linejoin": "round"
+    }, rotated);
+    P(lid, {
+      fill: \`url(#\${lidTone})\`,
+      stroke: thumbnail ? "#302a28" : "#443b38",
+      "stroke-width": open
+    }, rotated);
+  }
+  if (amount < .2) {
+    P(\`M 249 \${top} H 775\`, {
+      stroke: thumbnail ? "#302a28" : "#817471",
+      "stroke-width": 8 * (1 - open)
+    }, rotated);
+  }
+  return artwork;
 }
 
-function drawOneEye(parent,face,index) {
-  const left=index===0,eye=face.eyes,center=eye.centers[index];
-  const group=G(left?"eye-left":"eye-right",parent,{transform:`translate(${N(center.x)} ${N(center.y)}) rotate(${N(eye.tilt)})${left?" scale(-1 1)":""}`,"data-element":left?"eye-left":"eye-right"});
-  const displayHeight=eye.height*Math.max(1,eye.opening/72);
-  const d=eyePath(eye.width,displayHeight,eye.style,eye.opening,eye.curve),open=Math.min(1,Math.max(0,eye.opening)/72);
-  const top=-(displayHeight/2)+(1-open)*(displayHeight/2)*.62,bottom=(displayHeight/2)*open;
-  if(eye.opening>1) {
-    P(d,{fill:C.teeth,stroke:C.ink,"stroke-width":".012","stroke-linejoin":"round"},group);
-    const clipId="eye-clip-"+(left?"l":"r"),defs=E("defs",{},group),clip=E("clipPath",{id:clipId},defs); P(d,{},clip);
-    const gazeX=Math.max(-eye.width*.2,Math.min(eye.width*.2,left?-eye.gazeX:eye.gazeX));
-    const gazeY=Math.max(-displayHeight*.35,Math.min(displayHeight*.35,eye.gazeY));
-    const pupilW=eye.pupilWidth,pupilH=eye.pupilHeight,iris=G("iris",group);
-    E("ellipse",{cx:N(gazeX),cy:N((top+bottom)/2+gazeY),rx:N(pupilW*.78),ry:N(pupilH*.68),fill:eye.irisColor||C.iris,stroke:C.ink,"stroke-width":".007","clip-path":`url(#${clipId})`},iris);
-    E("rect",{x:N(gazeX-pupilW/2),y:N(-pupilH*.35+gazeY),width:N(pupilW),height:N(pupilH),rx:N(pupilW*.35),fill:C.ink,"clip-path":`url(#${clipId})`},iris);
-    E("circle",{cx:N(gazeX-pupilW*.2),cy:N(-pupilH*.22+gazeY),r:".009",fill:C.teeth,opacity:".8","clip-path":`url(#${clipId})`},iris);
-    if(eye.lid==="heavy") P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top+displayHeight*.20)} ${N(eye.width/2)} ${N(top)} L ${N(eye.width/2)} ${N(top+displayHeight*.30)} Q 0 ${N(top+displayHeight*.42)} ${N(-eye.width/2)} ${N(top+displayHeight*.30)} Z`,{fill:C.ink,stroke:"none"},group);
-    else if(eye.lid==="low") P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top+displayHeight*.28)} ${N(eye.width/2)} ${N(top)}`,{fill:"none",stroke:C.ink,"stroke-width":".022","stroke-linecap":"round"},group);
-    else P(`M ${N(-eye.width/2)} ${N(top)} Q 0 ${N(top-displayHeight*.16)} ${N(eye.width/2)} ${N(top)}`,{fill:"none",stroke:C.ink,"stroke-width":".019","stroke-linecap":"round"},group);
-    P(`M ${N(-eye.width*.34)} ${N(bottom-displayHeight*.02)} Q 0 ${N(bottom+displayHeight*.10)} ${N(eye.width*.30)} ${N(bottom-displayHeight*.02)}`,{fill:"none",stroke:C.detail,"stroke-width":".008",opacity:".55"},group);
-  } else P(d,{fill:"none",stroke:C.ink,"stroke-width":".022","stroke-linecap":"round"},group);
+function drawEyes(parent, face) {
+  const group = G("eyes", parent, { "data-element": "eyes" });
+  const scaleX = face.eyes.width / 710;
+  const scaleY = face.eyes.height / 218;
+  face.eyes.centers.forEach((center, index) => {
+    const left = index === 0;
+    const eye = {
+      ...face.eyes,
+      x: left ? -face.eyes.x : face.eyes.x
+    };
+    const transform = \`translate(\${N(center.x)} \${N(center.y)}) scale(\${N(left ? -scaleX : scaleX)} \${N(scaleY)}) translate(-512 -255)\`;
+    drawEyeComponent(group, eye, {
+      transform,
+      elementId: left ? "eye-left" : "eye-right"
+    });
+  });
   return group;
 }
-function drawEyes(parent,face) { const group=G("eyes",parent,{"data-element":"eyes"}); drawOneEye(group,face,0); drawOneEye(group,face,1); return group; }
 
-function drawNose(parent,face) {
-  const n=face.nose,g=G("nose",parent,{"data-element":"nose"}),x=n.centerX,y=n.centerY,h=n.length,w=n.width;
-  if(n.style==="angular") P(`M ${N(x-w*.18)} ${N(y-h*.37)} L ${N(x-w*.12)} ${N(y+h*.30)} L ${N(x+w*.54)} ${N(y+h*.42)} L ${N(x+w*.30)} ${N(y+h*.50)}`,{fill:"none",stroke:C.ink,"stroke-width":".014","stroke-linecap":"round","stroke-linejoin":"round"},g);
-  else if(n.style==="soft") { P(`M ${N(x-w*.05)} ${N(y-h*.44)} Q ${N(x-w*.16)} ${N(y+h*.24)} ${N(x+w*.35)} ${N(y+h*.44)}`,{fill:"none",stroke:C.inkSoft,"stroke-width":".016","stroke-linecap":"round"},g); P(`M ${N(x+w*.10)} ${N(y+h*.48)} Q ${N(x+w*.34)} ${N(y+h*.40)} ${N(x+w*.50)} ${N(y+h*.48)}`,{fill:"none",stroke:C.detail,"stroke-width":".009","stroke-linecap":"round"},g); }
-  else if(n.style==="point") P(`M ${N(x+w*.12)} ${N(y+h*.30)} l ${N(w*.36)} ${N(h*.10)}`,{fill:"none",stroke:C.ink,"stroke-width":".018","stroke-linecap":"round"},g);
-  else P(`M ${N(x-w*.06)} ${N(y-h*.44)} Q ${N(x-w*.08)} ${N(y+h*.26)} ${N(x+w*.34)} ${N(y+h*.39)}`,{fill:"none",stroke:C.ink,"stroke-width":".014","stroke-linecap":"round"},g);
-  return g;
-}
-
-function mouthPath(shape) {
-  const [width,height,taper,radius,upper,lower]=shape,a=width/2,b=a*taper,y=height/2,r=Math.min(radius,y,b),dx=(a-b)*(height?r/height:0);
-  return `M ${N(-a+r)} ${N(-y)} Q 0 ${N(-y+upper)} ${N(a-r)} ${N(-y)} Q ${N(a)} ${N(-y)} ${N(a-dx)} ${N(-y+r)} L ${N(b+dx)} ${N(y-r)} Q ${N(b)} ${N(y)} ${N(b-r)} ${N(y)} Q 0 ${N(y+lower)} ${N(-b+r)} ${N(y)} Q ${N(-b)} ${N(y)} ${N(-b-dx)} ${N(y-r)} L ${N(-a+dx)} ${N(-y+r)} Q ${N(-a)} ${N(-y)} ${N(-a+r)} ${N(-y)} Z`;
-}
-function drawMouth(parent,face) {
-  const m=face.mouth,phoneme=MOUTH_SHAPES[m.phoneme]||MOUTH_SHAPES.REST,group=G("mouth",parent,{"data-element":"mouth"});
-  const shape=m.shape||[m.width,Math.max(.008,m.height),.72,.012,0,0,0,0], [w,h,,,,,insert]=shape;
-  const g=G("mouth-shape",group,{transform:`translate(${N(m.centerX)} ${N(m.centerY)})`}),path=mouthPath(shape),filled=!(phoneme.mode==="rest"||phoneme.mode==="closed");
-  P(path,{fill:filled?C.mouth:"none",stroke:C.ink,"stroke-width":".014","stroke-linejoin":"round","stroke-linecap":"round"},g);
-  if(insert>0&&phoneme.mode==="teeth") { P(path,{fill:C.teeth,stroke:"none"},g); P(`M ${N(-w*.34)} ${N(-h*.08)} L ${N(w*.34)} ${N(-h*.08)}`,{fill:"none",stroke:C.inkSoft,"stroke-width":".008"},g); }
-  else if(insert>0&&phoneme.mode==="tongue") P(`M ${N(-w*.38)} ${N(h*.25)} Q 0 ${N(-h*.12)} ${N(w*.40)} ${N(h*.25)}`,{fill:"none",stroke:C.tongue,"stroke-width":".018","stroke-linecap":"round"},g);
-  else if(insert>0) P(`M ${N(-w*.35)} ${N(h*.18)} Q 0 ${N(h*.30)} ${N(w*.35)} ${N(h*.18)}`,{fill:"none",stroke:C.teeth,"stroke-width":".010"},g);
+function drawNose(parent, face) {
+  const nose = face.nose;
+  const group = G("nose", parent, { "data-element": "nose" });
+  const x = nose.centerX, y = nose.centerY, h = nose.length, w = nose.width;
+  if (nose.style === "angular") {
+    P(\`M \${N(x - w * .18)} \${N(y - h * .37)} L \${N(x - w * .12)} \${N(y + h * .30)} L \${N(x + w * .54)} \${N(y + h * .42)} L \${N(x + w * .30)} \${N(y + h * .50)}\`, {
+      fill: "none", stroke: C.ink, "stroke-width": ".014", "stroke-linecap": "round", "stroke-linejoin": "round"
+    }, group);
+  } else if (nose.style === "soft") {
+    P(\`M \${N(x - w * .05)} \${N(y - h * .44)} Q \${N(x - w * .16)} \${N(y + h * .24)} \${N(x + w * .35)} \${N(y + h * .44)}\`, {
+      fill: "none", stroke: C.inkSoft, "stroke-width": ".016", "stroke-linecap": "round"
+    }, group);
+    P(\`M \${N(x + w * .10)} \${N(y + h * .48)} Q \${N(x + w * .34)} \${N(y + h * .40)} \${N(x + w * .50)} \${N(y + h * .48)}\`, {
+      fill: "none", stroke: C.detail, "stroke-width": ".009", "stroke-linecap": "round"
+    }, group);
+  } else if (nose.style === "point") {
+    P(\`M \${N(x + w * .12)} \${N(y + h * .30)} l \${N(w * .36)} \${N(h * .10)}\`, {
+      fill: "none", stroke: C.ink, "stroke-width": ".018", "stroke-linecap": "round"
+    }, group);
+  } else {
+    P(\`M \${N(x - w * .06)} \${N(y - h * .44)} Q \${N(x - w * .08)} \${N(y + h * .26)} \${N(x + w * .34)} \${N(y + h * .39)}\`, {
+      fill: "none", stroke: C.ink, "stroke-width": ".014", "stroke-linecap": "round"
+    }, group);
+  }
   return group;
 }
 
-export function renderFace(character,options={}) {
-  const face=deriveFace(character.face),svg=E("svg",{xmlns:NS,viewBox:[SPEC.canvas.x,SPEC.canvas.y,SPEC.canvas.width,SPEC.canvas.height].join(" "),role:"img","aria-label":(character.name||"Face")+" geometric face element preview","preserveAspectRatio":"xMidYMid meet","data-face-preview":"true"}),root=G("face-artwork",svg);
-  if(options.guide!==false) drawGuide(root);
-  if(!options.only||options.only==="eyes") drawEyes(root,face);
-  if(!options.only||options.only==="nose") drawNose(root,face);
-  if(!options.only||options.only==="mouth") drawMouth(root,face);
+// Exact AdjustableMouth silhouette function.
+function mouthSilhouette(shape) {
+  const [width, height, taper, radius, upper, lower] = shape;
+  const a = width / 2, b = a * taper, y = height / 2;
+  const r = Math.min(radius, y, b);
+  const dx = (a - b) * (height ? r / height : 0);
+  return \`M\${-a + r} \${-y} Q0 \${-y + upper} \${a - r} \${-y} Q\${a} \${-y} \${a - dx} \${-y + r} L\${b + dx} \${y - r} Q\${b} \${y} \${b - r} \${y} Q0 \${y + lower} \${-b + r} \${y} Q\${-b} \${y} \${-b - dx} \${y - r} L\${-a + dx} \${-y + r} Q\${-a} \${-y} \${-a + r} \${-y} Z\`;
+}
+
+function drawMouthComponent(parent, shape, options = {}) {
+  const { thumbnail = false, transform = "", elementId = "mouth-shape" } = options;
+  const [width, height, , , , , insert, tilt] = shape;
+  const d = mouthSilhouette(shape);
+  const clip = "eli-mouth-clip-" + (++componentId);
+  const insetY = height * (.5 - insert * .96) + (1 - insert) * height;
+  const artwork = G(elementId, parent, {
+    transform,
+    color: C.ink,
+    "data-element": elementId
+  });
+  const rotated = G("mouth-rotation", artwork, { transform: \`rotate(\${tilt})\` });
+  const defs = E("defs", {}, rotated);
+  const clipPath = E("clipPath", { id: clip }, defs);
+  P(d, {}, clipPath);
+  P(d, { fill: "currentColor" }, rotated);
+  if (insert > 0) {
+    E("rect", {
+      x: "-155",
+      y: insetY,
+      width: "310",
+      height: "185",
+      fill: "#c8c0b8",
+      "clip-path": \`url(#\${clip})\`
+    }, rotated);
+    P(d, {
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": Math.min(6, height * .29) * Math.min(1, insert * 5)
+    }, rotated);
+  }
+  return artwork;
+}
+
+export function renderFace(character, options = {}) {
+  const face = deriveFace(character.face, {
+    eyeOpening: options.eyeOpening,
+    eyeX: options.eyeX,
+    eyeY: options.eyeY
+  });
+  if (options.mouthShape) {
+    face.mouth.shape = options.mouthShape;
+  }
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: [SPEC.canvas.x, SPEC.canvas.y, SPEC.canvas.width, SPEC.canvas.height].join(" "),
+    role: "img",
+    "aria-label": (character.name || "Face") + " geometric face element preview",
+    "preserveAspectRatio": "xMidYMid meet",
+    "data-face-preview": "true"
+  });
+  const root = G("face-artwork", svg);
+  if (options.guide !== false) drawGuide(root);
+  if (!options.only || options.only === "eyes") drawEyes(root, face);
+  if (!options.only || options.only === "nose") drawNose(root, face);
+  if (!options.only || options.only === "mouth") {
+    const unitScale = face.mouth.unitScale;
+    const transform = \`translate(\${N(face.mouth.centerX)} \${N(face.mouth.centerY)}) scale(\${N(unitScale)})\`;
+    drawMouthComponent(root, face.mouth.shape, { transform });
+  }
   return svg;
 }
-export function renderFaceElement(character,element) { if(!["eyes","nose","mouth"].includes(element)) throw new Error("Unknown face element: "+element); return renderFace(character,{guide:false,only:element}); }
-export function renderStandaloneEye(character) {
-  const face=deriveFace(character.face), center=face.eyes.centers[1];
-  const svg=E("svg",{xmlns:NS,viewBox:[center.x-.34,center.y-.22,.68,.44].join(" "),role:"img","aria-label":"Adjustable single eye","data-eye-preview":"true"});
-  drawOneEye(G("eye-artwork",svg),face,1); return svg;
+
+export function renderFaceElement(character, element) {
+  if (!["eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
+  return renderFace(character, { guide: false, only: element });
 }
-export function renderStandaloneMouth(character) {
-  const face=deriveFace(character.face), y=face.mouth.centerY;
-  const svg=E("svg",{xmlns:NS,viewBox:[-.60,y-.24,1.20,.48].join(" "),role:"img","aria-label":"Adjustable mouth","data-mouth-preview":"true"});
-  drawMouth(G("mouth-artwork",svg),face); return svg;
+
+export function renderStandaloneEye(character, options = {}) {
+  const face = deriveFace(character.face, {
+    eyeOpening: options.opening,
+    eyeX: options.x,
+    eyeY: options.y
+  });
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: options.thumbnail ? "105 125 814 285" : "0 0 1024 512",
+    role: "img",
+    "aria-label": "AdjustableEye geometric eye",
+    "data-eye-preview": options.thumbnail ? "thumbnail" : "true"
+  });
+  drawEyeComponent(svg, face.eyes, { thumbnail: Boolean(options.thumbnail), elementId: "eye-artwork" });
+  return svg;
+}
+
+export function renderStandaloneMouth(character, options = {}) {
+  const face = deriveFace(character.face);
+  const shape = options.shape || face.mouth.shape;
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: options.thumbnail ? "-108 -53 216 106" : "-155 -92 310 184",
+    role: "img",
+    "aria-label": "AdjustableMouth geometric mouth",
+    "data-mouth-preview": options.thumbnail ? "thumbnail" : "true"
+  });
+  drawMouthComponent(svg, shape, { thumbnail: Boolean(options.thumbnail), elementId: "mouth-artwork" });
+  return svg;
 }
