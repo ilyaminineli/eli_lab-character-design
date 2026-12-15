@@ -137,10 +137,6 @@ function renderEyeLab(){
     const input=$(id);if(input)input.value=value;
     const output=$(id+"-out");if(output)output.textContent=String(value)+(id.includes("open")||id.includes("size")?"%":"");
   }
-  for(const preset of EYE_PRESETS){
-    const button=document.querySelector('[data-eye-preset="'+preset.id+'"]');
-    if(button)button.classList.toggle("selected",eye.expression===preset.id);
-  }
   setText("eye-state-label",(EYE_PRESETS.find(p=>p.id===eye.expression)?.label)||"CUSTOM");
   setText("eye-loop-state",playing?"PLAYING PRESETS":"MANUAL");
   for(const palette of EYE_PALETTES){
@@ -250,7 +246,9 @@ function bindEyeLab(){
     if($("eye-auto-blink").checked&&!matchMedia("(prefers-reduced-motion: reduce)").matches)blinkTimer=setInterval(blink,4200);
   };
   $("eye-reset").onclick=()=>{
-    Object.assign(faceDefinition.face.eyes,clone(DEFAULT.face.eyes));stopBlink();render();
+    const defaults=clone(DEFAULT.face.eyes);
+    for(const key of Object.keys(defaults))faceDefinition.face.eyes[key]=defaults[key];
+    stopBlink();render();
   };
   $("eye-track").onchange=()=>{pointerPoint=null;};
   $("eye-lab-preview").addEventListener("pointermove",event=>{
