@@ -14,7 +14,7 @@ Character JSON stores parametric head geometry, face-layout relationships and fe
 - `nose.svg` — selected nose construction;
 - `mouth.svg` — source AdjustableMouth mouth layer.
 
-All four layers share the same face viewBox and origin. The optional construction guide is excluded from individual layer exports.
+All four layers share the same face viewBox and origin. The optional construction guide is editor-only by default and excluded from production face previews and individual layer exports. The Face Layout workspace can display it on demand.
 
 ## 3. Standalone components
 
