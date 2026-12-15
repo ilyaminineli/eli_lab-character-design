@@ -1,18 +1,32 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 export const SPEC = Object.freeze({
-  version: "0.7.0",
-  schemaVersion: "2.2.0",
+  version: "0.8.0",
+  schemaVersion: "2.3.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 1.85 },
   head: { width: 1.10, height: 1.50 },
+  landmarks: { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 },
   face: {
-    eye: { width: 0.44, height: 0.16, centerX: 0.235, centerY: 0.76, gap: 0.08 },
-    nose: { centerY: 1.02, length: 0.24, width: 0.10 },
-    mouth: { centerY: 1.24, width: 0.34, maxHeight: 0.25 }
+    eye: { width: 0.44, height: 0.16, centerX: 0.235, centerY: 0.75, gap: 0.08 },
+    nose: { centerY: 1.00, length: 0.24, width: 0.10 },
+    mouth: { centerY: 1.25, width: 0.34, maxHeight: 0.25 }
   },
   grid: 0.025
 });
+
+export const HEAD_JAW_STYLES = Object.freeze({
+  angular: { id: "angular", label: "A / Angular", description: "Straighter jaw with a defined chin." },
+  standard: { id: "standard", label: "B / Standard", description: "Balanced cheek and jaw transition." },
+  soft: { id: "soft", label: "C / Soft", description: "Rounder cheek and chin contours." },
+  narrow: { id: "narrow", label: "D / Narrow", description: "A tapered lower face and chin." }
+});
+
+export const HEAD_WIDTH_VARIANTS = [
+  { id: "narrow", label: "−10%", width: 1.00 },
+  { id: "standard", label: "Standard", width: 1.10 },
+  { id: "wide", label: "+10%", width: 1.20 }
+];
 
 export const EYE_STYLES = {
   standard: { label: "A / Standard" },
@@ -97,6 +111,7 @@ export const DEFAULT = {
   id: "eli-face-" + Date.now().toString(36),
   name: "Untitled face",
   face: {
+    head: { width: 1.10, height: 1.50, jawStyle: "standard" },
     eyes: {
       width: 1, height: 1, spacing: 1,
       opening: 72, gazeX: 0, gazeY: 0, pupilSize: 52, tilt: 0, curve: 0,
@@ -178,6 +193,7 @@ function migrateLegacyMouthEditor(oldMouth, phoneme) {
 export function normalize(input = {}) {
   const base = clone(DEFAULT);
   const legacyFace = input.face || {};
+  const oldHead = legacyFace.head && typeof legacyFace.head === "object" ? legacyFace.head : {};
   const oldEye = legacyFace.eyes && typeof legacyFace.eyes === "object" ? legacyFace.eyes : {};
   const oldMouth = legacyFace.mouth && typeof legacyFace.mouth === "object" ? legacyFace.mouth : {};
   const legacyMouth = typeof legacyFace.mouth === "string" ? legacyFace.mouth : null;
@@ -199,7 +215,14 @@ export function normalize(input = {}) {
       : oldEye.irisScale !== undefined
         ? Number(oldEye.irisScale) * 52
         : 52;
+  const rawHeadWidth = Number(oldHead.width ?? SPEC.head.width);
+  const rawHeadHeight = Number(oldHead.height ?? SPEC.head.height);
   const face = {
+    head: {
+      width: Math.max(1.00, Math.min(1.20, Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width)),
+      height: Math.max(1.35, Math.min(1.65, Number.isFinite(rawHeadHeight) ? rawHeadHeight : SPEC.head.height)),
+      jawStyle: Object.hasOwn(HEAD_JAW_STYLES, oldHead.jawStyle) ? oldHead.jawStyle : "standard"
+    },
     eyes: {
       width: Number(eyes.width ?? 1),
       height: Number(eyes.height ?? 1),
@@ -237,13 +260,21 @@ export function normalize(input = {}) {
 }
 
 export function deriveFace(face = DEFAULT.face, options = {}) {
+  const headDefinition = face.head || DEFAULT.face.head;
   const eyes = face.eyes || DEFAULT.face.eyes;
   const nose = face.nose || DEFAULT.face.nose;
   const mouth = face.mouth || DEFAULT.face.mouth;
+  const headWidthValue = Number(headDefinition.width ?? SPEC.head.width);
+  const headHeightValue = Number(headDefinition.height ?? SPEC.head.height);
+  const headWidth = Math.max(1.00, Math.min(1.20, Number.isFinite(headWidthValue) ? headWidthValue : SPEC.head.width));
+  const headHeight = Math.max(1.35, Math.min(1.65, Number.isFinite(headHeightValue) ? headHeightValue : SPEC.head.height));
+  const headScaleX = headWidth / SPEC.head.width;
+  const headScaleY = headHeight / SPEC.head.height;
+  const jawStyle = Object.hasOwn(HEAD_JAW_STYLES, headDefinition.jawStyle) ? headDefinition.jawStyle : "standard";
   const eyeWidth = SPEC.face.eye.width * Number(eyes.width || 1);
   const eyeHeight = SPEC.face.eye.height * Number(eyes.height || 1);
   const eyeGap = SPEC.face.eye.gap * Number(eyes.spacing || 1);
-  const eyeCenterX = SPEC.face.eye.centerX + eyeGap * 0.5;
+  const eyeCenterX = (SPEC.face.eye.centerX + eyeGap * 0.5) * headScaleX;
   const mouthPose = findMouthPose(mouth);
   const sourceShape = Array.isArray(mouth.customShape) && mouth.customShape.length === 8
     ? mouth.customShape
@@ -251,10 +282,10 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
   const unitScale = SPEC.face.mouth.width / 176;
   const mouthWidth = sourceShape[0] * unitScale;
   const mouthHeight = sourceShape[1] * unitScale;
-  const eyeY = SPEC.face.eye.centerY;
+  const eyeY = SPEC.face.eye.centerY * headScaleY;
   const result = {
     unit: "u",
-    head: { ...SPEC.head },
+    head: { width: headWidth, height: headHeight, jawStyle, scaleX: headScaleX, scaleY: headScaleY },
     eyes: {
       width: eyeWidth,
       height: eyeHeight,
@@ -270,7 +301,7 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
     nose: {
       style: nose.style,
       centerX: Number(nose.offsetX || 0),
-      centerY: SPEC.face.nose.centerY,
+      centerY: SPEC.face.nose.centerY * headScaleY,
       length: SPEC.face.nose.length * Number(nose.scale || 1),
       width: SPEC.face.nose.width * Number(nose.scale || 1)
     },
@@ -278,7 +309,7 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       phoneme: mouth.bank === "expressions" ? "EXPRESSION" : mouth.phoneme,
       mode: mouth.bank === "expressions" ? "expression" : (MOUTH_SHAPES[mouth.phoneme]?.mode || "open"),
       centerX: 0,
-      centerY: SPEC.face.mouth.centerY + Number(mouth.offsetY || 0),
+      centerY: SPEC.face.mouth.centerY * headScaleY + Number(mouth.offsetY || 0),
       width: mouthWidth,
       height: mouthHeight,
       shape: sourceShape,
