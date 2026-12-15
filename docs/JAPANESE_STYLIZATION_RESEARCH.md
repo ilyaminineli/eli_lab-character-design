@@ -148,3 +148,12 @@ These values are ELI LAB design decisions based on the user's exported example. 
 ## 8. What the research does not establish
 
 The sources do not establish a universal androgynous anime ratio, a fixed neutral jaw width, or an objective relationship between gender and facial geometry. The numbers in schema 2.5.0 are authored software defaults, not findings extracted from the tutorials. Artist acceptance remains necessary.
+
+
+## 9. M1.1 implementation trace — brows and face-eye presentation
+
+Japanese drawing references discuss brow shape, brow-to-eye interval, upper/lower eyelid emphasis and eye form as separately mixable visual cues. The implementation deliberately does not translate these into gender-labeled presets.
+
+M1.1 adds four face-eye presentation profiles (Soft, Open, Narrow, Focused), four brow line families (Straight, Soft, Arched, Angled) and independent brow parameters. The face assembly owns these presentation choices. The source AdjustableEye remains unchanged in Eye Lab.
+
+The exact values and shape families are ELI LAB design decisions informed by the user's construction sheet and the referenced drawing heuristics; the research sources do not establish them as a universal Japanese anime standard.
