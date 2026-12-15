@@ -72,7 +72,7 @@ function makeFacePackage(def){
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
     "- nose.svg: nose aligned in shared face coordinates.",
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
-    " - mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
+    "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face and non-production placement guide.",
     "- geometry.json: normalized dimensions and validation.","",
     "Face-layer SVGs share the same face viewBox and origin. Standalone component SVGs retain their source-local viewBoxes."
