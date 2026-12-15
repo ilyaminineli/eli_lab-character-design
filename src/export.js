@@ -29,7 +29,7 @@ export function mouthSvgExport(def){
   download(new Blob([serialize(renderFaceElement(def,"mouth"))],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth.svg");
 }
 export function mouthComponentSvgExport(def){
-  download(new Blob([serialize(renderStandaloneMouth(def),960,570)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth-component.svg");
+  download(new Blob([serialize(renderStandaloneMouth(def),930,552)],{type:"image/svg+xml;charset=utf-8"}),safeName(def.name)+".mouth-component.svg");
 }
 export async function pngExport(def){
   const url=URL.createObjectURL(new Blob([serialize(renderFace(def,{guide:true}))],{type:"image/svg+xml;charset=utf-8"}));
@@ -72,8 +72,7 @@ function makeFacePackage(def){
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
     "- nose.svg: nose aligned in shared face coordinates.",
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
-    "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
-    "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
+    " - mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face and non-production placement guide.",
     "- geometry.json: normalized dimensions and validation.","",
     "Face-layer SVGs share the same face viewBox and origin. Standalone component SVGs retain their source-local viewBoxes."
