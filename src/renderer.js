@@ -316,7 +316,7 @@ function drawEyes(parent, face) {
     drawEyeComponent(group, eye, {
       transform,
       elementId: left ? "eye-left" : "eye-right",
-      lidOpacity: face.eyes.lidWeight ?? 0.72
+      lidOpacity: face.eyes.lidWeight ?? 0.48
     });
   });
   return group;
