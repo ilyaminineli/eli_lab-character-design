@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
+  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS,
+  FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
   MOUTH_PHONEMES, MOUTH_EXPRESSIONS, MOUTH_SHAPES,
   MOUTH_DEFAULT_CONTROLS, normalize, deriveFace, makeMouthShape, findMouthPose
 } from "../src/geometry.js";
@@ -9,16 +10,20 @@ import {
 const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
-test("schema 2.3 stores the head base and three face element groups", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.3.0");
-  assert.equal(SPEC.version, "0.8.0");
-  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "head", "mouth", "nose"]);
-  assert.deepEqual(DEFAULT.face.head, { width: 1.10, height: 1.50, jawStyle: "standard" });
+test("schema 2.4 stores parametric head geometry, face layout and three modular features", () => {
+  assert.equal(DEFAULT.schemaVersion, "2.4.0");
+  assert.equal(SPEC.version, "1.0.0");
+  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "head", "layout", "mouth", "nose"]);
+  assert.deepEqual(DEFAULT.face.head, {
+    width: 1.10, height: 1.50, jawStyle: "standard", geometry: { ...HEAD_SHAPE_DEFAULTS }
+  });
+  assert.deepEqual(DEFAULT.face.layout, { ...FACE_LAYOUT_DEFAULTS });
   assert.deepEqual(SPEC.landmarks, { hairline: 0.25, eye: 0.75, nose: 1.00, mouth: 1.25, chin: 1.50 });
   assert.equal(SPEC.unit, "u");
   assert.equal(SPEC.head.width, 1.10);
   assert.equal(SPEC.head.height, 1.50);
-  assert.equal(DEFAULT.face.mouth.phoneme, "AI");
+  assert.equal(DEFAULT.face.mouth.phoneme, "REST");
+  assert.equal(DEFAULT.face.nose.style, "point");
 });
 
 test("head width variants and jaw profile options match the character-system sheet", () => {
@@ -30,17 +35,24 @@ test("head width variants and jaw profile options match the character-system she
 
 test("head geometry is normalized, backward-compatible and independently editable", () => {
   const legacy = normalize({ schemaVersion: "2.2.0", face: { eyes: { opening: 50 } } });
-  assert.deepEqual(legacy.face.head, { width: 1.10, height: 1.50, jawStyle: "standard" });
+  assert.deepEqual(legacy.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
+  assert.equal(legacy.face.head.jawStyle, "standard");
+  assert.deepEqual(legacy.face.layout, { ...FACE_LAYOUT_DEFAULTS });
 
   const custom = normalize({
     face: { head: { width: 1.20, height: 1.50, jawStyle: "angular" } }
   });
-  assert.deepEqual(custom.face.head, { width: 1.20, height: 1.50, jawStyle: "angular" });
+  assert.equal(custom.face.head.width, 1.20);
+  assert.equal(custom.face.head.height, 1.50);
+  assert.equal(custom.face.head.jawStyle, "angular");
+  assert.deepEqual(custom.face.head.geometry, {
+    ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES.angular.geometry
+  });
   const derived = deriveFace(custom.face);
   close(derived.head.width, 1.20);
   close(derived.head.height, 1.50);
   assert.equal(derived.head.jawStyle, "angular");
-  close(derived.eyes.centers[1].x, .275 * (1.20 / 1.10));
+  close(derived.eyes.centers[1].x, .26 * (1.20 / 1.10));
   close(derived.eyes.centers[1].y, .75);
 });
 
@@ -48,6 +60,65 @@ test("head width is constrained to the three documented ratio limits", () => {
   assert.equal(normalize({ face: { head: { width: .5 } } }).face.head.width, 1.00);
   assert.equal(normalize({ face: { head: { width: 2.0 } } }).face.head.width, 1.20);
   assert.equal(normalize({ face: { head: { jawStyle: "unlisted" } } }).face.head.jawStyle, "standard");
+});
+
+test("head construction parameters are clamped and independently affect the derived head", () => {
+  const base = normalize({});
+  const edited = normalize({
+    face: { head: { geometry: { craniumWidth: 1.04, jawWidth: .78, chinWidth: .35, neckWidth: .42 } } }
+  });
+  assert.equal(edited.face.head.geometry.craniumWidth, 1.04);
+  assert.equal(edited.face.head.geometry.jawWidth, .78);
+  assert.equal(edited.face.head.geometry.chinWidth, .35);
+  assert.equal(edited.face.head.geometry.neckWidth, .42);
+  assert.equal(deriveFace(base.face).head.geometry.jawWidth, HEAD_SHAPE_DEFAULTS.jawWidth);
+  assert.equal(deriveFace(edited.face).head.geometry.jawWidth, .78);
+  const clamped = normalize({ face: { head: { geometry: { craniumWidth: 9, chinWidth: 0 } } } });
+  assert.equal(clamped.face.head.geometry.craniumWidth, 1.06);
+  assert.equal(clamped.face.head.geometry.chinWidth, .12);
+  assert.ok(HEAD_SHAPE_FIELDS.length >= 4);
+});
+
+test("face layout derives all features from shared landmark relationships", () => {
+  const face = deriveFace(DEFAULT.face);
+  assert.deepEqual(face.layout, {
+    browLine: .66,
+    eyeLine: .75,
+    eyeSpan: .52,
+    noseLine: 1.00,
+    mouthLine: 1.25,
+    browOffset: -.09,
+    eyeToNose: .25,
+    noseToMouth: .25
+  });
+  assert.equal(face.validation.layoutOrderValid, true);
+  close(face.nose.centerY, 1.00);
+  close(face.mouth.centerY, 1.25);
+  const custom = normalize({
+    face: { layout: { eyeLine: .80, browOffset: -.12, eyeSpan: .60, eyeToNose: .22, noseToMouth: .20 } }
+  });
+  const derived = deriveFace(custom.face);
+  close(derived.eyes.centers[0].y, .80);
+  close(derived.eyes.centers[1].x, .30);
+  close(derived.layout.browLine, .68);
+  close(derived.nose.centerY, 1.02);
+  close(derived.mouth.centerY, 1.22);
+  assert.equal(derived.validation.layoutOrderValid, true);
+  assert.equal(FACE_LAYOUT_FIELDS.length, 5);
+});
+
+test("head width, eye span and feature size remain distinct layout parameters", () => {
+  const face = normalize({
+    face: {
+      head: { width: 1.20 },
+      eyes: { width: 1.10, spacing: .90 },
+      layout: { eyeSpan: .60 }
+    }
+  });
+  const derived = deriveFace(face.face);
+  close(derived.eyes.width, .28 * 1.10);
+  close(derived.eyes.centers[1].x, .30 * .90 * (1.20 / 1.10));
+  close(derived.head.width, 1.20);
 });
 
 test("AdjustableEye preset bank and palette match the source component", () => {
@@ -121,10 +192,10 @@ test("face derivation places the eye pair symmetrically in normalized face units
   const face = deriveFace(DEFAULT.face);
   assert.equal(face.validation.eyesSymmetric, true);
   assert.equal(face.validation.featuresInsideGuide, true);
-  close(face.eyes.width, .44);
-  close(face.eyes.height, .16);
-  close(face.eyes.centers[0].x, -.275);
-  close(face.eyes.centers[1].x, .275);
+  close(face.eyes.width, .28);
+  close(face.eyes.height, .13);
+  close(face.eyes.centers[0].x, -.26);
+  close(face.eyes.centers[1].x, .26);
   close(face.eyes.centers[0].y, .75);
   close(face.eyes.centers[1].y, .75);
 });
@@ -132,10 +203,11 @@ test("face derivation places the eye pair symmetrically in normalized face units
 test("face derivation maps the original mouth component into shared face units", () => {
   const face = deriveFace(DEFAULT.face);
   close(face.mouth.width, .34);
-  close(face.mouth.height, 65 * (.34 / 176));
+  close(face.mouth.width, 157 * (.34 / 176));
+  close(face.mouth.height, 2 * (.34 / 176));
   close(face.mouth.centerY, 1.25);
   assert.equal(face.validation.mouthInsideGuide, true);
-  assert.deepEqual(face.mouth.shape, MOUTH_PHONEMES[0].shape);
+  assert.deepEqual(face.mouth.shape, MOUTH_PHONEMES.find(pose => pose.key === "REST").shape);
 });
 
 test("custom eight-value mouth geometry retains raw component units in schema 2.2", () => {
@@ -173,7 +245,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O"
     }
   });
-  assert.equal(legacy.schemaVersion, "2.3.0");
+  assert.equal(legacy.schemaVersion, "2.4.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, .03 * (526 / (.44 * 1.12)));
