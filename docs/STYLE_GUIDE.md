@@ -38,7 +38,7 @@ These are software defaults chosen after reviewing the user's exported SVG. They
 
 Cranium width and side-break height, forehead width, temple width, cheek width/height, lower-face width, cheek-to-chin transition, chin width/roundness and neck width/length remain independently editable.
 
-The four lower-face profiles only initialize geometry. Balanced is the neutral starting profile; Angular, Soft and Narrow remain available for more specific authored designs. None of these presets determines the eyes, brows, nose, mouth or neck.
+The current Balanced contour uses a slightly narrower cheek and lower-face width than the previous refinement, while keeping a wider, round chin and a gradual cheek-to-chin transition. This helps avoid both a square jaw and a pointed V. The four lower-face profiles only initialize geometry. Balanced is the neutral starting profile; Angular, Soft and Narrow remain available for more specific authored designs. None of these presets determines the eyes, brows, nose, mouth or neck.
 
 ## 4. Face layout
 
@@ -76,7 +76,7 @@ A character can combine any of these. Do not automatically add large eyes, tiny 
 
 ### Eyes and brows — M1.1
 
-Keep AdjustableEye's source paths and standalone editor intact. Face assembly may adjust outer transform and its face-level upper-lid opacity. M1.1 should add independent eyebrow geometry and face-level presentation controls for corner angle, lash emphasis, socket/brow relationship and shape. These parameters should be independent of gender labels.
+Keep AdjustableEye's source paths and standalone editor intact. Face assembly may adjust outer transform and its face-level upper-lid opacity (default .48, adjustable in Construct). M1.1 should add independent eyebrow geometry and face-level presentation controls for corner angle, lash emphasis, socket/brow relationship and shape. These parameters should be independent of gender labels.
 
 ### Nose and visual mouth — M1.2
 
