@@ -61,7 +61,7 @@ test("standalone head renderer preserves the selected profile and all five landm
   assert.deepEqual(
     nodes.filter(node => node.attrs?.["data-guide-landmark"] !== undefined)
       .map(node => node.attrs["data-guide-landmark"]),
-    ["hairline", "eye", "nose", "mouth", "chin"]
+    ["hairline", "brow", "eye", "nose", "mouth", "chin"]
   );
 });
 
@@ -87,6 +87,41 @@ test("paired face element exports retain one shared viewBox and exclude the guid
     assert.ok(!nodes.some(node => node.attrs?.id === "head-placement-guide"));
     assert.ok(nodes.some(node => node.attrs?.["data-element"] === element || node.attrs?.id === element));
   }
+});
+
+test("head contour is composed from independent cranium cheek jaw and chin parameters", () => {
+  const base = renderFaceElement(DEFAULT, "head");
+  const edited = normalize({
+    face: { head: { geometry: { craniumWidth: 1.04, jawWidth: .78, chinWidth: .36, neckWidth: .42 } } }
+  });
+  const changed = renderFaceElement(edited, "head");
+  const outline = root => all(root).find(node => node.tag === "path" && node.attrs?.["data-head-outline"] === "true");
+  assert.ok(outline(base));
+  assert.ok(outline(changed));
+  assert.notEqual(outline(base).attrs.d, outline(changed).attrs.d);
+  const group = find(changed, node => node.attrs?.id === "head-base");
+  assert.equal(group.attrs["data-jaw-width"], ".78");
+  assert.equal(group.attrs["data-chin-width"], ".36");
+});
+
+test("face layout controls move landmarks while keeping both source eyes symmetric", () => {
+  const face = normalize({
+    face: { layout: { eyeLine: .80, eyeSpan: .60, eyeToNose: .22, noseToMouth: .20 } }
+  });
+  const svg = renderFace(face, { guide: true });
+  const nodes = all(svg);
+  const left = find(svg, node => node.attrs?.id === "eye-left");
+  const right = find(svg, node => node.attrs?.id === "eye-right");
+  assert.match(left.attrs.transform, /translate\(-0\.3000 0\.8000\)/);
+  assert.match(right.attrs.transform, /translate\(0\.3000 0\.8000\)/);
+  const nose = find(svg, node => node.attrs?.id === "nose");
+  const mouth = find(svg, node => node.attrs?.id === "mouth");
+  assert.ok(nose && mouth);
+  const guides = nodes.filter(node => node.attrs?.["data-guide-landmark"]);
+  const noseGuide = guides.find(node => node.attrs["data-guide-landmark"] === "nose");
+  const mouthGuide = guides.find(node => node.attrs["data-guide-landmark"] === "mouth");
+  assert.equal(noseGuide.attrs.d, "M -0.5720 1.0200 H 0.5720");
+  assert.equal(mouthGuide.attrs.d, "M -0.5720 1.2200 H 0.5720");
 });
 
 test("AdjustableEye standalone renderer preserves source viewBox and layered SVG geometry", () => {
