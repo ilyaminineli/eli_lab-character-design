@@ -241,11 +241,24 @@ function renderHeadLab() {
 
   const ratioHost = $("head-width-presets");
   if (ratioHost) {
-    ratioHost.querySelectorAll("[data-head-width-preset]").forEach(button => {
-      const selected = Math.abs(Number(button.dataset.headWidthPreset) - head.width) < .005;
-      button.classList.toggle("active", selected);
+    ratioHost.replaceChildren();
+    for (const variant of HEAD_WIDTH_VARIANTS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      const selected = Math.abs(variant.width - head.width) < .005;
+      button.className = selected ? "active" : "";
       button.setAttribute("aria-pressed", String(selected));
-    });
+      const label = document.createElement("b");
+      label.textContent = variant.label.toUpperCase();
+      const value = document.createElement("small");
+      value.textContent = variant.width.toFixed(2) + " u";
+      button.append(label, value);
+      button.onclick = () => {
+        faceDefinition.face.head.width = variant.width;
+        render();
+      };
+      ratioHost.append(button);
+    }
   }
 
   const jawHost = $("head-jaw-presets");
@@ -799,7 +812,6 @@ function activate(view) {
 function bind() {
   const bindings = {
     name: ["name", String],
-    "head-width-construct": ["face.head.width", Number],
     "head-jaw": ["face.head.jawStyle", String],
     "eye-width": ["face.eyes.width", Number],
     "eye-height": ["face.eyes.height", Number],
