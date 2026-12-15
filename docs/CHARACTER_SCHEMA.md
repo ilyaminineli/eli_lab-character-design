@@ -1,22 +1,27 @@
 # Face Definition Schema
 
-**Schema:** 2.2.0  
-**Implementation:** Face Element Studio 0.7.0
+**Schema:** 2.3.0  
+**Implementation:** Character Design Studio 0.8.0
 
 ## 1. Principles
 
 The face definition is the editable source of truth. Geometry is derived from stored parameters. Preview pixels, pointer coordinates, timers and animation-frame handles are not serialized.
 
-The canonical feature groups remain eyes, nose and mouth. The component editors retain the original AdjustableEye and AdjustableMouth parameter models; only their placement in an assembled face is normalized into face units.
+The canonical geometry groups are `head`, `eyes`, `nose` and `mouth`. The head defines the base silhouette and construction landmarks. The Eye and Mouth component editors retain their original source parameter models; only their placement in the assembled face is normalized into face units.
 
 ## 2. Example
 
 ```json
 {
-  "schemaVersion": "2.2.0",
+  "schemaVersion": "2.3.0",
   "id": "eli-face-example",
   "name": "Untitled face",
   "face": {
+    "head": {
+      "width": 1.1,
+      "height": 1.5,
+      "jawStyle": "standard"
+    },
     "eyes": {
       "width": 1,
       "height": 1,
@@ -37,8 +42,6 @@ The canonical feature groups remain eyes, nose and mouth. The component editors 
     },
     "mouth": {
       "phoneme": "AI",
-      "width": 1,
-      "opening": 1,
       "offsetY": 0,
       "expression": "neutral",
       "customShape": null,
@@ -57,6 +60,16 @@ The canonical feature groups remain eyes, nose and mouth. The component editors 
 ```
 
 ## 3. Field semantics
+
+### Head
+
+- `width`: normalized head width in face units, constrained to 1.00–1.20 u. The standard value is 1.10 u.
+- `height`: normalized head height, default 1.50 u.
+- `jawStyle`: `angular`, `standard`, `soft` or `narrow`. This selects the lower-face contour while retaining the shared head frame.
+- The reference width presets are 1.00 u (−10%), 1.10 u (Standard) and 1.20 u (+10%).
+- Head width proportionally repositions the eye pair. Eye component dimensions and the source eye/mouth coordinate systems are not rescaled by this head-width setting.
+
+The construction landmarks are hairline Y = 0.25 u, eye line Y = 0.75 u, nose line Y = 1.00 u, mouth line Y = 1.25 u and chin Y = 1.50 u.
 
 ### Eyes
 
@@ -90,18 +103,18 @@ The two face eyes are generated from the same source component and mirrored arou
 - `customShape`: optional eight-value source component tuple:
   `[width, height, taper, radius, upper, lower, insert, tilt]`.
 
-The eight shape values remain in AdjustableMouth component units in schema 2.2.0. They are not preview pixels or normalized face units. `deriveFace()` maps their width and height through the source scale factor of 0.34 / 176 when placing the component in the assembled face.
+The eight shape values remain in AdjustableMouth component units. They are not preview pixels or normalized face units. `deriveFace()` maps their width and height through the source scale factor of 0.34 / 176 when placing the component in the assembled face.
 
 ## 4. Compatibility
 
-The normalizer accepts prior face definitions that use legacy eye `gaze` and `irisScale` fields, legacy `eyeStyle` / `eyelid` / `iris` fields, and string-valued mouth presets. Legacy normalized schema 2.1 custom-mouth tuples are converted back into source component units. Earlier mouth `width` and `opening` multipliers are translated into the new source width/opening controls by matching the old phoneme dimensions to the corresponding AdjustableMouth pose. Body and appearance fields remain outside the face schema.
+The normalizer accepts schema 2.2.0 and earlier face definitions. Definitions without `face.head` receive the canonical 1.10 × 1.50 u Standard head. Existing eye `gaze` and `irisScale` fields, legacy `eyeStyle` / `eyelid` / `iris` fields, and string-valued mouth presets remain importable. Legacy normalized schema 2.1 custom-mouth tuples are converted back into source component units. Earlier mouth width/opening multipliers are translated into the new source controls.
 
-New exports always use schema 2.2.0.
+New exports always use schema 2.3.0.
 
 ## 5. Stability
 
 - Existing face ids remain stable during edits and imports.
 - Feature keys and SVG group ids are part of the export contract.
 - Optional fields receive canonical defaults.
-- Eye and mouth component geometry is kept separate from face placement.
+- Head geometry is independent from the original Eye and Mouth source component paths.
 - UI timers, pointer coordinates, blink progress and morph-frame handles are not part of the source schema.
