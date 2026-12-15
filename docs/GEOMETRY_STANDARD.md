@@ -1,6 +1,6 @@
 # Geometry Standard — Balanced Stylized Head and Face
 
-**Version:** 1.0.1  
+**Version:** 1.0.2  
 **Schema:** 2.5.0  
 **Scope:** Front head construction / face layout / source-owned feature components
 
@@ -28,15 +28,15 @@ The Balanced profile is a moderate androgynous starting point, not a gender cate
 
 | Parameter | Default | Purpose |
 |---|---:|---|
-| Cranium width | .98 | Upper skull width |
-| Cranium side-break height | .46 | Where the cranial mass turns toward the temple |
-| Forehead width | .95 | Upper forehead fullness |
-| Temple width | .90 | Side transition |
-| Cheek width / height | .93 / .80 | Moderate cheek volume |
-| Lower-face width | .76 | Jaw region |
-| Cheek-to-chin transition | .46 | Smooth lower-face taper |
-| Chin width / roundness | .30 / .76 | Rounded chin character |
-| Neck width / length | .27 / .18 | Short, slightly tapered attachment |
+| Cranium width | .97 | Upper skull width |
+| Cranium side-break height | .49 | Where the cranial mass turns toward the temple |
+| Forehead width | .94 | Upper forehead fullness |
+| Temple width | .88 | Side transition |
+| Cheek width / height | .89 / .78 | Moderate cheek volume |
+| Lower-face width | .69 | Jaw region |
+| Cheek-to-chin transition | .52 | Smooth lower-face taper |
+| Chin width / roundness | .29 / .82 | Rounded chin character |
+| Neck width / length | .26 / .16 | Short, slightly tapered attachment |
 
 These are authored design parameters in ELI LAB units, not real-world measurements or gender-coded values.
 
@@ -75,7 +75,7 @@ eyeCentres = ± (eyeSpan / 2 × eyeSpacing × headWidthScale)
 
 Defaults: eye line .75 u, brow offset −.09 u, eye span .52 u, eye-to-nose .25 u, nose-to-mouth .25 u. The face renderer maintains bilateral symmetry in the front view and constrains vertical positions to the available head height.
 
-Eye size, eye span, eye-spacing multiplier and head width remain distinct. The face assembly applies a default upper-lid opacity of .72; standalone AdjustableEye rendering remains unchanged. The default point nose is a centered small mark. The source Rest mouth pose remains the neutral articulation state.
+Eye size, eye span, eye-spacing multiplier and head width remain distinct. The face assembly applies a default upper-lid opacity of .48, which is adjustable in Construct; standalone AdjustableEye rendering remains unchanged. The default point nose is a centered small mark. The source Rest mouth pose remains the neutral articulation state.
 
 ## 6. Stylization guardrails
 
