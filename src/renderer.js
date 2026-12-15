@@ -231,7 +231,8 @@ export function renderFace(character, options = {}) {
   if (!options.only || options.only === "mouth") {
     const unitScale = face.mouth.unitScale;
     const transform = `translate(${N(face.mouth.centerX)} ${N(face.mouth.centerY)}) scale(${N(unitScale)})`;
-    drawMouthComponent(root, face.mouth.shape, { transform });
+    const mouthLayer = G("mouth", root, { "data-element": "mouth" });
+    drawMouthComponent(mouthLayer, face.mouth.shape, { transform });
   }
   return svg;
 }
