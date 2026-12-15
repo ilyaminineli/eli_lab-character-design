@@ -9,7 +9,7 @@ import {
 const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
-test("schema 2.2 keeps exactly three face element groups", () => {
+test("schema 2.3 stores the head base and three face element groups", () => {
   assert.equal(DEFAULT.schemaVersion, "2.3.0");
   assert.equal(SPEC.version, "0.8.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["eyes", "head", "mouth", "nose"]);
@@ -173,7 +173,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O"
     }
   });
-  assert.equal(legacy.schemaVersion, "2.2.0");
+  assert.equal(legacy.schemaVersion, "2.3.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, .03 * (526 / (.44 * 1.12)));
