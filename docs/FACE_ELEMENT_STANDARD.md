@@ -1,8 +1,8 @@
 # Character Construction Standard
 
-**Specification:** 1.0.0  
-**Schema:** 2.4.0  
-**Status:** M0.9 Parametric Head Construction and M1.0 Face Layout implemented
+**Specification:** 1.1.0  
+**Schema:** 2.6.0  
+**Status:** M0.9 Head Construction, M1.0 Face Layout and M1.1 Eyebrows/Eye Presentation implemented
 
 ## 1. Purpose
 
@@ -12,6 +12,8 @@ ELI LAB is a front-facing stylized character-construction instrument. It establi
 
 - **Head:** owns cranium, forehead, temples, cheeks, mandible, chin, neck and outer contour.
 - **Face layout:** owns brow, eye, nose and mouth landmark relationships.
+- **Brows:** own independent pair geometry, style, width, thickness, curve, angle, offset and opacity.
+- **Face-eye presentation:** owns Soft/Open/Narrow/Focused assembled-eye profiles; source Eye Lab geometry remains separate.
 - **Eyes:** original AdjustableEye source component owns aperture, iris, pupil, lid, palette and blink behavior.
 - **Nose:** owns its presentation construction and independent scale/offset.
 - **Mouth:** original AdjustableMouth owns the source phoneme and expression contours. A separate visual-mouth bank is planned.
@@ -44,13 +46,17 @@ The default landmarks preserve the ELI LAB reference sheet's hairline .25 u, eye
 
 The front view uses symmetric paired eyes. Curved-surface eye compression and profile/three-quarter projection are intentionally deferred to M1.4 rather than simulated with misleading front-view offsets.
 
-## 5. Stylization
+## 5. M1.1 — Brows and eye presentation
+
+The face assembly has a separate paired eyebrow layer. Four styles (Straight, Soft, Arched and Angled) are available, with independent geometry and presentation controls. Four face-eye profiles (Soft, Open, Narrow and Focused) adjust the assembled component bounds/tilt only. The original AdjustableEye SVG construction and standalone editor remain unchanged. These options are independently mixable visual cues, not gender presets.
+
+## 6. Stylization
 
 The system must keep proportion, shape and line language separate. The initial reference direction is restrained graphic anime. Other profiles should be expressed by different combinations of cranium emphasis, eye prominence, jaw treatment, feature reduction, line character and detail density.
 
 Do not treat age, gender, ethnicity or personality as deterministic consequences of one slider or one binary template. Artistic character identity comes from the combination of proportion, silhouette, expression, details and authored choices.
 
-## 6. Component source contracts
+## 7. Component source contracts
 
 ### AdjustableEye
 
@@ -66,8 +72,8 @@ Do not treat age, gender, ethnicity or personality as deterministic consequences
 - Original eight-value silhouette tuple and clipped insert layer remain component-owned.
 - Phoneme/expression bank is retained for articulation and lip-sync; a visual mouth library is a separate future requirement.
 
-## 7. Current scope and future work
+## 8. Current scope and future work
 
-Included: front head construction, front face layout, paired source-faithful eyes, one nose construction, source mouth component, library and aligned SVG exports.
+Included: front head construction, front face layout, paired source-faithful eyes, independent brows, four face-eye presentation profiles, one nose construction, source mouth component, library and aligned SVG exports.
 
-Not yet included: brows as production layers, multiple face-eye silhouettes, visual mouth bank, coordinated expression rig, three-quarter/profile projection, curved-surface far-eye compression, hair, detailed ears, body, PSD-native export or Blender-native export.
+Not yet included: detailed lash emphasis and inner/outer eye-corner geometry, visual mouth bank, coordinated expression rig, three-quarter/profile projection, curved-surface far-eye compression, hair, detailed ears, body, PSD-native export or Blender-native export.
