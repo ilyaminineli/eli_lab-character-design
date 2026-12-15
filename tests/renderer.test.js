@@ -35,6 +35,35 @@ test("assembled face includes a head base, landmark guide and three feature laye
   }
 });
 
+test("head outline closes through a mirrored upper cranium arc and stays within the chin baseline", () => {
+  const face = normalize({
+    face: { head: { geometry: { craniumWidth: 1.06, jawWidth: .64, chinWidth: .22, neckLength: .29 } } }
+  });
+  const svg = renderFace(face, { guide: false });
+  const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
+  assert.ok(outline, "head contour exists");
+  const path = outline.attrs.d;
+  assert.match(path, /^M 0 0\.015 C /);
+  assert.match(path, /C -[\d.]+ 0\.0375 -[\d.]+ 0\.0075 0 0\.0225 Z$/);
+  const numbers = path.match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi).map(Number);
+  const yValues = numbers.filter((_value, index) => index % 2 === 1);
+  assert.ok(Math.max(...yValues) <= 1.52, "chin control points must not overshoot the 1.50 u head baseline");
+  assert.ok(Math.min(...yValues) >= -.02, "upper contour should stay close to the crown");
+  assert.equal(outline.attrs["data-contour-bottom"], "1.5081");
+});
+
+test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
+  const face = normalize({
+    face: { head: { height: 1.65, geometry: { neckLength: .38 } } }
+  });
+  const svg = renderFace(face, { guide: false });
+  const [, y, , viewHeight] = svg.attrs.viewBox.split(" ").map(Number);
+  const neckBottom = 1.5 * (1 + .38 + .025) * 1.10;
+  assert.ok(y + viewHeight > neckBottom + .07);
+  const headOnly = renderFaceElement(face, "head");
+  assert.equal(headOnly.attrs.viewBox, svg.attrs.viewBox);
+});
+
 test("head base renders independently of optional placement landmark guides", () => {
   const visible = renderFace(DEFAULT, { guide: false });
   const visibleNodes = all(visible);
@@ -53,7 +82,7 @@ test("standalone head renderer preserves the selected profile and all five landm
   const face = normalize({ face: { head: { width: 1.20, jawStyle: "narrow" } } });
   const svg = renderStandaloneHead(face, { guides: true });
   const nodes = all(svg);
-  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 1.92");
+  assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 2.1425");
   assert.equal(svg.attrs["data-head-preview"], "true");
   const head = find(svg, node => node.attrs?.id === "head-base");
   assert.equal(head.attrs["data-jaw-style"], "narrow");
