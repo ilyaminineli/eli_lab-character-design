@@ -156,13 +156,27 @@ export function normalize(input = {}) {
   const oldNose = legacyFace.nose && typeof legacyFace.nose === "object" ? legacyFace.nose : {};
   const eyes = { ...base.face.eyes, ...oldEye };
   const mouth = { ...base.face.mouth, ...oldMouth };
+  const legacyGazeX = oldEye.gazeX !== undefined
+    ? oldEye.gazeX
+    : oldEye.x !== undefined
+      ? oldEye.x
+      : oldEye.gaze !== undefined
+        ? Number(oldEye.gaze) * (710 / (SPEC.face.eye.width * 1.12))
+        : 0;
+  const legacyPupilSize = oldEye.pupilSize !== undefined
+    ? oldEye.pupilSize
+    : oldEye.pupil !== undefined
+      ? oldEye.pupil
+      : oldEye.irisScale !== undefined
+        ? Number(oldEye.irisScale) * 52
+        : 52;
   const face = {
     eyes: {
       ...eyes,
       opening: Math.max(0, Math.min(100, Number(eyes.opening ?? EYE_PRESETS[0].opening))),
-      gazeX: Number(eyes.gazeX ?? eyes.x ?? eyes.gaze ?? 0),
+      gazeX: Number(legacyGazeX),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
-      pupilSize: Math.max(10, Math.min(100, Number(eyes.pupilSize ?? eyes.pupil ?? 52))),
+      pupilSize: Math.max(10, Math.min(100, Number(legacyPupilSize))),
       tilt: Number(eyes.tilt || 0),
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some(item => item.color === eyes.irisColor) ? eyes.irisColor : EYE_PALETTES[0].color,
