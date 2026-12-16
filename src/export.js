@@ -1,5 +1,6 @@
 import { deriveFace, SPEC } from "./geometry.js";
-import { renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth } from "./renderer.js";
+import { deriveBody } from "./body-geometry.js";
+import { renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth } from "./renderer.js";
 
 const encoder = new TextEncoder();
 const safeName = value => (value || "face").toLowerCase().trim().replace(/[^a-z0-9-_]+/g, "-").replace(/^-|-$/g, "") || "face";
@@ -18,6 +19,12 @@ export function jsonExport(def) {
 }
 export function svgExport(def) {
   download(new Blob([serialize(renderFace(def, { guide: false }))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".face-preview.svg");
+}
+export function bodySvgExport(def) {
+  download(new Blob([serialize(renderFaceElement(def, "body"))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".body.svg");
+}
+export function characterSvgExport(def) {
+  download(new Blob([serialize(renderCharacter(def))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + ".character.svg");
 }
 export function elementSvgExport(def, element) {
   download(new Blob([serialize(renderFaceElement(def, element))], { type: "image/svg+xml;charset=utf-8" }), safeName(def.name) + "." + element + ".svg");
@@ -67,8 +74,8 @@ function makeFacePackage(def) {
   const metrics = deriveFace(def.face);
   const readme = [
     "# " + def.name, "", "ELI LAB Face Element Package / schema " + def.schemaVersion, "",
-    "- face.json: canonical editable parameters, including face.view yaw / pitch / roll.",
-    "- head.svg: normalized head base with width, jaw/chin profile and saved projected view.",
+    "- face.json: canonical editable parameters, including independent body geometry and face.view yaw / pitch / roll.",
+    "- character.svg: assembled front-view character, with body beneath the connected head and face.\n    "- body.svg: independent whole-body silhouette layer in the shared character coordinate frame.\n    - head.svg: normalized head base with width, jaw/chin profile and saved projected view.",
     "- brows.svg: independent eyebrow pair aligned in shared face coordinates.",
     "- eyes.svg: paired AdjustableEye components aligned in shared face coordinates.",
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
@@ -80,10 +87,13 @@ function makeFacePackage(def) {
     "Face-layer SVGs share the same face viewBox and origin and are exported in face.view orientation. Standalone component SVGs retain their source-local viewBoxes."
   ].join("\n");
   const view = metrics.view || def.face?.view || { yaw: 0, pitch: 0, roll: 0 };
-  const manifest = ["ELI LAB FACE ELEMENT PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: head / brows / eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "View: yaw " + view.yaw + "°, pitch " + view.pitch + "°, roll " + view.roll + "°", "Eyes symmetric in local front view: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
+  const manifest = ["ELI LAB FACE ELEMENT PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: character / body / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "View: yaw " + view.yaw + "°, pitch " + view.pitch + "°, roll " + view.roll + "°", "Eyes symmetric in local front view: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
+  const bodyMetrics = deriveBody(def.body, metrics.head);
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
-    ["geometry.json", encoder.encode(JSON.stringify(metrics, null, 2))],
+    ["geometry.json", encoder.encode(JSON.stringify({ face: metrics, body: bodyMetrics }, null, 2))],
+    ["character.svg", encoder.encode(serialize(renderCharacter(def)))],
+    ["body.svg", encoder.encode(serialize(renderFaceElement(def, "body")))],
     ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
     ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows")))],
     ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes")))],
