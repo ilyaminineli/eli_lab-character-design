@@ -2,7 +2,7 @@
 
 A measured, stylized character-construction system. The head is built from independent structural parameters and a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.2.0  
+**Current version:** 1.3.0  
 **Schema:** 2.7.0  
 **Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection
 
@@ -139,3 +139,10 @@ GitHub Actions checks JavaScript module syntax and runs the geometry/renderer te
 
 - [AdjustableEye](https://github.com/ilyaminineli/AdjustableEye)
 - [AdjustableMouth](https://github.com/ilyaminineli/AdjustableMouth)
+
+
+## Visual Reading
+
+The Visual Review workspace compares one character across front, three-quarter and profile views, then contrasts head-only contour and assembled facial features. Grayscale inspection is non-destructive. Its worksheet keeps intended visual qualities, observed audience reading and interpretation limits distinct from identity and saved geometry.
+
+This workflow is informed by [THE UNFIXED](https://github.com/ilyaminineli/eli_lab-unfixed): self-definition, presentation, social reading, narrative framing and context are separate layers. The studio tests the visual choices it actually renders; it does not infer who a character is.
