@@ -1182,9 +1182,13 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const chinX = half * chinSupportWidth;
   const shoulderX = half * lowerJawWidth;
   const arcDepth = chinBottomY - chinY;
+  const lastSlope = slopes[slopes.length - 1];
+  const chinHandleY = Math.max(0.0005, Math.min(arcDepth * 0.42, 0.012));
   const chinRight = {
     p0: { x: shoulderX, y: chinY },
-    p1: { x: shoulderX - (shoulderX - chinX) * (0.16 + chinRoundness * 0.12), y: chinY + arcDepth * 0.44 },
+    // Match the outgoing handle to the PCHIP slope at the chin-shoulder
+    // station so the jaw transition remains tangent-continuous.
+    p1: { x: shoulderX + lastSlope * chinHandleY, y: chinY + chinHandleY },
     p2: { x: chinX * (0.25 + chinRoundness * 0.1), y: chinBottomY },
     p3: { x: 0, y: chinBottomY },
   };
