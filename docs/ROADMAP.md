@@ -182,9 +182,14 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [x] Render optional labeled markers without changing production artwork.
 - [ ] Artist review of head, torso, wrist and hip attachment placement.
 
-### M2.2 — Hair construction
+### M2.2 — Hair construction (**implemented in 1.8.0; artist review open**)
 
-- [ ] Build independent rear mass, side locks, top mass and fringe layers.
+- [x] Add editable hairstyle and fringe presets.
+- [x] Build independent rear mass, side locks, crown and fringe layers from AdjustableHead rings.
+- [x] Add Hair Lab controls, visibility, palette and adjustable construction dimensions.
+- [x] Include aligned hair.svg in standalone export and character packages.
+- [ ] Artist visual review across head proportions and head orientations.
+- [ ] Add freeform path editing and sanitized custom geometry import.
 
 ### M2.3 — Accessory laboratory
 
@@ -379,9 +384,14 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [x] Render optional labeled markers without changing production artwork.
 - [ ] Artist review of head, torso, wrist and hip attachment placement.
 
-### M2.2 — Hair construction
+### M2.2 — Hair construction (**implemented in 1.8.0; artist review open**)
 
-- [ ] Build independent rear mass, side locks, top mass and fringe layers.
+- [x] Add editable hairstyle and fringe presets.
+- [x] Build independent rear mass, side locks, crown and fringe layers from AdjustableHead rings.
+- [x] Add Hair Lab controls, visibility, palette and adjustable construction dimensions.
+- [x] Include aligned hair.svg in standalone export and character packages.
+- [ ] Artist visual review across head proportions and head orientations.
+- [ ] Add freeform path editing and sanitized custom geometry import.
 
 ### M2.3 — Accessory laboratory
 
