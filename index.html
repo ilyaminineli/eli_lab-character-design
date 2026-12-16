@@ -20,6 +20,7 @@
       <button class="nav" data-view="layout">FACE LAYOUT</button>
       <button class="nav" data-view="eye">EYE LAB</button>
       <button class="nav" data-view="mouth">MOUTH LAB</button>
+      <button class="nav" data-view="review">VISUAL REVIEW</button>
       <button class="nav" data-view="library">LIBRARY</button>
       <button class="nav" data-view="system">SYSTEM</button>
     </nav>
@@ -34,7 +35,7 @@
         <h1>Character <em>construction</em></h1>
         <p class="lede">A parametric head and coordinated face layout, with independent source-faithful eye and mouth components.</p>
       </div>
-      <div class="revision">SPECIFICATION<strong>v1.2.0</strong>SCHEMA · 2.7.0 / HEAD SURFACE PROJECTION</div>
+      <div class="revision">SPECIFICATION<strong>v1.3.0</strong>SCHEMA · 2.7.0 / VISUAL REVIEW</div>
     </section>
 
     <section class="view active" id="view-construct">
@@ -66,6 +67,9 @@
                 min=".70" max="1.30" step=".01" value="1"></label>
             <label class="range">Eye spacing <output id="eye-spacing-out">1.00</output><input id="eye-spacing"
                 type="range" min=".80" max="1.20" step=".01" value="1"></label>
+            <label class="range">Eye tilt <output id="eye-tilt-out">0.00</output><input id="eye-tilt"
+                type="range" min="-18" max="18" step=".5" value="0"></label>
+            <p class="control-note">Starting combinations only. Width, height, tilt and lid weight remain independently editable; none of these values describes identity.</p>
             <label>Face-eye construction<select id="eye-presentation">
                 <option value="soft" selected>A / Soft</option>
                 <option value="open">B / Open</option>
@@ -469,6 +473,36 @@
       <div id="library" class="library"></div>
     </section>
 
+
+    <section class="view lab-view review-page" id="view-review">
+      <div class="lab-heading"><div>
+        <p class="eyebrow">STUDY / VISUAL LANGUAGE / CROSS-CONTEXT CHECK</p>
+        <h2>Visual reading<span>.</span></h2>
+        <p class="lede">Review one character across views and presentation conditions. This evaluates visual construction, not identity.</p>
+      </div><div class="lab-heading-actions"><button class="quiet" id="review-print">PRINT REVIEW ↗</button></div></div>
+      <p class="review-intro">The same stored head and face parameters are projected into each view below. Differences should come from projection and occlusion—not a different face being invented for each angle.</p>
+      <div class="review-toolbar">
+        <label><input type="checkbox" id="review-grayscale"> Inspect in grayscale</label>
+        <span class="review-status" id="review-geometry-status">CONSTRUCTION CHECK / PASS</span>
+        <button type="button" id="review-notes-reset">CLEAR WORKSHEET</button>
+      </div>
+      <div id="review-workspace" class="review-workspace">
+        <div class="review-matrix" id="review-matrix" aria-label="Five view comparison"></div>
+        <div class="review-single">
+          <article><header>HEAD-ONLY / SILHOUETTE AND OUTER CONTOUR</header><div class="review-single-preview" id="review-head-only"></div></article>
+          <article><header>ASSEMBLED FACE / FEATURE RELATIONSHIPS</header><div class="review-single-preview" id="review-face-only"></div></article>
+        </div>
+        <div class="review-worksheet">
+          <label>INTENDED VISUAL QUALITIES<textarea data-review-note placeholder="Describe intended presence, silhouette or visual language—not an identity category."></textarea></label>
+          <label>WHAT READS IN THE CURRENT DESIGN<textarea data-review-note placeholder="Record visible cues, including contradictions or mixed signals."></textarea></label>
+          <label>WHICH CUES DOMINATE THE READING?<textarea data-review-note placeholder="Cranium, jaw transition, eye aperture, brow angle, feature spacing, line weight…"></textarea></label>
+          <label>WHAT CANNOT BE INFERRED FROM APPEARANCE?<textarea data-review-note placeholder="Keep identity and self-definition distinct from visual interpretation."></textarea></label>
+        </div>
+      </div>
+      <p class="review-ethics">Identity is not a visual output. Do not infer gender, nonbinary identity, age, personality or social role from face geometry. Intended presentation and observed audience reading are separate questions. Ambiguity is not a failure that must be corrected.</p>
+      <div class="review-limit"><b id="review-character-name">Untitled face</b> — current scope covers head and facial construction. Full-body silhouette, clothing, pose, gesture, props, voice and narrative context are not generated here; review those in the wider character-design workflow.</div>
+    </section>
+
     <section class="view" id="view-system">
       <div class="section-head">
         <div>
@@ -510,7 +544,7 @@
         </article>
       </div>
       <div class="docs">
-        <a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face
+        <a href="docs/VISUAL_READING_REVIEW.md">00 / Visual reading review ↗</a><a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face
           element standard ↗</a>
         <a href="docs/CHARACTER_SCHEMA.md">03 / Face data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">04 / Export
           pipeline ↗</a><a href="docs/ROADMAP.md">05 / Roadmap ↗</a><a href="docs/STYLE_GUIDE.md">06 / Stylization guide ↗</a><a href="docs/JAPANESE_STYLIZATION_RESEARCH.md">07 / Japanese stylization research ↗</a><a href="docs/MILESTONES.md">08 / Milestones ↗</a><a href="docs/HEAD_CONSTRUCTION_AND_DEFORME_MANUAL.md">09 / Head construction &amp; デフォルメ manual ↗</a>
