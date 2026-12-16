@@ -7,6 +7,7 @@ import {
 } from "./geometry.js";
 import { derivePose } from "./pose-geometry.js";
 import { drawBody } from "./body-renderer.js";
+import { deriveAttachmentSockets } from "./presentation.js";
 import {
   headSurfaceVisibility,
   projectFeatureMatrix,
@@ -1283,6 +1284,59 @@ function drawMouthComponent(parent, shape, options = {}) {
   return artwork;
 }
 
+
+function drawAttachmentSocketGuides(parent, posed, selectedSocket, hiddenSockets = []) {
+  const sockets = deriveAttachmentSockets(posed);
+  const hidden = new Set(hiddenSockets);
+  const group = G("attachment-socket-guides", parent, {
+    "data-layer": "attachment-socket-guides",
+    "data-guide-only": "true",
+  });
+  for (const [key, socket] of Object.entries(sockets)) {
+    if (hidden.has(key)) continue;
+    const selected = key === selectedSocket;
+    const marker = G("socket-" + key, group, {
+      transform: "translate(" + N(socket.x) + " " + N(socket.y) + ")",
+      "data-socket": key,
+      "data-socket-scope": socket.scope,
+      "data-socket-x": N(socket.x),
+      "data-socket-y": N(socket.y),
+      "data-selected": String(selected),
+      "pointer-events": "none",
+    });
+    E("circle", {
+      cx: 0,
+      cy: 0,
+      r: selected ? 0.033 : 0.022,
+      fill: selected ? "#a33e36" : "#f7f4ee",
+      stroke: "#a33e36",
+      "stroke-width": 0.008,
+    }, marker);
+    E("path", {
+      d: "M-0.048 0H0.048M0-0.048V0.048",
+      fill: "none",
+      stroke: selected ? "#fff" : "#a33e36",
+      "stroke-width": 0.007,
+      "stroke-linecap": "round",
+    }, marker);
+    if (selected) {
+      const label = E("text", {
+        x: 0.052,
+        y: -0.046,
+        fill: "#8c302b",
+        "font-size": 0.065,
+        "font-family": "monospace",
+        "paint-order": "stroke",
+        stroke: "#f7f4ee",
+        "stroke-width": 0.012,
+        "stroke-linejoin": "round",
+      }, marker);
+      label.textContent = socket.label;
+    }
+  }
+  return group;
+}
+
 export function renderFace(character, options = {}) {
   const includeBody = options.includeBody === true || options.only === "body";
   const face = deriveFace(character.face || DEFAULT.face, {
@@ -1393,6 +1447,14 @@ export function renderFace(character, options = {}) {
     } else {
       drawMouthComponent(mouthGroup, face.mouth.shape, { transform });
     }
+  }
+  if (includeBody && options.socketGuides) {
+    drawAttachmentSocketGuides(
+      root,
+      posed,
+      options.selectedSocket,
+      character.rig?.hiddenSockets || [],
+    );
   }
   return svg;
 }
