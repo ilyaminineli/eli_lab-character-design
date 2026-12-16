@@ -20,6 +20,7 @@
       <nav aria-label="Main navigation">
         <button class="nav active" data-view="construct">CONSTRUCT</button>
         <button class="nav" data-view="body">BODY LAB</button>
+        <button class="nav" data-view="hair">HAIR LAB</button>
         <button class="nav" data-view="pose">POSE LAB</button>
         <button class="nav" data-view="sequence">POSE REVIEW</button>
         <button class="nav" data-view="head">HEAD LAB</button>
@@ -1043,6 +1044,116 @@
           Pose and joint rotation live in the separate Pose Lab; changing a pose
           never rewrites this body geometry. Camera projection, garment volume,
           hair and accessories remain separate systems.
+        </p>
+      </section>
+
+      <section class="view lab-view hair-lab" id="view-hair">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">M2.2 / PRESENTATION GEOMETRY / SCALP-RELATIVE CONSTRUCTION</p>
+            <h2>Hair construction<span>.</span></h2>
+            <p class="lede">
+              Build the rear mass, side locks, crown and fringe as independent
+              layers. Hair follows the AdjustableHead construction without
+              changing the head or face definition.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="hair-reset">↺ REMOVE HAIR</button>
+            <button class="primary" id="hair-export">EXPORT HAIR SVG</button>
+          </div>
+        </div>
+        <p class="body-intro">
+          Presets are starting constructions, not fixed silhouettes. Adjust
+          length, volume and fringe independently; the same geometry updates
+          the assembled character and its SVG output.
+        </p>
+        <div class="hair-lab-grid">
+          <section class="hair-controls-panel">
+            <header>
+              <b>01 / HAIRSTYLE CONSTRUCTION</b>
+              <small>INDEPENDENT LAYERS</small>
+            </header>
+            <div class="hair-control-section">
+              <label class="hair-field">
+                Hairstyle preset
+                <select id="hair-preset">
+                  <option value="none">None</option>
+                  <option value="short">Short / crop</option>
+                  <option value="bob">Bob</option>
+                  <option value="long">Long</option>
+                  <option value="twin-tails">Twin tails</option>
+                  <option value="bun">Bun</option>
+                  <option value="custom">Custom construction</option>
+                </select>
+              </label>
+              <label class="hair-field">
+                Fringe construction
+                <select id="hair-fringe">
+                  <option value="none">No fringe</option>
+                  <option value="straight">Straight</option>
+                  <option value="side-swept">Side-swept</option>
+                  <option value="split">Split / parted</option>
+                </select>
+              </label>
+              <label class="body-guide-toggle">
+                <input type="checkbox" id="hair-visible" checked />
+                Show hair in assembled character
+              </label>
+            </div>
+            <div class="hair-control-section">
+              <h3>02 / MASS &amp; LENGTH</h3>
+              <label class="hair-range">
+                <span>Rear mass length</span>
+                <output id="hair-rear-length-value">0.00</output>
+                <input type="range" id="hair-rear-length" min="0" max="2.1" step="0.01" />
+              </label>
+              <label class="hair-range">
+                <span>Side lock length</span>
+                <output id="hair-side-length-value">0.00</output>
+                <input type="range" id="hair-side-length" min="0" max="2.1" step="0.01" />
+              </label>
+              <label class="hair-range">
+                <span>Crown volume</span>
+                <output id="hair-crown-volume-value">0.00</output>
+                <input type="range" id="hair-crown-volume" min="0" max="0.6" step="0.01" />
+              </label>
+              <label class="hair-range">
+                <span>Fringe depth</span>
+                <output id="hair-fringe-depth-value">0.00</output>
+                <input type="range" id="hair-fringe-depth" min="0.06" max="0.42" step="0.01" />
+              </label>
+            </div>
+            <div class="hair-control-section hair-palette">
+              <h3>03 / HAIR PALETTE</h3>
+              <label class="hair-color-field">
+                <span>Main colour</span>
+                <input type="color" id="hair-color" value="#34313a" />
+              </label>
+              <label class="hair-color-field">
+                <span>Accent colour</span>
+                <input type="color" id="hair-accent" value="#6b5665" />
+              </label>
+            </div>
+          </section>
+          <section class="hair-preview-panel">
+            <header>
+              <b>04 / HAIR ASSEMBLY</b>
+              <small>HEAD-CONTOUR ADAPTIVE</small>
+            </header>
+            <div class="hair-preview-stage" id="hair-preview"></div>
+            <footer>
+              <span>ACTIVE CONSTRUCTION <b id="hair-summary">NONE / NO FRINGE</b></span>
+              <span>REAR · SIDES · CROWN · FRINGE</span>
+            </footer>
+          </section>
+        </div>
+        <p class="body-limit">
+          Hair paths are generated from the same head rings as the AdjustableHead
+          silhouette. Rear mass is drawn behind the head; side locks and crown
+          are foreground layers; fringe is drawn above facial features. Custom
+          freeform path editing and multi-angle hair depth are reserved for
+          later refinement.
         </p>
       </section>
 
