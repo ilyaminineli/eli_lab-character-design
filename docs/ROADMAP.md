@@ -102,10 +102,29 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [ ] Add registration marks and independent left/right eye exports.
 - [ ] Validate imports and alignment in the target illustration application.
 
-## M2 — Additional character geometry
+## M1.6 — Whole-Character Body Architecture & Silhouette (**implemented in 1.4.0 / schema 2.8.0**)
+
+- [x] Add a top-level body geometry object independent from face geometry.
+- [x] Expose separate continuous parameters for shoulders, thorax, waist, pelvis, arms, hands, thighs, calves, ankles and feet.
+- [x] Express widths and vertical segments as head-relative drawing units, not universal anatomical standards.
+- [x] Derive torso and limb landmarks from the stored body parameters.
+- [x] Compose a connected front-reference figure beneath the existing head and neck.
+- [x] Add a body-only SVG layer and full-character SVG/package output.
+- [x] Add a flat-black silhouette preview and optional body construction guides.
+- [x] Migrate older character definitions by supplying body defaults without rewriting face/head geometry.
+- [x] Keep body, face, clothing, hair/accessories, pose, camera and identity as separate systems.
+- [ ] Artist acceptance of regional body proportions, neck/shoulder attachment and silhouette language.
+- [ ] Review the same parameter set at thumbnail, working and presentation scales.
+- [ ] Validate body-only and assembled character layers in the target illustration application.
+- [ ] Add pose and support-foot/centre-of-mass validation as a later, separate system.
+- [ ] Add three-quarter/profile body projection only after a coherent body depth model exists.
+
+**Current limit:** M1.6 is a symmetric front-reference body, not an articulated rig or a complete anatomical 3D model. The full-character renderer uses a cloned front-facing head view and does not alter the saved head orientation.
+
+## M2 — Additional presentation geometry
 
 - [ ] Add hair, detailed ears, accessories and marks as separate geometry families.
-- [ ] Add body/torso components only after head and face construction are artist-approved.
+- [ ] Add hairstyle, detailed ears, accessories, marks and other presentation layers as separate geometry families.
 
 ## Release principle
 
