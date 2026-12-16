@@ -267,11 +267,12 @@ export function derivePose(bodyInput, poseInput = POSE_DEFAULTS, head = {}) {
     headHeight = Number(head.height) || body.headHeight;
   const neckBottom =
     headHeight * (1 + Number(head.geometry?.neckLength ?? 0.16));
+  const headScaleY = headHeight / 1.5;
   const anchors = {
-    headTop: upperPoint({ x: 0, y: 0.02 }),
-    forehead: upperPoint({ x: 0, y: 0.34 }),
-    earLeft: upperPoint({ x: -headWidth * 0.465, y: 0.78 }),
-    earRight: upperPoint({ x: headWidth * 0.465, y: 0.78 }),
+    headTop: upperPoint({ x: 0, y: 0.02 * headScaleY }),
+    forehead: upperPoint({ x: 0, y: 0.34 * headScaleY }),
+    earLeft: upperPoint({ x: -headWidth * 0.465, y: 0.78 * headScaleY }),
+    earRight: upperPoint({ x: headWidth * 0.465, y: 0.78 * headScaleY }),
     neck: upperPoint({ x: 0, y: neckBottom }),
     shoulderLeft: arms.left.shoulder,
     shoulderRight: arms.right.shoulder,
