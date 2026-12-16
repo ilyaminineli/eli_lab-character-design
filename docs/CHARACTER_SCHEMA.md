@@ -1,13 +1,13 @@
 # Character Definition Schema
 
-**Schema:** 3.0.0  
-**Implementation:** Character Design Studio 1.6.0
+**Schema:** 3.1.0  
+**Implementation:** Character Design Studio 1.7.0
 
 ## 1. Principles
 
 The character definition is the editable source of truth. Body geometry, head geometry and face-layout relationships are stored as normalized values. Preview pixels, pointer coordinates, timers, derived body landmarks and animation-frame handles are not serialized.
 
-The top-level `body` and `pose` objects are independent from `face` and from each other. Pose stores only editable torso and joint controls; endpoints and support diagnostics are derived. The canonical face geometry groups remain `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of the authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
+The top-level `body`, `pose`, `rig` and `presentation` objects are independent. Pose stores editable torso and joint controls; endpoints and support diagnostics are derived. The rig object stores inspector visibility only at this stage, not a second skeleton. Presentation stores hair, accessories and clothing without modifying body or face geometry. The canonical face geometry groups remain `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
 
 ## 2. Example
 
@@ -16,6 +16,12 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
   "schemaVersion": "3.0.0",
   "id": "eli-character-example",
   "name": "Untitled character",
+  "rig": { "version": 1, "showSockets": false, "hiddenSockets": [] },
+  "presentation": {
+    "hair": { "style": "none", "color": "#34313a", "accent": "#6b5665", "visible": true, "layers": [] },
+    "accessories": [],
+    "clothing": []
+  },
   "body": {
     "shoulderSpan": 1.36,
     "shoulderSlope": 8,
@@ -272,9 +278,9 @@ The current renderer only produces a symmetric front-reference body. Whole-chara
 
 ## 4. Compatibility
 
-Definitions from schema 2.9.0 and earlier normalize to schema 3.0.0. Existing body, pose, authored head geometry, face views, feature parameters and source component tuples remain importable. For schema 2.x files only, an untouched default eye span of .52 u migrates to the AdjustableHead reference value of .44 u; any custom eye span is preserved. The old untouched assembled-eye lid weight (.48) migrates to the source-weighted default (1.0); other authored values are preserved. These are presentation defaults only and do not change body or pose geometry.
+Definitions from schema 3.0.0 and earlier normalize to schema 3.1.0. Existing body, pose, authored head geometry, face views, feature parameters and source component tuples remain importable. Missing `rig` and `presentation` objects receive neutral defaults: the socket inspector is hidden, hair is set to none, and accessory/clothing collections are empty. Existing presentation records are validated and clamped without changing body, pose or face geometry. For schema 2.x files only, an untouched default eye span of .52 u migrates to the AdjustableHead reference value of .44 u; any custom eye span is preserved. The old untouched assembled-eye lid weight (.48) migrates to the source-weighted default (1.0); other authored values are preserved.
 
-New exports always use schema 3.0.0.
+New exports always use schema 3.1.0.
 
 ## 5. Visual review metadata
 
@@ -303,3 +309,17 @@ The optional top-level `pose` object defaults to Standing when absent, so schema
 ```
 
 Angles are degrees in the front-view coordinate frame. Presets initialize editable controls; pose never rewrites body dimensions. Projected support is a drawing diagnostic, not a physical or 3D balance result.
+
+
+## Presentation & attachment layer (introduced in schema 3.1)
+
+The top-level `presentation` object contains:
+- `hair`: a style identifier, base/accent colors, visibility and optional semantic path layers (`back`, `side-left`, `side-right`, `top`, `fringe`).
+- `accessories[]`: stable item IDs, type, name, socket key, visibility, local translation, rotation, scale, draw order, colors and optional type-specific geometry.
+- `clothing[]`: stable garment IDs, type, name, visibility, draw order, colors and optional type-specific geometry.
+
+The top-level `rig` object currently contains only inspector state: `version`, `showSockets` and `hiddenSockets`. It does not contain bone transforms, inverse-kinematics targets or deformation data. Runtime joint coordinates continue to be derived from `body` and `pose` by the existing front-view system.
+
+Attachment socket IDs are a compatibility contract: `headTop`, `forehead`, `earLeft`, `earRight`, `neck`, `shoulderLeft`, `shoulderRight`, `wristLeft`, `wristRight`, `waist`, `hipLeft` and `hipRight`. The present positions are front-reference placement anchors, not depth-aware bone sockets. The M2.1 inspector will derive posed placements from the actual runtime landmarks.
+
+Presentation records normalize independently from the face and body. Missing or invalid values use safe defaults; numeric transforms are clamped and unknown socket keys fall back to `headTop`. SVG path text is stored as data only; it must be sanitized before any future renderer inserts it into the DOM.
