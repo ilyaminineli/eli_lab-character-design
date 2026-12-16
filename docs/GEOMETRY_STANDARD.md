@@ -8,17 +8,17 @@
 
 The assembled character uses normalized units (`u`). The origin is the head centreline at the crown. Positive Y points down; positive X points to character-right. The reference head remains 1.10 × 1.50 u.
 
-| Measurement | Default |
-|---|---:|
-| Head width / height | 1.10 × 1.50 u |
-| Hairline landmark | Y = .25 u |
-| Eye line | Y = .75 u |
-| Nose line | Y = 1.00 u |
-| Mouth line | Y = 1.25 u |
-| Chin | Y = 1.50 u |
-| Eye component bounds | .30 × .145 u |
-| Eye centre-to-centre span | .52 u |
-| Mouth reference width | .34 u |
+| Measurement               |       Default |
+| ------------------------- | ------------: |
+| Head width / height       | 1.10 × 1.50 u |
+| Hairline landmark         |     Y = .25 u |
+| Eye line                  |     Y = .75 u |
+| Nose line                 |    Y = 1.00 u |
+| Mouth line                |    Y = 1.25 u |
+| Chin                      |    Y = 1.50 u |
+| Eye component bounds      |  .30 × .145 u |
+| Eye centre-to-centre span |         .52 u |
+| Mouth reference width     |         .34 u |
 
 These landmarks preserve the user's supplied reference sheet. They are not universal anime proportions or anatomical rules.
 
@@ -26,17 +26,17 @@ These landmarks preserve the user's supplied reference sheet. They are not unive
 
 The Balanced profile is a moderate androgynous starting point, not a gender category or a claim that androgynous faces share one anatomy. It deliberately avoids a low, heavy cranium break, maximum-width cheekbones, a narrow pointed chin, large exposed ears, a long rectangular neck and strong internal jaw marks.
 
-| Parameter | Default | Purpose |
-|---|---:|---|
-| Cranium width | .97 | Upper skull width |
-| Cranium side-break height | .49 | Where the cranial mass turns toward the temple |
-| Forehead width | .94 | Upper forehead fullness |
-| Temple width | .90 | Side transition |
-| Cheek width / height | .91 / .78 | Moderate cheek volume |
-| Lower-face width | .75 | Jaw region; avoids a pinched lower third |
-| Cheek-to-chin transition | .52 | Smooth lower-face taper |
-| Chin width / roundness | .32 / .68 | Broadly rounded chin without a pointed or overly soft bias |
-| Neck width / length | .28 / .16 | Short, slightly tapered attachment |
+| Parameter                 |   Default | Purpose                                                    |
+| ------------------------- | --------: | ---------------------------------------------------------- |
+| Cranium width             |       .97 | Upper skull width                                          |
+| Cranium side-break height |       .49 | Where the cranial mass turns toward the temple             |
+| Forehead width            |       .94 | Upper forehead fullness                                    |
+| Temple width              |       .90 | Side transition                                            |
+| Cheek width / height      | .91 / .78 | Moderate cheek volume                                      |
+| Lower-face width          |       .75 | Jaw region; avoids a pinched lower third                   |
+| Cheek-to-chin transition  |       .52 | Smooth lower-face taper                                    |
+| Chin width / roundness    | .32 / .68 | Broadly rounded chin without a pointed or overly soft bias |
+| Neck width / length       | .28 / .16 | Short, slightly tapered attachment                         |
 
 These are authored design parameters in ELI LAB units, not real-world measurements or gender-coded values. The previous untouched schema 2.6 Balanced defaults are recognized during normalization and moved to this revised baseline; individually customized geometry is preserved.
 
@@ -52,6 +52,7 @@ A profile initializes geometry values; each parameter remains independently edit
 ## 4. Contour and region rendering
 
 The head is one continuous mirrored contour. It includes:
+
 - rounded crown and upper cranium;
 - continuous temple transition;
 - moderate cheek fullness;
@@ -86,6 +87,7 @@ The brow pair occupies the relational brow landmark (`eyeLine + browOffset`) and
 The face-eye presentation profile selects Soft, Open, Narrow or Focused. These profiles alter face-level bounds/tilt; they do not replace the source AdjustableEye aperture, iris, pupil or lid path data. The assembled-face upper-lid weight defaults to .48 and is editable in Construct. Standalone Eye Lab does not apply this face-level opacity.
 
 Aligned face layers are:
+
 - `head.svg`
 - `eyes.svg`
 - `brows.svg`
@@ -114,6 +116,7 @@ AdjustableMouth retains its original eight-value silhouette tuple, clipping, pho
 ## 9. SVG contract
 
 Aligned transparent layers:
+
 - `head.svg`
 - `eyes.svg`
 - `nose.svg`
@@ -125,11 +128,11 @@ These share one viewBox and origin. Standalone `eye.svg` and `mouth-component.sv
 
 The current view transform is stored at `face.view` and is deliberately separate from the character's head shape and face identity.
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| `yaw` | 0° | −90°–90° | Left/right turn; front at 0°, profile at ±90° |
-| `pitch` | 0° | −30°–30° | Up/down head orientation |
-| `roll` | 0° | −25°–25° | Lateral head tilt |
+| Field   | Default |    Range | Meaning                                       |
+| ------- | ------: | -------: | --------------------------------------------- |
+| `yaw`   |      0° | −90°–90° | Left/right turn; front at 0°, profile at ±90° |
+| `pitch` |      0° | −30°–30° | Up/down head orientation                      |
+| `roll`  |      0° | −25°–25° | Lateral head tilt                             |
 
 The implementation is an artist-directed **2.5D illustration surface**, not a full anatomical mesh. It derives a depth radius from the same smooth silhouette stations used by the front contour. The upper cranium retains more volume; the lower facial wedge becomes shallower toward the chin. Each feature landmark is mapped onto that surface, rotated, and projected back to the shared normalized face coordinate system. Yaw turns around the vertical head axis; pitch and roll pivot around the head centre at Y = .75 u, so orientation does not translate the crown as an accidental side effect.
 
@@ -146,7 +149,6 @@ Projection behaviour:
 The model is deliberately neutral with respect to gender. There is no masculine/feminine turn mode and no angle-dependent gender cue bundle. Shape and presentation remain artist-authored independent parameters. Automated visibility and projection checks establish geometric behaviour, not gender identity or an artist-approved likeness.
 
 The aligned SVG exports use the current saved view. The standalone AdjustableEye and AdjustableMouth component exports remain in their source-local viewBoxes and are not transformed.
-
 
 ## 11. M1.6 — Whole-character body construction
 
@@ -166,6 +168,7 @@ The body uses the same crown-origin coordinate frame as the head. The full-chara
 The M1.6 body is a symmetric front-reference construction, not an articulated rig or 3D anatomical model. Pose, balance, camera, clothing, hair/accessories and identity are separate systems. The body parameters do not encode gender categories or infer gender from proportions.
 
 Body SVG layers:
+
 - body.svg — body masses only, in the shared character frame;
 - character.svg — assembled front-view body, connected head and face;
 - face-preview.svg — the existing face-only asset.
@@ -174,9 +177,7 @@ Automated checks prove normalization bounds, migration defaults, derived landmar
 
 ## 12. Next stages
 
-
 M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.5 production layer and registration workflow.
-
 
 ## M1.7 — Pose as a separate construction layer
 

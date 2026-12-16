@@ -19,13 +19,13 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
   "body": {
     "shoulderSpan": 1.36,
     "shoulderSlope": 8,
-    "ribcageWidth": 1.10,
-    "ribcageHeight": 1.20,
-    "waistWidth": 0.80,
+    "ribcageWidth": 1.1,
+    "ribcageHeight": 1.2,
+    "waistWidth": 0.8,
     "waistPosition": 0.62,
     "pelvisWidth": 1.04,
     "pelvisHeight": 0.78,
-    "armSpread": 0.30,
+    "armSpread": 0.3,
     "upperArmLength": 1.04,
     "forearmLength": 0.98,
     "upperArmWidth": 0.31,
@@ -33,12 +33,12 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
     "handWidth": 0.24,
     "handLength": 0.36,
     "legSpacing": 0.27,
-    "thighLength": 1.30,
+    "thighLength": 1.3,
     "calfLength": 1.25,
     "thighWidth": 0.46,
     "calfWidth": 0.32,
     "ankleWidth": 0.18,
-    "footWidth": 0.40,
+    "footWidth": 0.4,
     "footHeight": 0.18
   },
   "face": {
@@ -50,7 +50,7 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
         "craniumWidth": 0.97,
         "craniumHeight": 0.49,
         "foreheadWidth": 0.94,
-        "templeWidth": 0.90,
+        "templeWidth": 0.9,
         "cheekboneWidth": 0.91,
         "cheekboneHeight": 0.78,
         "jawWidth": 0.75,
@@ -130,20 +130,20 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
 - `jawStyle`: `angular`, `neutral`, `soft`, `narrow` or `custom`.
 - `geometry`: independently editable regional parameters.
 
-| Field | Default | Range | Region |
-|---|---:|---:|---|
-| `craniumWidth` | .97 | .88–1.06 | Upper skull mass |
-| `craniumHeight` | .49 | .36–.58 | Cranium side-break height |
-| `foreheadWidth` | .94 | .80–1.02 | Forehead |
-| `templeWidth` | .90 | .72–.98 | Temple transition |
-| `cheekboneWidth` | .91 | .82–1.04 | Cheek width |
-| `cheekboneHeight` | .78 | .70–.90 | Cheek fullness height |
-| `jawWidth` | .75 | .60–.88 | Lower-face width |
-| `jawTaper` | .52 | .20–.85 | Cheek-to-chin transition |
-| `chinWidth` | .32 | .20–.44 | Chin width |
-| `chinRoundness` | .68 | .10–.90 | Chin curvature |
-| `neckWidth` | .28 | .20–.44 | Neck attachment |
-| `neckLength` | .16 | .14–.38 | Neck length below chin |
+| Field             | Default |    Range | Region                    |
+| ----------------- | ------: | -------: | ------------------------- |
+| `craniumWidth`    |     .97 | .88–1.06 | Upper skull mass          |
+| `craniumHeight`   |     .49 |  .36–.58 | Cranium side-break height |
+| `foreheadWidth`   |     .94 | .80–1.02 | Forehead                  |
+| `templeWidth`     |     .90 |  .72–.98 | Temple transition         |
+| `cheekboneWidth`  |     .91 | .82–1.04 | Cheek width               |
+| `cheekboneHeight` |     .78 |  .70–.90 | Cheek fullness height     |
+| `jawWidth`        |     .75 |  .60–.88 | Lower-face width          |
+| `jawTaper`        |     .52 |  .20–.85 | Cheek-to-chin transition  |
+| `chinWidth`       |     .32 |  .20–.44 | Chin width                |
+| `chinRoundness`   |     .68 |  .10–.90 | Chin curvature            |
+| `neckWidth`       |     .28 |  .20–.44 | Neck attachment           |
+| `neckLength`      |     .16 |  .14–.38 | Neck length below chin    |
 
 The cheekbone-height field is constrained to remain below the cranium side-break. Profiles initialize these values but do not determine other face parts. Editing regional sliders changes the style to `custom`; the values remain serialized. The current default contour is rendered from ordered head stations using shape-preserving cubic interpolation with C1 joins. Untouched schema 2.6 Balanced definitions containing the previous default values are migrated to the current baseline; definitions with authored geometry changes retain those values.
 
@@ -151,11 +151,11 @@ The cheekbone-height field is constrained to remain below the cranium side-break
 
 `face.view` stores the viewing orientation separately from head geometry and facial identity. Angles affect projection only; they do not rewrite cranium, jaw, eye, brow, nose or mouth parameters.
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| `yaw` | 0° | −90°–90° | Left/right head turn; 0° is front, ±90° is profile |
-| `pitch` | 0° | −30°–30° | Vertical head tilt |
-| `roll` | 0° | −25°–25° | Lateral head tilt |
+| Field   | Default |    Range | Meaning                                            |
+| ------- | ------: | -------: | -------------------------------------------------- |
+| `yaw`   |      0° | −90°–90° | Left/right head turn; 0° is front, ±90° is profile |
+| `pitch` |      0° | −30°–30° | Vertical head tilt                                 |
+| `roll`  |      0° | −25°–25° | Lateral head tilt                                  |
 
 The renderer maps each front-view landmark onto a shared ellipsoid/wedge surface derived from the head contour. It then applies yaw, pitch and roll, and computes an outer projected silhouette from the same cross-section. Surface normals determine near/far visibility; the far eye and ear are hidden as their side turns away. Eye and mouth source viewBoxes and path data remain untouched: face assembly applies an outer projected feature matrix.
 
@@ -163,15 +163,16 @@ The renderer maps each front-view landmark onto a shared ellipsoid/wedge surface
 
 The five layout fields are relationships, not screen pixels:
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| `eyeLine` | .75 u | .60–.88 | Eye pair vertical anchor |
-| `browOffset` | −.09 u | −.18 to −.03 | Brow landmark relative to eye line |
-| `eyeSpan` | .52 u | .40–.68 | Eye centre-to-centre span before eye-spacing multiplier |
-| `eyeToNose` | .25 u | .12–.36 | Eye line to nose line |
-| `noseToMouth` | .25 u | .12–.34 | Nose line to mouth line |
+| Field         | Default |        Range | Meaning                                                 |
+| ------------- | ------: | -----------: | ------------------------------------------------------- |
+| `eyeLine`     |   .75 u |      .60–.88 | Eye pair vertical anchor                                |
+| `browOffset`  |  −.09 u | −.18 to −.03 | Brow landmark relative to eye line                      |
+| `eyeSpan`     |   .52 u |      .40–.68 | Eye centre-to-centre span before eye-spacing multiplier |
+| `eyeToNose`   |   .25 u |      .12–.36 | Eye line to nose line                                   |
+| `noseToMouth` |   .25 u |      .12–.34 | Nose line to mouth line                                 |
 
 Derived positions:
+
 - Brow = eye line + brow offset.
 - Nose = eye line + eye-to-nose.
 - Mouth = nose + nose-to-mouth.
@@ -205,15 +206,15 @@ Named face-eye presentation values (`soft`, `open`, `narrow`, `focused`) are bac
 
 The brow pair is a separate geometry group and export layer. Its fields are independent from the source AdjustableEye component.
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| `style` | `soft` | straight / soft / arched / angled | Curve family |
-| `width` | .92 | .65–1.35 | Width relative to presented eye width |
-| `thickness` | .006 | .003–.014 | Stroke width in face units |
-| `curve` | .014 | 0–.04 | Curve magnitude |
-| `angle` | 0° | −12° to 12° | Independent brow rotation |
-| `offsetY` | 0 u | −.06–.06 | Fine vertical adjustment from the brow landmark |
-| `opacity` | .68 | .20–1.0 | Brow stroke opacity |
+| Field       | Default |                             Range | Meaning                                         |
+| ----------- | ------: | --------------------------------: | ----------------------------------------------- |
+| `style`     |  `soft` | straight / soft / arched / angled | Curve family                                    |
+| `width`     |     .92 |                          .65–1.35 | Width relative to presented eye width           |
+| `thickness` |    .006 |                         .003–.014 | Stroke width in face units                      |
+| `curve`     |    .014 |                             0–.04 | Curve magnitude                                 |
+| `angle`     |      0° |                       −12° to 12° | Independent brow rotation                       |
+| `offsetY`   |     0 u |                          −.06–.06 | Fine vertical adjustment from the brow landmark |
+| `opacity`   |     .68 |                           .20–1.0 | Brow stroke opacity                             |
 
 The layout's `browOffset` establishes the brow row relative to the eye line; `brows.offsetY` is an additional fine adjustment. These are visual parameters, not gender labels.
 
@@ -235,36 +236,35 @@ The layout's `browOffset` establishes the brow row relative to the eye line; `br
 
 The mouth tuple remains in AdjustableMouth component units and is mapped into face coordinates by the source scale factor. A future visual-mouth library must remain separate from this phoneme bank.
 
-
 ### Body
 
 The top-level `body` object contains independent, normalized front-view construction parameters. Each value is clamped to the documented range during import. Missing body objects in older files receive the current default; existing face/head values are preserved.
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| shoulderSpan | 1.36 | 1.00–1.75 | Shoulder span × head width |
-| shoulderSlope | 8° | −4°–24° | Shoulder slope |
-| armSpread | .30 | .08–.62 | Arm reach × head width |
-| ribcageWidth | 1.10 | .78–1.48 | Ribcage width × head width |
-| ribcageHeight | 1.20 | .82–1.72 | Ribcage height × head height |
-| waistWidth | .80 | .52–1.28 | Waist width × head width |
-| waistPosition | .62 | .36–.84 | Waist position within thorax |
-| pelvisWidth | 1.04 | .70–1.42 | Pelvis width × head width |
-| pelvisHeight | .78 | .52–1.18 | Pelvis height × head height |
-| upperArmLength | 1.04 | .72–1.42 | Upper-arm length × head height |
-| forearmLength | .98 | .68–1.38 | Forearm length × head height |
-| upperArmWidth | .31 | .20–.50 | Upper-arm width × head width |
-| forearmWidth | .25 | .16–.42 | Forearm width × head width |
-| handWidth | .24 | .14–.38 | Hand width × head width |
-| handLength | .36 | .24–.54 | Hand length × head height |
-| legSpacing | .27 | .12–.46 | Leg centre spacing × head width |
-| thighLength | 1.30 | .92–1.72 | Thigh length × head height |
-| calfLength | 1.25 | .90–1.68 | Calf length × head height |
-| thighWidth | .46 | .30–.68 | Thigh width × head width |
-| calfWidth | .32 | .20–.48 | Calf width × head width |
-| ankleWidth | .18 | .12–.28 | Ankle width × head width |
-| footWidth | .40 | .28–.62 | Foot width × head width |
-| footHeight | .18 | .10–.28 | Foot height × head height |
+| Field          | Default |     Range | Meaning                         |
+| -------------- | ------: | --------: | ------------------------------- |
+| shoulderSpan   |    1.36 | 1.00–1.75 | Shoulder span × head width      |
+| shoulderSlope  |      8° |   −4°–24° | Shoulder slope                  |
+| armSpread      |     .30 |   .08–.62 | Arm reach × head width          |
+| ribcageWidth   |    1.10 |  .78–1.48 | Ribcage width × head width      |
+| ribcageHeight  |    1.20 |  .82–1.72 | Ribcage height × head height    |
+| waistWidth     |     .80 |  .52–1.28 | Waist width × head width        |
+| waistPosition  |     .62 |   .36–.84 | Waist position within thorax    |
+| pelvisWidth    |    1.04 |  .70–1.42 | Pelvis width × head width       |
+| pelvisHeight   |     .78 |  .52–1.18 | Pelvis height × head height     |
+| upperArmLength |    1.04 |  .72–1.42 | Upper-arm length × head height  |
+| forearmLength  |     .98 |  .68–1.38 | Forearm length × head height    |
+| upperArmWidth  |     .31 |   .20–.50 | Upper-arm width × head width    |
+| forearmWidth   |     .25 |   .16–.42 | Forearm width × head width      |
+| handWidth      |     .24 |   .14–.38 | Hand width × head width         |
+| handLength     |     .36 |   .24–.54 | Hand length × head height       |
+| legSpacing     |     .27 |   .12–.46 | Leg centre spacing × head width |
+| thighLength    |    1.30 |  .92–1.72 | Thigh length × head height      |
+| calfLength     |    1.25 |  .90–1.68 | Calf length × head height       |
+| thighWidth     |     .46 |   .30–.68 | Thigh width × head width        |
+| calfWidth      |     .32 |   .20–.48 | Calf width × head width         |
+| ankleWidth     |     .18 |   .12–.28 | Ankle width × head width        |
+| footWidth      |     .40 |   .28–.62 | Foot width × head width         |
+| footHeight     |     .18 |   .10–.28 | Foot height × head height       |
 
 The model uses head-relative drawing units, not universal body norms. Body-only geometry is separate from clothing, hair/accessories, pose, camera and identity. Derived landmarks and validation values are runtime outputs, not serialized source fields.
 
@@ -276,13 +276,11 @@ Definitions from schema 2.7.0 and earlier normalize to schema 2.8.0 with a defau
 
 New exports always use schema 2.8.0.
 
-
 ## 5. Visual review metadata
 
 The Visual Review workspace is an inspection surface, not part of the character definition. Review notes are ephemeral and are not stored in face.json or package exports. It compares a single definition at front, left/right three-quarter and left/right profile, with head-only and assembled-face inspections. Grayscale is a presentation filter, not a destructive color conversion.
 
 Identity and interpretation remain outside the geometry schema. Do not store inferred gender or other identity categories as derived visual data.
-
 
 ## Pose layer (schema 2.9)
 
@@ -291,7 +289,11 @@ The optional top-level `pose` object defaults to Standing when absent, so schema
 ```json
 {
   "pose": {
-    "preset": "standing", "torsoLean": 0, "ribcageTilt": 0, "pelvisTilt": 0, "supportFoot": "both",
+    "preset": "standing",
+    "torsoLean": 0,
+    "ribcageTilt": 0,
+    "pelvisTilt": 0,
+    "supportFoot": "both",
     "joints": {
       "left": { "shoulder": 0, "elbow": 0, "hip": 0, "knee": 0, "ankle": 0 },
       "right": { "shoulder": 0, "elbow": 0, "hip": 0, "knee": 0, "ankle": 0 }

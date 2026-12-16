@@ -12,6 +12,7 @@ ELI LAB therefore separates head construction from face layout and separates bot
 ## 2. A style is a controlled combination
 
 “Anime” is not one proportion preset. The design language is formed by combining:
+
 - cranium and forehead emphasis;
 - temple, cheek and jaw silhouette;
 - eye shape and prominence;
@@ -53,11 +54,9 @@ No shape control should claim to determine gender, age, ethnicity, personality o
 
 A geometry milestone is complete when its parameters are stored, rendering is deterministic, layouts validate, old definitions migrate and layer exports remain aligned. Visual acceptance by the artist and import validation in target illustration software remain distinct gates.
 
-
 ## 9. Balanced default revision
 
 The 1.0.2 default uses a higher upper-cranium transition, moderate cheeks, a slightly narrower lower face, gradual cheek-to-chin flow and a rounded chin, smaller partially occluded ears, a shorter tapered neck, restrained internal marks, a centered point nose and reduced, user-adjustable upper-lid opacity in face assembly. This is a starting profile for artist review, not a universal model of gender-neutral faces.
-
 
 ## 10. Self-definition, presentation and reading are separate
 
@@ -70,7 +69,6 @@ The character system may define visible presentation, but it must not claim to d
 - **Context:** culture, era, genre, medium, scene and audience knowledge.
 
 The Visual Reading workspace critiques visible presentation and social reading. It does not classify the character. Its notes remain outside the reusable face definition so a visual guess cannot silently become an identity attribute.
-
 
 ## 11. Whole-character construction
 

@@ -1,11 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT, EYE_PRESETS, MOUTH_PHONEMES, MOUTH_EXPRESSIONS,
-  MOUTH_DEFAULT_CONTROLS, normalize, makeMouthShape, deriveHeadContour
+  DEFAULT,
+  EYE_PRESETS,
+  MOUTH_PHONEMES,
+  MOUTH_EXPRESSIONS,
+  MOUTH_DEFAULT_CONTROLS,
+  normalize,
+  makeMouthShape,
+  deriveHeadContour,
 } from "../src/geometry.js";
 import {
-  renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
+  renderFace,
+  renderFaceElement,
+  renderCharacter,
+  renderStandaloneEye,
+  renderStandaloneMouth,
+  renderStandaloneHead,
 } from "../src/renderer.js";
 
 class FakeSvgElement {
@@ -14,50 +25,94 @@ class FakeSvgElement {
     this.attrs = {};
     this.children = [];
   }
-  setAttribute(name, value) { this.attrs[name] = String(value); }
-  appendChild(child) { this.children.push(child); return child; }
+  setAttribute(name, value) {
+    this.attrs[name] = String(value);
+  }
+  appendChild(child) {
+    this.children.push(child);
+    return child;
+  }
 }
 globalThis.document = {
-  createElementNS(_namespace, tag) { return new FakeSvgElement(tag); }
+  createElementNS(_namespace, tag) {
+    return new FakeSvgElement(tag);
+  },
 };
 
-const all = node => [node, ...(node.children || []).flatMap(all)];
+const all = (node) => [node, ...(node.children || []).flatMap(all)];
 const find = (root, predicate) => all(root).find(predicate);
 
 test("assembled face includes a head base, landmark guide and three feature layers", () => {
   const svg = renderFace(DEFAULT, { guide: true });
   const nodes = all(svg);
-  const ids = nodes.map(node => node.attrs?.id);
+  const ids = nodes.map((node) => node.attrs?.id);
   assert.equal(svg.tag, "svg");
   assert.equal(svg.attrs["data-face-preview"], "true");
-  for (const id of ["head-base", "head-neck", "head-ears", "head-silhouette", "head-cranium", "head-temples", "head-cheeks", "head-mandible", "head-chin", "head-placement-guide", "brows", "brow-left", "brow-right", "eyes", "eye-left", "eye-right", "nose", "mouth-shape"]) {
+  for (const id of [
+    "head-base",
+    "head-neck",
+    "head-ears",
+    "head-silhouette",
+    "head-cranium",
+    "head-temples",
+    "head-cheeks",
+    "head-mandible",
+    "head-chin",
+    "head-placement-guide",
+    "brows",
+    "brow-left",
+    "brow-right",
+    "eyes",
+    "eye-left",
+    "eye-right",
+    "nose",
+    "mouth-shape",
+  ]) {
     assert.ok(ids.includes(id), "missing " + id);
   }
 });
 
 test("head outline uses a mirrored shape-preserving cubic contour with a rounded chin", () => {
   const face = normalize({
-    face: { head: { geometry: { craniumWidth: 1.06, jawWidth: .64, chinWidth: .22, neckLength: .29 } } }
+    face: {
+      head: {
+        geometry: {
+          craniumWidth: 1.06,
+          jawWidth: 0.64,
+          chinWidth: 0.22,
+          neckLength: 0.29,
+        },
+      },
+    },
   });
   const svg = renderFace(face, { guide: false });
-  const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
+  const outline = find(
+    svg,
+    (node) => node.attrs?.["data-head-outline"] === "true",
+  );
   assert.ok(outline, "head contour exists");
   assert.ok(outline.attrs.d.startsWith("M 0.0000 0.0210 C "));
   assert.match(outline.attrs.d, / Z$/);
   assert.equal(outline.attrs["data-contour-model"], "shape-preserving-cubic");
   assert.equal(outline.attrs["data-contour-continuity"], "C1");
   const expected = deriveHeadContour(face.face.head.geometry);
-  assert.equal(outline.attrs["data-contour-bottom"], expected.chinBottomY.toFixed(4));
-  assert.ok(expected.chinBottomY > 1.50, "rounded chin extends beneath the chin station");
+  assert.equal(
+    outline.attrs["data-contour-bottom"],
+    expected.chinBottomY.toFixed(4),
+  );
+  assert.ok(
+    expected.chinBottomY > 1.5,
+    "rounded chin extends beneath the chin station",
+  );
 });
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
   const face = normalize({
-    face: { head: { height: 1.65, geometry: { neckLength: .38 } } }
+    face: { head: { height: 1.65, geometry: { neckLength: 0.38 } } },
   });
   const svg = renderFace(face, { guide: false });
   const [, y, , viewHeight] = svg.attrs.viewBox.split(" ").map(Number);
-  const neckBottom = 1.5 * (1 + .38 + .025) * 1.10;
-  assert.ok(y + viewHeight > neckBottom + .07);
+  const neckBottom = 1.5 * (1 + 0.38 + 0.025) * 1.1;
+  assert.ok(y + viewHeight > neckBottom + 0.07);
   const headOnly = renderFaceElement(face, "head");
   assert.equal(headOnly.attrs.viewBox, svg.attrs.viewBox);
 });
@@ -65,30 +120,35 @@ test("face viewBox expands to contain the full neck for tall heads and long neck
 test("head base renders independently of optional placement landmark guides", () => {
   const visible = renderFace(DEFAULT, { guide: false });
   const visibleNodes = all(visible);
-  assert.ok(visibleNodes.some(node => node.attrs?.id === "head-base"));
-  assert.ok(!visibleNodes.some(node => node.attrs?.id === "head-placement-guide"));
+  assert.ok(visibleNodes.some((node) => node.attrs?.id === "head-base"));
+  assert.ok(
+    !visibleNodes.some((node) => node.attrs?.id === "head-placement-guide"),
+  );
 
   const headOnly = renderFaceElement(DEFAULT, "head");
   const headNodes = all(headOnly);
-  assert.ok(headNodes.some(node => node.attrs?.id === "head-base"));
-  assert.ok(!headNodes.some(node => node.attrs?.id === "eyes"));
-  assert.ok(!headNodes.some(node => node.attrs?.id === "nose"));
-  assert.ok(!headNodes.some(node => node.attrs?.id === "mouth"));
+  assert.ok(headNodes.some((node) => node.attrs?.id === "head-base"));
+  assert.ok(!headNodes.some((node) => node.attrs?.id === "eyes"));
+  assert.ok(!headNodes.some((node) => node.attrs?.id === "nose"));
+  assert.ok(!headNodes.some((node) => node.attrs?.id === "mouth"));
 });
 
 test("standalone head renderer preserves the selected profile and all five landmarks", () => {
-  const face = normalize({ face: { head: { width: 1.20, jawStyle: "narrow" } } });
+  const face = normalize({
+    face: { head: { width: 1.2, jawStyle: "narrow" } },
+  });
   const svg = renderStandaloneHead(face, { guides: true });
   const nodes = all(svg);
   assert.equal(svg.attrs.viewBox, "-0.72 -0.12 1.44 1.9775");
   assert.equal(svg.attrs["data-head-preview"], "true");
-  const head = find(svg, node => node.attrs?.id === "head-base");
+  const head = find(svg, (node) => node.attrs?.id === "head-base");
   assert.equal(head.attrs["data-jaw-style"], "narrow");
   assert.equal(head.attrs["data-head-width"], "1.2");
   assert.deepEqual(
-    nodes.filter(node => node.attrs?.["data-guide-landmark"] !== undefined)
-      .map(node => node.attrs["data-guide-landmark"]),
-    ["hairline", "brow", "eye", "nose", "mouth", "chin"]
+    nodes
+      .filter((node) => node.attrs?.["data-guide-landmark"] !== undefined)
+      .map((node) => node.attrs["data-guide-landmark"]),
+    ["hairline", "brow", "eye", "nose", "mouth", "chin"],
   );
 });
 
@@ -97,8 +157,13 @@ test("all four jaw profiles render distinct head paths", () => {
   for (const jawStyle of ["angular", "neutral", "soft", "narrow"]) {
     const face = normalize({ face: { head: { jawStyle } } });
     const svg = renderFaceElement(face, "head");
-    const path = find(svg, node => node.tag === "path" && node.attrs?.["data-layer"] !== undefined);
-    const outline = all(svg).find(node => node.tag === "path" && node.attrs?.fill === "#e9e0d7");
+    const path = find(
+      svg,
+      (node) => node.tag === "path" && node.attrs?.["data-layer"] !== undefined,
+    );
+    const outline = all(svg).find(
+      (node) => node.tag === "path" && node.attrs?.fill === "#e9e0d7",
+    );
     assert.ok(outline, "head outline for " + jawStyle);
     paths.add(outline.attrs.d);
   }
@@ -107,33 +172,43 @@ test("all four jaw profiles render distinct head paths", () => {
 
 test("assembled face uses a softer upper-lid presentation while standalone AdjustableEye stays source-faithful", () => {
   const faceSvg = renderFace(DEFAULT, { guide: false });
-  const faceLid = find(faceSvg, node => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"));
+  const faceLid = find(
+    faceSvg,
+    (node) =>
+      node.tag === "path" &&
+      String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"),
+  );
   assert.equal(faceLid.attrs.opacity, "0.48");
 
   const standalone = renderStandaloneEye(DEFAULT);
-  const sourceLid = find(standalone, node => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"));
+  const sourceLid = find(
+    standalone,
+    (node) =>
+      node.tag === "path" &&
+      String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"),
+  );
   assert.equal(sourceLid.attrs.opacity, undefined);
 });
 
 test("neutral point nose is centered on the facial midline", () => {
   const svg = renderFace(DEFAULT, { guide: false });
-  const nose = find(svg, node => node.attrs?.id === "nose");
-  const point = find(nose, node => node.tag === "ellipse");
+  const nose = find(svg, (node) => node.attrs?.id === "nose");
+  const point = find(nose, (node) => node.tag === "ellipse");
   assert.equal(point.attrs.cx, "0.0000");
   assert.equal(point.attrs.fill, "#8d8178");
 });
 
 test("brows render as an independent paired layer with the selected soft style", () => {
   const svg = renderFace(DEFAULT, { guide: false });
-  const brows = find(svg, node => node.attrs?.id === "brows");
+  const brows = find(svg, (node) => node.attrs?.id === "brows");
   assert.ok(brows);
   assert.equal(brows.attrs["data-element"], "brows");
   assert.equal(brows.attrs["data-style"], "soft");
-  assert.ok(find(brows, node => node.attrs?.id === "brow-left"));
-  assert.ok(find(brows, node => node.attrs?.id === "brow-right"));
+  assert.ok(find(brows, (node) => node.attrs?.id === "brow-left"));
+  assert.ok(find(brows, (node) => node.attrs?.id === "brow-right"));
 
   const layer = renderFaceElement(DEFAULT, "brows");
-  const ids = all(layer).map(node => node.attrs?.id);
+  const ids = all(layer).map((node) => node.attrs?.id);
   assert.ok(ids.includes("brows"));
   assert.ok(ids.includes("brow-left"));
   assert.ok(ids.includes("brow-right"));
@@ -148,37 +223,61 @@ test("brow profiles change brow path geometry without changing standalone source
   for (const style of ["straight", "soft", "arched", "angled"]) {
     const face = normalize({ face: { brows: { style } } });
     const layer = renderFaceElement(face, "brows");
-    const path = find(layer, node => node.tag === "path");
+    const path = find(layer, (node) => node.tag === "path");
     assert.ok(path);
     paths.add(path.attrs.d);
   }
   assert.equal(paths.size, 4);
 
-  const eye = renderStandaloneEye(normalize({ face: { eyes: { presentation: "open" } } }));
+  const eye = renderStandaloneEye(
+    normalize({ face: { eyes: { presentation: "open" } } }),
+  );
   assert.equal(eye.attrs.viewBox, "0 0 1024 512");
-  assert.ok(!all(eye).some(node => node.attrs?.id === "brows"));
+  assert.ok(!all(eye).some((node) => node.attrs?.id === "brows"));
 });
 
 test("four face-eye presentation profiles alter assembled eyes but not standalone Eye Lab geometry", () => {
   const soft = renderFaceElement(DEFAULT, "eyes");
-  const open = renderFaceElement(normalize({ face: { eyes: { presentation: "open" } } }), "eyes");
-  const narrow = renderFaceElement(normalize({ face: { eyes: { presentation: "narrow" } } }), "eyes");
-  const focused = renderFaceElement(normalize({ face: { eyes: { presentation: "focused" } } }), "eyes");
-  const leftTransform = root => find(root, node => node.attrs?.id === "eye-left").attrs.transform;
-  const rotation = root => find(root, node => node.attrs?.id === "eye-rotation").attrs.transform;
+  const open = renderFaceElement(
+    normalize({ face: { eyes: { presentation: "open" } } }),
+    "eyes",
+  );
+  const narrow = renderFaceElement(
+    normalize({ face: { eyes: { presentation: "narrow" } } }),
+    "eyes",
+  );
+  const focused = renderFaceElement(
+    normalize({ face: { eyes: { presentation: "focused" } } }),
+    "eyes",
+  );
+  const leftTransform = (root) =>
+    find(root, (node) => node.attrs?.id === "eye-left").attrs.transform;
+  const rotation = (root) =>
+    find(root, (node) => node.attrs?.id === "eye-rotation").attrs.transform;
   assert.notEqual(leftTransform(soft), leftTransform(open));
   assert.notEqual(leftTransform(soft), leftTransform(narrow));
   assert.equal(leftTransform(soft), leftTransform(focused));
   assert.notEqual(rotation(soft), rotation(focused));
 
-  const standaloneSignature = root => all(root)
-    .filter(node => node.tag === "path")
-    .map(node => node.attrs.d);
-  const standaloneOpen = renderStandaloneEye(normalize({ face: { eyes: { presentation: "open" } } }));
-  const standaloneFocused = renderStandaloneEye(normalize({ face: { eyes: { presentation: "focused" } } }));
-  assert.deepEqual(standaloneSignature(standaloneOpen), standaloneSignature(standaloneFocused));
-  assert.equal(find(standaloneFocused, node => node.attrs?.id === "eye-rotation").attrs.transform,
-    "rotate(0 512 255)");
+  const standaloneSignature = (root) =>
+    all(root)
+      .filter((node) => node.tag === "path")
+      .map((node) => node.attrs.d);
+  const standaloneOpen = renderStandaloneEye(
+    normalize({ face: { eyes: { presentation: "open" } } }),
+  );
+  const standaloneFocused = renderStandaloneEye(
+    normalize({ face: { eyes: { presentation: "focused" } } }),
+  );
+  assert.deepEqual(
+    standaloneSignature(standaloneOpen),
+    standaloneSignature(standaloneFocused),
+  );
+  assert.equal(
+    find(standaloneFocused, (node) => node.attrs?.id === "eye-rotation").attrs
+      .transform,
+    "rotate(0 512 255)",
+  );
 });
 
 test("paired face element exports retain one shared viewBox and exclude the guide", () => {
@@ -187,22 +286,42 @@ test("paired face element exports retain one shared viewBox and exclude the guid
     const svg = renderFaceElement(DEFAULT, element);
     const nodes = all(svg);
     assert.equal(svg.attrs.viewBox, assembled.attrs.viewBox);
-    assert.ok(!nodes.some(node => node.attrs?.id === "head-placement-guide"));
-    assert.ok(nodes.some(node => node.attrs?.["data-element"] === element || node.attrs?.id === element || (element === "head" && node.attrs?.id === "head-base")));
+    assert.ok(!nodes.some((node) => node.attrs?.id === "head-placement-guide"));
+    assert.ok(
+      nodes.some(
+        (node) =>
+          node.attrs?.["data-element"] === element ||
+          node.attrs?.id === element ||
+          (element === "head" && node.attrs?.id === "head-base"),
+      ),
+    );
   }
 });
 
 test("head contour is composed from independent cranium cheek jaw and chin parameters", () => {
   const base = renderFaceElement(DEFAULT, "head");
   const edited = normalize({
-    face: { head: { geometry: { craniumWidth: 1.04, jawWidth: .78, chinWidth: .36, neckWidth: .42 } } }
+    face: {
+      head: {
+        geometry: {
+          craniumWidth: 1.04,
+          jawWidth: 0.78,
+          chinWidth: 0.36,
+          neckWidth: 0.42,
+        },
+      },
+    },
   });
   const changed = renderFaceElement(edited, "head");
-  const outline = root => all(root).find(node => node.tag === "path" && node.attrs?.["data-head-outline"] === "true");
+  const outline = (root) =>
+    all(root).find(
+      (node) =>
+        node.tag === "path" && node.attrs?.["data-head-outline"] === "true",
+    );
   assert.ok(outline(base));
   assert.ok(outline(changed));
   assert.notEqual(outline(base).attrs.d, outline(changed).attrs.d);
-  const group = find(changed, node => node.attrs?.id === "head-base");
+  const group = find(changed, (node) => node.attrs?.id === "head-base");
   assert.equal(group.attrs["data-jaw-width"], "0.78");
   assert.equal(group.attrs["data-chin-width"], "0.36");
 });
@@ -211,57 +330,77 @@ test("three-quarter rendering projects the head, paired eyes, brows, nose and mo
   const face = normalize({ face: { view: { yaw: 45, pitch: 4, roll: -2 } } });
   const svg = renderFace(face, { guide: true });
   const nodes = all(svg);
-  const head = find(svg, node => node.attrs?.id === "head-base");
-  const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
-  const leftEye = find(svg, node => node.attrs?.id === "eye-left");
-  const rightEye = find(svg, node => node.attrs?.id === "eye-right");
-  const nose = find(svg, node => node.attrs?.id === "nose-artwork");
-  const mouth = find(svg, node => node.attrs?.id === "mouth-shape");
+  const head = find(svg, (node) => node.attrs?.id === "head-base");
+  const outline = find(
+    svg,
+    (node) => node.attrs?.["data-head-outline"] === "true",
+  );
+  const leftEye = find(svg, (node) => node.attrs?.id === "eye-left");
+  const rightEye = find(svg, (node) => node.attrs?.id === "eye-right");
+  const nose = find(svg, (node) => node.attrs?.id === "nose-artwork");
+  const mouth = find(svg, (node) => node.attrs?.id === "mouth-shape");
   assert.equal(svg.attrs["data-head-yaw"], "45");
   assert.equal(head.attrs["data-surface-model"], "ellipsoid-wedge");
-  assert.equal(outline.attrs["data-contour-model"], "projected-shape-preserving-cubic");
+  assert.equal(
+    outline.attrs["data-contour-model"],
+    "projected-shape-preserving-cubic",
+  );
   assert.match(leftEye.attrs.transform, /^matrix\(/);
   assert.match(rightEye.attrs.transform, /^matrix\(/);
   assert.match(nose.attrs.transform, /^matrix\(/);
   assert.match(mouth.attrs.transform, /^matrix\(/);
-  assert.ok(nodes.some(node => node.attrs?.["data-guide-plane"] === "projected-centreline"));
-  assert.ok(find(svg, node => node.attrs?.id === "ear-left"));
-  assert.ok(find(svg, node => node.attrs?.id === "ear-right"));
+  assert.ok(
+    nodes.some(
+      (node) => node.attrs?.["data-guide-plane"] === "projected-centreline",
+    ),
+  );
+  assert.ok(find(svg, (node) => node.attrs?.id === "ear-left"));
+  assert.ok(find(svg, (node) => node.attrs?.id === "ear-right"));
 });
 
 test("profile view culls far-side facial components and retains the near-side eye and ear", () => {
   const face = normalize({ face: { view: { yaw: 85 } } });
   const svg = renderFace(face, { guide: false });
-  const leftEye = find(svg, node => node.attrs?.id === "eye-left");
-  const rightEye = find(svg, node => node.attrs?.id === "eye-right");
-  const leftEar = find(svg, node => node.attrs?.id === "ear-left");
-  const rightEar = find(svg, node => node.attrs?.id === "ear-right");
+  const leftEye = find(svg, (node) => node.attrs?.id === "eye-left");
+  const rightEye = find(svg, (node) => node.attrs?.id === "eye-right");
+  const leftEar = find(svg, (node) => node.attrs?.id === "ear-left");
+  const rightEar = find(svg, (node) => node.attrs?.id === "ear-right");
   assert.equal(leftEye.attrs["data-surface-visible"], "false");
   assert.equal(rightEye.attrs["data-surface-visible"], "true");
   assert.equal(leftEye.attrs.opacity, "0");
   assert.notEqual(rightEye.attrs.opacity, "0");
   assert.equal(leftEar.attrs["data-visible"], "false");
   assert.equal(rightEar.attrs["data-visible"], "true");
-  assert.equal(find(svg, node => node.attrs?.["data-head-outline"] === "true").attrs["data-contour-model"],
-    "projected-shape-preserving-cubic");
+  assert.equal(
+    find(svg, (node) => node.attrs?.["data-head-outline"] === "true").attrs[
+      "data-contour-model"
+    ],
+    "projected-shape-preserving-cubic",
+  );
 });
 
 test("face layout controls move landmarks while keeping both source eyes symmetric", () => {
   const face = normalize({
-    face: { layout: { eyeLine: .80, eyeSpan: .60, eyeToNose: .22, noseToMouth: .20 } }
+    face: {
+      layout: { eyeLine: 0.8, eyeSpan: 0.6, eyeToNose: 0.22, noseToMouth: 0.2 },
+    },
   });
   const svg = renderFace(face, { guide: true });
   const nodes = all(svg);
-  const left = find(svg, node => node.attrs?.id === "eye-left");
-  const right = find(svg, node => node.attrs?.id === "eye-right");
+  const left = find(svg, (node) => node.attrs?.id === "eye-left");
+  const right = find(svg, (node) => node.attrs?.id === "eye-right");
   assert.match(left.attrs.transform, /translate\(-0\.3000 0\.8000\)/);
   assert.match(right.attrs.transform, /translate\(0\.3000 0\.8000\)/);
-  const nose = find(svg, node => node.attrs?.id === "nose");
-  const mouth = find(svg, node => node.attrs?.id === "mouth");
+  const nose = find(svg, (node) => node.attrs?.id === "nose");
+  const mouth = find(svg, (node) => node.attrs?.id === "mouth");
   assert.ok(nose && mouth);
-  const guides = nodes.filter(node => node.attrs?.["data-guide-landmark"]);
-  const noseGuide = guides.find(node => node.attrs["data-guide-landmark"] === "nose");
-  const mouthGuide = guides.find(node => node.attrs["data-guide-landmark"] === "mouth");
+  const guides = nodes.filter((node) => node.attrs?.["data-guide-landmark"]);
+  const noseGuide = guides.find(
+    (node) => node.attrs["data-guide-landmark"] === "nose",
+  );
+  const mouthGuide = guides.find(
+    (node) => node.attrs["data-guide-landmark"] === "mouth",
+  );
   assert.equal(noseGuide.attrs.d, "M -0.2860 1.0200 H 0.2860");
   assert.equal(mouthGuide.attrs.d, "M -0.2860 1.2200 H 0.2860");
 });
@@ -271,11 +410,32 @@ test("AdjustableEye standalone renderer preserves source viewBox and layered SVG
   const nodes = all(svg);
   assert.equal(svg.attrs.viewBox, "0 0 1024 512");
   assert.equal(svg.attrs["data-eye-preview"], "true");
-  assert.ok(nodes.some(node => node.tag === "clipPath"), "source aperture clip path");
-  assert.ok(nodes.some(node => node.tag === "linearGradient"), "source gradients");
-  assert.ok(nodes.some(node => node.tag === "rect" && node.attrs.fill === "#2b2726"), "source pupil rectangle");
-  assert.ok(nodes.some(node => node.attrs?.d === "M 280 211 Q 512 204 744 211 L 688 347 Q 512 345 336 347 Z"), "source aperture path");
-  assert.ok(nodes.some(node => String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-")), "source lid gradient layer");
+  assert.ok(
+    nodes.some((node) => node.tag === "clipPath"),
+    "source aperture clip path",
+  );
+  assert.ok(
+    nodes.some((node) => node.tag === "linearGradient"),
+    "source gradients",
+  );
+  assert.ok(
+    nodes.some((node) => node.tag === "rect" && node.attrs.fill === "#2b2726"),
+    "source pupil rectangle",
+  );
+  assert.ok(
+    nodes.some(
+      (node) =>
+        node.attrs?.d ===
+        "M 280 211 Q 512 204 744 211 L 688 347 Q 512 345 336 347 Z",
+    ),
+    "source aperture path",
+  );
+  assert.ok(
+    nodes.some((node) =>
+      String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"),
+    ),
+    "source lid gradient layer",
+  );
 });
 
 test("AdjustableEye thumbnail renderer uses the source thumbnail viewport", () => {
@@ -288,8 +448,10 @@ test("AdjustableEye closed state draws the original flat line and no iris interi
   const closed = normalize({ face: { eyes: { opening: 0 } } });
   const svg = renderStandaloneEye(closed);
   const nodes = all(svg);
-  assert.ok(nodes.some(node => node.attrs?.d === "M 249 257 H 775"));
-  assert.ok(!nodes.some(node => node.attrs?.["data-layer"] === "eye-interior"));
+  assert.ok(nodes.some((node) => node.attrs?.d === "M 249 257 H 775"));
+  assert.ok(
+    !nodes.some((node) => node.attrs?.["data-layer"] === "eye-interior"),
+  );
 });
 
 test("all ten AdjustableEye presets render through the source SVG component", () => {
@@ -302,12 +464,12 @@ test("all ten AdjustableEye presets render through the source SVG component", ()
           gazeY: preset.y,
           pupilSize: preset.pupil,
           tilt: preset.tilt,
-          curve: preset.curve
-        }
-      }
+          curve: preset.curve,
+        },
+      },
     });
     const svg = renderStandaloneEye(face);
-    assert.ok(all(svg).some(node => node.tag === "svg") || svg.tag === "svg");
+    assert.ok(all(svg).some((node) => node.tag === "svg") || svg.tag === "svg");
   }
 });
 
@@ -317,99 +479,138 @@ test("AdjustableMouth standalone renderer preserves the source A/I silhouette", 
   const nodes = all(svg);
   assert.equal(svg.attrs.viewBox, "-155 -92 310 184");
   assert.equal(svg.attrs["data-mouth-preview"], "true");
-  const path = find(svg, node => node.tag === "path" && node.attrs?.fill === "currentColor");
+  const path = find(
+    svg,
+    (node) => node.tag === "path" && node.attrs?.fill === "currentColor",
+  );
   assert.ok(path, "source silhouette fill path");
-  assert.equal(path.attrs.d,
-    "M-87 -32.5 Q0 -32.5 87 -32.5 Q88 -32.5 87.44492307692308 -31.5 L52.47507692307692 31.5 Q51.919999999999995 32.5 50.919999999999995 32.5 Q0 32.5 -50.919999999999995 32.5 Q-51.919999999999995 32.5 -52.47507692307692 31.5 L-87.44492307692308 -31.5 Q-88 -32.5 -87 -32.5 Z");
-  assert.ok(nodes.some(node => node.tag === "clipPath"));
+  assert.equal(
+    path.attrs.d,
+    "M-87 -32.5 Q0 -32.5 87 -32.5 Q88 -32.5 87.44492307692308 -31.5 L52.47507692307692 31.5 Q51.919999999999995 32.5 50.919999999999995 32.5 Q0 32.5 -50.919999999999995 32.5 Q-51.919999999999995 32.5 -52.47507692307692 31.5 L-87.44492307692308 -31.5 Q-88 -32.5 -87 -32.5 Z",
+  );
+  assert.ok(nodes.some((node) => node.tag === "clipPath"));
 });
 
 test("AdjustableMouth insert layer clips and outlines the exact component silhouette", () => {
-  const pose = MOUTH_PHONEMES.find(item => item.key === "E");
+  const pose = MOUTH_PHONEMES.find((item) => item.key === "E");
   const face = normalize({ face: { mouth: { phoneme: "E" } } });
   const svg = renderStandaloneMouth(face);
   const nodes = all(svg);
-  assert.ok(nodes.some(node => node.tag === "rect" && node.attrs.fill === "#c8c0b8"));
-  assert.ok(nodes.some(node => node.tag === "path" && node.attrs.stroke === "currentColor"));
+  assert.ok(
+    nodes.some((node) => node.tag === "rect" && node.attrs.fill === "#c8c0b8"),
+  );
+  assert.ok(
+    nodes.some(
+      (node) => node.tag === "path" && node.attrs.stroke === "currentColor",
+    ),
+  );
   assert.equal(pose.shape[6], 1);
 });
 
 test("AdjustableMouth thumbnails use the same component path with the source thumbnail viewport", () => {
   const svg = renderStandaloneMouth(DEFAULT, {
     thumbnail: true,
-    shape: MOUTH_PHONEMES[2].shape
+    shape: MOUTH_PHONEMES[2].shape,
   });
   assert.equal(svg.attrs.viewBox, "-108 -53 216 106");
   assert.equal(svg.attrs["data-mouth-preview"], "thumbnail");
-  assert.ok(all(svg).some(node => node.tag === "path" && node.attrs?.fill === "currentColor"));
+  assert.ok(
+    all(svg).some(
+      (node) => node.tag === "path" && node.attrs?.fill === "currentColor",
+    ),
+  );
 });
 
 test("all source phonemes and expression geometries render without substitution", () => {
   for (const pose of MOUTH_PHONEMES) {
     const face = normalize({ face: { mouth: { phoneme: pose.key } } });
-    assert.ok(all(renderStandaloneMouth(face)).some(node => node.tag === "path"));
+    assert.ok(
+      all(renderStandaloneMouth(face)).some((node) => node.tag === "path"),
+    );
   }
   for (const pose of MOUTH_EXPRESSIONS) {
     const customShape = makeMouthShape(pose, MOUTH_DEFAULT_CONTROLS);
     const face = normalize({ face: { mouth: { phoneme: "AI", customShape } } });
-    assert.ok(all(renderStandaloneMouth(face)).some(node => node.tag === "path"));
+    assert.ok(
+      all(renderStandaloneMouth(face)).some((node) => node.tag === "path"),
+    );
   }
 });
 
 test("feature-level render overrides flow through to the source components", () => {
   const closedEye = renderFaceElement(DEFAULT, "eyes", { eyeOpening: 0 });
-  assert.ok(all(closedEye).some(node => node.attrs?.d === "M 249 257 H 775"));
+  assert.ok(all(closedEye).some((node) => node.attrs?.d === "M 249 257 H 775"));
   const mouth = renderFaceElement(DEFAULT, "mouth", {
-    mouthShape: [70, 5, .97, 0, 18, 26, 0, 0]
+    mouthShape: [70, 5, 0.97, 0, 18, 26, 0, 0],
   });
-  assert.ok(all(mouth).some(node => node.tag === "path" && node.attrs?.fill === "currentColor"));
+  assert.ok(
+    all(mouth).some(
+      (node) => node.tag === "path" && node.attrs?.fill === "currentColor",
+    ),
+  );
 });
 
 test("unknown face element export requests fail explicitly", () => {
-  assert.throws(() => renderFaceElement(DEFAULT, "hair"), /Unknown face element/);
+  assert.throws(
+    () => renderFaceElement(DEFAULT, "hair"),
+    /Unknown face element/,
+  );
 });
 
 test("face-level eye tilt reaches the assembled eye component transform", () => {
   const tilted = normalize({ face: { eyes: { tilt: 8 } } });
   const assembled = renderFaceElement(tilted, "eyes");
-  assert.equal(find(assembled, node => node.attrs?.id === "eye-rotation").attrs.transform,
-    "rotate(8 512 255)");
+  assert.equal(
+    find(assembled, (node) => node.attrs?.id === "eye-rotation").attrs
+      .transform,
+    "rotate(8 512 255)",
+  );
   const canonical = renderFaceElement(DEFAULT, "eyes");
-  assert.equal(find(canonical, node => node.attrs?.id === "eye-rotation").attrs.transform,
-    "rotate(0 512 255)");
+  assert.equal(
+    find(canonical, (node) => node.attrs?.id === "eye-rotation").attrs
+      .transform,
+    "rotate(0 512 255)",
+  );
 });
-
 
 test("whole-character renderer connects body beneath head in one expanded coordinate frame", () => {
   const character = normalize({ name: "Body test" });
   const svg = renderCharacter(character);
   const nodes = all(svg);
-  const body = find(svg, node => node.attrs?.id === "character-body");
-  const torso = find(svg, node => node.attrs?.id === "body-torso");
-  const head = find(svg, node => node.attrs?.id === "head-base");
-  const feet = find(svg, node => node.attrs?.id === "foot-left");
+  const body = find(svg, (node) => node.attrs?.id === "character-body");
+  const torso = find(svg, (node) => node.attrs?.id === "body-torso");
+  const head = find(svg, (node) => node.attrs?.id === "head-base");
+  const feet = find(svg, (node) => node.attrs?.id === "foot-left");
   assert.equal(svg.attrs["data-character-preview"], "true");
   assert.ok(Number(svg.attrs["data-figure-height-heads"]) > 5.5);
   assert.ok(body && torso && head && feet);
-  assert.ok(nodes.indexOf(body) < nodes.indexOf(head), "body is painted beneath the head");
+  assert.ok(
+    nodes.indexOf(body) < nodes.indexOf(head),
+    "body is painted beneath the head",
+  );
   const faceOnly = renderFace(character);
-  assert.equal(find(faceOnly, node => node.attrs?.id === "character-body"), undefined);
+  assert.equal(
+    find(faceOnly, (node) => node.attrs?.id === "character-body"),
+    undefined,
+  );
 });
 
 test("body silhouette layer exports without head or face marks", () => {
   const svg = renderFaceElement(normalize(), "body");
   const nodes = all(svg);
-  assert.ok(nodes.some(node => node.attrs?.id === "character-body"));
-  assert.ok(nodes.some(node => node.attrs?.id === "body-torso"));
-  assert.ok(nodes.some(node => node.attrs?.id === "arm-left"));
-  assert.ok(nodes.some(node => node.attrs?.id === "leg-right"));
-  assert.ok(!nodes.some(node => node.attrs?.id === "head-base"));
-  assert.ok(!nodes.some(node => node.attrs?.id === "eyes"));
-  assert.ok(!nodes.some(node => node.attrs?.id === "nose"));
+  assert.ok(nodes.some((node) => node.attrs?.id === "character-body"));
+  assert.ok(nodes.some((node) => node.attrs?.id === "body-torso"));
+  assert.ok(nodes.some((node) => node.attrs?.id === "arm-left"));
+  assert.ok(nodes.some((node) => node.attrs?.id === "leg-right"));
+  assert.ok(!nodes.some((node) => node.attrs?.id === "head-base"));
+  assert.ok(!nodes.some((node) => node.attrs?.id === "eyes"));
+  assert.ok(!nodes.some((node) => node.attrs?.id === "nose"));
 });
 
 test("whole-character front projection does not mutate a stored turned head view", () => {
-  const character = normalize({ face: { view: { yaw: 45, pitch: 5, roll: -2 } } });
+  const character = normalize({
+    face: { view: { yaw: 45, pitch: 5, roll: -2 } },
+  });
   const svg = renderCharacter(character);
   assert.equal(svg.attrs["data-head-yaw"], "0");
   assert.equal(svg.attrs["data-head-pitch"], "0");

@@ -7,7 +7,7 @@ export function resolveHeadView(view = {}) {
   return {
     yaw: clamp(Number(view.yaw) || 0, -90, 90),
     pitch: clamp(Number(view.pitch) || 0, -30, 30),
-    roll: clamp(Number(view.roll) || 0, -25, 25)
+    roll: clamp(Number(view.roll) || 0, -25, 25),
   };
 }
 
@@ -18,8 +18,10 @@ function cubicPoint(segment, t) {
   const c = 3 * mt * t * t;
   const d = t * t * t;
   return {
-    x: a * segment.p0.x + b * segment.p1.x + c * segment.p2.x + d * segment.p3.x,
-    y: a * segment.p0.y + b * segment.p1.y + c * segment.p2.y + d * segment.p3.y
+    x:
+      a * segment.p0.x + b * segment.p1.x + c * segment.p2.x + d * segment.p3.x,
+    y:
+      a * segment.p0.y + b * segment.p1.y + c * segment.p2.y + d * segment.p3.y,
   };
 }
 
@@ -58,19 +60,19 @@ export function sampleHeadDepthRadius(contour, y) {
   const halfWidth = sampleHeadHalfWidth(contour, y);
   const t = clamp(y / SPEC.head.height, 0, 1.04);
   let depthRatio;
-  if (t < .50) {
-    depthRatio = .88 + (t / .50) * .02;
-  } else if (t < .78) {
-    const amount = (t - .50) / .28;
-    depthRatio = .90 + (.78 - .90) * amount;
-  } else if (t < .94) {
-    const amount = (t - .78) / .16;
-    depthRatio = .78 + (.66 - .78) * amount;
+  if (t < 0.5) {
+    depthRatio = 0.88 + (t / 0.5) * 0.02;
+  } else if (t < 0.78) {
+    const amount = (t - 0.5) / 0.28;
+    depthRatio = 0.9 + (0.78 - 0.9) * amount;
+  } else if (t < 0.94) {
+    const amount = (t - 0.78) / 0.16;
+    depthRatio = 0.78 + (0.66 - 0.78) * amount;
   } else {
-    const amount = (t - .94) / .10;
-    depthRatio = .66 + (.53 - .66) * amount;
+    const amount = (t - 0.94) / 0.1;
+    depthRatio = 0.66 + (0.53 - 0.66) * amount;
   }
-  return Math.max(.001, halfWidth * depthRatio);
+  return Math.max(0.001, halfWidth * depthRatio);
 }
 
 export function rotateHeadPoint(point, view = {}) {
@@ -89,7 +91,7 @@ export function rotateHeadPoint(point, view = {}) {
   return {
     x: yawX * Math.cos(roll) - pitchY * Math.sin(roll),
     y: yawX * Math.sin(roll) + pitchY * Math.cos(roll) + pivotY,
-    z: pitchZ
+    z: pitchZ,
   };
 }
 
@@ -99,17 +101,23 @@ export function projectHeadPoint3D(point, view = {}, headScale = {}) {
   return {
     x: rotated.x * Number(headScale.x ?? 1),
     y: rotated.y * Number(headScale.y ?? 1),
-    z: rotated.z * Number(headScale.x ?? 1)
+    z: rotated.z * Number(headScale.x ?? 1),
   };
 }
 
 /** Map a 2D front-view landmark onto the curved ellipsoid/wedge head surface. */
 function sampleLocalSurfacePoint(localX, localY, contour, depthOffset = 0) {
-  const halfWidth = Math.max(.001, sampleHeadHalfWidth(contour, localY));
+  const halfWidth = Math.max(0.001, sampleHeadHalfWidth(contour, localY));
   const depthRadius = sampleHeadDepthRadius(contour, localY);
-  const u = clamp(localX / halfWidth, -.999, .999);
+  const u = clamp(localX / halfWidth, -0.999, 0.999);
   const surfaceZ = depthRadius * Math.sqrt(Math.max(0, 1 - u * u));
-  return { x: localX, y: localY, z: surfaceZ + depthOffset, surfaceU: u, surfaceZ };
+  return {
+    x: localX,
+    y: localY,
+    z: surfaceZ + depthOffset,
+    surfaceU: u,
+    surfaceZ,
+  };
 }
 
 /** Map a 2D front-view landmark onto the curved ellipsoid/wedge head surface. */
@@ -119,9 +127,20 @@ export function projectHeadSurfacePoint(x, y, head, view = {}, options = {}) {
   const localX = Number(x) / scaleX;
   const localY = Number(y) / scaleY;
   const contour = options.contour || deriveHeadContour(head.geometry);
-  const sampled = sampleLocalSurfacePoint(localX, localY, contour, Number(options.depthOffset || 0));
+  const sampled = sampleLocalSurfacePoint(
+    localX,
+    localY,
+    contour,
+    Number(options.depthOffset || 0),
+  );
   const point = projectHeadPoint3D(sampled, view, { x: scaleX, y: scaleY });
-  return { ...point, localX, localY, surfaceU: sampled.surfaceU, surfaceZ: sampled.surfaceZ };
+  return {
+    ...point,
+    localX,
+    localY,
+    surfaceU: sampled.surfaceU,
+    surfaceZ: sampled.surfaceZ,
+  };
 }
 
 /** Estimate the transformed surface normal and compare it with the front camera. */
@@ -131,13 +150,14 @@ export function headSurfaceVisibility(x, y, head, view = {}, options = {}) {
   const localX = Number(x) / scaleX;
   const localY = Number(y) / scaleY;
   const contour = options.contour || deriveHeadContour(head.geometry);
-  const stepX = Math.max(.0015, sampleHeadHalfWidth(contour, localY) * .004);
-  const stepY = .0015;
-  const sample = (dx, dy) => projectHeadPoint3D(
-    sampleLocalSurfacePoint(localX + dx, localY + dy, contour),
-    view,
-    { x: scaleX, y: scaleY }
-  );
+  const stepX = Math.max(0.0015, sampleHeadHalfWidth(contour, localY) * 0.004);
+  const stepY = 0.0015;
+  const sample = (dx, dy) =>
+    projectHeadPoint3D(
+      sampleLocalSurfacePoint(localX + dx, localY + dy, contour),
+      view,
+      { x: scaleX, y: scaleY },
+    );
 
   const left = sample(-stepX, 0);
   const right = sample(stepX, 0);
@@ -146,17 +166,17 @@ export function headSurfaceVisibility(x, y, head, view = {}, options = {}) {
   const tangentX = {
     x: right.x - left.x,
     y: right.y - left.y,
-    z: right.z - left.z
+    z: right.z - left.z,
   };
   const tangentY = {
     x: bottom.x - top.x,
     y: bottom.y - top.y,
-    z: bottom.z - top.z
+    z: bottom.z - top.z,
   };
   const normal = {
     x: tangentX.y * tangentY.z - tangentX.z * tangentY.y,
     y: tangentX.z * tangentY.x - tangentX.x * tangentY.z,
-    z: tangentX.x * tangentY.y - tangentX.y * tangentY.x
+    z: tangentX.x * tangentY.y - tangentX.y * tangentY.x,
   };
   const length = Math.hypot(normal.x, normal.y, normal.z) || 1;
   // The transformed camera looks along +Z; a positive dot is front-facing.
@@ -176,14 +196,29 @@ export function projectFeatureMatrix(x, y, head, view, options = {}) {
     sourceCenterY = 0,
     mirrorX = 1,
     depthOffset = 0,
-    contour
+    contour,
   } = options;
-  const step = .004;
-  const center = projectHeadSurfacePoint(x, y, head, view, { depthOffset, contour });
-  const horizontal = projectHeadSurfacePoint(x + step, y, head, view, { depthOffset, contour });
-  const vertical = projectHeadSurfacePoint(x, y + step, head, view, { depthOffset, contour });
-  const dx = { x: (horizontal.x - center.x) / step, y: (horizontal.y - center.y) / step };
-  const dy = { x: (vertical.x - center.x) / step, y: (vertical.y - center.y) / step };
+  const step = 0.004;
+  const center = projectHeadSurfacePoint(x, y, head, view, {
+    depthOffset,
+    contour,
+  });
+  const horizontal = projectHeadSurfacePoint(x + step, y, head, view, {
+    depthOffset,
+    contour,
+  });
+  const vertical = projectHeadSurfacePoint(x, y + step, head, view, {
+    depthOffset,
+    contour,
+  });
+  const dx = {
+    x: (horizontal.x - center.x) / step,
+    y: (horizontal.y - center.y) / step,
+  };
+  const dy = {
+    x: (vertical.x - center.x) / step,
+    y: (vertical.y - center.y) / step,
+  };
   const a = dx.x * unitScaleX * mirrorX;
   const b = dx.y * unitScaleX * mirrorX;
   const c = dy.x * unitScaleY;
@@ -193,13 +228,13 @@ export function projectFeatureMatrix(x, y, head, view, options = {}) {
   return {
     center,
     matrix: `matrix(${a.toFixed(6)} ${b.toFixed(6)} ${c.toFixed(6)} ${d.toFixed(6)} ${e.toFixed(6)} ${f.toFixed(6)})`,
-    values: { a, b, c, d, e, f }
+    values: { a, b, c, d, e, f },
   };
 }
 
 function smoothClosedPath(points) {
   if (points.length < 3) return "";
-  const number = value => Number(value).toFixed(4);
+  const number = (value) => Number(value).toFixed(4);
   let path = `M ${number(points[0].x)} ${number(points[0].y)}`;
   for (let index = 0; index < points.length; index += 1) {
     const p0 = points[(index - 1 + points.length) % points.length];
@@ -208,11 +243,11 @@ function smoothClosedPath(points) {
     const p3 = points[(index + 2) % points.length];
     const c1 = {
       x: p1.x + (p2.x - p0.x) / 6,
-      y: p1.y + (p2.y - p0.y) / 6
+      y: p1.y + (p2.y - p0.y) / 6,
     };
     const c2 = {
       x: p2.x - (p3.x - p1.x) / 6,
-      y: p2.y - (p3.y - p1.y) / 6
+      y: p2.y - (p3.y - p1.y) / 6,
     };
     path += ` C ${number(c1.x)} ${number(c1.y)} ${number(c2.x)} ${number(c2.y)} ${number(p2.x)} ${number(p2.y)}`;
   }
@@ -220,9 +255,17 @@ function smoothClosedPath(points) {
 }
 
 /** Project the shared head volume to a single smooth outer silhouette. */
-export function projectHeadOutline(head, view = {}, contour = deriveHeadContour(head.geometry)) {
+export function projectHeadOutline(
+  head,
+  view = {},
+  contour = deriveHeadContour(head.geometry),
+) {
   const angles = resolveHeadView(view);
-  if (Math.abs(angles.yaw) < .001 && Math.abs(angles.pitch) < .001 && Math.abs(angles.roll) < .001) {
+  if (
+    Math.abs(angles.yaw) < 0.001 &&
+    Math.abs(angles.pitch) < 0.001 &&
+    Math.abs(angles.roll) < 0.001
+  ) {
     return null;
   }
   const top = contour.rightSegments[0].p0.y;
@@ -232,13 +275,17 @@ export function projectHeadOutline(head, view = {}, contour = deriveHeadContour(
   const pointsRight = [];
   const pointsLeft = [];
   for (let index = 0; index <= sampleCount; index += 1) {
-    const y = top + (bottom - top) * index / sampleCount;
+    const y = top + ((bottom - top) * index) / sampleCount;
     const halfWidth = sampleHeadHalfWidth(contour, y);
     const depthRadius = sampleHeadDepthRadius(contour, y);
-    const projectedRadius = Math.hypot(halfWidth * Math.cos(yaw), depthRadius * Math.sin(yaw));
-    if (projectedRadius < .0005) continue;
-    const surfaceX = halfWidth * halfWidth * Math.cos(yaw) / projectedRadius;
-    const surfaceZ = depthRadius * depthRadius * Math.sin(yaw) / projectedRadius;
+    const projectedRadius = Math.hypot(
+      halfWidth * Math.cos(yaw),
+      depthRadius * Math.sin(yaw),
+    );
+    if (projectedRadius < 0.0005) continue;
+    const surfaceX = (halfWidth * halfWidth * Math.cos(yaw)) / projectedRadius;
+    const surfaceZ =
+      (depthRadius * depthRadius * Math.sin(yaw)) / projectedRadius;
     const right = projectHeadPoint3D({ x: surfaceX, y, z: -surfaceZ }, angles);
     const left = projectHeadPoint3D({ x: -surfaceX, y, z: surfaceZ }, angles);
     pointsRight.push({ x: right.x, y: right.y });

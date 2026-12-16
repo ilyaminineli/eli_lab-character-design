@@ -24,6 +24,7 @@ Japanese drawing tutorials discuss front/side/top head planes and the need for f
 ## 3. Balanced head construction
 
 Balanced starts with:
+
 - higher, rounder upper cranium transition;
 - moderate cheek width rather than maximum-width cheeks;
 - gradual cheek-to-jaw flow;
@@ -43,6 +44,7 @@ The current Balanced contour uses a slightly narrower cheek and lower-face width
 ## 4. Face layout
 
 Use the five relationship controls:
+
 - eye line;
 - brow offset from eye line;
 - eye centre span;
@@ -57,18 +59,18 @@ The brow landmark is currently a construction line, not a rendered eyebrow.
 
 Future style profiles should expose independently combinable dimensions:
 
-| Axis | Examples |
-|---|---|
-| Cranium | compact ↔ broad / tall |
-| Cheeks | flat ↔ full |
-| Jaw | angular ↔ gradual |
-| Chin | flat ↔ rounded; narrow ↔ wide |
-| Brows | straight ↔ curved; close ↔ spaced |
-| Eyes | narrow ↔ open; low ↔ high upper-lid emphasis |
-| Nose | reduced mark ↔ articulated plane |
-| Mouth | compact ↔ expressive |
-| Neck | broad ↔ narrow; short ↔ long |
-| Line | heavy ↔ light; uniform ↔ varied |
+| Axis    | Examples                                     |
+| ------- | -------------------------------------------- |
+| Cranium | compact ↔ broad / tall                       |
+| Cheeks  | flat ↔ full                                  |
+| Jaw     | angular ↔ gradual                            |
+| Chin    | flat ↔ rounded; narrow ↔ wide                |
+| Brows   | straight ↔ curved; close ↔ spaced            |
+| Eyes    | narrow ↔ open; low ↔ high upper-lid emphasis |
+| Nose    | reduced mark ↔ articulated plane             |
+| Mouth   | compact ↔ expressive                         |
+| Neck    | broad ↔ narrow; short ↔ long                 |
+| Line    | heavy ↔ light; uniform ↔ varied              |
 
 A character can combine any of these. Do not automatically add large eyes, tiny nose, narrow jaw or long neck to make a design “more androgynous”. Avoid stereotyped correction in either direction.
 
@@ -101,7 +103,6 @@ Do not imitate a three-quarter view by arbitrarily shifting one eye. A turned he
 - Do not change AdjustableEye/Mouth source paths to solve face-level styling.
 - Judge the whole silhouette and feature arrangement, not isolated sliders.
 
-
 ## 9. Visual review and interpretation limits
 
 Review a design through front, both three-quarter angles, both profiles, silhouette-only and assembled-face views. Repeat at different display sizes and inspect grayscale to check whether value structure carries the image independently from hue.
@@ -109,7 +110,6 @@ Review a design through front, both three-quarter angles, both profiles, silhoue
 Record intended visual qualities separately from the reading the design actually produces. Identify which observable cues dominate (head silhouette, eye aperture, brow direction, feature spacing, line weight and so on). Do not write inferred identity as a visual result. A viewer's reading can inform design legibility, but it is not evidence of the character's self-definition.
 
 The current tool only renders head and face components. Body silhouette, clothing, gesture, pose, accessories, props, voice and narrative framing must be reviewed in the wider character artwork.
-
 
 ## 10. Whole-body silhouette construction
 

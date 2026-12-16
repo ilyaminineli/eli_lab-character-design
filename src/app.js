@@ -1,24 +1,53 @@
 import {
-  DEFAULT, clone, normalize, deriveFace, EYE_PRESETS, EYE_PALETTES,
-  MOUTH_SHAPES, MOUTH_PHONEMES, MOUTH_EXPRESSIONS,
-  MOUTH_DEFAULT_CONTROLS, findMouthPose, makeMouthShape,
-  HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS,
-  HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS,
-  BROW_STYLES, BROW_DEFAULTS, EYE_PRESENTATION_STYLES, VIEW_DEFAULTS, VIEW_FIELDS
+  DEFAULT,
+  clone,
+  normalize,
+  deriveFace,
+  EYE_PRESETS,
+  EYE_PALETTES,
+  MOUTH_SHAPES,
+  MOUTH_PHONEMES,
+  MOUTH_EXPRESSIONS,
+  MOUTH_DEFAULT_CONTROLS,
+  findMouthPose,
+  makeMouthShape,
+  HEAD_JAW_STYLES,
+  HEAD_WIDTH_VARIANTS,
+  HEAD_SHAPE_DEFAULTS,
+  HEAD_SHAPE_FIELDS,
+  FACE_LAYOUT_DEFAULTS,
+  FACE_LAYOUT_FIELDS,
+  BROW_STYLES,
+  BROW_DEFAULTS,
+  EYE_PRESENTATION_STYLES,
+  VIEW_DEFAULTS,
+  VIEW_FIELDS,
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
-  renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
+  renderFace,
+  renderFaceElement,
+  renderCharacter,
+  renderStandaloneEye,
+  renderStandaloneMouth,
+  renderStandaloneHead,
 } from "./renderer.js";
 import {
-  jsonExport, svgExport, pngExport, packageExport, elementSvgExport,
-  eyeSvgExport, mouthSvgExport, mouthComponentSvgExport, characterSvgExport
+  jsonExport,
+  svgExport,
+  pngExport,
+  packageExport,
+  elementSvgExport,
+  eyeSvgExport,
+  mouthSvgExport,
+  mouthComponentSvgExport,
+  characterSvgExport,
 } from "./export.js";
 
 let faceDefinition = clone();
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const libraryKey = "eliLab.faceElements.library.v1";
 const sessionKey = "eliLab.faceElements.current.v1";
 let activeView = "construct";
@@ -32,7 +61,9 @@ let eyePointer = null;
 let blinkAmount = 0;
 let blinkFrame = 0;
 let blinkTimer = null;
-let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
 
 let mouthPlaying = false;
 let mouthPlayTimer = null;
@@ -72,13 +103,16 @@ function setPath(path, value) {
 }
 
 function readLibrary() {
-  try { return JSON.parse(localStorage.getItem(libraryKey) || "[]"); }
-  catch { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(libraryKey) || "[]");
+  } catch {
+    return [];
+  }
 }
 
 function saveLibrary() {
   const list = readLibrary();
-  const index = list.findIndex(item => item.id === faceDefinition.id);
+  const index = list.findIndex((item) => item.id === faceDefinition.id);
   if (index < 0) list.unshift(clone(faceDefinition));
   else list[index] = clone(faceDefinition);
   localStorage.setItem(libraryKey, JSON.stringify(list));
@@ -93,7 +127,8 @@ function showLibrary() {
   if (!list.length) {
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "NO SAVED CHARACTERS YET / SAVE A CHARACTER FROM THE CONSTRUCTOR.";
+    empty.textContent =
+      "NO SAVED CHARACTERS YET / SAVE A CHARACTER FROM THE CONSTRUCTOR.";
     host.append(empty);
     return;
   }
@@ -106,7 +141,9 @@ function showLibrary() {
     const title = document.createElement("h3");
     title.textContent = item.name || "Untitled face";
     const date = document.createElement("p");
-    date.textContent = "UPDATED " + new Date(item.updatedAt || item.createdAt).toLocaleDateString();
+    date.textContent =
+      "UPDATED " +
+      new Date(item.updatedAt || item.createdAt).toLocaleDateString();
     const open = document.createElement("button");
     open.textContent = "OPEN";
     open.onclick = () => {
@@ -122,7 +159,10 @@ function showLibrary() {
     const remove = document.createElement("button");
     remove.textContent = "DELETE";
     remove.onclick = () => {
-      localStorage.setItem(libraryKey, JSON.stringify(readLibrary().filter(entry => entry.id !== item.id)));
+      localStorage.setItem(
+        libraryKey,
+        JSON.stringify(readLibrary().filter((entry) => entry.id !== item.id)),
+      );
       showLibrary();
     };
     card.append(thumb, title, date, open, remove);
@@ -152,7 +192,7 @@ function syncControls() {
     "nose-scale": faceDefinition.face.nose.scale,
     "nose-offset": faceDefinition.face.nose.offsetX,
     "mouth-phoneme": faceDefinition.face.mouth.phoneme,
-    "mouth-offset": faceDefinition.face.mouth.offsetY
+    "mouth-offset": faceDefinition.face.mouth.offsetY,
   };
   for (const [id, value] of Object.entries(values)) {
     const input = $(id);
@@ -160,8 +200,24 @@ function syncControls() {
   }
   const headWidth = $("head-width-construct");
   const headWidthOut = $("head-width-construct-out");
-  if (headWidth && headWidthOut) headWidthOut.textContent = Number(headWidth.value).toFixed(2) + " u";
-  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "eye-tilt", "brow-width", "brow-thickness", "brow-curve", "brow-angle", "brow-offset", "brow-opacity", "nose-scale", "nose-offset", "mouth-offset"]) {
+  if (headWidth && headWidthOut)
+    headWidthOut.textContent = Number(headWidth.value).toFixed(2) + " u";
+  for (const id of [
+    "eye-width",
+    "eye-height",
+    "eye-spacing",
+    "eye-lid-weight",
+    "eye-tilt",
+    "brow-width",
+    "brow-thickness",
+    "brow-curve",
+    "brow-angle",
+    "brow-offset",
+    "brow-opacity",
+    "nose-scale",
+    "nose-offset",
+    "mouth-offset",
+  ]) {
     const input = $(id);
     const output = $(id + "-out");
     if (input && output) output.textContent = Number(input.value).toFixed(2);
@@ -173,14 +229,18 @@ function eyePreviewOptions() {
   return {
     opening: eye.opening * (1 - blinkAmount),
     x: eyePointer ? eyePointer.x : eye.gazeX,
-    y: eyePointer ? eyePointer.y : eye.gazeY
+    y: eyePointer ? eyePointer.y : eye.gazeY,
   };
 }
 
 function currentMouthTarget() {
   const mouth = faceDefinition.face.mouth;
-  if (Array.isArray(mouth.customShape) && mouth.customShape.length === 8) return mouth.customShape.slice();
-  return makeMouthShape(findMouthPose(mouth), mouth.editor || MOUTH_DEFAULT_CONTROLS);
+  if (Array.isArray(mouth.customShape) && mouth.customShape.length === 8)
+    return mouth.customShape.slice();
+  return makeMouthShape(
+    findMouthPose(mouth),
+    mouth.editor || MOUTH_DEFAULT_CONTROLS,
+  );
 }
 
 function renderElementThumbnail(element) {
@@ -188,14 +248,14 @@ function renderElementThumbnail(element) {
     eyeOpening: faceDefinition.face.eyes.opening * (1 - blinkAmount),
     eyeX: eyePointer ? eyePointer.x : faceDefinition.face.eyes.gazeX,
     eyeY: eyePointer ? eyePointer.y : faceDefinition.face.eyes.gazeY,
-    mouthShape: mouthDisplayShape || currentMouthTarget()
+    mouthShape: mouthDisplayShape || currentMouthTarget(),
   };
   const svg = renderFaceElement(faceDefinition, element, options);
   const zoom = {
     brows: "-0.66 0.54 1.32 0.34",
     eyes: "-0.66 0.48 1.32 0.56",
     nose: "-0.34 0.66 0.68 0.72",
-    mouth: "-0.52 0.91 1.04 0.66"
+    mouth: "-0.52 0.91 1.04 0.66",
   };
   svg.setAttribute("viewBox", zoom[element]);
   return svg;
@@ -208,7 +268,7 @@ function renderFaceStage() {
     eyeOpening: eye.opening,
     eyeX: eye.x,
     eyeY: eye.y,
-    mouthShape: mouthDisplayShape || currentMouthTarget()
+    mouthShape: mouthDisplayShape || currentMouthTarget(),
   };
   $("face-preview").replaceChildren(renderFace(faceDefinition, options));
   for (const element of ["brows", "eyes", "nose", "mouth"]) {
@@ -219,15 +279,33 @@ function renderFaceStage() {
   const metrics = deriveFace(faceDefinition.face, {
     eyeOpening: eye.opening,
     eyeX: eye.x,
-    eyeY: eye.y
+    eyeY: eye.y,
   });
   const eyeName = eyeStateName(faceDefinition.face.eyes);
-  setText("brow-summary", faceDefinition.face.brows.style.toUpperCase() + " / " + Number(faceDefinition.face.brows.opacity).toFixed(2) + " WEIGHT");
-  setText("eye-summary", eyeName.toUpperCase() + " / " + faceDefinition.face.eyes.irisColor.toUpperCase());
-  setText("nose-summary", faceDefinition.face.nose.style.toUpperCase() + " / " + Number(faceDefinition.face.nose.scale).toFixed(2) + " SCALE");
+  setText(
+    "brow-summary",
+    faceDefinition.face.brows.style.toUpperCase() +
+      " / " +
+      Number(faceDefinition.face.brows.opacity).toFixed(2) +
+      " WEIGHT",
+  );
+  setText(
+    "eye-summary",
+    eyeName.toUpperCase() +
+      " / " +
+      faceDefinition.face.eyes.irisColor.toUpperCase(),
+  );
+  setText(
+    "nose-summary",
+    faceDefinition.face.nose.style.toUpperCase() +
+      " / " +
+      Number(faceDefinition.face.nose.scale).toFixed(2) +
+      " SCALE",
+  );
   setText("mouth-summary", currentMouthLabel().toUpperCase());
 
-  const pass = metrics.validation.eyesSymmetric &&
+  const pass =
+    metrics.validation.eyesSymmetric &&
     metrics.validation.featuresInsideGuide &&
     metrics.validation.mouthInsideGuide &&
     metrics.validation.layoutOrderValid &&
@@ -256,7 +334,8 @@ function render(options = {}) {
 
 function renderLayoutLab() {
   const preview = $("face-layout-preview");
-  if (preview) preview.replaceChildren(renderFace(faceDefinition, { guide: true }));
+  if (preview)
+    preview.replaceChildren(renderFace(faceDefinition, { guide: true }));
 
   const metrics = deriveFace(faceDefinition.face);
   const values = {
@@ -264,7 +343,7 @@ function renderLayoutLab() {
     "layout-eye-line": faceDefinition.face.layout.eyeLine,
     "layout-eye-span": faceDefinition.face.layout.eyeSpan,
     "layout-eye-to-nose": faceDefinition.face.layout.eyeToNose,
-    "layout-nose-to-mouth": faceDefinition.face.layout.noseToMouth
+    "layout-nose-to-mouth": faceDefinition.face.layout.noseToMouth,
   };
   for (const [id, value] of Object.entries(values)) {
     const input = $(id);
@@ -275,10 +354,16 @@ function renderLayoutLab() {
   setText("layout-eye-value", metrics.layout.eyeLine.toFixed(2) + " u");
   setText("layout-nose-value", metrics.layout.noseLine.toFixed(2) + " u");
   setText("layout-mouth-value", metrics.layout.mouthLine.toFixed(2) + " u");
-  setText("layout-eye-gap-value", (metrics.layout.eyeSpan - metrics.eyes.width).toFixed(2) + " u");
+  setText(
+    "layout-eye-gap-value",
+    (metrics.layout.eyeSpan - metrics.eyes.width).toFixed(2) + " u",
+  );
   const status = $("layout-validation");
   if (status) {
-    status.textContent = metrics.validation.layoutOrderValid && metrics.validation.faceFitsHead ? "PASS" : "CHECK";
+    status.textContent =
+      metrics.validation.layoutOrderValid && metrics.validation.faceFitsHead
+        ? "PASS"
+        : "CHECK";
     status.classList.toggle("pass", status.textContent === "PASS");
   }
 }
@@ -286,14 +371,18 @@ function renderLayoutLab() {
 function renderHeadLab() {
   const head = faceDefinition.face.head;
   const preview = $("head-lab-preview");
-  if (preview) preview.replaceChildren(renderFace(faceDefinition, { guide: true }));
+  if (preview)
+    preview.replaceChildren(renderFace(faceDefinition, { guide: true }));
 
   const widthInput = $("head-width");
   if (widthInput) widthInput.value = head.width;
   setText("head-width-out", Number(head.width).toFixed(2) + " u");
   setText("head-height-value", Number(head.height).toFixed(2) + " u");
   setText("head-width-value", Number(head.width).toFixed(2) + " u");
-  setText("head-jaw-value", HEAD_JAW_STYLES[head.jawStyle]?.label || "CUSTOM / MANUAL");
+  setText(
+    "head-jaw-value",
+    HEAD_JAW_STYLES[head.jawStyle]?.label || "CUSTOM / MANUAL",
+  );
   const jawSelect = $("head-jaw");
   if (jawSelect) jawSelect.value = head.jawStyle;
 
@@ -303,7 +392,7 @@ function renderHeadLab() {
     for (const variant of HEAD_WIDTH_VARIANTS) {
       const button = document.createElement("button");
       button.type = "button";
-      const selected = Math.abs(variant.width - head.width) < .005;
+      const selected = Math.abs(variant.width - head.width) < 0.005;
       button.className = selected ? "active" : "";
       button.setAttribute("aria-pressed", String(selected));
       const label = document.createElement("b");
@@ -356,8 +445,10 @@ function renderHeadLab() {
     for (const field of group.fields) {
       const input = $("head-shape-" + field.key);
       if (input) input.value = faceDefinition.face.head.geometry[field.key];
-      setText("head-shape-" + field.key + "-out",
-        Number(faceDefinition.face.head.geometry[field.key]).toFixed(2));
+      setText(
+        "head-shape-" + field.key + "-out",
+        Number(faceDefinition.face.head.geometry[field.key]).toFixed(2),
+      );
     }
   }
 
@@ -375,7 +466,7 @@ function renderHeadLab() {
       { id: "three-quarter-left", label: "¾ LEFT", yaw: -45 },
       { id: "three-quarter-right", label: "¾ RIGHT", yaw: 45 },
       { id: "profile-left", label: "PROFILE L", yaw: -90 },
-      { id: "profile-right", label: "PROFILE R", yaw: 90 }
+      { id: "profile-right", label: "PROFILE R", yaw: 90 },
     ];
     for (const preset of viewPresets) {
       const button = document.createElement("button");
@@ -423,7 +514,9 @@ function renderHeadLab() {
   }
   for (const field of VIEW_FIELDS) {
     const input = $("head-view-" + field.key);
-    const value = Number(faceDefinition.face.view[field.key] ?? VIEW_DEFAULTS[field.key]);
+    const value = Number(
+      faceDefinition.face.view[field.key] ?? VIEW_DEFAULTS[field.key],
+    );
     if (input) input.value = value;
     setText("head-view-" + field.key + "-out", value.toFixed(0) + "°");
   }
@@ -432,12 +525,15 @@ function renderHeadLab() {
     "three-quarter-left": -45,
     "three-quarter-right": 45,
     "profile-left": -90,
-    "profile-right": 90
+    "profile-right": 90,
   };
-  const selectedPreset = faceDefinition.face.view.pitch === 0 && faceDefinition.face.view.roll === 0
-    ? Object.entries(presetYaw).find(([, yaw]) => faceDefinition.face.view.yaw === yaw)?.[0]
-    : null;
-  viewHost.querySelectorAll("[data-head-view-preset]").forEach(button => {
+  const selectedPreset =
+    faceDefinition.face.view.pitch === 0 && faceDefinition.face.view.roll === 0
+      ? Object.entries(presetYaw).find(
+          ([, yaw]) => faceDefinition.face.view.yaw === yaw,
+        )?.[0]
+      : null;
+  viewHost.querySelectorAll("[data-head-view-preset]").forEach((button) => {
     const selected = button.dataset.headViewPreset === selectedPreset;
     button.classList.toggle("active", selected);
     button.setAttribute("aria-pressed", String(selected));
@@ -449,13 +545,17 @@ function renderHeadLab() {
   for (const [id, style] of Object.entries(HEAD_JAW_STYLES)) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "head-jaw-option" + (head.jawStyle === id ? " selected" : "");
+    button.className =
+      "head-jaw-option" + (head.jawStyle === id ? " selected" : "");
     button.setAttribute("aria-pressed", String(head.jawStyle === id));
     const art = document.createElement("span");
     art.className = "head-jaw-art";
     const temp = clone(faceDefinition);
     temp.face.head.jawStyle = id;
-    temp.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES[id].geometry };
+    temp.face.head.geometry = {
+      ...HEAD_SHAPE_DEFAULTS,
+      ...HEAD_JAW_STYLES[id].geometry,
+    };
     art.append(renderStandaloneHead(temp));
     const label = document.createElement("b");
     label.textContent = style.label;
@@ -464,7 +564,10 @@ function renderHeadLab() {
     button.append(art, label, detail);
     button.onclick = () => {
       faceDefinition.face.head.jawStyle = id;
-      faceDefinition.face.head.geometry = { ...faceDefinition.face.head.geometry, ...HEAD_JAW_STYLES[id].geometry };
+      faceDefinition.face.head.geometry = {
+        ...faceDefinition.face.head.geometry,
+        ...HEAD_JAW_STYLES[id].geometry,
+      };
       render();
     };
     jawHost.append(button);
@@ -472,18 +575,30 @@ function renderHeadLab() {
 }
 
 function eyeStateName(eye) {
-  const preset = EYE_PRESETS.find(item => item.id === eye.expression);
+  const preset = EYE_PRESETS.find((item) => item.id === eye.expression);
   if (!preset) return "Custom";
-  const matches = ["opening", "x", "y", "pupil", "tilt", "curve"].every(key => {
-    const field = key === "x" ? "gazeX" : key === "y" ? "gazeY" : key === "pupil" ? "pupilSize" : key;
-    return Number(eye[field]) === Number(preset[key]);
-  });
+  const matches = ["opening", "x", "y", "pupil", "tilt", "curve"].every(
+    (key) => {
+      const field =
+        key === "x"
+          ? "gazeX"
+          : key === "y"
+            ? "gazeY"
+            : key === "pupil"
+              ? "pupilSize"
+              : key;
+      return Number(eye[field]) === Number(preset[key]);
+    },
+  );
   return matches ? preset.name : "Custom";
 }
 
 function renderEyePreviewOnly() {
   const eye = $("eye-lab-preview");
-  if (eye) eye.replaceChildren(renderStandaloneEye(faceDefinition, eyePreviewOptions()));
+  if (eye)
+    eye.replaceChildren(
+      renderStandaloneEye(faceDefinition, eyePreviewOptions()),
+    );
 }
 
 function renderEyeLab() {
@@ -493,17 +608,23 @@ function renderEyeLab() {
   const values = {
     "eye-open": eye.opening,
     "eye-gaze-x": eye.gazeX,
-    "eye-pupil-size": eye.pupilSize
+    "eye-pupil-size": eye.pupilSize,
   };
   for (const [id, value] of Object.entries(values)) {
     const input = $(id);
     if (input) input.value = value;
     const output = $(id + "-out");
-    if (output) output.textContent = String(value) + (id === "eye-open" || id === "eye-pupil-size" ? "%" : "");
+    if (output)
+      output.textContent =
+        String(value) +
+        (id === "eye-open" || id === "eye-pupil-size" ? "%" : "");
   }
 
   setText("eye-state-label", eyeStateName(eye));
-  setText("eye-auto-label", reducedMotion ? "Auto blink (reduced motion)" : "Auto blink");
+  setText(
+    "eye-auto-label",
+    reducedMotion ? "Auto blink (reduced motion)" : "Auto blink",
+  );
   const follow = $("eye-track");
   if (follow) {
     follow.setAttribute("aria-pressed", String(eyeTrackEnabled));
@@ -518,11 +639,16 @@ function renderEyeLab() {
   const blink = $("eye-blink");
   if (blink) blink.disabled = eye.opening === 0;
 
-  const paletteLabel = EYE_PALETTES.find(item => item.color === eye.irisColor)?.name || "Graphite";
+  const paletteLabel =
+    EYE_PALETTES.find((item) => item.color === eye.irisColor)?.name ||
+    "Graphite";
   setText("eye-palette-label", paletteLabel);
   for (const palette of EYE_PALETTES) {
-    const button = document.querySelector('[data-iris-color="' + palette.color + '"]');
-    if (button) button.classList.toggle("selected", eye.irisColor === palette.color);
+    const button = document.querySelector(
+      '[data-iris-color="' + palette.color + '"]',
+    );
+    if (button)
+      button.classList.toggle("selected", eye.irisColor === palette.color);
   }
 
   const host = $("eye-presets");
@@ -531,7 +657,8 @@ function renderEyeLab() {
   for (const preset of EYE_PRESETS) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "eye-preset" + (eye.expression === preset.id ? " selected" : "");
+    button.className =
+      "eye-preset" + (eye.expression === preset.id ? " selected" : "");
     button.setAttribute("aria-pressed", String(eye.expression === preset.id));
     const art = document.createElement("span");
     art.className = "preset-art";
@@ -543,7 +670,7 @@ function renderEyeLab() {
       pupilSize: preset.pupil,
       tilt: preset.tilt,
       curve: preset.curve,
-      expression: preset.id
+      expression: preset.id,
     });
     art.append(renderStandaloneEye(temp, { thumbnail: true }));
     const label = document.createElement("b");
@@ -578,8 +705,11 @@ function blinkEye() {
   const start = performance.now();
   function frame(now) {
     const elapsed = now - start;
-    const progress = elapsed < 95 ? elapsed / 95 : Math.max(0, 1 - (elapsed - 125) / 175);
-    blinkAmount = reducedMotion ? Number(elapsed < 125) : Math.min(1, progress) ** 1.35;
+    const progress =
+      elapsed < 95 ? elapsed / 95 : Math.max(0, 1 - (elapsed - 125) / 175);
+    blinkAmount = reducedMotion
+      ? Number(elapsed < 125)
+      : Math.min(1, progress) ** 1.35;
     render({ persistState: false, labs: false });
     renderEyePreviewOnly();
     if (elapsed < 300) {
@@ -597,7 +727,8 @@ function blinkEye() {
 function syncAutoBlink() {
   if (blinkTimer) clearInterval(blinkTimer);
   blinkTimer = null;
-  if (eyeAutoEnabled && !reducedMotion) blinkTimer = setInterval(blinkEye, 4200);
+  if (eyeAutoEnabled && !reducedMotion)
+    blinkTimer = setInterval(blinkEye, 4200);
 }
 
 function stopEyeActivities() {
@@ -612,8 +743,8 @@ function followEyePointer(event) {
   if (!eyeTrackEnabled || event.pointerType === "touch") return;
   const rect = event.currentTarget.getBoundingClientRect();
   eyePointer = {
-    x: ((event.clientX - rect.left) / rect.width - .5) * 145,
-    y: ((event.clientY - rect.top) / rect.height - .5) * 88
+    x: ((event.clientX - rect.left) / rect.width - 0.5) * 145,
+    y: ((event.clientY - rect.top) / rect.height - 0.5) * 88,
   };
   render({ persistState: false, labs: false });
   renderEyePreviewOnly();
@@ -635,8 +766,14 @@ function currentMouthPoseIndex() {
   const mouth = faceDefinition.face.mouth;
   const poses = activeMouthPoses();
   return mouth.bank === "expressions"
-    ? Math.max(0, poses.findIndex(pose => pose.id === mouth.expression))
-    : Math.max(0, poses.findIndex(pose => pose.key === mouth.phoneme));
+    ? Math.max(
+        0,
+        poses.findIndex((pose) => pose.id === mouth.expression),
+      )
+    : Math.max(
+        0,
+        poses.findIndex((pose) => pose.key === mouth.phoneme),
+      );
 }
 
 function currentMouthLabel() {
@@ -648,9 +785,11 @@ function currentMouthLabel() {
 function renderMouthPreviewOnly() {
   const preview = $("mouth-lab-preview");
   if (preview) {
-    preview.replaceChildren(renderStandaloneMouth(faceDefinition, {
-      shape: mouthDisplayShape || currentMouthTarget()
-    }));
+    preview.replaceChildren(
+      renderStandaloneMouth(faceDefinition, {
+        shape: mouthDisplayShape || currentMouthTarget(),
+      }),
+    );
   }
 }
 
@@ -663,7 +802,7 @@ function renderMouthLab() {
     width: ["mouth-geom-width", "%"],
     opening: ["mouth-geom-opening", "%"],
     cornerRadius: ["mouth-corner", " px"],
-    curve: ["mouth-curve", "%"]
+    curve: ["mouth-curve", "%"],
   };
   for (const [key, [id, unit]] of Object.entries(values)) {
     const input = $(id);
@@ -685,9 +824,10 @@ function renderMouthLab() {
   host.dataset.bank = mouth.bank;
   setText("mouth-bank-count", poses.length + " STATES");
   for (const pose of poses) {
-    const selected = mouth.bank === "expressions"
-      ? mouth.expression === pose.id
-      : mouth.phoneme === pose.key;
+    const selected =
+      mouth.bank === "expressions"
+        ? mouth.expression === pose.id
+        : mouth.phoneme === pose.key;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pose-tile" + (selected ? " selected" : "");
@@ -700,10 +840,12 @@ function renderMouthLab() {
     const art = document.createElement("span");
     art.className = "pose-art";
     // The source component thumbnails use the unmodified base pose.
-    art.append(renderStandaloneMouth(faceDefinition, {
-      shape: pose.shape,
-      thumbnail: true
-    }));
+    art.append(
+      renderStandaloneMouth(faceDefinition, {
+        shape: pose.shape,
+        thumbnail: true,
+      }),
+    );
 
     const label = document.createElement("b");
     label.textContent = pose.label;
@@ -717,7 +859,7 @@ function renderMouthLab() {
     host.append(button);
   }
 
-  document.querySelectorAll("[data-mouth-bank]").forEach(button => {
+  document.querySelectorAll("[data-mouth-bank]").forEach((button) => {
     const selected = button.dataset.mouthBank === mouth.bank;
     button.classList.toggle("active", selected);
     button.setAttribute("aria-pressed", String(selected));
@@ -763,7 +905,9 @@ function animateMouthTo(target) {
   function tick(now) {
     const progress = Math.min(1, (now - start) / 235);
     const amount = 1 - (1 - progress) ** 3;
-    mouthDisplayShape = from.map((value, i) => value + (to[i] - value) * amount);
+    mouthDisplayShape = from.map(
+      (value, i) => value + (to[i] - value) * amount,
+    );
     render({ persistState: false, labs: false });
     renderMouthPreviewOnly();
     if (progress < 1) {
@@ -863,8 +1007,6 @@ function importFile(event) {
   reader.readAsText(file);
 }
 
-
-
 function renderBodyLab() {
   const host = $("body-controls");
   if (host && host.dataset.initialized !== "true") {
@@ -899,26 +1041,41 @@ function renderBodyLab() {
     }
     host.dataset.initialized = "true";
   }
-  for (const group of BODY_FIELDS) for (const field of group.fields) {
-    const input = $("body-" + field.key);
-    const value = Number(faceDefinition.body[field.key] ?? BODY_DEFAULTS[field.key]);
-    if (input) input.value = value;
-    const output = $("body-" + field.key + "-out");
-    if (output) output.textContent = value.toFixed(2) + " " + field.unit;
-  }
+  for (const group of BODY_FIELDS)
+    for (const field of group.fields) {
+      const input = $("body-" + field.key);
+      const value = Number(
+        faceDefinition.body[field.key] ?? BODY_DEFAULTS[field.key],
+      );
+      if (input) input.value = value;
+      const output = $("body-" + field.key + "-out");
+      if (output) output.textContent = value.toFixed(2) + " " + field.unit;
+    }
   const definition = clone(faceDefinition);
   definition.face.view = { ...VIEW_DEFAULTS };
   const preview = $("character-body-preview");
-  if (preview) preview.replaceChildren(renderCharacter(definition, { bodyGuides: $("body-guides")?.checked }));
+  if (preview)
+    preview.replaceChildren(
+      renderCharacter(definition, { bodyGuides: $("body-guides")?.checked }),
+    );
   const silhouette = $("character-silhouette-preview");
   if (silhouette) silhouette.replaceChildren(renderCharacter(definition));
   const metrics = deriveBody(definition.body, definition.face.head);
-  setText("body-height-readout", metrics.figureHeightHeads.toFixed(2) + " HEAD HEIGHTS");
+  setText(
+    "body-height-readout",
+    metrics.figureHeightHeads.toFixed(2) + " HEAD HEIGHTS",
+  );
   const valid = metrics.validation;
-  const pass = valid.dimensionsFinite && valid.lowerBodyFitsFrame && valid.armsReachPastTorso && valid.leftRightSymmetric;
+  const pass =
+    valid.dimensionsFinite &&
+    valid.lowerBodyFitsFrame &&
+    valid.armsReachPastTorso &&
+    valid.leftRightSymmetric;
   const status = $("body-validation");
   if (status) {
-    status.textContent = pass ? "BODY CONSTRUCTION / PASS" : "BODY CONSTRUCTION / REVIEW";
+    status.textContent = pass
+      ? "BODY CONSTRUCTION / PASS"
+      : "BODY CONSTRUCTION / REVIEW";
     status.dataset.state = pass ? "pass" : "review";
   }
 }
@@ -931,173 +1088,362 @@ function bindBodyLab() {
   };
 }
 
-function renderPoseLab(){
-  const host=$("pose-controls");
-  const groups=[
-    {title:"TORSO",fields:[{key:"torsoLean",label:"Torso lean",min:-25,max:25},{key:"ribcageTilt",label:"Ribcage tilt",min:-22,max:22},{key:"pelvisTilt",label:"Pelvis tilt",min:-22,max:22}]},
-    ...["left","right"].map(side=>({title:side.toUpperCase()+" JOINTS",side,fields:[{key:"shoulder",label:"Shoulder",min:-150,max:150},{key:"elbow",label:"Elbow",min:-145,max:145},{key:"hip",label:"Hip",min:-75,max:75},{key:"knee",label:"Knee",min:-145,max:145},{key:"ankle",label:"Ankle",min:-70,max:70}]}))
+function renderPoseLab() {
+  const host = $("pose-controls");
+  const groups = [
+    {
+      title: "TORSO",
+      fields: [
+        { key: "torsoLean", label: "Torso lean", min: -25, max: 25 },
+        { key: "ribcageTilt", label: "Ribcage tilt", min: -22, max: 22 },
+        { key: "pelvisTilt", label: "Pelvis tilt", min: -22, max: 22 },
+      ],
+    },
+    ...["left", "right"].map((side) => ({
+      title: side.toUpperCase() + " JOINTS",
+      side,
+      fields: [
+        { key: "shoulder", label: "Shoulder", min: -150, max: 150 },
+        { key: "elbow", label: "Elbow", min: -145, max: 145 },
+        { key: "hip", label: "Hip", min: -75, max: 75 },
+        { key: "knee", label: "Knee", min: -145, max: 145 },
+        { key: "ankle", label: "Ankle", min: -70, max: 70 },
+      ],
+    })),
   ];
-  if(host&&host.dataset.initialized!=="true"){
-    for(const group of groups){
-      const section=document.createElement("section");section.className="body-control-group";
-      const title=document.createElement("h3");title.textContent=group.title;section.append(title);
-      for(const field of group.fields){
-        const label=document.createElement("label");label.className="source-range";
-        const name=document.createElement("span");name.textContent=field.label;
-        const key=(group.side||"torso")+"-"+field.key,output=document.createElement("output");output.id="pose-"+key+"-out";
-        const input=document.createElement("input");input.type="range";input.id="pose-"+key;input.min=field.min;input.max=field.max;input.step=1;
-        label.append(name,output,input);section.append(label);
-        input.oninput=()=>{if(group.side)faceDefinition.pose.joints[group.side][field.key]=Number(input.value);else faceDefinition.pose[field.key]=Number(input.value);
-          faceDefinition.pose.preset="custom";$("pose-preset").value="custom";render();};
+  if (host && host.dataset.initialized !== "true") {
+    for (const group of groups) {
+      const section = document.createElement("section");
+      section.className = "body-control-group";
+      const title = document.createElement("h3");
+      title.textContent = group.title;
+      section.append(title);
+      for (const field of group.fields) {
+        const label = document.createElement("label");
+        label.className = "source-range";
+        const name = document.createElement("span");
+        name.textContent = field.label;
+        const key = (group.side || "torso") + "-" + field.key,
+          output = document.createElement("output");
+        output.id = "pose-" + key + "-out";
+        const input = document.createElement("input");
+        input.type = "range";
+        input.id = "pose-" + key;
+        input.min = field.min;
+        input.max = field.max;
+        input.step = 1;
+        label.append(name, output, input);
+        section.append(label);
+        input.oninput = () => {
+          if (group.side)
+            faceDefinition.pose.joints[group.side][field.key] = Number(
+              input.value,
+            );
+          else faceDefinition.pose[field.key] = Number(input.value);
+          faceDefinition.pose.preset = "custom";
+          $("pose-preset").value = "custom";
+          render();
+        };
       }
       host.append(section);
     }
-    host.dataset.initialized="true";
+    host.dataset.initialized = "true";
   }
-  $("pose-preset").value=faceDefinition.pose.preset;$("pose-support").value=faceDefinition.pose.supportFoot;
-  for(const group of groups)for(const field of group.fields){
-    const key=(group.side||"torso")+"-"+field.key,value=group.side?faceDefinition.pose.joints[group.side][field.key]:faceDefinition.pose[field.key];
-    const input=$("pose-"+key),output=$("pose-"+key+"-out");if(input)input.value=value;if(output)output.textContent=Number(value).toFixed(0)+"°";
+  $("pose-preset").value = faceDefinition.pose.preset;
+  $("pose-support").value = faceDefinition.pose.supportFoot;
+  for (const group of groups)
+    for (const field of group.fields) {
+      const key = (group.side || "torso") + "-" + field.key,
+        value = group.side
+          ? faceDefinition.pose.joints[group.side][field.key]
+          : faceDefinition.pose[field.key];
+      const input = $("pose-" + key),
+        output = $("pose-" + key + "-out");
+      if (input) input.value = value;
+      if (output) output.textContent = Number(value).toFixed(0) + "°";
+    }
+  const definition = clone(faceDefinition);
+  definition.face.view = { ...VIEW_DEFAULTS };
+  const preview = $("pose-preview");
+  if (preview)
+    preview.replaceChildren(
+      renderCharacter(definition, { poseGuides: $("pose-guides")?.checked }),
+    );
+  const metrics = derivePose(
+    definition.body,
+    definition.pose,
+    definition.face.head,
+  );
+  setText(
+    "pose-com-readout",
+    "X " +
+      metrics.centerOfMass.x.toFixed(3) +
+      " / Y " +
+      metrics.centerOfMass.y.toFixed(3),
+  );
+  const state = metrics.validation.projectedSupport,
+    status = $("pose-balance-status");
+  if (status) {
+    status.textContent =
+      state === null
+        ? "SUPPORT / UNASSIGNED"
+        : state
+          ? "PROJECTED SUPPORT / INSIDE"
+          : "PROJECTED SUPPORT / OUTSIDE";
+    status.dataset.state =
+      state === null ? "unassigned" : state ? "pass" : "review";
   }
-  const definition=clone(faceDefinition);definition.face.view={...VIEW_DEFAULTS};
-  const preview=$("pose-preview");if(preview)preview.replaceChildren(renderCharacter(definition,{poseGuides:$("pose-guides")?.checked}));
-  const metrics=derivePose(definition.body,definition.pose,definition.face.head);
-  setText("pose-com-readout","X "+metrics.centerOfMass.x.toFixed(3)+" / Y "+metrics.centerOfMass.y.toFixed(3));
-  const state=metrics.validation.projectedSupport,status=$("pose-balance-status");
-  if(status){status.textContent=state===null?"SUPPORT / UNASSIGNED":state?"PROJECTED SUPPORT / INSIDE":"PROJECTED SUPPORT / OUTSIDE";status.dataset.state=state===null?"unassigned":state?"pass":"review";}
 }
-function bindPoseLab(){
-  $("pose-preset").onchange=event=>{faceDefinition.pose=createPosePreset(event.target.value);render();};
-  $("pose-support").onchange=event=>{faceDefinition.pose.supportFoot=event.target.value;faceDefinition.pose.preset="custom";render();};
-  $("pose-reset").onclick=()=>{faceDefinition.pose=createPosePreset("standing");render();};
-  $("pose-guides").onchange=()=>renderPoseLab();
+function bindPoseLab() {
+  $("pose-preset").onchange = (event) => {
+    faceDefinition.pose = createPosePreset(event.target.value);
+    render();
+  };
+  $("pose-support").onchange = (event) => {
+    faceDefinition.pose.supportFoot = event.target.value;
+    faceDefinition.pose.preset = "custom";
+    render();
+  };
+  $("pose-reset").onclick = () => {
+    faceDefinition.pose = createPosePreset("standing");
+    render();
+  };
+  $("pose-guides").onchange = () => renderPoseLab();
 }
 
-function poseReviewStorageKey(){
+function poseReviewStorageKey() {
   return poseReviewStoragePrefix + String(faceDefinition.id || "untitled");
 }
-function poseReviewDefinitionSignature(){
-  return JSON.stringify({body:faceDefinition.body,face:faceDefinition.face});
+function poseReviewDefinitionSignature() {
+  return JSON.stringify({
+    body: faceDefinition.body,
+    face: faceDefinition.face,
+  });
 }
-function defaultPoseReviewRecord(){
-  return {checks:{silhouette:"not-reviewed",attachments:"not-reviewed",overlap:"not-reviewed",gesture:"not-reviewed",support:"not-reviewed",temporal:"not-reviewed"},
-    targetApplicationChecked:false,artistSignoff:false,notes:""};
+function defaultPoseReviewRecord() {
+  return {
+    checks: {
+      silhouette: "not-reviewed",
+      attachments: "not-reviewed",
+      overlap: "not-reviewed",
+      gesture: "not-reviewed",
+      support: "not-reviewed",
+      temporal: "not-reviewed",
+    },
+    targetApplicationChecked: false,
+    artistSignoff: false,
+    notes: "",
+  };
 }
-function readPoseReviewRecord(){
-  const defaults=defaultPoseReviewRecord();
-  try{
-    const stored=JSON.parse(localStorage.getItem(poseReviewStorageKey())||"null");
-    if(!stored||typeof stored!=="object")return defaults;
-    if(stored.definitionSignature!==poseReviewDefinitionSignature())return defaults;
-    return {...defaults,...stored,checks:{...defaults.checks,...(stored.checks||{})}};
-  }catch{return defaults;}
+function readPoseReviewRecord() {
+  const defaults = defaultPoseReviewRecord();
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(poseReviewStorageKey()) || "null",
+    );
+    if (!stored || typeof stored !== "object") return defaults;
+    if (stored.definitionSignature !== poseReviewDefinitionSignature())
+      return defaults;
+    return {
+      ...defaults,
+      ...stored,
+      checks: { ...defaults.checks, ...(stored.checks || {}) },
+    };
+  } catch {
+    return defaults;
+  }
 }
-function savePoseReviewRecord(record){
-  const next={...record,characterId:faceDefinition.id||"untitled",definitionSignature:poseReviewDefinitionSignature(),updatedAt:new Date().toISOString()};
-  try{localStorage.setItem(poseReviewStorageKey(),JSON.stringify(next));}catch{}
+function savePoseReviewRecord(record) {
+  const next = {
+    ...record,
+    characterId: faceDefinition.id || "untitled",
+    definitionSignature: poseReviewDefinitionSignature(),
+    updatedAt: new Date().toISOString(),
+  };
+  try {
+    localStorage.setItem(poseReviewStorageKey(), JSON.stringify(next));
+  } catch {}
   return next;
 }
-function poseReviewStatus(record){
-  const values=Object.values(record.checks);
-  if(values.includes("fail"))return {label:"REVISION REQUIRED",state:"fail"};
-  if(values.includes("review"))return {label:"REVIEW STILL OPEN",state:"review"};
-  if(!values.every(value=>value==="pass"))return {label:"VISUAL ACCEPTANCE / NOT REVIEWED",state:"open"};
-  if(!record.targetApplicationChecked)return {label:"TARGET-APPLICATION INSPECTION REQUIRED",state:"review"};
-  if(record.artistSignoff)return {label:"ARTIST VISUAL ACCEPTANCE CONFIRMED",state:"accepted"};
-  return {label:"READY FOR ARTIST SIGN-OFF",state:"ready"};
+function poseReviewStatus(record) {
+  const values = Object.values(record.checks);
+  if (values.includes("fail"))
+    return { label: "REVISION REQUIRED", state: "fail" };
+  if (values.includes("review"))
+    return { label: "REVIEW STILL OPEN", state: "review" };
+  if (!values.every((value) => value === "pass"))
+    return { label: "VISUAL ACCEPTANCE / NOT REVIEWED", state: "open" };
+  if (!record.targetApplicationChecked)
+    return { label: "TARGET-APPLICATION INSPECTION REQUIRED", state: "review" };
+  if (record.artistSignoff)
+    return { label: "ARTIST VISUAL ACCEPTANCE CONFIRMED", state: "accepted" };
+  return { label: "READY FOR ARTIST SIGN-OFF", state: "ready" };
 }
-function renderPoseSequenceReview(){
-  const host=$("sequence-frames");
-  if(!host)return;
-  const sequence=POSE_SEQUENCES[activePoseSequence]||POSE_SEQUENCES.reachReturn;
-  activePoseSequence=sequence.id;
-  activePoseSequenceIndex=Math.max(0,Math.min(sequence.frames.length-1,activePoseSequenceIndex));
-  const selector=$("sequence-select");
-  if(selector)selector.value=activePoseSequence;
-  setText("sequence-character-name",(faceDefinition.name||"Untitled character").toUpperCase());
+function renderPoseSequenceReview() {
+  const host = $("sequence-frames");
+  if (!host) return;
+  const sequence =
+    POSE_SEQUENCES[activePoseSequence] || POSE_SEQUENCES.reachReturn;
+  activePoseSequence = sequence.id;
+  activePoseSequenceIndex = Math.max(
+    0,
+    Math.min(sequence.frames.length - 1, activePoseSequenceIndex),
+  );
+  const selector = $("sequence-select");
+  if (selector) selector.value = activePoseSequence;
+  setText(
+    "sequence-character-name",
+    (faceDefinition.name || "Untitled character").toUpperCase(),
+  );
   host.replaceChildren();
-  const silhouette=$("sequence-silhouette")?.checked||false;
-  const guides=$("sequence-guides")?.checked||false;
-  const workspace=$("sequence-workspace");
-  workspace?.classList.toggle("is-silhouette",silhouette);
-  for(let index=0;index<sequence.frames.length;index++){
-    const phase=sequence.frames[index];
-    const definition=clone(faceDefinition);
-    definition.pose=createPoseSequenceFrame(sequence.id,index);
-    definition.face.view={...VIEW_DEFAULTS};
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="sequence-frame"+(index===activePoseSequenceIndex?" active":"");
-    button.setAttribute("aria-pressed",String(index===activePoseSequenceIndex));
-    button.setAttribute("aria-label","Inspect frame "+(index+1)+": "+phase.title);
-    const preview=document.createElement("div");
-    preview.className="sequence-frame-preview";
-    preview.append(renderCharacter(definition,{poseGuides:guides}));
-    const title=document.createElement("b");
-    title.textContent=String(index+1).padStart(2,"0")+" / "+phase.title.toUpperCase();
-    const note=document.createElement("small");
-    note.textContent=phase.short;
-    button.append(preview,title,note);
-    button.onclick=()=>{activePoseSequenceIndex=index;renderPoseSequenceReview();};
+  const silhouette = $("sequence-silhouette")?.checked || false;
+  const guides = $("sequence-guides")?.checked || false;
+  const workspace = $("sequence-workspace");
+  workspace?.classList.toggle("is-silhouette", silhouette);
+  for (let index = 0; index < sequence.frames.length; index++) {
+    const phase = sequence.frames[index];
+    const definition = clone(faceDefinition);
+    definition.pose = createPoseSequenceFrame(sequence.id, index);
+    definition.face.view = { ...VIEW_DEFAULTS };
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className =
+      "sequence-frame" + (index === activePoseSequenceIndex ? " active" : "");
+    button.setAttribute(
+      "aria-pressed",
+      String(index === activePoseSequenceIndex),
+    );
+    button.setAttribute(
+      "aria-label",
+      "Inspect frame " + (index + 1) + ": " + phase.title,
+    );
+    const preview = document.createElement("div");
+    preview.className = "sequence-frame-preview";
+    preview.append(renderCharacter(definition, { poseGuides: guides }));
+    const title = document.createElement("b");
+    title.textContent =
+      String(index + 1).padStart(2, "0") + " / " + phase.title.toUpperCase();
+    const note = document.createElement("small");
+    note.textContent = phase.short;
+    button.append(preview, title, note);
+    button.onclick = () => {
+      activePoseSequenceIndex = index;
+      renderPoseSequenceReview();
+    };
     host.append(button);
   }
-  const phase=sequence.frames[activePoseSequenceIndex];
-  const definition=clone(faceDefinition);
-  definition.pose=createPoseSequenceFrame(sequence.id,activePoseSequenceIndex);
-  definition.face.view={...VIEW_DEFAULTS};
-  const posed=derivePose(definition.body,definition.pose,definition.face.head);
-  const activePreview=$("sequence-active-preview");
-  if(activePreview)activePreview.replaceChildren(renderCharacter(definition,{poseGuides:guides}));
-  setText("sequence-frame-counter",String(activePoseSequenceIndex+1).padStart(2,"0")+" / "+String(sequence.frames.length).padStart(2,"0"));
-  setText("sequence-phase-title",phase.title.toUpperCase());
-  setText("sequence-phase-description",phase.description);
-  setText("sequence-strip-caption",sequence.label.toUpperCase()+" / "+phase.title.toUpperCase());
-  const step=$("sequence-step");
-  if(step){step.max=sequence.frames.length-1;step.value=activePoseSequenceIndex;}
-  setText("sequence-arm-order",posed.validation.armsKeepSideOrder?"LEFT → RIGHT":"CROSSED");
-  setText("sequence-leg-order",posed.validation.legsKeepSideOrder?"LEFT → RIGHT":"CROSSED");
-  setText("sequence-support-state",posed.pose.supportFoot.toUpperCase());
-  const record=readPoseReviewRecord();
-  document.querySelectorAll("[data-sequence-check]").forEach(input=>{input.value=record.checks[input.dataset.sequenceCheck]||"not-reviewed";});
-  const target=$("sequence-target-application");
-  const signoff=$("sequence-artist-signoff");
-  const notes=$("sequence-review-notes");
-  if(target)target.checked=Boolean(record.targetApplicationChecked);
-  const allPass=Object.values(record.checks).every(value=>value==="pass");
-  if(signoff){signoff.disabled=!(allPass&&record.targetApplicationChecked);signoff.checked=Boolean(record.artistSignoff)&&!signoff.disabled;}
-  if(notes&&notes.value!==record.notes)notes.value=record.notes||"";
-  const status=poseReviewStatus(record),statusNode=$("sequence-acceptance-status");
-  if(statusNode){statusNode.textContent=status.label;statusNode.dataset.state=status.state;}
-}
-function bindPoseSequenceReview(){
-  $("sequence-select").onchange=event=>{activePoseSequence=event.target.value;activePoseSequenceIndex=0;renderPoseSequenceReview();};
-  $("sequence-step").oninput=event=>{activePoseSequenceIndex=Number(event.target.value);renderPoseSequenceReview();};
-  $("sequence-silhouette").onchange=()=>renderPoseSequenceReview();
-  $("sequence-guides").onchange=()=>renderPoseSequenceReview();
-  document.querySelectorAll("[data-sequence-check]").forEach(input=>{
-    input.onchange=()=>{
-      const record=readPoseReviewRecord();record.checks[input.dataset.sequenceCheck]=input.value;
-      if(input.value!=="pass")record.artistSignoff=false;
-      savePoseReviewRecord(record);renderPoseSequenceReview();
-    };
+  const phase = sequence.frames[activePoseSequenceIndex];
+  const definition = clone(faceDefinition);
+  definition.pose = createPoseSequenceFrame(
+    sequence.id,
+    activePoseSequenceIndex,
+  );
+  definition.face.view = { ...VIEW_DEFAULTS };
+  const posed = derivePose(
+    definition.body,
+    definition.pose,
+    definition.face.head,
+  );
+  const activePreview = $("sequence-active-preview");
+  if (activePreview)
+    activePreview.replaceChildren(
+      renderCharacter(definition, { poseGuides: guides }),
+    );
+  setText(
+    "sequence-frame-counter",
+    String(activePoseSequenceIndex + 1).padStart(2, "0") +
+      " / " +
+      String(sequence.frames.length).padStart(2, "0"),
+  );
+  setText("sequence-phase-title", phase.title.toUpperCase());
+  setText("sequence-phase-description", phase.description);
+  setText(
+    "sequence-strip-caption",
+    sequence.label.toUpperCase() + " / " + phase.title.toUpperCase(),
+  );
+  const step = $("sequence-step");
+  if (step) {
+    step.max = sequence.frames.length - 1;
+    step.value = activePoseSequenceIndex;
+  }
+  setText(
+    "sequence-arm-order",
+    posed.validation.armsKeepSideOrder ? "LEFT → RIGHT" : "CROSSED",
+  );
+  setText(
+    "sequence-leg-order",
+    posed.validation.legsKeepSideOrder ? "LEFT → RIGHT" : "CROSSED",
+  );
+  setText("sequence-support-state", posed.pose.supportFoot.toUpperCase());
+  const record = readPoseReviewRecord();
+  document.querySelectorAll("[data-sequence-check]").forEach((input) => {
+    input.value = record.checks[input.dataset.sequenceCheck] || "not-reviewed";
   });
-  $("sequence-target-application").onchange=event=>{
-    const record=readPoseReviewRecord();record.targetApplicationChecked=event.target.checked;
-    if(!record.targetApplicationChecked)record.artistSignoff=false;
-    savePoseReviewRecord(record);renderPoseSequenceReview();
-  };
-  $("sequence-artist-signoff").onchange=event=>{
-    const record=readPoseReviewRecord();record.artistSignoff=event.target.checked;
-    savePoseReviewRecord(record);renderPoseSequenceReview();
-  };
-  $("sequence-review-notes").oninput=event=>{
-    const record=readPoseReviewRecord();record.notes=event.target.value;savePoseReviewRecord(record);
-  };
-  $("sequence-review-reset").onclick=()=>{
-    try{localStorage.removeItem(poseReviewStorageKey());}catch{}
+  const target = $("sequence-target-application");
+  const signoff = $("sequence-artist-signoff");
+  const notes = $("sequence-review-notes");
+  if (target) target.checked = Boolean(record.targetApplicationChecked);
+  const allPass = Object.values(record.checks).every(
+    (value) => value === "pass",
+  );
+  if (signoff) {
+    signoff.disabled = !(allPass && record.targetApplicationChecked);
+    signoff.checked = Boolean(record.artistSignoff) && !signoff.disabled;
+  }
+  if (notes && notes.value !== record.notes) notes.value = record.notes || "";
+  const status = poseReviewStatus(record),
+    statusNode = $("sequence-acceptance-status");
+  if (statusNode) {
+    statusNode.textContent = status.label;
+    statusNode.dataset.state = status.state;
+  }
+}
+function bindPoseSequenceReview() {
+  $("sequence-select").onchange = (event) => {
+    activePoseSequence = event.target.value;
+    activePoseSequenceIndex = 0;
     renderPoseSequenceReview();
   };
-  $("sequence-review-print").onclick=()=>window.print();
+  $("sequence-step").oninput = (event) => {
+    activePoseSequenceIndex = Number(event.target.value);
+    renderPoseSequenceReview();
+  };
+  $("sequence-silhouette").onchange = () => renderPoseSequenceReview();
+  $("sequence-guides").onchange = () => renderPoseSequenceReview();
+  document.querySelectorAll("[data-sequence-check]").forEach((input) => {
+    input.onchange = () => {
+      const record = readPoseReviewRecord();
+      record.checks[input.dataset.sequenceCheck] = input.value;
+      if (input.value !== "pass") record.artistSignoff = false;
+      savePoseReviewRecord(record);
+      renderPoseSequenceReview();
+    };
+  });
+  $("sequence-target-application").onchange = (event) => {
+    const record = readPoseReviewRecord();
+    record.targetApplicationChecked = event.target.checked;
+    if (!record.targetApplicationChecked) record.artistSignoff = false;
+    savePoseReviewRecord(record);
+    renderPoseSequenceReview();
+  };
+  $("sequence-artist-signoff").onchange = (event) => {
+    const record = readPoseReviewRecord();
+    record.artistSignoff = event.target.checked;
+    savePoseReviewRecord(record);
+    renderPoseSequenceReview();
+  };
+  $("sequence-review-notes").oninput = (event) => {
+    const record = readPoseReviewRecord();
+    record.notes = event.target.value;
+    savePoseReviewRecord(record);
+  };
+  $("sequence-review-reset").onclick = () => {
+    try {
+      localStorage.removeItem(poseReviewStorageKey());
+    } catch {}
+    renderPoseSequenceReview();
+  };
+  $("sequence-review-print").onclick = () => window.print();
 }
 
 function renderReviewLab() {
@@ -1108,7 +1454,7 @@ function renderReviewLab() {
     { label: "¾ LEFT", yaw: -45 },
     { label: "¾ RIGHT", yaw: 45 },
     { label: "PROFILE L", yaw: -90 },
-    { label: "PROFILE R", yaw: 90 }
+    { label: "PROFILE R", yaw: 90 },
   ];
   host.replaceChildren();
   for (const view of views) {
@@ -1126,29 +1472,43 @@ function renderReviewLab() {
     preview.className = "review-preview";
     preview.append(renderFace(definition, { guide: false }));
     const footer = document.createElement("footer");
-    footer.textContent = view.yaw === 0 ? "CANONICAL FRONT" : "SAME CHARACTER / PROJECTED VIEW";
+    footer.textContent =
+      view.yaw === 0 ? "CANONICAL FRONT" : "SAME CHARACTER / PROJECTED VIEW";
     card.append(header, preview, footer);
     host.append(card);
   }
   const head = clone(faceDefinition);
   head.face.view = { ...VIEW_DEFAULTS };
-  $("review-head-only")?.replaceChildren(renderFace(head, { only: "head", guide: false }));
+  $("review-head-only")?.replaceChildren(
+    renderFace(head, { only: "head", guide: false }),
+  );
   const assembled = clone(faceDefinition);
   assembled.face.view = { ...VIEW_DEFAULTS };
-  $("review-face-only")?.replaceChildren(renderFace(assembled, { guide: false }));
-  $("review-character-name").textContent = faceDefinition.name || "Untitled face";
+  $("review-face-only")?.replaceChildren(
+    renderFace(assembled, { guide: false }),
+  );
+  $("review-character-name").textContent =
+    faceDefinition.name || "Untitled face";
   const valid = deriveFace(faceDefinition.face).validation;
-  const pass = valid.layoutOrderValid && valid.faceFitsHead && valid.featuresInsideGuide;
+  const pass =
+    valid.layoutOrderValid && valid.faceFitsHead && valid.featuresInsideGuide;
   const status = $("review-geometry-status");
-  status.textContent = pass ? "CONSTRUCTION CHECK / PASS" : "CONSTRUCTION CHECK / REVIEW";
+  status.textContent = pass
+    ? "CONSTRUCTION CHECK / PASS"
+    : "CONSTRUCTION CHECK / REVIEW";
   status.dataset.state = pass ? "pass" : "review";
 }
 
 function bindReviewLab() {
-  $("review-grayscale").onchange = event =>
-    $("review-workspace").classList.toggle("is-grayscale", event.target.checked);
+  $("review-grayscale").onchange = (event) =>
+    $("review-workspace").classList.toggle(
+      "is-grayscale",
+      event.target.checked,
+    );
   $("review-notes-reset").onclick = () =>
-    document.querySelectorAll("[data-review-note]").forEach(field => { field.value = ""; });
+    document.querySelectorAll("[data-review-note]").forEach((field) => {
+      field.value = "";
+    });
   $("review-print").onclick = () => window.print();
 }
 
@@ -1156,7 +1516,7 @@ function bindEyeLab() {
   const controls = {
     "eye-open": ["opening", Number],
     "eye-gaze-x": ["gazeX", Number],
-    "eye-pupil-size": ["pupilSize", Number]
+    "eye-pupil-size": ["pupilSize", Number],
   };
   for (const [id, [key, convert]] of Object.entries(controls)) {
     const input = $(id);
@@ -1169,7 +1529,7 @@ function bindEyeLab() {
     };
   }
 
-  document.querySelectorAll("[data-iris-color]").forEach(button => {
+  document.querySelectorAll("[data-iris-color]").forEach((button) => {
     button.onclick = () => {
       faceDefinition.face.eyes.irisColor = button.dataset.irisColor;
       render();
@@ -1201,7 +1561,7 @@ function bindEyeLab() {
       tilt: neutral.tilt,
       curve: neutral.curve,
       expression: neutral.id,
-      irisColor: EYE_PALETTES[0].color
+      irisColor: EYE_PALETTES[0].color,
     });
     stopEyeActivities();
     render();
@@ -1210,9 +1570,11 @@ function bindEyeLab() {
   const openReferences = $("eye-reference-open");
   const closeReferences = $("eye-reference-close");
   const dialog = $("eye-reference-dialog");
-  if (openReferences && dialog) openReferences.onclick = () => dialog.showModal();
+  if (openReferences && dialog)
+    openReferences.onclick = () => dialog.showModal();
   if (closeReferences && dialog) closeReferences.onclick = () => dialog.close();
-  if (openReferences && dialog) dialog.addEventListener("close", () => openReferences.focus());
+  if (openReferences && dialog)
+    dialog.addEventListener("close", () => openReferences.focus());
 }
 
 function bindMouthLab() {
@@ -1220,7 +1582,7 @@ function bindMouthLab() {
     "mouth-geom-width": "width",
     "mouth-geom-opening": "opening",
     "mouth-corner": "cornerRadius",
-    "mouth-curve": "curve"
+    "mouth-curve": "curve",
   };
   for (const [id, key] of Object.entries(fields)) {
     const input = $(id);
@@ -1229,7 +1591,7 @@ function bindMouthLab() {
     input.oninput = () => changeMouthControl(key, Number(input.value));
   }
 
-  document.querySelectorAll("[data-mouth-bank]").forEach(button => {
+  document.querySelectorAll("[data-mouth-bank]").forEach((button) => {
     button.onclick = () => setMouthBank(button.dataset.mouthBank);
   });
   $("mouth-reset").onclick = resetMouthControls;
@@ -1247,7 +1609,10 @@ function bindMouthLab() {
 
 function bindLayoutLab() {
   for (const field of FACE_LAYOUT_FIELDS) {
-    const input = $("layout-" + field.key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()));
+    const input = $(
+      "layout-" +
+        field.key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase()),
+    );
     if (!input) continue;
     input.oninput = () => {
       faceDefinition.face.layout[field.key] = Number(input.value);
@@ -1262,12 +1627,13 @@ function bindLayoutLab() {
 
 function bindHeadLab() {
   const width = $("head-width");
-  if (width) width.oninput = () => {
-    faceDefinition.face.head.width = Number(width.value);
-    render();
-  };
+  if (width)
+    width.oninput = () => {
+      faceDefinition.face.head.width = Number(width.value);
+      render();
+    };
 
-  document.querySelectorAll("[data-head-width-preset]").forEach(button => {
+  document.querySelectorAll("[data-head-width-preset]").forEach((button) => {
     button.onclick = () => {
       faceDefinition.face.head.width = Number(button.dataset.headWidthPreset);
       render();
@@ -1275,8 +1641,8 @@ function bindHeadLab() {
   });
 
   $("head-reset").onclick = () => {
-    faceDefinition.face.head.width = 1.10;
-    faceDefinition.face.head.height = 1.50;
+    faceDefinition.face.head.width = 1.1;
+    faceDefinition.face.head.height = 1.5;
     faceDefinition.face.head.jawStyle = "neutral";
     faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS };
     faceDefinition.face.view = { ...VIEW_DEFAULTS };
@@ -1289,10 +1655,10 @@ function activate(view) {
   if (activeView === "mouth" && view !== "mouth") stopMouthLoop();
   if (activeView === "eye" && view !== "eye") stopEyeActivities();
   activeView = view;
-  document.querySelectorAll(".view").forEach(section => {
+  document.querySelectorAll(".view").forEach((section) => {
     section.classList.toggle("active", section.id === "view-" + view);
   });
-  document.querySelectorAll("[data-view]").forEach(button => {
+  document.querySelectorAll("[data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === view);
   });
   if (view === "library") showLibrary();
@@ -1320,42 +1686,52 @@ function bind() {
     "nose-style": ["face.nose.style", String],
     "nose-scale": ["face.nose.scale", Number],
     "nose-offset": ["face.nose.offsetX", Number],
-    "mouth-offset": ["face.mouth.offsetY", Number]
+    "mouth-offset": ["face.mouth.offsetY", Number],
   };
   for (const [id, [path, convert]] of Object.entries(bindings)) {
     const input = $(id);
     if (!input) continue;
-    input.addEventListener(input.type === "range" || id === "name" ? "input" : "change", event => {
-      setPath(path, convert(event.target.value));
-      const output = $(id + "-out");
-      if (output) output.textContent = Number(input.value).toFixed(2);
-      render();
-    });
+    input.addEventListener(
+      input.type === "range" || id === "name" ? "input" : "change",
+      (event) => {
+        setPath(path, convert(event.target.value));
+        const output = $(id + "-out");
+        if (output) output.textContent = Number(input.value).toFixed(2);
+        render();
+      },
+    );
   }
 
-  $("head-jaw").addEventListener("change", event => {
+  $("head-jaw").addEventListener("change", (event) => {
     const style = event.target.value;
     if (!HEAD_JAW_STYLES[style]) return;
     faceDefinition.face.head.jawStyle = style;
     faceDefinition.face.head.geometry = {
       ...faceDefinition.face.head.geometry,
-      ...HEAD_JAW_STYLES[style].geometry
+      ...HEAD_JAW_STYLES[style].geometry,
     };
     render();
   });
 
   const constructHeadWidth = $("head-width-construct");
-  if (constructHeadWidth) constructHeadWidth.addEventListener("input", event => {
-    faceDefinition.face.head.width = Number(event.target.value);
-    setText("head-width-construct-out", Number(event.target.value).toFixed(2) + " u");
-    render();
-  });
+  if (constructHeadWidth)
+    constructHeadWidth.addEventListener("input", (event) => {
+      faceDefinition.face.head.width = Number(event.target.value);
+      setText(
+        "head-width-construct-out",
+        Number(event.target.value).toFixed(2) + " u",
+      );
+      render();
+    });
 
-  $("mouth-phoneme").addEventListener("change", event => {
+  $("mouth-phoneme").addEventListener("change", (event) => {
     faceDefinition.face.mouth.bank = "phonemes";
     const key = event.target.value;
-    const pose = MOUTH_PHONEMES.find(item => item.key === key)
-      || (key === "CGKNRSTYZ" ? { id: key, key } : MOUTH_PHONEMES[MOUTH_PHONEMES.length - 1]);
+    const pose =
+      MOUTH_PHONEMES.find((item) => item.key === key) ||
+      (key === "CGKNRSTYZ"
+        ? { id: key, key }
+        : MOUTH_PHONEMES[MOUTH_PHONEMES.length - 1]);
     stopMouthLoop();
     setMouthPose(pose, true);
   });
@@ -1370,7 +1746,8 @@ function bind() {
     render();
   };
   $("guide-toggle").onchange = render;
-  $("grid-toggle").onchange = () => $("stage").classList.toggle("no-grid", !$("grid-toggle").checked);
+  $("grid-toggle").onchange = () =>
+    $("stage").classList.toggle("no-grid", !$("grid-toggle").checked);
   $("clear-guide").onclick = () => {
     $("guide-toggle").checked = !$("guide-toggle").checked;
     render();
@@ -1383,7 +1760,7 @@ function bind() {
     syncControls();
     render();
   };
-  document.querySelectorAll("[data-open-lab]").forEach(button => {
+  document.querySelectorAll("[data-open-lab]").forEach((button) => {
     button.onclick = () => activate(button.dataset.openLab);
   });
   $("export-single-eye").onclick = () => eyeSvgExport(faceDefinition);
@@ -1392,8 +1769,9 @@ function bind() {
   $("character-svg").onclick = () => characterSvgExport(faceDefinition);
   $("png").onclick = () => pngExport(faceDefinition);
   $("json").onclick = () => jsonExport(faceDefinition);
-  document.querySelectorAll("[data-export-element]").forEach(button => {
-    button.onclick = () => elementSvgExport(faceDefinition, button.dataset.exportElement);
+  document.querySelectorAll("[data-export-element]").forEach((button) => {
+    button.onclick = () =>
+      elementSvgExport(faceDefinition, button.dataset.exportElement);
   });
   $("save").onclick = saveLibrary;
   $("import").onclick = () => $("file").click();
@@ -1408,7 +1786,7 @@ function bind() {
     render();
     activate("construct");
   };
-  document.querySelectorAll("[data-view]").forEach(button => {
+  document.querySelectorAll("[data-view]").forEach((button) => {
     button.addEventListener("click", () => activate(button.dataset.view));
   });
 }
@@ -1417,7 +1795,7 @@ function init() {
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
     if (saved) faceDefinition = normalize(saved);
-  } catch { }
+  } catch {}
   mouthDisplayShape = currentMouthTarget();
   syncControls();
   bind();
@@ -1430,26 +1808,36 @@ function init() {
   bindPoseLab();
   bindPoseSequenceReview();
 
-  document.querySelectorAll(".source-ref-image").forEach(image => {
-    image.addEventListener("error", () => {
-      const figure = image.closest("figure");
-      if (!figure || figure.querySelector(".source-ref-fallback")) return;
-      const fallback = document.createElement("span");
-      fallback.className = "source-ref-fallback";
-      fallback.textContent = "Preview unavailable — open the original source asset.";
-      image.hidden = true;
-      const link = image.closest("a");
-      if (link) {
-        link.append(fallback);
-        link.setAttribute("aria-label", "Open original source reference image");
-      } else {
-        figure.append(fallback);
-      }
-    }, { once: true });
+  document.querySelectorAll(".source-ref-image").forEach((image) => {
+    image.addEventListener(
+      "error",
+      () => {
+        const figure = image.closest("figure");
+        if (!figure || figure.querySelector(".source-ref-fallback")) return;
+        const fallback = document.createElement("span");
+        fallback.className = "source-ref-fallback";
+        fallback.textContent =
+          "Preview unavailable — open the original source asset.";
+        image.hidden = true;
+        const link = image.closest("a");
+        if (link) {
+          link.append(fallback);
+          link.setAttribute(
+            "aria-label",
+            "Open original source reference image",
+          );
+        } else {
+          figure.append(fallback);
+        }
+      },
+      { once: true },
+    );
   });
 
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  motionPreference.addEventListener("change", event => {
+  const motionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+  motionPreference.addEventListener("change", (event) => {
     reducedMotion = event.matches;
     syncAutoBlink();
     if (reducedMotion && mouthMorphFrame) {

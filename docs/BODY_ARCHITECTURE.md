@@ -28,48 +28,48 @@ The canonical body object is stored at the character root as body, separate from
 
 ### Shoulder girdle
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| shoulderSpan | 1.36 | 1.00–1.75 | Shoulder span relative to head width |
-| shoulderSlope | 8° | −4°–24° | Sloped shoulder line |
-| armSpread | .30 | .08–.62 | Lateral reach used to place elbow and wrist |
+| Field         | Default |     Range | Meaning                                     |
+| ------------- | ------: | --------: | ------------------------------------------- |
+| shoulderSpan  |    1.36 | 1.00–1.75 | Shoulder span relative to head width        |
+| shoulderSlope |      8° |   −4°–24° | Sloped shoulder line                        |
+| armSpread     |     .30 |   .08–.62 | Lateral reach used to place elbow and wrist |
 
 ### Thorax, waist and pelvis
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| ribcageWidth | 1.10 | .78–1.48 | Thorax width relative to head width |
-| ribcageHeight | 1.20 | .82–1.72 | Thorax height relative to head height |
-| waistWidth | .80 | .52–1.28 | Waist width relative to head width |
-| waistPosition | .62 | .36–.84 | Waist position within thorax height |
-| pelvisWidth | 1.04 | .70–1.42 | Pelvis width relative to head width |
-| pelvisHeight | .78 | .52–1.18 | Pelvis height relative to head height |
+| Field         | Default |    Range | Meaning                               |
+| ------------- | ------: | -------: | ------------------------------------- |
+| ribcageWidth  |    1.10 | .78–1.48 | Thorax width relative to head width   |
+| ribcageHeight |    1.20 | .82–1.72 | Thorax height relative to head height |
+| waistWidth    |     .80 | .52–1.28 | Waist width relative to head width    |
+| waistPosition |     .62 |  .36–.84 | Waist position within thorax height   |
+| pelvisWidth   |    1.04 | .70–1.42 | Pelvis width relative to head width   |
+| pelvisHeight  |     .78 | .52–1.18 | Pelvis height relative to head height |
 
 These values are independent. In particular, waist-to-pelvis width is not a binary switch, and changing one region must not rewrite the neighbouring stored values.
 
 ### Arms and hands
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| upperArmLength | 1.04 | .72–1.42 | Upper-arm segment length |
-| forearmLength | .98 | .68–1.38 | Forearm segment length |
-| upperArmWidth | .31 | .20–.50 | Upper-arm width relative to head width |
-| forearmWidth | .25 | .16–.42 | Forearm width relative to head width |
-| handWidth | .24 | .14–.38 | Hand width relative to head width |
-| handLength | .36 | .24–.54 | Hand length relative to head height |
+| Field          | Default |    Range | Meaning                                |
+| -------------- | ------: | -------: | -------------------------------------- |
+| upperArmLength |    1.04 | .72–1.42 | Upper-arm segment length               |
+| forearmLength  |     .98 | .68–1.38 | Forearm segment length                 |
+| upperArmWidth  |     .31 |  .20–.50 | Upper-arm width relative to head width |
+| forearmWidth   |     .25 |  .16–.42 | Forearm width relative to head width   |
+| handWidth      |     .24 |  .14–.38 | Hand width relative to head width      |
+| handLength     |     .36 |  .24–.54 | Hand length relative to head height    |
 
 ### Legs and feet
 
-| Field | Default | Range | Meaning |
-|---|---:|---:|---|
-| legSpacing | .27 | .12–.46 | Leg centre spacing relative to head width |
-| thighLength | 1.30 | .92–1.72 | Thigh segment length |
-| calfLength | 1.25 | .90–1.68 | Calf segment length |
-| thighWidth | .46 | .30–.68 | Thigh width relative to head width |
-| calfWidth | .32 | .20–.48 | Calf width relative to head width |
-| ankleWidth | .18 | .12–.28 | Ankle width relative to head width |
-| footWidth | .40 | .28–.62 | Foot width relative to head width |
-| footHeight | .18 | .10–.28 | Foot height relative to head height |
+| Field       | Default |    Range | Meaning                                   |
+| ----------- | ------: | -------: | ----------------------------------------- |
+| legSpacing  |     .27 |  .12–.46 | Leg centre spacing relative to head width |
+| thighLength |    1.30 | .92–1.72 | Thigh segment length                      |
+| calfLength  |    1.25 | .90–1.68 | Calf segment length                       |
+| thighWidth  |     .46 |  .30–.68 | Thigh width relative to head width        |
+| calfWidth   |     .32 |  .20–.48 | Calf width relative to head width         |
+| ankleWidth  |     .18 |  .12–.28 | Ankle width relative to head width        |
+| footWidth   |     .40 |  .28–.62 | Foot width relative to head width         |
+| footHeight  |     .18 |  .10–.28 | Foot height relative to head height       |
 
 ## Rendering layers
 
@@ -136,13 +136,11 @@ The head's existing yaw/pitch/roll system is intentionally not applied to the bo
 
 Code completion does not constitute visual acceptance. The model's shape language, contour and attachment points still require artist review against the intended illustration practice.
 
-
 ## Pose relationship (M1.7)
 
 Body geometry remains the source of segment lengths and widths. The independent top-level `pose` object supplies torso lean, ribcage/pelvis tilt and joint rotations. The posed renderer derives elbow, wrist, knee, ankle and foot endpoints from those controls. Body Lab previews the current pose; Pose Lab changes only the pose object.
 
 The support readout is a front-view horizontal projection of graphic mass proxies. It does not establish physical balance or replace later depth-aware construction.
-
 
 ## M1.7.1 — Pose attachment and overlap order
 

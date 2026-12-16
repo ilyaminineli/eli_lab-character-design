@@ -50,7 +50,6 @@ Body proportions, pose, clothing, hair/accessories, camera and identity remain d
 
 Automated checks do not replace visual review in the target illustration application.
 
-
 ## M1.7.1 — Gesture Continuity & Joint Attachment Review
 
 **Status:** implementation review complete; target-application visual acceptance remains open.  
@@ -77,7 +76,6 @@ The centre-line order check is deliberately limited: it detects a side inversion
 - The existing body, face, pose schema, support diagnostic and export contracts remain unchanged.
 
 Visual inspection in the target illustration application is still required for final acceptance of contour quality, especially at thumbnail scale and with unusually overlapping or deliberately crossed custom poses.
-
 
 ## M1.7.1 visual and temporal acceptance
 
@@ -108,7 +106,6 @@ Artist sign-off remains locked until all six criteria are marked Pass and target
 - [ ] All six criteria pass and artist sign-off is recorded.
 
 **M1.8 remains postponed.** Rig expansion may be reconsidered only after this visual and temporal acceptance gate is completed. Automated tests, centre-line diagnostics and a completed UI worksheet do not substitute for artist review.
-
 
 ### Review-record invalidation
 

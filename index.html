@@ -1,727 +1,1591 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#efeee9" />
+    <meta
+      name="description"
+      content="ELI LAB stylized character construction with independent head, face and whole-body geometry."
+    />
+    <title>ELI LAB — Character Design Studio</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#efeee9">
-  <meta name="description"
-    content="ELI LAB stylized character construction with independent head, face and whole-body geometry.">
-  <title>ELI LAB — Character Design Studio</title>
-  <link rel="stylesheet" href="src/styles.css">
-</head>
-
-<body>
-  <header class="topbar">
-    <a class="wordmark" href="./"><b>ELI</b><span>LAB / CHARACTER DESIGN STUDIO</span></a>
-    <nav aria-label="Main navigation">
-      <button class="nav active" data-view="construct">CONSTRUCT</button>
-      <button class="nav" data-view="body">BODY LAB</button>
-      <button class="nav" data-view="pose">POSE LAB</button>
-      <button class="nav" data-view="sequence">POSE REVIEW</button>
-      <button class="nav" data-view="head">HEAD LAB</button>
-      <button class="nav" data-view="layout">FACE LAYOUT</button>
-      <button class="nav" data-view="eye">EYE LAB</button>
-      <button class="nav" data-view="mouth">MOUTH LAB</button>
-      <button class="nav" data-view="review">VISUAL REVIEW</button>
-      <button class="nav" data-view="library">LIBRARY</button>
-      <button class="nav" data-view="system">SYSTEM</button>
-    </nav>
-    <div class="top-right"><i></i><span id="status">LOCAL SESSION</span><button id="reset" title="Reset face">↺</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="intro">
-      <div>
-        <p class="eyebrow">ELI LAB / GEOMETRIC CHARACTER STANDARD / 002</p>
-        <h1>Character <em>construction</em></h1>
-        <p class="lede">A whole-character construction system with independent body, head and face geometry, plus source-faithful feature components.</p>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="./"
+        ><b>ELI</b><span>LAB / CHARACTER DESIGN STUDIO</span></a
+      >
+      <nav aria-label="Main navigation">
+        <button class="nav active" data-view="construct">CONSTRUCT</button>
+        <button class="nav" data-view="body">BODY LAB</button>
+        <button class="nav" data-view="pose">POSE LAB</button>
+        <button class="nav" data-view="sequence">POSE REVIEW</button>
+        <button class="nav" data-view="head">HEAD LAB</button>
+        <button class="nav" data-view="layout">FACE LAYOUT</button>
+        <button class="nav" data-view="eye">EYE LAB</button>
+        <button class="nav" data-view="mouth">MOUTH LAB</button>
+        <button class="nav" data-view="review">VISUAL REVIEW</button>
+        <button class="nav" data-view="library">LIBRARY</button>
+        <button class="nav" data-view="system">SYSTEM</button>
+      </nav>
+      <div class="top-right">
+        <i></i><span id="status">LOCAL SESSION</span
+        ><button id="reset" title="Reset face">↺</button>
       </div>
-      <div class="revision">SPECIFICATION<strong>v1.5.0</strong>SCHEMA · 2.9.0 / BODY + POSE</div>
-    </section>
+    </header>
 
-    <section class="view active" id="view-construct">
-      <div class="workspace face-workspace">
-        <aside class="panel controls">
-          <div class="panel-head">01 / CHARACTER DEFINITION <small>INSTANCE</small></div>
-          <label>Character name<input id="name" value="Untitled character" maxlength="48"></label>
-          <section class="control">
-            <h3>00 / HEAD <small>BASE GEOMETRY</small></h3>
-            <label class="range">Head width <output id="head-width-construct-out">1.10 u</output><input id="head-width-construct"
-                type="range" min="1.00" max="1.20" step=".01" value="1.10"></label>
-            <label>Lower-face profile<select id="head-jaw">
-                <option value="angular">A / Angular</option>
-                <option value="neutral" selected>B / Balanced</option>
-                <option value="soft">C / Soft</option>
-                <option value="narrow">D / Narrow</option>
-                <option value="custom">Custom / Manual</option>
-              </select></label>
-            <button class="link-action" data-open-lab="head">↗ OPEN HEAD LAB</button>
-            <button class="link-action" data-open-lab="body">↗ OPEN BODY LAB</button>
-            <button class="link-action" data-open-lab="pose">↗ OPEN POSE LAB</button>
-            <button class="link-action" data-open-lab="layout">↗ OPEN FACE LAYOUT</button>
-          </section>
-          <section class="control">
-            <h3>01 / EYES <small>PAIRED COMPONENT</small></h3>
-            <!-- <p class="control-note">The AdjustableEye component is mirrored across the face centerline. Shared scale and
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">ELI LAB / GEOMETRIC CHARACTER STANDARD / 002</p>
+          <h1>Character <em>construction</em></h1>
+          <p class="lede">
+            A whole-character construction system with independent body, head
+            and face geometry, plus source-faithful feature components.
+          </p>
+        </div>
+        <div class="revision">
+          SPECIFICATION<strong>v1.5.0</strong>SCHEMA · 2.9.0 / BODY + POSE
+        </div>
+      </section>
+
+      <section class="view active" id="view-construct">
+        <div class="workspace face-workspace">
+          <aside class="panel controls">
+            <div class="panel-head">
+              01 / CHARACTER DEFINITION <small>INSTANCE</small>
+            </div>
+            <label
+              >Character name<input
+                id="name"
+                value="Untitled character"
+                maxlength="48"
+            /></label>
+            <section class="control">
+              <h3>00 / HEAD <small>BASE GEOMETRY</small></h3>
+              <label class="range"
+                >Head width <output id="head-width-construct-out">1.10 u</output
+                ><input
+                  id="head-width-construct"
+                  type="range"
+                  min="1.00"
+                  max="1.20"
+                  step=".01"
+                  value="1.10"
+              /></label>
+              <label
+                >Lower-face profile<select id="head-jaw">
+                  <option value="angular">A / Angular</option>
+                  <option value="neutral" selected>B / Balanced</option>
+                  <option value="soft">C / Soft</option>
+                  <option value="narrow">D / Narrow</option>
+                  <option value="custom">Custom / Manual</option>
+                </select></label
+              >
+              <button class="link-action" data-open-lab="head">
+                ↗ OPEN HEAD LAB
+              </button>
+              <button class="link-action" data-open-lab="body">
+                ↗ OPEN BODY LAB
+              </button>
+              <button class="link-action" data-open-lab="pose">
+                ↗ OPEN POSE LAB
+              </button>
+              <button class="link-action" data-open-lab="layout">
+                ↗ OPEN FACE LAYOUT
+              </button>
+            </section>
+            <section class="control">
+              <h3>01 / EYES <small>PAIRED COMPONENT</small></h3>
+              <!-- <p class="control-note">The AdjustableEye component is mirrored across the face centerline. Shared scale and
               spacing are set here; its source controls live in EYE LAB.</p> -->
-            <label class="range">Eye width <output id="eye-width-out">1.00</output><input id="eye-width" type="range"
-                min=".80" max="1.20" step=".01" value="1"></label>
-            <label class="range">Eye height <output id="eye-height-out">1.00</output><input id="eye-height" type="range"
-                min=".70" max="1.30" step=".01" value="1"></label>
-            <label class="range">Eye spacing <output id="eye-spacing-out">1.00</output><input id="eye-spacing"
-                type="range" min=".80" max="1.20" step=".01" value="1"></label>
-            <label class="range">Eye tilt <output id="eye-tilt-out">0.00</output><input id="eye-tilt"
-                type="range" min="-18" max="18" step=".5" value="0"></label>
-            <p class="control-note">Starting combinations only. Width, height, tilt and lid weight remain independently editable; none of these values describes identity.</p>
-            <label>Face-eye construction<select id="eye-presentation">
-                <option value="soft" selected>A / Soft</option>
-                <option value="open">B / Open</option>
-                <option value="narrow">C / Narrow</option>
-                <option value="focused">D / Focused</option>
-              </select></label>
-            <label class="range">Upper-lid opacity <output id="eye-lid-weight-out">0.48</output><input id="eye-lid-weight"
-                type="range" min=".35" max="1" step=".01" value=".48"></label>
-            <button class="link-action" data-open-lab="eye">↗ OPEN EYE LAB</button>
-          </section>
-          <section class="control">
-            <h3>02 / BROWS <small>PAIRED FACE ELEMENT</small></h3>
-            <label>Construction<select id="brow-style">
-                <option value="straight">A / Straight</option>
-                <option value="soft" selected>B / Soft</option>
-                <option value="arched">C / Arched</option>
-                <option value="angled">D / Angled</option>
-              </select></label>
-            <label class="range">Brow width <output id="brow-width-out">0.92</output><input id="brow-width"
-                type="range" min=".65" max="1.35" step=".01" value=".92"></label>
-            <label class="range">Brow thickness <output id="brow-thickness-out">0.006</output><input id="brow-thickness"
-                type="range" min=".003" max=".014" step=".001" value=".006"></label>
-            <label class="range">Brow curve <output id="brow-curve-out">0.014</output><input id="brow-curve"
-                type="range" min="0" max=".04" step=".001" value=".014"></label>
-            <label class="range">Brow angle <output id="brow-angle-out">0.00</output><input id="brow-angle"
-                type="range" min="-12" max="12" step=".5" value="0"></label>
-            <label class="range">Vertical offset <output id="brow-offset-out">0.00</output><input id="brow-offset"
-                type="range" min="-.06" max=".06" step=".005" value="0"></label>
-            <label class="range">Opacity <output id="brow-opacity-out">0.68</output><input id="brow-opacity"
-                type="range" min=".20" max="1" step=".01" value=".68"></label>
-          </section>
-          <section class="control">
-            <h3>03 / NOSE <small>SINGLE ELEMENT</small></h3>
-            <label>Construction<select id="nose-style">
-                <option value="line">A / Line</option>
-                <option value="angular">B / Angular plane</option>
-                <option value="soft">C / Soft</option>
-                <option value="point">D / Minimal point</option>
-              </select></label>
-            <label class="range">Nose scale <output id="nose-scale-out">1.00</output><input id="nose-scale" type="range"
-                min=".70" max="1.30" step=".01" value="1"></label>
-            <label class="range">Horizontal offset <output id="nose-offset-out">0.00</output><input id="nose-offset"
-                type="range" min="-.05" max=".05" step=".005" value="0"></label>
-          </section>
-          <section class="control">
-            <h3>04 / MOUTH <small>PHONEME COMPONENT</small></h3>
-            <label>Base pose<select id="mouth-phoneme">
-                <option value="AI">A / I</option>
-                <option value="E">E</option>
-                <option value="O">O</option>
-                <option value="U">U</option>
-                <option value="FV">F / V</option>
-                <option value="L">L</option>
-                <option value="MBP">M / B / P</option>
-                <option value="WQ">W / Q</option>
-                <option value="REST">Rest</option>
-                <option value="CGKNRSTYZ">C / G / K / N / R / S / T / Y / Z (legacy)</option>
-              </select></label>
-            <label class="range">Vertical offset <output id="mouth-offset-out">0.00</output><input id="mouth-offset"
-                type="range" min="-.06" max=".06" step=".005" value="0"></label>
-            <button class="link-action" data-open-lab="mouth">↗ OPEN MOUTH LAB</button>
-          </section>
-          <section class="control">
-            <h3>04 / FACE LAYOUT <small>CONSTRAINTS</small></h3>
-            <p class="control-note">Set feature positions as relationships to shared construction landmarks.</p>
-            <button class="link-action" data-open-lab="layout">↗ EDIT FACE LAYOUT</button>
-          </section>
-          <div class="control display-control">
-            <h3>DISPLAY <small>GUIDE ONLY</small></h3>
-            <label class="check-row"><span>Head placement guide</span><input id="guide-toggle" type="checkbox"></label>
-            <label class="check-row"><span>Construction grid</span><input id="grid-toggle" type="checkbox"
-                checked></label>
-          </div>
-        </aside>
-
-        <section class="stage-panel">
-          <div class="stage-head"><span>FACE ASSEMBLY <small>HEAD / EYES / BROWS / NOSE / MOUTH</small></span>
-            <div><button id="center-face" class="active">CENTER</button><button id="clear-guide">GUIDE ON / OFF</button>
+              <label class="range"
+                >Eye width <output id="eye-width-out">1.00</output
+                ><input
+                  id="eye-width"
+                  type="range"
+                  min=".80"
+                  max="1.20"
+                  step=".01"
+                  value="1"
+              /></label>
+              <label class="range"
+                >Eye height <output id="eye-height-out">1.00</output
+                ><input
+                  id="eye-height"
+                  type="range"
+                  min=".70"
+                  max="1.30"
+                  step=".01"
+                  value="1"
+              /></label>
+              <label class="range"
+                >Eye spacing <output id="eye-spacing-out">1.00</output
+                ><input
+                  id="eye-spacing"
+                  type="range"
+                  min=".80"
+                  max="1.20"
+                  step=".01"
+                  value="1"
+              /></label>
+              <label class="range"
+                >Eye tilt <output id="eye-tilt-out">0.00</output
+                ><input
+                  id="eye-tilt"
+                  type="range"
+                  min="-18"
+                  max="18"
+                  step=".5"
+                  value="0"
+              /></label>
+              <p class="control-note">
+                Starting combinations only. Width, height, tilt and lid weight
+                remain independently editable; none of these values describes
+                identity.
+              </p>
+              <label
+                >Face-eye construction<select id="eye-presentation">
+                  <option value="soft" selected>A / Soft</option>
+                  <option value="open">B / Open</option>
+                  <option value="narrow">C / Narrow</option>
+                  <option value="focused">D / Focused</option>
+                </select></label
+              >
+              <label class="range"
+                >Upper-lid opacity <output id="eye-lid-weight-out">0.48</output
+                ><input
+                  id="eye-lid-weight"
+                  type="range"
+                  min=".35"
+                  max="1"
+                  step=".01"
+                  value=".48"
+              /></label>
+              <button class="link-action" data-open-lab="eye">
+                ↗ OPEN EYE LAB
+              </button>
+            </section>
+            <section class="control">
+              <h3>02 / BROWS <small>PAIRED FACE ELEMENT</small></h3>
+              <label
+                >Construction<select id="brow-style">
+                  <option value="straight">A / Straight</option>
+                  <option value="soft" selected>B / Soft</option>
+                  <option value="arched">C / Arched</option>
+                  <option value="angled">D / Angled</option>
+                </select></label
+              >
+              <label class="range"
+                >Brow width <output id="brow-width-out">0.92</output
+                ><input
+                  id="brow-width"
+                  type="range"
+                  min=".65"
+                  max="1.35"
+                  step=".01"
+                  value=".92"
+              /></label>
+              <label class="range"
+                >Brow thickness <output id="brow-thickness-out">0.006</output
+                ><input
+                  id="brow-thickness"
+                  type="range"
+                  min=".003"
+                  max=".014"
+                  step=".001"
+                  value=".006"
+              /></label>
+              <label class="range"
+                >Brow curve <output id="brow-curve-out">0.014</output
+                ><input
+                  id="brow-curve"
+                  type="range"
+                  min="0"
+                  max=".04"
+                  step=".001"
+                  value=".014"
+              /></label>
+              <label class="range"
+                >Brow angle <output id="brow-angle-out">0.00</output
+                ><input
+                  id="brow-angle"
+                  type="range"
+                  min="-12"
+                  max="12"
+                  step=".5"
+                  value="0"
+              /></label>
+              <label class="range"
+                >Vertical offset <output id="brow-offset-out">0.00</output
+                ><input
+                  id="brow-offset"
+                  type="range"
+                  min="-.06"
+                  max=".06"
+                  step=".005"
+                  value="0"
+              /></label>
+              <label class="range"
+                >Opacity <output id="brow-opacity-out">0.68</output
+                ><input
+                  id="brow-opacity"
+                  type="range"
+                  min=".20"
+                  max="1"
+                  step=".01"
+                  value=".68"
+              /></label>
+            </section>
+            <section class="control">
+              <h3>03 / NOSE <small>SINGLE ELEMENT</small></h3>
+              <label
+                >Construction<select id="nose-style">
+                  <option value="line">A / Line</option>
+                  <option value="angular">B / Angular plane</option>
+                  <option value="soft">C / Soft</option>
+                  <option value="point">D / Minimal point</option>
+                </select></label
+              >
+              <label class="range"
+                >Nose scale <output id="nose-scale-out">1.00</output
+                ><input
+                  id="nose-scale"
+                  type="range"
+                  min=".70"
+                  max="1.30"
+                  step=".01"
+                  value="1"
+              /></label>
+              <label class="range"
+                >Horizontal offset <output id="nose-offset-out">0.00</output
+                ><input
+                  id="nose-offset"
+                  type="range"
+                  min="-.05"
+                  max=".05"
+                  step=".005"
+                  value="0"
+              /></label>
+            </section>
+            <section class="control">
+              <h3>04 / MOUTH <small>PHONEME COMPONENT</small></h3>
+              <label
+                >Base pose<select id="mouth-phoneme">
+                  <option value="AI">A / I</option>
+                  <option value="E">E</option>
+                  <option value="O">O</option>
+                  <option value="U">U</option>
+                  <option value="FV">F / V</option>
+                  <option value="L">L</option>
+                  <option value="MBP">M / B / P</option>
+                  <option value="WQ">W / Q</option>
+                  <option value="REST">Rest</option>
+                  <option value="CGKNRSTYZ">
+                    C / G / K / N / R / S / T / Y / Z (legacy)
+                  </option>
+                </select></label
+              >
+              <label class="range"
+                >Vertical offset <output id="mouth-offset-out">0.00</output
+                ><input
+                  id="mouth-offset"
+                  type="range"
+                  min="-.06"
+                  max=".06"
+                  step=".005"
+                  value="0"
+              /></label>
+              <button class="link-action" data-open-lab="mouth">
+                ↗ OPEN MOUTH LAB
+              </button>
+            </section>
+            <section class="control">
+              <h3>04 / FACE LAYOUT <small>CONSTRAINTS</small></h3>
+              <p class="control-note">
+                Set feature positions as relationships to shared construction
+                landmarks.
+              </p>
+              <button class="link-action" data-open-lab="layout">
+                ↗ EDIT FACE LAYOUT
+              </button>
+            </section>
+            <div class="control display-control">
+              <h3>DISPLAY <small>GUIDE ONLY</small></h3>
+              <label class="check-row"
+                ><span>Head placement guide</span
+                ><input id="guide-toggle" type="checkbox"
+              /></label>
+              <label class="check-row"
+                ><span>Construction grid</span
+                ><input id="grid-toggle" type="checkbox" checked
+              /></label>
             </div>
-          </div>
-          <div class="stage face-stage" id="stage">
-            <span class="meta tl">FIG. 002 / ELEMENT ASSEMBLY</span><span class="meta tr">COORDINATE SPACE · u</span>
-            <div class="face-preview-wrap">
-              <div id="face-preview" class="face-preview"></div>
-            </div>
-            <div class="feature-strip">
-              <article class="feature-card">
-                <header><b>01 / EYES</b><span>PAIRED</span></header>
-                <div id="element-eyes" class="element-preview"></div>
-                <footer id="eye-summary">NEUTRAL / GRAPHITE</footer><button data-open-lab="eye"
-                  class="feature-open">OPEN EYE LAB ↗</button>
-              </article>
-              <article class="feature-card">
-                <header><b>02 / BROWS</b><span>PAIRED</span></header>
-                <div id="element-brows" class="element-preview"></div>
-                <footer id="brow-summary">SOFT / 0.68 WEIGHT</footer>
-              </article>
-              <article class="feature-card">
-                <header><b>03 / NOSE</b><span>SINGLE</span></header>
-                <div id="element-nose" class="element-preview"></div>
-                <footer id="nose-summary">LINE / 1.00 SCALE</footer>
-              </article>
-              <article class="feature-card">
-                <header><b>04 / MOUTH</b><span>PHONEME</span></header>
-                <div id="element-mouth" class="element-preview"></div>
-                <footer id="mouth-summary">A / I</footer><button data-open-lab="mouth" class="feature-open">OPEN MOUTH
-                  LAB ↗</button>
-              </article>
-            </div>
-            <span class="meta bl">HEAD BASE + MODULAR FEATURES / PLACEMENT LANDMARKS ARE GUIDE ONLY</span><span
-              class="meta br">SVG / TRANSPARENT ASSETS</span>
-          </div>
-          <div class="stage-foot"><span>■ HEAD</span><span>■ EYES</span><span>■ BROWS</span><span>■ NOSE</span><span>■ MOUTH</span><span>SHARED FACE COORDINATES · 1.10 × 1.50 u BASE</span></div>
-        </section>
+          </aside>
 
-        <aside class="panel export">
-          <div class="panel-head">02 / EXPORT <small>ASSETS</small></div>
-          <p>Export the editable character definition, full-character SVG, body silhouette, aligned face layers and source-faithful component assets.</p>
-          <button class="export primary" id="package">01　Export face package <b>↗</b></button>
-          <button class="export" id="svg">02　Assembled face SVG <b>↗</b></button>
-          <button class="export" id="character-svg">03　Full character SVG <b>↗</b></button>
-          <button class="export" id="png">04　Face preview PNG <b>↗</b></button>
-          <button class="export" id="json">05　Character JSON <b>↗</b></button>
-          <div class="rule"></div>
-          <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
-          <button class="element-export" data-export-element="body"><span>00 / Body silhouette</span><b>↓ SVG</b></button>
-          <button class="element-export" data-export-element="head"><span>01 / Head base</span><b>↓ SVG</b></button>
-          <button class="element-export" data-export-element="eyes"><span>01 / Paired eyes</span><b>↓ SVG</b></button>
-          <button class="element-export" data-export-element="brows"><span>02 / Paired brows</span><b>↓ SVG</b></button>
-          <button class="element-export" id="export-single-eye"><span>01B / Single eye</span><b>↓ SVG</b></button>
-          <button class="element-export" data-export-element="nose"><span>02 / Nose</span><b>↓ SVG</b></button>
-          <button class="element-export" data-export-element="mouth"><span>03 / Mouth</span><b>↓ SVG</b></button>
-          <div class="rule"></div>
-          <div class="panel-head">04 / GEOMETRY <small>LIVE VALIDATION</small></div>
-          <div class="metric">FEATURE PLACEMENT <b id="eye-validation">PASS</b></div>
-          <div class="metric">GEOMETRY GROUPS <b>05 / 05</b></div>
-          <div class="metric">OUTPUT UNIT <b>u / NORMALIZED</b></div>
-          <div class="metric">BACKGROUND <b>TRANSPARENT</b></div>
-          <div class="rule"></div>
-          <div class="stage-note"><b>ELEMENT CONTRACT</b>
-            <p>The head silhouette and jaw profile define the base. Eye and mouth source geometry remains independent; the face renderer positions each layer in shared coordinates.</p>
-          </div>
-          <div class="panel-head">05 / LOCAL LIBRARY <small>SESSION</small></div>
-          <button class="link-action" id="save">＋ Save face to library</button>
-          <button class="link-action" id="import">↳ Load face JSON</button>
-          <input type="file" id="file" accept=".json,application/json" hidden>
-          <p class="tiny">Saved definitions remain in this browser. Export a package to back them up.</p>
-        </aside>
-      </div>
-    </section>
+          <section class="stage-panel">
+            <div class="stage-head">
+              <span
+                >FACE ASSEMBLY
+                <small>HEAD / EYES / BROWS / NOSE / MOUTH</small></span
+              >
+              <div>
+                <button id="center-face" class="active">CENTER</button
+                ><button id="clear-guide">GUIDE ON / OFF</button>
+              </div>
+            </div>
+            <div class="stage face-stage" id="stage">
+              <span class="meta tl">FIG. 002 / ELEMENT ASSEMBLY</span
+              ><span class="meta tr">COORDINATE SPACE · u</span>
+              <div class="face-preview-wrap">
+                <div id="face-preview" class="face-preview"></div>
+              </div>
+              <div class="feature-strip">
+                <article class="feature-card">
+                  <header><b>01 / EYES</b><span>PAIRED</span></header>
+                  <div id="element-eyes" class="element-preview"></div>
+                  <footer id="eye-summary">NEUTRAL / GRAPHITE</footer>
+                  <button data-open-lab="eye" class="feature-open">
+                    OPEN EYE LAB ↗
+                  </button>
+                </article>
+                <article class="feature-card">
+                  <header><b>02 / BROWS</b><span>PAIRED</span></header>
+                  <div id="element-brows" class="element-preview"></div>
+                  <footer id="brow-summary">SOFT / 0.68 WEIGHT</footer>
+                </article>
+                <article class="feature-card">
+                  <header><b>03 / NOSE</b><span>SINGLE</span></header>
+                  <div id="element-nose" class="element-preview"></div>
+                  <footer id="nose-summary">LINE / 1.00 SCALE</footer>
+                </article>
+                <article class="feature-card">
+                  <header><b>04 / MOUTH</b><span>PHONEME</span></header>
+                  <div id="element-mouth" class="element-preview"></div>
+                  <footer id="mouth-summary">A / I</footer>
+                  <button data-open-lab="mouth" class="feature-open">
+                    OPEN MOUTH LAB ↗
+                  </button>
+                </article>
+              </div>
+              <span class="meta bl"
+                >HEAD BASE + MODULAR FEATURES / PLACEMENT LANDMARKS ARE GUIDE
+                ONLY</span
+              ><span class="meta br">SVG / TRANSPARENT ASSETS</span>
+            </div>
+            <div class="stage-foot">
+              <span>■ HEAD</span><span>■ EYES</span><span>■ BROWS</span
+              ><span>■ NOSE</span><span>■ MOUTH</span
+              ><span>SHARED FACE COORDINATES · 1.10 × 1.50 u BASE</span>
+            </div>
+          </section>
 
-    <section class="view lab-view head-lab" id="view-head">
-      <div class="lab-heading">
-        <div>
-          <p class="eyebrow">STUDY 00 / HEAD BASE / NORMALIZED GEOMETRY</p>
-          <h2>Head geometry<span>.</span></h2>
-          <p class="lede">Define the head silhouette before refining the independent face elements.</p>
+          <aside class="panel export">
+            <div class="panel-head">02 / EXPORT <small>ASSETS</small></div>
+            <p>
+              Export the editable character definition, full-character SVG, body
+              silhouette, aligned face layers and source-faithful component
+              assets.
+            </p>
+            <button class="export primary" id="package">
+              01　Export face package <b>↗</b>
+            </button>
+            <button class="export" id="svg">
+              02　Assembled face SVG <b>↗</b>
+            </button>
+            <button class="export" id="character-svg">
+              03　Full character SVG <b>↗</b>
+            </button>
+            <button class="export" id="png">
+              04　Face preview PNG <b>↗</b>
+            </button>
+            <button class="export" id="json">
+              05　Character JSON <b>↗</b>
+            </button>
+            <div class="rule"></div>
+            <div class="panel-head">
+              03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small>
+            </div>
+            <button class="element-export" data-export-element="body">
+              <span>00 / Body silhouette</span><b>↓ SVG</b>
+            </button>
+            <button class="element-export" data-export-element="head">
+              <span>01 / Head base</span><b>↓ SVG</b>
+            </button>
+            <button class="element-export" data-export-element="eyes">
+              <span>01 / Paired eyes</span><b>↓ SVG</b>
+            </button>
+            <button class="element-export" data-export-element="brows">
+              <span>02 / Paired brows</span><b>↓ SVG</b>
+            </button>
+            <button class="element-export" id="export-single-eye">
+              <span>01B / Single eye</span><b>↓ SVG</b>
+            </button>
+            <button class="element-export" data-export-element="nose">
+              <span>02 / Nose</span><b>↓ SVG</b>
+            </button>
+            <button class="element-export" data-export-element="mouth">
+              <span>03 / Mouth</span><b>↓ SVG</b>
+            </button>
+            <div class="rule"></div>
+            <div class="panel-head">
+              04 / GEOMETRY <small>LIVE VALIDATION</small>
+            </div>
+            <div class="metric">
+              FEATURE PLACEMENT <b id="eye-validation">PASS</b>
+            </div>
+            <div class="metric">GEOMETRY GROUPS <b>05 / 05</b></div>
+            <div class="metric">OUTPUT UNIT <b>u / NORMALIZED</b></div>
+            <div class="metric">BACKGROUND <b>TRANSPARENT</b></div>
+            <div class="rule"></div>
+            <div class="stage-note">
+              <b>ELEMENT CONTRACT</b>
+              <p>
+                The head silhouette and jaw profile define the base. Eye and
+                mouth source geometry remains independent; the face renderer
+                positions each layer in shared coordinates.
+              </p>
+            </div>
+            <div class="panel-head">
+              05 / LOCAL LIBRARY <small>SESSION</small>
+            </div>
+            <button class="link-action" id="save">
+              ＋ Save face to library
+            </button>
+            <button class="link-action" id="import">↳ Load face JSON</button>
+            <input
+              type="file"
+              id="file"
+              accept=".json,application/json"
+              hidden
+            />
+            <p class="tiny">
+              Saved definitions remain in this browser. Export a package to back
+              them up.
+            </p>
+          </aside>
         </div>
-        <div class="lab-heading-actions"><button class="quiet" id="head-reset">↺ RESET HEAD</button></div>
-      </div>
-
-      <div class="head-lab-grid">
-        <section class="head-source-preview">
-          <header><b>01 / LIVE FACE ASSEMBLY</b><span>H = 1.50 u</span></header>
-          <div id="head-lab-preview" class="head-source-stage" role="img" aria-label="Live head geometry with face elements"></div>
-          <footer>
-            <span>HEAD WIDTH <b id="head-width-value">1.10 u</b></span>
-            <span>HEAD HEIGHT <b id="head-height-value">1.50 u</b></span>
-            <span>LOWER FACE <b id="head-jaw-value">B / Balanced</b></span>
-          </footer>
-        </section>
-
-        <section class="head-source-controls">
-          <header><b>02 / HEAD PROPORTIONS</b><small>UNIT · u</small></header>
-          <label class="source-range"><span>Head width</span><output id="head-width-out">1.10 u</output><input
-              id="head-width" type="range" min="1.00" max="1.20" step=".01" value="1.10"></label>
-          <div class="head-width-presets" id="head-width-presets"></div>
-
-          <div class="head-landmarks">
-            <div class="head-section-label">03 / VERTICAL LANDMARKS</div>
-            <div><span>Hairline</span><b>0.25 u</b></div>
-            <div><span>Eye line</span><b>0.75 u</b></div>
-            <div><span>Nose line</span><b>1.00 u</b></div>
-            <div><span>Mouth line</span><b>1.25 u</b></div>
-            <div><span>Chin</span><b>1.50 u</b></div>
-          </div>
-          <div class="head-section-label">04 / CONSTRUCTION GEOMETRY</div>
-          <div id="head-shape-controls" class="head-shape-controls"></div>
-          <div class="head-section-label">05 / HEAD ORIENTATION</div>
-          <div id="head-view-controls" class="head-view-controls"></div>
-        </section>
-      </div>
-
-      <section class="head-jaw-section">
-        <div class="source-section-head">
-          <h2>04 / JAW &amp; CHIN PROFILES</h2><span>4 CONSTRUCTION TYPES</span>
-        </div>
-        <div id="head-jaw-presets" class="head-jaw-presets"></div>
       </section>
-    </section>
 
-    <section class="view lab-view face-layout-lab" id="view-layout">
-      <div class="lab-heading">
-        <div>
-          <p class="eyebrow">STUDY 01 / FACE PLACEMENT / PROPORTION CONSTRAINTS</p>
-          <h2>Face layout<span>.</span></h2>
-          <p class="lede">Place features through shared landmarks and measured relationships, not isolated coordinates.</p>
-        </div>
-        <div class="lab-heading-actions"><button class="quiet" id="layout-reset">↺ RESET LAYOUT</button></div>
-      </div>
-
-      <div class="face-layout-grid">
-        <section class="layout-preview-panel">
-          <header><b>01 / LIVE CONSTRUCTION</b><span>FRONT / SYMMETRIC</span></header>
-          <div id="face-layout-preview" class="layout-preview-stage" role="img" aria-label="Face layout construction with head and feature landmarks"></div>
-          <footer class="layout-readout">
-            <span>BROW <b id="layout-brow-value">0.66 u</b></span>
-            <span>EYES <b id="layout-eye-value">0.75 u</b></span>
-            <span>NOSE <b id="layout-nose-value">1.00 u</b></span>
-            <span>MOUTH <b id="layout-mouth-value">1.25 u</b></span>
-            <span>INNER GAP <b id="layout-eye-gap-value">0.24 u</b></span>
-          </footer>
-        </section>
-        <section class="layout-controls-panel">
-          <header><b>02 / RELATIONSHIP CONTROLS</b><small>UNIT · u</small></header>
-          <label class="source-range"><span>Eye line</span><output id="layout-eye-line-out">0.75 u</output><input id="layout-eye-line"
-              type="range" min=".60" max=".88" step=".01" value=".75"></label>
-          <label class="source-range"><span>Brow offset from eye line</span><output id="layout-brow-offset-out">-0.09 u</output><input id="layout-brow-offset"
-              type="range" min="-.18" max="-.03" step=".005" value="-.09"></label>
-          <label class="source-range"><span>Eye centre-to-centre span</span><output id="layout-eye-span-out">0.52 u</output><input id="layout-eye-span"
-              type="range" min=".40" max=".68" step=".01" value=".52"></label>
-          <label class="source-range"><span>Eye line → nose</span><output id="layout-eye-to-nose-out">0.25 u</output><input id="layout-eye-to-nose"
-              type="range" min=".12" max=".36" step=".01" value=".25"></label>
-          <label class="source-range"><span>Nose → mouth</span><output id="layout-nose-to-mouth-out">0.25 u</output><input id="layout-nose-to-mouth"
-              type="range" min=".12" max=".34" step=".01" value=".25"></label>
-          <div class="layout-validation"><span>LANDMARK ORDER</span><b id="layout-validation">PASS</b></div>
-          <p class="control-note">The eye pair remains symmetric. Nose and mouth follow the eye-to-nose and nose-to-mouth distances. The head contour is independent of the feature layout.</p>
-        </section>
-      </div>
-    </section>
-
-    <section class="view lab-view eye-lab" id="view-eye">
-      <div class="lab-heading">
-        <div>
-          <p class="eyebrow">STUDY 01 / COMPONENT SOURCE: ADJUSTABLEEYE</p>
-          <h2>Eye playground<span>.</span></h2>
-          <p class="lede">Fine-tune a geometric eye, try an expression, or give it a blink.</p>
-        </div>
-        <div class="lab-heading-actions"><button class="quiet" id="eye-reference-open">▤ DESIGN REFERENCES
-            ↗</button><button class="quiet" id="eye-reset">↺ RESET</button></div>
-      </div>
-      <div class="eye-lab-grid">
-        <section class="eye-source-preview">
-          <header>
-            <h2>◉ LIVE PREVIEW</h2><span id="eye-state-label">Neutral</span>
-          </header>
-          <div id="eye-lab-preview" class="eye-source-stage" role="img"
-            aria-label="Live AdjustableEye component preview"></div>
-          <footer>
-            <button type="button" id="eye-track" aria-pressed="false">◎ FOLLOW POINTER</button>
-            <button type="button" id="eye-blink">◉ BLINK</button>
-          </footer>
-        </section>
-        <section class="eye-source-controls">
-          <header><b>CONTROLS</b></header>
-          <label class="source-range"><span>Lid opening</span><output id="eye-open-out">72%</output><input id="eye-open"
-              type="range" min="0" max="100" value="72"></label>
-          <label class="source-range"><span>Horizontal gaze</span><output id="eye-gaze-x-out">0</output><input
-              id="eye-gaze-x" type="range" min="-100" max="100" value="0"></label>
-          <label class="source-range"><span>Pupil size</span><output id="eye-pupil-size-out">52%</output><input
-              id="eye-pupil-size" type="range" min="10" max="100" value="52"></label>
-          <div class="source-palette">
-            <div class="source-palette-heading"><b>Iris color</b><span id="eye-palette-label">Graphite</span></div>
-            <div role="group" aria-label="Iris color" class="source-palette-options">
-              <button type="button" data-iris-color="#a19895" aria-label="Graphite" title="Graphite"
-                style="--swatch:#a19895"></button>
-              <button type="button" data-iris-color="#ad8c69" aria-label="Sand" title="Sand"
-                style="--swatch:#ad8c69"></button>
-              <button type="button" data-iris-color="#829680" aria-label="Sage" title="Sage"
-                style="--swatch:#829680"></button>
-              <button type="button" data-iris-color="#8194a8" aria-label="Slate" title="Slate"
-                style="--swatch:#8194a8"></button>
-              <button type="button" data-iris-color="#ad7875" aria-label="Rose" title="Rose"
-                style="--swatch:#ad7875"></button>
-            </div>
+      <section class="view lab-view head-lab" id="view-head">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">STUDY 00 / HEAD BASE / NORMALIZED GEOMETRY</p>
+            <h2>Head geometry<span>.</span></h2>
+            <p class="lede">
+              Define the head silhouette before refining the independent face
+              elements.
+            </p>
           </div>
-          <div class="source-switch-row"><span id="eye-auto-label">Auto blink</span><button type="button"
-              id="eye-auto-blink" role="switch" aria-label="Auto blink" aria-checked="false"><span></span></button>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="head-reset">↺ RESET HEAD</button>
           </div>
-          <button type="button" class="source-export-button" id="eye-export">EXPORT SINGLE EYE SVG ↗</button>
-        </section>
-      </div>
-      <section class="source-preset-section">
-        <div class="source-section-head">
-          <h2>EXPRESSION PRESETS</h2><span>10 STATES</span>
         </div>
-        <div id="eye-presets" class="eye-presets"></div>
-      </section>
-      <dialog id="eye-reference-dialog" class="source-reference-dialog">
-        <div class="source-reference-dialog-head">
-          <h2>Design references</h2><button type="button" id="eye-reference-close"
-            aria-label="Close references">×</button>
-        </div>
-        <div class="source-reference-stack">
-          <figure>
-            <figcaption>01 / Geometric eye</figcaption>
-            <a href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/8798628ca03563d3.png"
-              target="_blank" rel="noreferrer"><img class="source-ref-image"
-                src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/8798628ca03563d3.png"
-                alt="A trapezoidal gray eye with a flat dark upper lid" loading="lazy"></a>
-          </figure>
-          <figure>
-            <figcaption>02 / Eye components and states</figcaption>
-            <a href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/a520a38e89718bd7.png"
-              target="_blank" rel="noreferrer"><img class="source-ref-image"
-                src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/a520a38e89718bd7.png"
-                alt="ELI LAB eye component sheet showing lid, iris, pupil and ten expressions" loading="lazy"></a>
-          </figure>
-        </div>
-      </dialog>
-    </section>
 
-    <section class="view lab-view mouth-lab" id="view-mouth">
-      <div class="lab-heading">
-        <div>
-          <p class="eyebrow">STUDY 02 / COMPONENT SOURCE: ADJUSTABLEMOUTH</p>
-          <h2>Mouth Lab<span>.</span></h2>
-          <p class="lede">A geometric mouth kit for phonemes and expressions.</p>
-        </div>
-      </div>
-      <div class="mouth-source-grid">
-        <section class="mouth-source-stage-panel">
-          <header><b>01 / PREVIEW</b><button type="button" id="mouth-guides" aria-pressed="true">▦ GUIDES</button>
-          </header>
-          <div class="mouth-source-stage" id="mouth-stage">
-            <div class="mouth-source-corner-marks" aria-hidden="true">
-              <span></span><span></span><span></span><span></span></div>
-            <div class="mouth-source-guides" aria-hidden="true"><span class="mouth-axis-x"></span><span
-                class="mouth-axis-y"></span><span class="mouth-axis-label-y">Y</span><span
-                class="mouth-axis-label-x">X</span></div>
-            <div id="mouth-lab-preview" class="mouth-source-art"></div>
-          </div>
-          <footer>
-            <div class="mouth-pose-current"><span class="mouth-pose-number">01</span>
-              <div><b id="mouth-current-label">A / I</b><small>Source pose bank</small></div>
-            </div>
-            <button type="button" id="mouth-play">▶ PLAY LOOP</button>
-          </footer>
-        </section>
-        <section class="mouth-source-controls">
-          <header><b>02 / GEOMETRY</b><button type="button" id="mouth-reset">↺ RESET</button></header>
-          <label class="mouth-source-range"><span>Width</span><output id="mouth-geom-width-out">100%</output><input
-              id="mouth-geom-width" type="range" min="55" max="145" value="100"></label>
-          <label class="mouth-source-range"><span>Opening</span><output id="mouth-geom-opening-out">50%</output><input
-              id="mouth-geom-opening" type="range" min="0" max="100" value="50"></label>
-          <label class="mouth-source-range"><span>Corner radius</span><output id="mouth-corner-out">0 px</output><input
-              id="mouth-corner" type="range" min="0" max="30" value="0"></label>
-          <label class="mouth-source-range"><span>Curve</span><output id="mouth-curve-out">0%</output><input
-              id="mouth-curve" type="range" min="-35" max="35" value="0"></label>
-          <button type="button" class="source-export-button" id="mouth-export">EXPORT COMPONENT SVG ↗</button>
-          <button type="button" class="source-export-button source-export-secondary" id="mouth-layer-export">EXPORT FACE
-            LAYER SVG ↗</button>
-        </section>
-      </div>
-      <section class="mouth-source-bank">
-        <div class="mouth-source-bank-head">
-          <h2>03 / POSE LIBRARY</h2><small id="mouth-bank-count">9 STATES</small>
-          <div role="group" aria-label="Pose library category"><button type="button" data-mouth-bank="phonemes"
-              class="active" aria-pressed="true">PHONEMES</button><button type="button" data-mouth-bank="expressions"
-              aria-pressed="false">EXPRESSIONS</button></div>
-        </div>
-        <div id="mouth-pose-bank" class="mouth-pose-bank"></div>
-      </section>
-      <details class="mouth-source-references">
-        <summary>SOURCE REFERENCE PLATES <span>↗</span></summary>
-        <div class="mouth-reference-grid">
-          <figure>
-            <figcaption>ELI LAB — MOUTH PHONEMES (BASE SHAPES)</figcaption><a
-              href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/40846d45b0829733.png"
-              target="_blank" rel="noreferrer"><img class="source-ref-image"
-                src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/40846d45b0829733.png"
-                alt="Mouth phoneme base shapes" loading="lazy"></a>
-          </figure>
-          <figure>
-            <figcaption>ELI LAB — MOUTH COMPONENTS AND STATES</figcaption><a
-              href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/7e431db69b4eac3c.png"
-              target="_blank" rel="noreferrer"><img class="source-ref-image"
-                src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/7e431db69b4eac3c.png"
-                alt="Mouth components including outline, fill, inserts and expression states" loading="lazy"></a>
-          </figure>
-        </div>
-      </details>
-    </section>
-
-    <section class="view" id="view-library">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">LOCAL COLLECTION / 004</p>
-          <h2>Face library</h2>
-          <p class="lede">Reusable combinations of eyes, nose and mouth.</p>
-        </div><button class="dark" id="new">＋ NEW CHARACTER</button>
-      </div>
-      <div id="library" class="library"></div>
-    </section>
-
-
-    
-    <section class="view lab-view body-lab" id="view-body">
-      <div class="lab-heading">
-        <div>
-          <p class="eyebrow">STUDY / WHOLE-CHARACTER CONSTRUCTION / BODY ARCHITECTURE</p>
-          <h2>Body silhouette<span>.</span></h2>
-          <p class="lede">Build the connected figure from independent shoulder, thorax, waist, pelvis and limb dimensions.</p>
-        </div>
-        <div class="lab-heading-actions"><button class="quiet" id="body-reset">↺ RESET BODY</button></div>
-      </div>
-      <p class="body-intro">Measurements are relative drawing units: widths use head-width multiples; vertical segments use head-height multiples. These are construction references, not human proportions or identity categories.</p>
-      <div class="body-lab-grid">
-        <section class="body-controls-panel">
-          <header><b>01 / INDEPENDENT BODY PARAMETERS</b><small>HEAD-RELATIVE</small></header>
-          <div id="body-controls" class="body-controls"></div>
-        </section>
-        <section class="body-preview-panel">
-          <header><b>02 / CONNECTED CHARACTER</b><small>FRONT REFERENCE / NO GARMENT</small></header>
-          <div class="body-preview-stage" id="character-body-preview"></div>
-          <footer>
-            <span>DERIVED FIGURE HEIGHT <b id="body-height-readout">—</b></span>
-            <span class="body-validation" id="body-validation">BODY CONSTRUCTION / PASS</span>
-          </footer>
-          <label class="body-guide-toggle"><input type="checkbox" id="body-guides"> Show construction landmarks</label>
-          <header class="body-subhead"><b>03 / FLAT SILHOUETTE TEST</b><small>HEAD + BODY / FLAT VALUE</small></header>
-          <div class="body-silhouette-stage" id="character-silhouette-preview"></div>
-        </section>
-      </div>
-      <p class="body-limit">Body parameters define the silhouette and segment dimensions only. Pose and joint rotation live in the separate Pose Lab; changing a pose never rewrites this body geometry. Camera projection, garment volume, hair and accessories remain separate systems.</p>
-    </section>
-
-<section class="view lab-view pose-lab" id="view-pose">
-      <div class="lab-heading"><div>
-        <p class="eyebrow">STUDY / WHOLE-CHARACTER CONSTRUCTION / ARTICULATION</p>
-        <h2>Pose &amp; balance<span>.</span></h2>
-        <p class="lede">Articulate one unchanged body through joint rotations, torso lean and support selection.</p>
-      </div><div class="lab-heading-actions"><button class="quiet" id="pose-reset">↺ RESET POSE</button></div></div>
-      <p class="body-intro">Pose is stored separately from body proportions. Presets initialize the same independent controls; changing a joint does not change segment lengths, regional dimensions or head design.</p>
-      <div class="pose-lab-grid">
-        <section class="body-controls-panel"><header><b>01 / POSE ARRANGEMENT</b><small>INDEPENDENT JOINTS</small></header>
-          <div class="pose-selectors">
-            <label>Starting arrangement<select id="pose-preset"><option value="standing">Standing</option><option value="asymmetric">Asymmetric</option><option value="walking">Walking study</option><option value="expressive">Expressive</option><option value="custom">Custom</option></select></label>
-            <label>Support foot<select id="pose-support"><option value="both">Both feet</option><option value="left">Left foot</option><option value="right">Right foot</option><option value="none">Unassigned</option></select></label>
-          </div><div id="pose-controls" class="body-controls pose-controls"></div>
-        </section>
-        <section class="body-preview-panel"><header><b>02 / ARTICULATED CHARACTER</b><small>FRONT PROJECTION / SAME BODY</small></header>
-          <div class="pose-preview-stage" id="pose-preview"></div>
-          <footer><span>PROJECTED CENTRE <b id="pose-com-readout">—</b></span><span class="body-validation" id="pose-balance-status" data-state="pass">PROJECTED SUPPORT / INSIDE</span></footer>
-          <label class="body-guide-toggle"><input type="checkbox" id="pose-guides"> Show joints and support interval</label>
-        </section>
-      </div>
-      <p class="body-limit">The support status is a two-dimensional front-view projection of graphic mass proxies against the selected foot interval. It is not a 3D centre-of-mass result, physical force model or dynamic gait solver. Walking is a static illustration study.</p>
-    </section>
-
-    <section class="view lab-view sequence-review" id="view-sequence">
-      <div class="lab-heading">
-        <div>
-          <p class="eyebrow">M1.7.1 / VISUAL + TEMPORAL ACCEPTANCE</p>
-          <h2>Pose sequence review<span>.</span></h2>
-          <p class="lede">Inspect one unchanged character through manually authored action configurations. This is a review instrument, not an animation engine.</p>
-        </div>
-        <div class="lab-heading-actions"><button class="quiet" id="sequence-review-print">PRINT ACCEPTANCE SHEET ↗</button></div>
-      </div>
-      <p class="sequence-intro">Every frame uses the current character definition and body proportions. The illustrated phases are authored drawing prompts, not measured motion-capture trajectories or universal movement prescriptions. Selecting a frame never changes the character's saved pose. Changing body, head or face geometry invalidates that character's previous visual acceptance record.</p>
-      <div class="sequence-toolbar">
-        <label>SEQUENCE STUDY
-          <select id="sequence-select">
-            <option value="reachReturn">Reach and return</option>
-            <option value="stepTransfer">Step and support transfer</option>
-          </select>
-        </label>
-        <label class="sequence-toggle"><input type="checkbox" id="sequence-silhouette"> SILHOUETTE ONLY</label>
-        <label class="sequence-toggle"><input type="checkbox" id="sequence-guides"> JOINT / SUPPORT GUIDES</label>
-        <span class="sequence-character" id="sequence-character-name">UNTITLED CHARACTER</span>
-      </div>
-      <div class="sequence-workspace" id="sequence-workspace">
-        <section class="sequence-strip-panel">
-          <header><b>01 / ACTION PHRASE</b><small>AUTHORED KEY CONFIGURATIONS / NOT ANIMATED</small></header>
-          <div class="sequence-frame-strip" id="sequence-frames" aria-label="Pose sequence frames"></div>
-          <footer><span id="sequence-strip-caption">SELECT A FRAME TO INSPECT</span><span>ONE BODY / MULTIPLE CONFIGURATIONS</span></footer>
-        </section>
-        <div class="sequence-focus-grid">
-          <section class="sequence-focus-panel">
-            <header><b>02 / SELECTED CONFIGURATION</b><small id="sequence-frame-counter">01 / 06</small></header>
-            <div class="sequence-active-preview" id="sequence-active-preview"></div>
+        <div class="head-lab-grid">
+          <section class="head-source-preview">
+            <header>
+              <b>01 / LIVE FACE ASSEMBLY</b><span>H = 1.50 u</span>
+            </header>
+            <div
+              id="head-lab-preview"
+              class="head-source-stage"
+              role="img"
+              aria-label="Live head geometry with face elements"
+            ></div>
             <footer>
-              <span>ARM ORDER <b id="sequence-arm-order">—</b></span>
-              <span>LEG ORDER <b id="sequence-leg-order">—</b></span>
-              <span>SUPPORT <b id="sequence-support-state">—</b></span>
+              <span>HEAD WIDTH <b id="head-width-value">1.10 u</b></span>
+              <span>HEAD HEIGHT <b id="head-height-value">1.50 u</b></span>
+              <span>LOWER FACE <b id="head-jaw-value">B / Balanced</b></span>
             </footer>
-            <div class="sequence-phase-copy">
-              <b id="sequence-phase-title">NEUTRAL</b>
-              <p id="sequence-phase-description">Select a frame to inspect the configuration.</p>
-            </div>
-            <label class="sequence-scrub">FRAME POSITION
-              <input type="range" id="sequence-step" min="0" max="5" step="1" value="0">
-            </label>
           </section>
-          <section class="sequence-criteria-panel">
-            <header><b>03 / VISUAL ACCEPTANCE CRITERIA</b><small>MANUAL REVIEW</small></header>
-            <div class="sequence-criteria">
-              <label>Silhouette and negative space<select data-sequence-check="silhouette"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
-              <label>Joint attachment continuity<select data-sequence-check="attachments"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
-              <label>Limb overlap and occlusion<select data-sequence-check="overlap"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
-              <label>Gesture readability<select data-sequence-check="gesture"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
-              <label>Support and contact readability<select data-sequence-check="support"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
-              <label>Transition continuity across frames<select data-sequence-check="temporal"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+
+          <section class="head-source-controls">
+            <header><b>02 / HEAD PROPORTIONS</b><small>UNIT · u</small></header>
+            <label class="source-range"
+              ><span>Head width</span><output id="head-width-out">1.10 u</output
+              ><input
+                id="head-width"
+                type="range"
+                min="1.00"
+                max="1.20"
+                step=".01"
+                value="1.10"
+            /></label>
+            <div class="head-width-presets" id="head-width-presets"></div>
+
+            <div class="head-landmarks">
+              <div class="head-section-label">03 / VERTICAL LANDMARKS</div>
+              <div><span>Hairline</span><b>0.25 u</b></div>
+              <div><span>Eye line</span><b>0.75 u</b></div>
+              <div><span>Nose line</span><b>1.00 u</b></div>
+              <div><span>Mouth line</span><b>1.25 u</b></div>
+              <div><span>Chin</span><b>1.50 u</b></div>
             </div>
-            <label class="sequence-notes-label">OBSERVATIONS / DEFECTS / REQUIRED CORRECTIONS
-              <textarea id="sequence-review-notes" rows="5" placeholder="Record specific frame numbers, joints, contour breaks, unexpected overlaps, changes in line of action or support ambiguity."></textarea>
-            </label>
+            <div class="head-section-label">04 / CONSTRUCTION GEOMETRY</div>
+            <div id="head-shape-controls" class="head-shape-controls"></div>
+            <div class="head-section-label">05 / HEAD ORIENTATION</div>
+            <div id="head-view-controls" class="head-view-controls"></div>
           </section>
         </div>
-        <section class="sequence-signoff-panel">
-          <div class="sequence-signoff-copy">
-            <b>04 / TARGET-APPLICATION ACCEPTANCE</b>
-            <p>Automated geometry checks do not replace inspecting the sequence in the intended illustration application at thumbnail and working scale.</p>
+
+        <section class="head-jaw-section">
+          <div class="source-section-head">
+            <h2>04 / JAW &amp; CHIN PROFILES</h2>
+            <span>4 CONSTRUCTION TYPES</span>
           </div>
-          <div class="sequence-signoff-controls">
-            <label><input type="checkbox" id="sequence-target-application"> Target-application SVG inspection completed</label>
-            <label><input type="checkbox" id="sequence-artist-signoff" disabled> Artist visual acceptance confirmed</label>
-            <span class="sequence-acceptance-status" id="sequence-acceptance-status" data-state="open">VISUAL ACCEPTANCE / NOT REVIEWED</span>
-            <button class="quiet" id="sequence-review-reset" type="button">CLEAR THIS CHARACTER'S REVIEW</button>
-          </div>
+          <div id="head-jaw-presets" class="head-jaw-presets"></div>
         </section>
-      </div>
-      <p class="sequence-limit">Scope: front-view 2D illustration only. The sequence does not simulate depth, forces, floor contact, scapular motion, multi-segment spinal deformation, inverse kinematics or continuous gait. The step study is a manually authored drawing sequence, not a gait reconstruction.</p>
-    </section>
+      </section>
 
-    <section class="view lab-view review-page" id="view-review">
-      <div class="lab-heading"><div>
-        <p class="eyebrow">STUDY / VISUAL LANGUAGE / CROSS-CONTEXT CHECK</p>
-        <h2>Visual reading<span>.</span></h2>
-        <p class="lede">Review one character across views and presentation conditions. This evaluates visual construction, not identity.</p>
-      </div><div class="lab-heading-actions"><button class="quiet" id="review-print">PRINT REVIEW ↗</button></div></div>
-      <p class="review-intro">The same stored head and face parameters are projected into each view below. Differences should come from projection and occlusion—not a different face being invented for each angle.</p>
-      <div class="review-toolbar">
-        <label><input type="checkbox" id="review-grayscale"> Inspect in grayscale</label>
-        <span class="review-status" id="review-geometry-status">CONSTRUCTION CHECK / PASS</span>
-        <button type="button" id="review-notes-reset">CLEAR WORKSHEET</button>
-      </div>
-      <div id="review-workspace" class="review-workspace">
-        <div class="review-matrix" id="review-matrix" aria-label="Five view comparison"></div>
-        <div class="review-single">
-          <article><header>HEAD-ONLY / SILHOUETTE AND OUTER CONTOUR</header><div class="review-single-preview" id="review-head-only"></div></article>
-          <article><header>ASSEMBLED FACE / FEATURE RELATIONSHIPS</header><div class="review-single-preview" id="review-face-only"></div></article>
+      <section class="view lab-view face-layout-lab" id="view-layout">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">
+              STUDY 01 / FACE PLACEMENT / PROPORTION CONSTRAINTS
+            </p>
+            <h2>Face layout<span>.</span></h2>
+            <p class="lede">
+              Place features through shared landmarks and measured
+              relationships, not isolated coordinates.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="layout-reset">↺ RESET LAYOUT</button>
+          </div>
         </div>
-        <div class="review-worksheet">
-          <label>INTENDED VISUAL QUALITIES<textarea data-review-note placeholder="Describe intended presence, silhouette or visual language—not an identity category."></textarea></label>
-          <label>WHAT READS IN THE CURRENT DESIGN<textarea data-review-note placeholder="Record visible cues, including contradictions or mixed signals."></textarea></label>
-          <label>WHICH CUES DOMINATE THE READING?<textarea data-review-note placeholder="Cranium, jaw transition, eye aperture, brow angle, feature spacing, line weight…"></textarea></label>
-          <label>WHAT CANNOT BE INFERRED FROM APPEARANCE?<textarea data-review-note placeholder="Keep identity and self-definition distinct from visual interpretation."></textarea></label>
+
+        <div class="face-layout-grid">
+          <section class="layout-preview-panel">
+            <header>
+              <b>01 / LIVE CONSTRUCTION</b><span>FRONT / SYMMETRIC</span>
+            </header>
+            <div
+              id="face-layout-preview"
+              class="layout-preview-stage"
+              role="img"
+              aria-label="Face layout construction with head and feature landmarks"
+            ></div>
+            <footer class="layout-readout">
+              <span>BROW <b id="layout-brow-value">0.66 u</b></span>
+              <span>EYES <b id="layout-eye-value">0.75 u</b></span>
+              <span>NOSE <b id="layout-nose-value">1.00 u</b></span>
+              <span>MOUTH <b id="layout-mouth-value">1.25 u</b></span>
+              <span>INNER GAP <b id="layout-eye-gap-value">0.24 u</b></span>
+            </footer>
+          </section>
+          <section class="layout-controls-panel">
+            <header>
+              <b>02 / RELATIONSHIP CONTROLS</b><small>UNIT · u</small>
+            </header>
+            <label class="source-range"
+              ><span>Eye line</span
+              ><output id="layout-eye-line-out">0.75 u</output
+              ><input
+                id="layout-eye-line"
+                type="range"
+                min=".60"
+                max=".88"
+                step=".01"
+                value=".75"
+            /></label>
+            <label class="source-range"
+              ><span>Brow offset from eye line</span
+              ><output id="layout-brow-offset-out">-0.09 u</output
+              ><input
+                id="layout-brow-offset"
+                type="range"
+                min="-.18"
+                max="-.03"
+                step=".005"
+                value="-.09"
+            /></label>
+            <label class="source-range"
+              ><span>Eye centre-to-centre span</span
+              ><output id="layout-eye-span-out">0.52 u</output
+              ><input
+                id="layout-eye-span"
+                type="range"
+                min=".40"
+                max=".68"
+                step=".01"
+                value=".52"
+            /></label>
+            <label class="source-range"
+              ><span>Eye line → nose</span
+              ><output id="layout-eye-to-nose-out">0.25 u</output
+              ><input
+                id="layout-eye-to-nose"
+                type="range"
+                min=".12"
+                max=".36"
+                step=".01"
+                value=".25"
+            /></label>
+            <label class="source-range"
+              ><span>Nose → mouth</span
+              ><output id="layout-nose-to-mouth-out">0.25 u</output
+              ><input
+                id="layout-nose-to-mouth"
+                type="range"
+                min=".12"
+                max=".34"
+                step=".01"
+                value=".25"
+            /></label>
+            <div class="layout-validation">
+              <span>LANDMARK ORDER</span><b id="layout-validation">PASS</b>
+            </div>
+            <p class="control-note">
+              The eye pair remains symmetric. Nose and mouth follow the
+              eye-to-nose and nose-to-mouth distances. The head contour is
+              independent of the feature layout.
+            </p>
+          </section>
         </div>
-      </div>
-      <p class="review-ethics">Identity is not a visual output. Do not infer gender, nonbinary identity, age, personality or social role from face geometry. Intended presentation and observed audience reading are separate questions. Ambiguity is not a failure that must be corrected.</p>
-      <div class="review-limit"><b id="review-character-name">Untitled face</b> — current scope covers head and facial construction. Full-body silhouette, clothing, pose, gesture, props, voice and narrative context are not generated here; review those in the wider character-design workflow.</div>
-    </section>
+      </section>
 
-    <section class="view" id="view-system">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">SPECIFICATION / 005</p>
-          <h2>Character geometry system</h2>
-          <p class="lede">A construction system for independently authored body proportions, continuous head geometry, relational face layout and modular features.</p>
+      <section class="view lab-view eye-lab" id="view-eye">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">STUDY 01 / COMPONENT SOURCE: ADJUSTABLEEYE</p>
+            <h2>Eye playground<span>.</span></h2>
+            <p class="lede">
+              Fine-tune a geometric eye, try an expression, or give it a blink.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="eye-reference-open">
+              ▤ DESIGN REFERENCES ↗</button
+            ><button class="quiet" id="eye-reset">↺ RESET</button>
+          </div>
         </div>
-      </div>
-      <div class="system-grid">
-        <article><small>SYS / 00 / M0.9</small>
-          <h3>Parametric head</h3>
-          <p>Separate cranium, forehead, temples, cheekbones, mandible, chin and neck geometry. Width ratios and jaw profiles are editable without replacing the underlying construction.</p><b>CRANIUM / CHEEK / JAW / CHIN / NECK</b>
-        </article>
-        <article><small>SYS / 01 / M1.0</small>
-          <h3>Face layout</h3>
-          <p>Eye line, brow offset, eye span, eye-to-nose and nose-to-mouth relationships drive the feature positions. Symmetry and landmark order are validated.</p><b>LANDMARKS / RELATIONSHIPS / CONSTRAINTS</b>
-        </article>
-        <article><small>SYS / 01 / M1.1</small>
-          <h3>Eyes &amp; brows</h3>
-          <p>Source-faithful AdjustableEye controls remain in Eye Lab. Construct adds four face-eye presentation profiles and an independent brow pair with four shapes and editable stroke/position parameters.</p><b>SOFT / OPEN / NARROW / FOCUSED · BROW GEOMETRY</b>
-        </article>
-        <article><small>SYS / 02</small>
-          <h3>Nose</h3>
-          <p>A minimal centerline feature with four construction languages. Scale and horizontal offset remain
-            independent from eyes and mouth.</p><b>LINE / ANGULAR / SOFT / POINT</b>
-        </article>
-        <article><small>SYS / 03</small>
-          <h3>Mouth</h3>
-          <p>The AdjustableMouth eight-parameter contour, clipped insert layer, nine phonemes, ten expressions, shape
-            morphing and loop playback.</p><b>PHONEMES / EXPRESSIONS / MORPH</b>
-        </article>
-        <article><small>SYS / 04 / M1.4</small>
-          <h3>Head surface &amp; view</h3>
-          <p>A shared 2.5D head surface projects the same continuous contour, eyes, brows, nose, mouth and ears into front, three-quarter and profile views. Yaw, pitch and roll do not change character proportions or gender presentation.</p><b>SURFACE / OCCLUSION / YAW · PITCH · ROLL</b>
-        </article>
-        <article><small>SYS / 05 / M1.6</small>
-          <h3>Whole-body architecture</h3>
-          <p>A connected front-reference figure is built from independent shoulder, thorax, waist, pelvis and limb dimensions. Body geometry remains separate from face, clothing, pose, camera and identity.</p><b>SHOULDER / THORAX / PELVIS / LIMBS</b>
-        </article>
-        <article><small>SYS / 06 / M1.7</small>
-          <h3>Pose &amp; articulation</h3><p>Independent shoulder, elbow, hip, knee and ankle controls articulate one unchanged body. Ribcage, pelvis and head remain related through a shared pose frame; support is checked in front projection.</p><b>JOINTS / GESTURE / SUPPORT</b>
-        </article>
-        <article><small>SYS / 07</small>
-          <h3>Portable elements</h3>
-          <p>The head base and face elements share one normalized coordinate frame. JSON stores editable geometry and SVG provides independent layer interchange.</p><b>BODY → HEAD → FEATURES → ASSEMBLY</b>
-        </article>
-      </div>
-      <div class="docs">
-        <a href="docs/BODY_ARCHITECTURE.md">00 / Body architecture ↗</a><a href="docs/POSE_AND_BALANCE.md">01 / Pose &amp; balance ↗</a><a href="docs/VISUAL_READING_REVIEW.md">01 / Visual reading review ↗</a><a href="docs/PHILOSOPHY.md">02 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">03 / Face
-          element standard ↗</a>
-        <a href="docs/CHARACTER_SCHEMA.md">04 / Character data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">05 / Export
-          pipeline ↗</a><a href="docs/ROADMAP.md">06 / Roadmap ↗</a><a href="docs/STYLE_GUIDE.md">07 / Stylization guide ↗</a><a href="docs/JAPANESE_STYLIZATION_RESEARCH.md">08 / Japanese stylization research ↗</a><a href="docs/MILESTONES.md">09 / Milestones ↗</a><a href="docs/HEAD_CONSTRUCTION_AND_DEFORME_MANUAL.md">10 / Head construction &amp; デフォルメ manual ↗</a>
-      </div>
-    </section>
-  </main>
-  <footer><span>ELI LAB / CHARACTER SYSTEM</span><span>GEOMETRY IS THE COMMON LANGUAGE.</span><span>HEAD / FACE LAYOUT / FEATURES</span></footer>
-<script>
-  (() => {
-    const report = (message, detail = "") => {
-      const status = document.getElementById("status");
-      if (!status) return;
-      status.textContent = "EDITOR ERROR";
-      status.title = [message, detail].filter(Boolean).join(" — ");
-      status.dataset.state = "error";
-      status.style.color = "#a33e36";
-      const indicator = status.previousElementSibling;
-      if (indicator) indicator.style.background = "#a33e36";
-      console.error("[ELI LAB editor]", message, detail);
-    };
+        <div class="eye-lab-grid">
+          <section class="eye-source-preview">
+            <header>
+              <h2>◉ LIVE PREVIEW</h2>
+              <span id="eye-state-label">Neutral</span>
+            </header>
+            <div
+              id="eye-lab-preview"
+              class="eye-source-stage"
+              role="img"
+              aria-label="Live AdjustableEye component preview"
+            ></div>
+            <footer>
+              <button type="button" id="eye-track" aria-pressed="false">
+                ◎ FOLLOW POINTER
+              </button>
+              <button type="button" id="eye-blink">◉ BLINK</button>
+            </footer>
+          </section>
+          <section class="eye-source-controls">
+            <header><b>CONTROLS</b></header>
+            <label class="source-range"
+              ><span>Lid opening</span><output id="eye-open-out">72%</output
+              ><input id="eye-open" type="range" min="0" max="100" value="72"
+            /></label>
+            <label class="source-range"
+              ><span>Horizontal gaze</span><output id="eye-gaze-x-out">0</output
+              ><input
+                id="eye-gaze-x"
+                type="range"
+                min="-100"
+                max="100"
+                value="0"
+            /></label>
+            <label class="source-range"
+              ><span>Pupil size</span
+              ><output id="eye-pupil-size-out">52%</output
+              ><input
+                id="eye-pupil-size"
+                type="range"
+                min="10"
+                max="100"
+                value="52"
+            /></label>
+            <div class="source-palette">
+              <div class="source-palette-heading">
+                <b>Iris color</b><span id="eye-palette-label">Graphite</span>
+              </div>
+              <div
+                role="group"
+                aria-label="Iris color"
+                class="source-palette-options"
+              >
+                <button
+                  type="button"
+                  data-iris-color="#a19895"
+                  aria-label="Graphite"
+                  title="Graphite"
+                  style="--swatch: #a19895"
+                ></button>
+                <button
+                  type="button"
+                  data-iris-color="#ad8c69"
+                  aria-label="Sand"
+                  title="Sand"
+                  style="--swatch: #ad8c69"
+                ></button>
+                <button
+                  type="button"
+                  data-iris-color="#829680"
+                  aria-label="Sage"
+                  title="Sage"
+                  style="--swatch: #829680"
+                ></button>
+                <button
+                  type="button"
+                  data-iris-color="#8194a8"
+                  aria-label="Slate"
+                  title="Slate"
+                  style="--swatch: #8194a8"
+                ></button>
+                <button
+                  type="button"
+                  data-iris-color="#ad7875"
+                  aria-label="Rose"
+                  title="Rose"
+                  style="--swatch: #ad7875"
+                ></button>
+              </div>
+            </div>
+            <div class="source-switch-row">
+              <span id="eye-auto-label">Auto blink</span
+              ><button
+                type="button"
+                id="eye-auto-blink"
+                role="switch"
+                aria-label="Auto blink"
+                aria-checked="false"
+              >
+                <span></span>
+              </button>
+            </div>
+            <button type="button" class="source-export-button" id="eye-export">
+              EXPORT SINGLE EYE SVG ↗
+            </button>
+          </section>
+        </div>
+        <section class="source-preset-section">
+          <div class="source-section-head">
+            <h2>EXPRESSION PRESETS</h2>
+            <span>10 STATES</span>
+          </div>
+          <div id="eye-presets" class="eye-presets"></div>
+        </section>
+        <dialog id="eye-reference-dialog" class="source-reference-dialog">
+          <div class="source-reference-dialog-head">
+            <h2>Design references</h2>
+            <button
+              type="button"
+              id="eye-reference-close"
+              aria-label="Close references"
+            >
+              ×
+            </button>
+          </div>
+          <div class="source-reference-stack">
+            <figure>
+              <figcaption>01 / Geometric eye</figcaption>
+              <a
+                href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/8798628ca03563d3.png"
+                target="_blank"
+                rel="noreferrer"
+                ><img
+                  class="source-ref-image"
+                  src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/8798628ca03563d3.png"
+                  alt="A trapezoidal gray eye with a flat dark upper lid"
+                  loading="lazy"
+              /></a>
+            </figure>
+            <figure>
+              <figcaption>02 / Eye components and states</figcaption>
+              <a
+                href="https://github.com/ilyaminineli/AdjustableEye/blob/main/public/assets/a520a38e89718bd7.png"
+                target="_blank"
+                rel="noreferrer"
+                ><img
+                  class="source-ref-image"
+                  src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableEye/main/public/assets/a520a38e89718bd7.png"
+                  alt="ELI LAB eye component sheet showing lid, iris, pupil and ten expressions"
+                  loading="lazy"
+              /></a>
+            </figure>
+          </div>
+        </dialog>
+      </section>
 
-    window.addEventListener("error", event => {
-      const source = event.filename || "";
-      if (source && !/\/src\/(?:app|geometry|renderer|projection|export|body-geometry|body-renderer)\.js(?:$|\?)/.test(source)) return;
-      report(event.message || "Editor module failed to load", source + (event.lineno ? ":" + event.lineno : ""));
-    });
+      <section class="view lab-view mouth-lab" id="view-mouth">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">STUDY 02 / COMPONENT SOURCE: ADJUSTABLEMOUTH</p>
+            <h2>Mouth Lab<span>.</span></h2>
+            <p class="lede">
+              A geometric mouth kit for phonemes and expressions.
+            </p>
+          </div>
+        </div>
+        <div class="mouth-source-grid">
+          <section class="mouth-source-stage-panel">
+            <header>
+              <b>01 / PREVIEW</b
+              ><button type="button" id="mouth-guides" aria-pressed="true">
+                ▦ GUIDES
+              </button>
+            </header>
+            <div class="mouth-source-stage" id="mouth-stage">
+              <div class="mouth-source-corner-marks" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="mouth-source-guides" aria-hidden="true">
+                <span class="mouth-axis-x"></span
+                ><span class="mouth-axis-y"></span
+                ><span class="mouth-axis-label-y">Y</span
+                ><span class="mouth-axis-label-x">X</span>
+              </div>
+              <div id="mouth-lab-preview" class="mouth-source-art"></div>
+            </div>
+            <footer>
+              <div class="mouth-pose-current">
+                <span class="mouth-pose-number">01</span>
+                <div>
+                  <b id="mouth-current-label">A / I</b
+                  ><small>Source pose bank</small>
+                </div>
+              </div>
+              <button type="button" id="mouth-play">▶ PLAY LOOP</button>
+            </footer>
+          </section>
+          <section class="mouth-source-controls">
+            <header>
+              <b>02 / GEOMETRY</b
+              ><button type="button" id="mouth-reset">↺ RESET</button>
+            </header>
+            <label class="mouth-source-range"
+              ><span>Width</span><output id="mouth-geom-width-out">100%</output
+              ><input
+                id="mouth-geom-width"
+                type="range"
+                min="55"
+                max="145"
+                value="100"
+            /></label>
+            <label class="mouth-source-range"
+              ><span>Opening</span
+              ><output id="mouth-geom-opening-out">50%</output
+              ><input
+                id="mouth-geom-opening"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+            /></label>
+            <label class="mouth-source-range"
+              ><span>Corner radius</span
+              ><output id="mouth-corner-out">0 px</output
+              ><input id="mouth-corner" type="range" min="0" max="30" value="0"
+            /></label>
+            <label class="mouth-source-range"
+              ><span>Curve</span><output id="mouth-curve-out">0%</output
+              ><input
+                id="mouth-curve"
+                type="range"
+                min="-35"
+                max="35"
+                value="0"
+            /></label>
+            <button
+              type="button"
+              class="source-export-button"
+              id="mouth-export"
+            >
+              EXPORT COMPONENT SVG ↗
+            </button>
+            <button
+              type="button"
+              class="source-export-button source-export-secondary"
+              id="mouth-layer-export"
+            >
+              EXPORT FACE LAYER SVG ↗
+            </button>
+          </section>
+        </div>
+        <section class="mouth-source-bank">
+          <div class="mouth-source-bank-head">
+            <h2>03 / POSE LIBRARY</h2>
+            <small id="mouth-bank-count">9 STATES</small>
+            <div role="group" aria-label="Pose library category">
+              <button
+                type="button"
+                data-mouth-bank="phonemes"
+                class="active"
+                aria-pressed="true"
+              >
+                PHONEMES</button
+              ><button
+                type="button"
+                data-mouth-bank="expressions"
+                aria-pressed="false"
+              >
+                EXPRESSIONS
+              </button>
+            </div>
+          </div>
+          <div id="mouth-pose-bank" class="mouth-pose-bank"></div>
+        </section>
+        <details class="mouth-source-references">
+          <summary>SOURCE REFERENCE PLATES <span>↗</span></summary>
+          <div class="mouth-reference-grid">
+            <figure>
+              <figcaption>ELI LAB — MOUTH PHONEMES (BASE SHAPES)</figcaption>
+              <a
+                href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/40846d45b0829733.png"
+                target="_blank"
+                rel="noreferrer"
+                ><img
+                  class="source-ref-image"
+                  src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/40846d45b0829733.png"
+                  alt="Mouth phoneme base shapes"
+                  loading="lazy"
+              /></a>
+            </figure>
+            <figure>
+              <figcaption>ELI LAB — MOUTH COMPONENTS AND STATES</figcaption>
+              <a
+                href="https://github.com/ilyaminineli/AdjustableMouth/blob/main/public/assets/7e431db69b4eac3c.png"
+                target="_blank"
+                rel="noreferrer"
+                ><img
+                  class="source-ref-image"
+                  src="https://media.githubusercontent.com/media/ilyaminineli/AdjustableMouth/main/public/assets/7e431db69b4eac3c.png"
+                  alt="Mouth components including outline, fill, inserts and expression states"
+                  loading="lazy"
+              /></a>
+            </figure>
+          </div>
+        </details>
+      </section>
 
-    window.addEventListener("unhandledrejection", event => {
-      const reason = event.reason;
-      report("Unhandled editor error", reason?.stack || reason?.message || String(reason));
-    });
-  })();
-</script>
-  <script type="module" src="src/app.js"></script>
-</body>
+      <section class="view" id="view-library">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">LOCAL COLLECTION / 004</p>
+            <h2>Face library</h2>
+            <p class="lede">Reusable combinations of eyes, nose and mouth.</p>
+          </div>
+          <button class="dark" id="new">＋ NEW CHARACTER</button>
+        </div>
+        <div id="library" class="library"></div>
+      </section>
 
+      <section class="view lab-view body-lab" id="view-body">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">
+              STUDY / WHOLE-CHARACTER CONSTRUCTION / BODY ARCHITECTURE
+            </p>
+            <h2>Body silhouette<span>.</span></h2>
+            <p class="lede">
+              Build the connected figure from independent shoulder, thorax,
+              waist, pelvis and limb dimensions.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="body-reset">↺ RESET BODY</button>
+          </div>
+        </div>
+        <p class="body-intro">
+          Measurements are relative drawing units: widths use head-width
+          multiples; vertical segments use head-height multiples. These are
+          construction references, not human proportions or identity categories.
+        </p>
+        <div class="body-lab-grid">
+          <section class="body-controls-panel">
+            <header>
+              <b>01 / INDEPENDENT BODY PARAMETERS</b
+              ><small>HEAD-RELATIVE</small>
+            </header>
+            <div id="body-controls" class="body-controls"></div>
+          </section>
+          <section class="body-preview-panel">
+            <header>
+              <b>02 / CONNECTED CHARACTER</b
+              ><small>FRONT REFERENCE / NO GARMENT</small>
+            </header>
+            <div class="body-preview-stage" id="character-body-preview"></div>
+            <footer>
+              <span
+                >DERIVED FIGURE HEIGHT <b id="body-height-readout">—</b></span
+              >
+              <span class="body-validation" id="body-validation"
+                >BODY CONSTRUCTION / PASS</span
+              >
+            </footer>
+            <label class="body-guide-toggle"
+              ><input type="checkbox" id="body-guides" /> Show construction
+              landmarks</label
+            >
+            <header class="body-subhead">
+              <b>03 / FLAT SILHOUETTE TEST</b
+              ><small>HEAD + BODY / FLAT VALUE</small>
+            </header>
+            <div
+              class="body-silhouette-stage"
+              id="character-silhouette-preview"
+            ></div>
+          </section>
+        </div>
+        <p class="body-limit">
+          Body parameters define the silhouette and segment dimensions only.
+          Pose and joint rotation live in the separate Pose Lab; changing a pose
+          never rewrites this body geometry. Camera projection, garment volume,
+          hair and accessories remain separate systems.
+        </p>
+      </section>
+
+      <section class="view lab-view pose-lab" id="view-pose">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">
+              STUDY / WHOLE-CHARACTER CONSTRUCTION / ARTICULATION
+            </p>
+            <h2>Pose &amp; balance<span>.</span></h2>
+            <p class="lede">
+              Articulate one unchanged body through joint rotations, torso lean
+              and support selection.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="pose-reset">↺ RESET POSE</button>
+          </div>
+        </div>
+        <p class="body-intro">
+          Pose is stored separately from body proportions. Presets initialize
+          the same independent controls; changing a joint does not change
+          segment lengths, regional dimensions or head design.
+        </p>
+        <div class="pose-lab-grid">
+          <section class="body-controls-panel">
+            <header>
+              <b>01 / POSE ARRANGEMENT</b><small>INDEPENDENT JOINTS</small>
+            </header>
+            <div class="pose-selectors">
+              <label
+                >Starting arrangement<select id="pose-preset">
+                  <option value="standing">Standing</option>
+                  <option value="asymmetric">Asymmetric</option>
+                  <option value="walking">Walking study</option>
+                  <option value="expressive">Expressive</option>
+                  <option value="custom">Custom</option>
+                </select></label
+              >
+              <label
+                >Support foot<select id="pose-support">
+                  <option value="both">Both feet</option>
+                  <option value="left">Left foot</option>
+                  <option value="right">Right foot</option>
+                  <option value="none">Unassigned</option>
+                </select></label
+              >
+            </div>
+            <div id="pose-controls" class="body-controls pose-controls"></div>
+          </section>
+          <section class="body-preview-panel">
+            <header>
+              <b>02 / ARTICULATED CHARACTER</b
+              ><small>FRONT PROJECTION / SAME BODY</small>
+            </header>
+            <div class="pose-preview-stage" id="pose-preview"></div>
+            <footer>
+              <span>PROJECTED CENTRE <b id="pose-com-readout">—</b></span
+              ><span
+                class="body-validation"
+                id="pose-balance-status"
+                data-state="pass"
+                >PROJECTED SUPPORT / INSIDE</span
+              >
+            </footer>
+            <label class="body-guide-toggle"
+              ><input type="checkbox" id="pose-guides" /> Show joints and
+              support interval</label
+            >
+          </section>
+        </div>
+        <p class="body-limit">
+          The support status is a two-dimensional front-view projection of
+          graphic mass proxies against the selected foot interval. It is not a
+          3D centre-of-mass result, physical force model or dynamic gait solver.
+          Walking is a static illustration study.
+        </p>
+      </section>
+
+      <section class="view lab-view sequence-review" id="view-sequence">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">M1.7.1 / VISUAL + TEMPORAL ACCEPTANCE</p>
+            <h2>Pose sequence review<span>.</span></h2>
+            <p class="lede">
+              Inspect one unchanged character through manually authored action
+              configurations. This is a review instrument, not an animation
+              engine.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="sequence-review-print">
+              PRINT ACCEPTANCE SHEET ↗
+            </button>
+          </div>
+        </div>
+        <p class="sequence-intro">
+          Every frame uses the current character definition and body
+          proportions. The illustrated phases are authored drawing prompts, not
+          measured motion-capture trajectories or universal movement
+          prescriptions. Selecting a frame never changes the character's saved
+          pose. Changing body, head or face geometry invalidates that
+          character's previous visual acceptance record.
+        </p>
+        <div class="sequence-toolbar">
+          <label
+            >SEQUENCE STUDY
+            <select id="sequence-select">
+              <option value="reachReturn">Reach and return</option>
+              <option value="stepTransfer">Step and support transfer</option>
+            </select>
+          </label>
+          <label class="sequence-toggle"
+            ><input type="checkbox" id="sequence-silhouette" /> SILHOUETTE
+            ONLY</label
+          >
+          <label class="sequence-toggle"
+            ><input type="checkbox" id="sequence-guides" /> JOINT / SUPPORT
+            GUIDES</label
+          >
+          <span class="sequence-character" id="sequence-character-name"
+            >UNTITLED CHARACTER</span
+          >
+        </div>
+        <div class="sequence-workspace" id="sequence-workspace">
+          <section class="sequence-strip-panel">
+            <header>
+              <b>01 / ACTION PHRASE</b
+              ><small>AUTHORED KEY CONFIGURATIONS / NOT ANIMATED</small>
+            </header>
+            <div
+              class="sequence-frame-strip"
+              id="sequence-frames"
+              aria-label="Pose sequence frames"
+            ></div>
+            <footer>
+              <span id="sequence-strip-caption">SELECT A FRAME TO INSPECT</span
+              ><span>ONE BODY / MULTIPLE CONFIGURATIONS</span>
+            </footer>
+          </section>
+          <div class="sequence-focus-grid">
+            <section class="sequence-focus-panel">
+              <header>
+                <b>02 / SELECTED CONFIGURATION</b
+                ><small id="sequence-frame-counter">01 / 06</small>
+              </header>
+              <div
+                class="sequence-active-preview"
+                id="sequence-active-preview"
+              ></div>
+              <footer>
+                <span>ARM ORDER <b id="sequence-arm-order">—</b></span>
+                <span>LEG ORDER <b id="sequence-leg-order">—</b></span>
+                <span>SUPPORT <b id="sequence-support-state">—</b></span>
+              </footer>
+              <div class="sequence-phase-copy">
+                <b id="sequence-phase-title">NEUTRAL</b>
+                <p id="sequence-phase-description">
+                  Select a frame to inspect the configuration.
+                </p>
+              </div>
+              <label class="sequence-scrub"
+                >FRAME POSITION
+                <input
+                  type="range"
+                  id="sequence-step"
+                  min="0"
+                  max="5"
+                  step="1"
+                  value="0"
+                />
+              </label>
+            </section>
+            <section class="sequence-criteria-panel">
+              <header>
+                <b>03 / VISUAL ACCEPTANCE CRITERIA</b
+                ><small>MANUAL REVIEW</small>
+              </header>
+              <div class="sequence-criteria">
+                <label
+                  >Silhouette and negative space<select
+                    data-sequence-check="silhouette"
+                  >
+                    <option value="not-reviewed">NOT REVIEWED</option>
+                    <option value="pass">PASS</option>
+                    <option value="review">NEEDS REVIEW</option>
+                    <option value="fail">FAIL</option>
+                  </select></label
+                >
+                <label
+                  >Joint attachment continuity<select
+                    data-sequence-check="attachments"
+                  >
+                    <option value="not-reviewed">NOT REVIEWED</option>
+                    <option value="pass">PASS</option>
+                    <option value="review">NEEDS REVIEW</option>
+                    <option value="fail">FAIL</option>
+                  </select></label
+                >
+                <label
+                  >Limb overlap and occlusion<select
+                    data-sequence-check="overlap"
+                  >
+                    <option value="not-reviewed">NOT REVIEWED</option>
+                    <option value="pass">PASS</option>
+                    <option value="review">NEEDS REVIEW</option>
+                    <option value="fail">FAIL</option>
+                  </select></label
+                >
+                <label
+                  >Gesture readability<select data-sequence-check="gesture">
+                    <option value="not-reviewed">NOT REVIEWED</option>
+                    <option value="pass">PASS</option>
+                    <option value="review">NEEDS REVIEW</option>
+                    <option value="fail">FAIL</option>
+                  </select></label
+                >
+                <label
+                  >Support and contact readability<select
+                    data-sequence-check="support"
+                  >
+                    <option value="not-reviewed">NOT REVIEWED</option>
+                    <option value="pass">PASS</option>
+                    <option value="review">NEEDS REVIEW</option>
+                    <option value="fail">FAIL</option>
+                  </select></label
+                >
+                <label
+                  >Transition continuity across frames<select
+                    data-sequence-check="temporal"
+                  >
+                    <option value="not-reviewed">NOT REVIEWED</option>
+                    <option value="pass">PASS</option>
+                    <option value="review">NEEDS REVIEW</option>
+                    <option value="fail">FAIL</option>
+                  </select></label
+                >
+              </div>
+              <label class="sequence-notes-label"
+                >OBSERVATIONS / DEFECTS / REQUIRED CORRECTIONS
+                <textarea
+                  id="sequence-review-notes"
+                  rows="5"
+                  placeholder="Record specific frame numbers, joints, contour breaks, unexpected overlaps, changes in line of action or support ambiguity."
+                ></textarea>
+              </label>
+            </section>
+          </div>
+          <section class="sequence-signoff-panel">
+            <div class="sequence-signoff-copy">
+              <b>04 / TARGET-APPLICATION ACCEPTANCE</b>
+              <p>
+                Automated geometry checks do not replace inspecting the sequence
+                in the intended illustration application at thumbnail and
+                working scale.
+              </p>
+            </div>
+            <div class="sequence-signoff-controls">
+              <label
+                ><input type="checkbox" id="sequence-target-application" />
+                Target-application SVG inspection completed</label
+              >
+              <label
+                ><input type="checkbox" id="sequence-artist-signoff" disabled />
+                Artist visual acceptance confirmed</label
+              >
+              <span
+                class="sequence-acceptance-status"
+                id="sequence-acceptance-status"
+                data-state="open"
+                >VISUAL ACCEPTANCE / NOT REVIEWED</span
+              >
+              <button class="quiet" id="sequence-review-reset" type="button">
+                CLEAR THIS CHARACTER'S REVIEW
+              </button>
+            </div>
+          </section>
+        </div>
+        <p class="sequence-limit">
+          Scope: front-view 2D illustration only. The sequence does not simulate
+          depth, forces, floor contact, scapular motion, multi-segment spinal
+          deformation, inverse kinematics or continuous gait. The step study is
+          a manually authored drawing sequence, not a gait reconstruction.
+        </p>
+      </section>
+
+      <section class="view lab-view review-page" id="view-review">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">STUDY / VISUAL LANGUAGE / CROSS-CONTEXT CHECK</p>
+            <h2>Visual reading<span>.</span></h2>
+            <p class="lede">
+              Review one character across views and presentation conditions.
+              This evaluates visual construction, not identity.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="review-print">PRINT REVIEW ↗</button>
+          </div>
+        </div>
+        <p class="review-intro">
+          The same stored head and face parameters are projected into each view
+          below. Differences should come from projection and occlusion—not a
+          different face being invented for each angle.
+        </p>
+        <div class="review-toolbar">
+          <label
+            ><input type="checkbox" id="review-grayscale" /> Inspect in
+            grayscale</label
+          >
+          <span class="review-status" id="review-geometry-status"
+            >CONSTRUCTION CHECK / PASS</span
+          >
+          <button type="button" id="review-notes-reset">CLEAR WORKSHEET</button>
+        </div>
+        <div id="review-workspace" class="review-workspace">
+          <div
+            class="review-matrix"
+            id="review-matrix"
+            aria-label="Five view comparison"
+          ></div>
+          <div class="review-single">
+            <article>
+              <header>HEAD-ONLY / SILHOUETTE AND OUTER CONTOUR</header>
+              <div class="review-single-preview" id="review-head-only"></div>
+            </article>
+            <article>
+              <header>ASSEMBLED FACE / FEATURE RELATIONSHIPS</header>
+              <div class="review-single-preview" id="review-face-only"></div>
+            </article>
+          </div>
+          <div class="review-worksheet">
+            <label
+              >INTENDED VISUAL QUALITIES<textarea
+                data-review-note
+                placeholder="Describe intended presence, silhouette or visual language—not an identity category."
+              ></textarea>
+            </label>
+            <label
+              >WHAT READS IN THE CURRENT DESIGN<textarea
+                data-review-note
+                placeholder="Record visible cues, including contradictions or mixed signals."
+              ></textarea>
+            </label>
+            <label
+              >WHICH CUES DOMINATE THE READING?<textarea
+                data-review-note
+                placeholder="Cranium, jaw transition, eye aperture, brow angle, feature spacing, line weight…"
+              ></textarea>
+            </label>
+            <label
+              >WHAT CANNOT BE INFERRED FROM APPEARANCE?<textarea
+                data-review-note
+                placeholder="Keep identity and self-definition distinct from visual interpretation."
+              ></textarea>
+            </label>
+          </div>
+        </div>
+        <p class="review-ethics">
+          Identity is not a visual output. Do not infer gender, nonbinary
+          identity, age, personality or social role from face geometry. Intended
+          presentation and observed audience reading are separate questions.
+          Ambiguity is not a failure that must be corrected.
+        </p>
+        <div class="review-limit">
+          <b id="review-character-name">Untitled face</b> — current scope covers
+          head and facial construction. Full-body silhouette, clothing, pose,
+          gesture, props, voice and narrative context are not generated here;
+          review those in the wider character-design workflow.
+        </div>
+      </section>
+
+      <section class="view" id="view-system">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SPECIFICATION / 005</p>
+            <h2>Character geometry system</h2>
+            <p class="lede">
+              A construction system for independently authored body proportions,
+              continuous head geometry, relational face layout and modular
+              features.
+            </p>
+          </div>
+        </div>
+        <div class="system-grid">
+          <article>
+            <small>SYS / 00 / M0.9</small>
+            <h3>Parametric head</h3>
+            <p>
+              Separate cranium, forehead, temples, cheekbones, mandible, chin
+              and neck geometry. Width ratios and jaw profiles are editable
+              without replacing the underlying construction.
+            </p>
+            <b>CRANIUM / CHEEK / JAW / CHIN / NECK</b>
+          </article>
+          <article>
+            <small>SYS / 01 / M1.0</small>
+            <h3>Face layout</h3>
+            <p>
+              Eye line, brow offset, eye span, eye-to-nose and nose-to-mouth
+              relationships drive the feature positions. Symmetry and landmark
+              order are validated.
+            </p>
+            <b>LANDMARKS / RELATIONSHIPS / CONSTRAINTS</b>
+          </article>
+          <article>
+            <small>SYS / 01 / M1.1</small>
+            <h3>Eyes &amp; brows</h3>
+            <p>
+              Source-faithful AdjustableEye controls remain in Eye Lab.
+              Construct adds four face-eye presentation profiles and an
+              independent brow pair with four shapes and editable
+              stroke/position parameters.
+            </p>
+            <b>SOFT / OPEN / NARROW / FOCUSED · BROW GEOMETRY</b>
+          </article>
+          <article>
+            <small>SYS / 02</small>
+            <h3>Nose</h3>
+            <p>
+              A minimal centerline feature with four construction languages.
+              Scale and horizontal offset remain independent from eyes and
+              mouth.
+            </p>
+            <b>LINE / ANGULAR / SOFT / POINT</b>
+          </article>
+          <article>
+            <small>SYS / 03</small>
+            <h3>Mouth</h3>
+            <p>
+              The AdjustableMouth eight-parameter contour, clipped insert layer,
+              nine phonemes, ten expressions, shape morphing and loop playback.
+            </p>
+            <b>PHONEMES / EXPRESSIONS / MORPH</b>
+          </article>
+          <article>
+            <small>SYS / 04 / M1.4</small>
+            <h3>Head surface &amp; view</h3>
+            <p>
+              A shared 2.5D head surface projects the same continuous contour,
+              eyes, brows, nose, mouth and ears into front, three-quarter and
+              profile views. Yaw, pitch and roll do not change character
+              proportions or gender presentation.
+            </p>
+            <b>SURFACE / OCCLUSION / YAW · PITCH · ROLL</b>
+          </article>
+          <article>
+            <small>SYS / 05 / M1.6</small>
+            <h3>Whole-body architecture</h3>
+            <p>
+              A connected front-reference figure is built from independent
+              shoulder, thorax, waist, pelvis and limb dimensions. Body geometry
+              remains separate from face, clothing, pose, camera and identity.
+            </p>
+            <b>SHOULDER / THORAX / PELVIS / LIMBS</b>
+          </article>
+          <article>
+            <small>SYS / 06 / M1.7</small>
+            <h3>Pose &amp; articulation</h3>
+            <p>
+              Independent shoulder, elbow, hip, knee and ankle controls
+              articulate one unchanged body. Ribcage, pelvis and head remain
+              related through a shared pose frame; support is checked in front
+              projection.
+            </p>
+            <b>JOINTS / GESTURE / SUPPORT</b>
+          </article>
+          <article>
+            <small>SYS / 07</small>
+            <h3>Portable elements</h3>
+            <p>
+              The head base and face elements share one normalized coordinate
+              frame. JSON stores editable geometry and SVG provides independent
+              layer interchange.
+            </p>
+            <b>BODY → HEAD → FEATURES → ASSEMBLY</b>
+          </article>
+        </div>
+        <div class="docs">
+          <a href="docs/BODY_ARCHITECTURE.md">00 / Body architecture ↗</a
+          ><a href="docs/POSE_AND_BALANCE.md">01 / Pose &amp; balance ↗</a
+          ><a href="docs/VISUAL_READING_REVIEW.md"
+            >01 / Visual reading review ↗</a
+          ><a href="docs/PHILOSOPHY.md">02 / Design philosophy ↗</a
+          ><a href="docs/FACE_ELEMENT_STANDARD.md"
+            >03 / Face element standard ↗</a
+          >
+          <a href="docs/CHARACTER_SCHEMA.md">04 / Character data schema ↗</a
+          ><a href="docs/EXPORT_PIPELINE.md">05 / Export pipeline ↗</a
+          ><a href="docs/ROADMAP.md">06 / Roadmap ↗</a
+          ><a href="docs/STYLE_GUIDE.md">07 / Stylization guide ↗</a
+          ><a href="docs/JAPANESE_STYLIZATION_RESEARCH.md"
+            >08 / Japanese stylization research ↗</a
+          ><a href="docs/MILESTONES.md">09 / Milestones ↗</a
+          ><a href="docs/HEAD_CONSTRUCTION_AND_DEFORME_MANUAL.md"
+            >10 / Head construction &amp; デフォルメ manual ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>ELI LAB / CHARACTER SYSTEM</span
+      ><span>GEOMETRY IS THE COMMON LANGUAGE.</span
+      ><span>HEAD / FACE LAYOUT / FEATURES</span>
+    </footer>
+    <script>
+      (() => {
+        const report = (message, detail = "") => {
+          const status = document.getElementById("status");
+          if (!status) return;
+          status.textContent = "EDITOR ERROR";
+          status.title = [message, detail].filter(Boolean).join(" — ");
+          status.dataset.state = "error";
+          status.style.color = "#a33e36";
+          const indicator = status.previousElementSibling;
+          if (indicator) indicator.style.background = "#a33e36";
+          console.error("[ELI LAB editor]", message, detail);
+        };
+
+        window.addEventListener("error", (event) => {
+          const source = event.filename || "";
+          if (
+            source &&
+            !/\/src\/(?:app|geometry|renderer|projection|export|body-geometry|body-renderer)\.js(?:$|\?)/.test(
+              source,
+            )
+          )
+            return;
+          report(
+            event.message || "Editor module failed to load",
+            source + (event.lineno ? ":" + event.lineno : ""),
+          );
+        });
+
+        window.addEventListener("unhandledrejection", (event) => {
+          const reason = event.reason;
+          report(
+            "Unhandled editor error",
+            reason?.stack || reason?.message || String(reason),
+          );
+        });
+      })();
+    </script>
+    <script type="module" src="src/app.js"></script>
+  </body>
 </html>

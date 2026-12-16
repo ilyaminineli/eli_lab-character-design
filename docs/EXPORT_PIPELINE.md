@@ -38,6 +38,7 @@ Standalone exports preserve source component-local coordinates. They are not the
 ## 6. ZIP package
 
 The package includes:
+
 - `face.json` — schema 2.8.0 character definition with independent top-level body parameters;
 - `geometry.json` — derived face and body dimensions, landmarks and validation;
 - `character.svg`, `body.svg`, `head.svg`, `eyes.svg`, `brows.svg`, `eye.svg`, `nose.svg`, `mouth.svg`, `mouth-component.svg`;
@@ -48,7 +49,6 @@ The package includes:
 Older face definitions are normalized with default body/head parameters and face-layout relationships. Existing source Eye/Mouth values and component coordinate systems remain importable. Schema 2.7.0 and earlier characters receive body defaults without rewriting saved face/head values.
 
 SVG files are editable vector interchange assets, not native PSD layers or Blender objects. The current body renderer is symmetric and front-reference only; articulated pose, body depth/projection, camera transforms, clothing and accessories remain separate future systems. Registration marks, detailed lash/corner geometry and independent left/right eye exports also remain future milestones.
-
 
 ## 8. Pose-sequence review boundary
 

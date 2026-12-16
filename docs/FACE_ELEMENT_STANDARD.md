@@ -23,6 +23,7 @@ The head base and face layout must not rewrite the original Eye and Mouth source
 ## 3. M0.9 — Head construction
 
 The continuous front contour is generated from separate regional controls. Named SVG regions expose:
+
 - cranium mass;
 - forehead and temple transition;
 - cheekbone position and width;
@@ -36,6 +37,7 @@ The base measurement frame is 1.10 × 1.50 u, with 1.00 / 1.10 / 1.20 u width va
 ## 4. M1.0 — Face layout
 
 The layout is driven by five relationships:
+
 - eye line;
 - brow offset from eye line;
 - eye centre span;

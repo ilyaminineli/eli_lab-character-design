@@ -1,10 +1,20 @@
-import { SPEC, deriveFace, deriveHeadContour, BROW_STYLES, DEFAULT } from "./geometry.js";
+import {
+  SPEC,
+  deriveFace,
+  deriveHeadContour,
+  BROW_STYLES,
+  DEFAULT,
+} from "./geometry.js";
 import { derivePose } from "./pose-geometry.js";
 import { drawBody } from "./body-renderer.js";
 import {
-  headSurfaceVisibility, projectFeatureMatrix, projectHeadOutline, projectHeadPoint3D,
+  headSurfaceVisibility,
+  projectFeatureMatrix,
+  projectHeadOutline,
+  projectHeadPoint3D,
   sampleHeadHalfWidth,
-  projectHeadSurfacePoint, resolveHeadView
+  projectHeadSurfacePoint,
+  resolveHeadView,
 } from "./projection.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -14,33 +24,45 @@ const C = {
   skin: "#e9e0d7",
   skinShade: "#d8ccc1",
   detail: "#8d8178",
-  guide: "#c7bdb3"
+  guide: "#c7bdb3",
 };
 
 const E = (tag, attrs = {}, parent) => {
   const node = document.createElementNS(NS, tag);
-  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+  Object.entries(attrs).forEach(([key, value]) =>
+    node.setAttribute(key, String(value)),
+  );
   parent?.appendChild(node);
   return node;
 };
-const G = (name, parent, attrs = {}) => E("g", { id: name, "data-layer": name, ...attrs }, parent);
+const G = (name, parent, attrs = {}) =>
+  E("g", { id: name, "data-layer": name, ...attrs }, parent);
 const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
-const N = value => Number(value).toFixed(4);
+const N = (value) => Number(value).toFixed(4);
 let componentId = 0;
 
-const isFrontView = view => {
+const isFrontView = (view) => {
   const angles = resolveHeadView(view);
-  return Math.abs(angles.yaw) < .001 && Math.abs(angles.pitch) < .001 && Math.abs(angles.roll) < .001;
+  return (
+    Math.abs(angles.yaw) < 0.001 &&
+    Math.abs(angles.pitch) < 0.001 &&
+    Math.abs(angles.roll) < 0.001
+  );
 };
-const PTS = points => points.map((point, index) =>
-  (index ? "L " : "M ") + N(point.x) + " " + N(point.y)
-).join(" ");
+const PTS = (points) =>
+  points
+    .map(
+      (point, index) => (index ? "L " : "M ") + N(point.x) + " " + N(point.y),
+    )
+    .join(" ");
 
 function headBottom(head = {}) {
-  const heightScale = Number(head.scaleY || Number(head.height || SPEC.head.height) / SPEC.head.height);
-  const neckLength = Number(head.geometry?.neckLength ?? .18);
-  const neckBottom = SPEC.head.height * (1 + neckLength + .025) * heightScale;
-  return neckBottom + .08;
+  const heightScale = Number(
+    head.scaleY || Number(head.height || SPEC.head.height) / SPEC.head.height,
+  );
+  const neckLength = Number(head.geometry?.neckLength ?? 0.18);
+  const neckBottom = SPEC.head.height * (1 + neckLength + 0.025) * heightScale;
+  return neckBottom + 0.08;
 }
 
 function drawHeadBase(parent, head = {}, view = {}) {
@@ -51,25 +73,48 @@ function drawHeadBase(parent, head = {}, view = {}) {
   const shape = head.geometry || {};
   const half = SPEC.head.width / 2;
   const h = SPEC.head.height;
-  const y = ratio => N(h * Number(ratio));
-  const craniumWidth = Number(shape.craniumWidth ?? .98);
-  const craniumHeight = Number(shape.craniumHeight ?? .46);
-  const templeWidth = Number(shape.templeWidth ?? .90);
-  const cheekboneWidth = Number(shape.cheekboneWidth ?? .93);
-  const jawWidth = Number(shape.jawWidth ?? .76);
-  const chinWidth = Number(shape.chinWidth ?? .30);
-  const chinRoundness = Number(shape.chinRoundness ?? .76);
-  const neckWidth = Number(shape.neckWidth ?? .27);
-  const neckLength = Number(shape.neckLength ?? .18);
+  const y = (ratio) => N(h * Number(ratio));
+  const craniumWidth = Number(shape.craniumWidth ?? 0.98);
+  const craniumHeight = Number(shape.craniumHeight ?? 0.46);
+  const templeWidth = Number(shape.templeWidth ?? 0.9);
+  const cheekboneWidth = Number(shape.cheekboneWidth ?? 0.93);
+  const jawWidth = Number(shape.jawWidth ?? 0.76);
+  const chinWidth = Number(shape.chinWidth ?? 0.3);
+  const chinRoundness = Number(shape.chinRoundness ?? 0.76);
+  const neckWidth = Number(shape.neckWidth ?? 0.27);
+  const neckLength = Number(shape.neckLength ?? 0.18);
   const angles = resolveHeadView(view);
   const front = isFrontView(angles);
   const localHead = { ...head, scaleX: 1, scaleY: 1 };
   const contour = deriveHeadContour(shape);
   const firstPoint = contour.segments[0].p0;
-  const frontOutline = "M " + N(firstPoint.x) + " " + N(firstPoint.y) + " " + contour.segments.map(segment =>
-    "C " + N(segment.p1.x) + " " + N(segment.p1.y) + " " + N(segment.p2.x) + " " + N(segment.p2.y) + " " + N(segment.p3.x) + " " + N(segment.p3.y)
-  ).join(" ") + " Z";
-  const outline = front ? frontOutline : projectHeadOutline(localHead, angles, contour);
+  const frontOutline =
+    "M " +
+    N(firstPoint.x) +
+    " " +
+    N(firstPoint.y) +
+    " " +
+    contour.segments
+      .map(
+        (segment) =>
+          "C " +
+          N(segment.p1.x) +
+          " " +
+          N(segment.p1.y) +
+          " " +
+          N(segment.p2.x) +
+          " " +
+          N(segment.p2.y) +
+          " " +
+          N(segment.p3.x) +
+          " " +
+          N(segment.p3.y),
+      )
+      .join(" ") +
+    " Z";
+  const outline = front
+    ? frontOutline
+    : projectHeadOutline(localHead, angles, contour);
 
   const group = G("head-base", parent, {
     transform: "scale(" + N(scaleX) + " " + N(scaleY) + ")",
@@ -82,127 +127,327 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "data-head-view-yaw": angles.yaw,
     "data-head-view-pitch": angles.pitch,
     "data-head-view-roll": angles.roll,
-    "data-surface-model": "ellipsoid-wedge"
+    "data-surface-model": "ellipsoid-wedge",
   });
 
   // The neck remains connected to the head while narrowing in profile.
-  const neckTop = h * .92;
+  const neckTop = h * 0.92;
   const neckBottom = h * (1 + neckLength);
-  const neckHalfTop = half * neckWidth * .49;
+  const neckHalfTop = half * neckWidth * 0.49;
   const neckHalfBottom = neckHalfTop * 1.05;
-  const neckCenter = projectHeadPoint3D({ x: 0, y: neckTop, z: .025 }, angles);
-  const yawRadians = angles.yaw * Math.PI / 180;
-  const neckCompression = Math.hypot(Math.cos(yawRadians), .68 * Math.sin(yawRadians));
+  const neckCenter = projectHeadPoint3D({ x: 0, y: neckTop, z: 0.025 }, angles);
+  const yawRadians = (angles.yaw * Math.PI) / 180;
+  const neckCompression = Math.hypot(
+    Math.cos(yawRadians),
+    0.68 * Math.sin(yawRadians),
+  );
   const neck = G("head-neck", group, {
     "data-region": "neck",
-    transform: "translate(" + N(neckCenter.x) + " " + N(neckCenter.y) + ") rotate(" + N(angles.roll) + ") scale(" + N(neckCompression) + " 1) translate(0 " + N(-neckTop) + ")"
+    transform:
+      "translate(" +
+      N(neckCenter.x) +
+      " " +
+      N(neckCenter.y) +
+      ") rotate(" +
+      N(angles.roll) +
+      ") scale(" +
+      N(neckCompression) +
+      " 1) translate(0 " +
+      N(-neckTop) +
+      ")",
   });
-  P("M " + N(-neckHalfTop) + " " + N(neckTop) +
-    " C " + N(-neckHalfTop * .96) + " " + N(neckTop + .12) + " " + N(-neckHalfBottom) + " " + N(neckBottom - .06) + " " + N(-neckHalfBottom) + " " + N(neckBottom) +
-    " Q 0 " + N(neckBottom + h * .025) + " " + N(neckHalfBottom) + " " + N(neckBottom) +
-    " C " + N(neckHalfBottom) + " " + N(neckBottom - .06) + " " + N(neckHalfTop * .96) + " " + N(neckTop + .12) + " " + N(neckHalfTop) + " " + N(neckTop) + " Z", {
-    fill: C.skinShade, stroke: C.inkSoft, "stroke-width": ".006", "stroke-linejoin": "round"
-  }, neck);
+  P(
+    "M " +
+      N(-neckHalfTop) +
+      " " +
+      N(neckTop) +
+      " C " +
+      N(-neckHalfTop * 0.96) +
+      " " +
+      N(neckTop + 0.12) +
+      " " +
+      N(-neckHalfBottom) +
+      " " +
+      N(neckBottom - 0.06) +
+      " " +
+      N(-neckHalfBottom) +
+      " " +
+      N(neckBottom) +
+      " Q 0 " +
+      N(neckBottom + h * 0.025) +
+      " " +
+      N(neckHalfBottom) +
+      " " +
+      N(neckBottom) +
+      " C " +
+      N(neckHalfBottom) +
+      " " +
+      N(neckBottom - 0.06) +
+      " " +
+      N(neckHalfTop * 0.96) +
+      " " +
+      N(neckTop + 0.12) +
+      " " +
+      N(neckHalfTop) +
+      " " +
+      N(neckTop) +
+      " Z",
+    {
+      fill: C.skinShade,
+      stroke: C.inkSoft,
+      "stroke-width": ".006",
+      "stroke-linejoin": "round",
+    },
+    neck,
+  );
 
   // Ears are attached to the lateral head surface. Surface visibility culls
   // the far ear naturally as the head approaches profile.
-  const earY = h * .75;
-  const earX = half * templeWidth * .98;
-  const ears = G("head-ears", group, { "data-region": "surface-attached ears" });
+  const earY = h * 0.75;
+  const earX = half * templeWidth * 0.98;
+  const ears = G("head-ears", group, {
+    "data-region": "surface-attached ears",
+  });
   for (const side of [-1, 1]) {
     const x = side * earX;
-    const visible = headSurfaceVisibility(x, earY, localHead, angles, { contour }) > .015;
+    const visible =
+      headSurfaceVisibility(x, earY, localHead, angles, { contour }) > 0.015;
     const frame = projectFeatureMatrix(x, earY, localHead, angles, {
-      unitScaleX: .036, unitScaleY: .072, contour
+      unitScaleX: 0.036,
+      unitScaleY: 0.072,
+      contour,
     });
     const ear = G(side < 0 ? "ear-left" : "ear-right", ears, {
-      transform: frame.matrix, opacity: visible ? 1 : 0, "data-visible": String(visible)
+      transform: frame.matrix,
+      opacity: visible ? 1 : 0,
+      "data-visible": String(visible),
     });
-    E("ellipse", {
-      cx: "0", cy: "0", rx: "1", ry: "1",
-      fill: C.skin, stroke: C.inkSoft, "stroke-width": ".10"
-    }, ear);
+    E(
+      "ellipse",
+      {
+        cx: "0",
+        cy: "0",
+        rx: "1",
+        ry: "1",
+        fill: C.skin,
+        stroke: C.inkSoft,
+        "stroke-width": ".10",
+      },
+      ear,
+    );
     if (visible) {
-      P("M -.28 -.32 Q .12 -.08 -.12 .35", {
-        fill: "none", stroke: C.detail, "stroke-width": ".07",
-        "stroke-linecap": "round", opacity: ".45"
-      }, ear);
+      P(
+        "M -.28 -.32 Q .12 -.08 -.12 .35",
+        {
+          fill: "none",
+          stroke: C.detail,
+          "stroke-width": ".07",
+          "stroke-linecap": "round",
+          opacity: ".45",
+        },
+        ear,
+      );
     }
   }
 
   const silhouetteGroup = G("head-silhouette", group, {
-    "data-region": "continuous projected head contour"
+    "data-region": "continuous projected head contour",
   });
-  const silhouette = P(outline, {
-    fill: C.skin, stroke: C.ink, "stroke-width": ".007",
-    "stroke-linecap": "round", "stroke-linejoin": "round",
-    "data-head-outline": "true",
-    "data-contour-model": front ? contour.model : "projected-" + contour.model,
-    "data-contour-continuity": "C1",
-    "data-contour-bottom": N(contour.chinBottomY)
-  }, silhouetteGroup);
+  const silhouette = P(
+    outline,
+    {
+      fill: C.skin,
+      stroke: C.ink,
+      "stroke-width": ".007",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "data-head-outline": "true",
+      "data-contour-model": front
+        ? contour.model
+        : "projected-" + contour.model,
+      "data-contour-continuity": "C1",
+      "data-contour-bottom": N(contour.chinBottomY),
+    },
+    silhouetteGroup,
+  );
 
   const defs = E("defs", {}, group);
-  const clipId = "eli-head-clip-" + (++componentId);
+  const clipId = "eli-head-clip-" + ++componentId;
   const clip = E("clipPath", { id: clipId }, defs);
   P(outline, {}, clip);
 
   const cranium = G("head-cranium", group, {
-    "data-region": "upper cranial mass", "clip-path": "url(#" + clipId + ")",
-    opacity: front ? 1 : .035
+    "data-region": "upper cranial mass",
+    "clip-path": "url(#" + clipId + ")",
+    opacity: front ? 1 : 0.035,
   });
-  E("ellipse", {
-    cx: "0", cy: N(h * craniumHeight * .49),
-    rx: N(half * craniumWidth * .98), ry: N(h * craniumHeight * .49),
-    fill: "#fffaf3", opacity: ".055"
-  }, cranium);
+  E(
+    "ellipse",
+    {
+      cx: "0",
+      cy: N(h * craniumHeight * 0.49),
+      rx: N(half * craniumWidth * 0.98),
+      ry: N(h * craniumHeight * 0.49),
+      fill: "#fffaf3",
+      opacity: ".055",
+    },
+    cranium,
+  );
 
   // These subtle front-plane marks are suppressed while turned; unprojected
   // strokes would otherwise read as flat stickers on the new surface.
-  const detailOpacity = front ? .10 : 0;
+  const detailOpacity = front ? 0.1 : 0;
   const temples = G("head-temples", group, {
-    "data-region": "temple transition", opacity: detailOpacity
+    "data-region": "temple transition",
+    opacity: detailOpacity,
   });
-  P("M -" + N(half * craniumWidth * .93) + " " + y(.42) +
-    " Q -" + N(half * templeWidth) + " " + y(.59) + " -" + N(half * templeWidth * .98) + " " + y(.70), {
-    fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".10"
-  }, temples);
-  P("M " + N(half * craniumWidth * .93) + " " + y(.42) +
-    " Q " + N(half * templeWidth) + " " + y(.59) + " " + N(half * templeWidth * .98) + " " + y(.70), {
-    fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".10"
-  }, temples);
+  P(
+    "M -" +
+      N(half * craniumWidth * 0.93) +
+      " " +
+      y(0.42) +
+      " Q -" +
+      N(half * templeWidth) +
+      " " +
+      y(0.59) +
+      " -" +
+      N(half * templeWidth * 0.98) +
+      " " +
+      y(0.7),
+    {
+      fill: "none",
+      stroke: C.detail,
+      "stroke-width": ".003",
+      opacity: ".10",
+    },
+    temples,
+  );
+  P(
+    "M " +
+      N(half * craniumWidth * 0.93) +
+      " " +
+      y(0.42) +
+      " Q " +
+      N(half * templeWidth) +
+      " " +
+      y(0.59) +
+      " " +
+      N(half * templeWidth * 0.98) +
+      " " +
+      y(0.7),
+    {
+      fill: "none",
+      stroke: C.detail,
+      "stroke-width": ".003",
+      opacity: ".10",
+    },
+    temples,
+  );
 
   const cheeks = G("head-cheeks", group, {
-    "data-region": "cheek transition", opacity: detailOpacity
+    "data-region": "cheek transition",
+    opacity: detailOpacity,
   });
-  P("M -" + N(half * templeWidth * .98) + " " + y(.74) +
-    " Q -" + N(half * cheekboneWidth * .96) + " " + y(.81) + " -" + N(half * jawWidth * .96) + " " + y(.91), {
-    fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".12"
-  }, cheeks);
-  P("M " + N(half * templeWidth * .98) + " " + y(.74) +
-    " Q " + N(half * cheekboneWidth * .96) + " " + y(.81) + " " + N(half * jawWidth * .96) + " " + y(.91), {
-    fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".12"
-  }, cheeks);
+  P(
+    "M -" +
+      N(half * templeWidth * 0.98) +
+      " " +
+      y(0.74) +
+      " Q -" +
+      N(half * cheekboneWidth * 0.96) +
+      " " +
+      y(0.81) +
+      " -" +
+      N(half * jawWidth * 0.96) +
+      " " +
+      y(0.91),
+    {
+      fill: "none",
+      stroke: C.detail,
+      "stroke-width": ".003",
+      opacity: ".12",
+    },
+    cheeks,
+  );
+  P(
+    "M " +
+      N(half * templeWidth * 0.98) +
+      " " +
+      y(0.74) +
+      " Q " +
+      N(half * cheekboneWidth * 0.96) +
+      " " +
+      y(0.81) +
+      " " +
+      N(half * jawWidth * 0.96) +
+      " " +
+      y(0.91),
+    {
+      fill: "none",
+      stroke: C.detail,
+      "stroke-width": ".003",
+      opacity: ".12",
+    },
+    cheeks,
+  );
 
   const mandible = G("head-mandible", group, {
-    "data-region": "lower-face plane", "clip-path": "url(#" + clipId + ")",
-    opacity: front ? .07 : 0
+    "data-region": "lower-face plane",
+    "clip-path": "url(#" + clipId + ")",
+    opacity: front ? 0.07 : 0,
   });
-  P("M -" + N(half * cheekboneWidth * .90) + " " + y(.82) +
-    " Q 0 " + y(.92) + " " + N(half * cheekboneWidth * .90) + " " + y(.82) +
-    " L " + N(half * cheekboneWidth * .90) + " " + y(1.02) +
-    " L -" + N(half * cheekboneWidth * .90) + " " + y(1.02) + " Z", {
-    fill: C.skinShade, stroke: "none"
-  }, mandible);
+  P(
+    "M -" +
+      N(half * cheekboneWidth * 0.9) +
+      " " +
+      y(0.82) +
+      " Q 0 " +
+      y(0.92) +
+      " " +
+      N(half * cheekboneWidth * 0.9) +
+      " " +
+      y(0.82) +
+      " L " +
+      N(half * cheekboneWidth * 0.9) +
+      " " +
+      y(1.02) +
+      " L -" +
+      N(half * cheekboneWidth * 0.9) +
+      " " +
+      y(1.02) +
+      " Z",
+    {
+      fill: C.skinShade,
+      stroke: "none",
+    },
+    mandible,
+  );
 
   const chin = G("head-chin", group, {
-    "data-region": "chin plane", opacity: front ? 1 : 0
+    "data-region": "chin plane",
+    opacity: front ? 1 : 0,
   });
-  const chinMark = .035 + chinRoundness * .018;
-  P("M -" + N(half * chinWidth * .40) + " " + y(1 - chinMark) +
-    " Q 0 " + y(1.005 - chinRoundness * .015) + " " + N(half * chinWidth * .40) + " " + y(1 - chinMark), {
-    fill: "none", stroke: C.detail, "stroke-width": ".0025", opacity: ".08", "stroke-linecap": "round"
-  }, chin);
+  const chinMark = 0.035 + chinRoundness * 0.018;
+  P(
+    "M -" +
+      N(half * chinWidth * 0.4) +
+      " " +
+      y(1 - chinMark) +
+      " Q 0 " +
+      y(1.005 - chinRoundness * 0.015) +
+      " " +
+      N(half * chinWidth * 0.4) +
+      " " +
+      y(1 - chinMark),
+    {
+      fill: "none",
+      stroke: C.detail,
+      "stroke-width": ".0025",
+      opacity: ".08",
+      "stroke-linecap": "round",
+    },
+    chin,
+  );
   return silhouette;
 }
 
@@ -212,40 +457,65 @@ function drawGuide(parent, head = {}, layout = {}, view = {}) {
   const scaleX = Number(head.scaleX || width / SPEC.head.width);
   const scaleY = Number(head.scaleY || height / SPEC.head.height);
   const guide = G("head-placement-guide", parent, {
-    opacity: ".86", "data-guide": "construction",
-    "data-view-yaw": resolveHeadView(view).yaw
+    opacity: ".86",
+    "data-guide": "construction",
+    "data-view-yaw": resolveHeadView(view).yaw,
   });
   const front = isFrontView(view);
   const half = width / 2;
   const marks = {
     hairline: SPEC.landmarks.hairline * scaleY,
-    brow: layout.browLine ?? (SPEC.landmarks.eye - .09) * scaleY,
+    brow: layout.browLine ?? (SPEC.landmarks.eye - 0.09) * scaleY,
     eye: layout.eyeLine ?? SPEC.landmarks.eye * scaleY,
     nose: layout.noseLine ?? SPEC.landmarks.nose * scaleY,
     mouth: layout.mouthLine ?? SPEC.landmarks.mouth * scaleY,
-    chin: height
+    chin: height,
   };
 
   if (front) {
     const geometry = head.geometry || {};
     const craniumWidth = Number(geometry.craniumWidth ?? 1);
-    const craniumHeight = Number(geometry.craniumHeight ?? .65);
-    E("ellipse", {
-      cx: "0", cy: N(height * craniumHeight * .50),
-      rx: N(half * craniumWidth), ry: N(height * craniumHeight * .50),
-      fill: "none", stroke: C.guide, "stroke-width": ".008",
-      "stroke-dasharray": ".018 .014", "data-guide-plane": "cranium"
-    }, guide);
-    P("M 0 0 V " + N(height), {
-      fill: "none", stroke: C.guide, "stroke-width": ".006",
-      "stroke-dasharray": ".018 .014"
-    }, guide);
+    const craniumHeight = Number(geometry.craniumHeight ?? 0.65);
+    E(
+      "ellipse",
+      {
+        cx: "0",
+        cy: N(height * craniumHeight * 0.5),
+        rx: N(half * craniumWidth),
+        ry: N(height * craniumHeight * 0.5),
+        fill: "none",
+        stroke: C.guide,
+        "stroke-width": ".008",
+        "stroke-dasharray": ".018 .014",
+        "data-guide-plane": "cranium",
+      },
+      guide,
+    );
+    P(
+      "M 0 0 V " + N(height),
+      {
+        fill: "none",
+        stroke: C.guide,
+        "stroke-width": ".006",
+        "stroke-dasharray": ".018 .014",
+      },
+      guide,
+    );
     for (const [name, yValue] of Object.entries(marks)) {
-      P("M " + N(-half * .52) + " " + N(yValue) + " H " + N(half * .52), {
-        fill: "none", stroke: C.guide, "stroke-width": ".006",
-        "stroke-dasharray": name === "eye" || name === "nose" || name === "mouth" ? ".022 .014" : ".010 .020",
-        "data-guide-landmark": name
-      }, guide);
+      P(
+        "M " + N(-half * 0.52) + " " + N(yValue) + " H " + N(half * 0.52),
+        {
+          fill: "none",
+          stroke: C.guide,
+          "stroke-width": ".006",
+          "stroke-dasharray":
+            name === "eye" || name === "nose" || name === "mouth"
+              ? ".022 .014"
+              : ".010 .020",
+          "data-guide-landmark": name,
+        },
+        guide,
+      );
     }
     return guide;
   }
@@ -255,27 +525,45 @@ function drawGuide(parent, head = {}, layout = {}, view = {}) {
   const top = contour.rightSegments[0].p0.y * scaleY;
   const bottom = contour.chinBottomY * scaleY;
   for (let index = 0; index <= 32; index += 1) {
-    const yValue = top + (bottom - top) * index / 32;
-    centerline.push(projectHeadSurfacePoint(0, yValue, head, view, { contour }));
+    const yValue = top + ((bottom - top) * index) / 32;
+    centerline.push(
+      projectHeadSurfacePoint(0, yValue, head, view, { contour }),
+    );
   }
-  P(PTS(centerline), {
-    fill: "none", stroke: C.guide, "stroke-width": ".006",
-    "stroke-dasharray": ".018 .014", "data-guide-plane": "projected-centreline"
-  }, guide);
+  P(
+    PTS(centerline),
+    {
+      fill: "none",
+      stroke: C.guide,
+      "stroke-width": ".006",
+      "stroke-dasharray": ".018 .014",
+      "data-guide-plane": "projected-centreline",
+    },
+    guide,
+  );
 
   for (const [name, yValue] of Object.entries(marks)) {
     const localY = yValue / scaleY;
-    const localHalfWidth = sampleHeadHalfWidth(contour, localY) * .52 * scaleX;
+    const localHalfWidth = sampleHeadHalfWidth(contour, localY) * 0.52 * scaleX;
     const line = [];
     for (let index = 0; index <= 10; index += 1) {
-      const x = -localHalfWidth + localHalfWidth * 2 * index / 10;
+      const x = -localHalfWidth + (localHalfWidth * 2 * index) / 10;
       line.push(projectHeadSurfacePoint(x, yValue, head, view, { contour }));
     }
-    P(PTS(line), {
-      fill: "none", stroke: C.guide, "stroke-width": ".006",
-      "stroke-dasharray": name === "eye" || name === "nose" || name === "mouth" ? ".022 .014" : ".010 .020",
-      "data-guide-landmark": name
-    }, guide);
+    P(
+      PTS(line),
+      {
+        fill: "none",
+        stroke: C.guide,
+        "stroke-width": ".006",
+        "stroke-dasharray":
+          name === "eye" || name === "nose" || name === "mouth"
+            ? ".022 .014"
+            : ".010 .020",
+        "data-guide-landmark": name,
+      },
+      guide,
+    );
   }
   return guide;
 }
@@ -285,9 +573,9 @@ function drawEyeComponent(parent, eye, options = {}) {
     thumbnail = false,
     transform = "",
     elementId = "eye-component",
-    lidOpacity = 1
+    lidOpacity = 1,
   } = options;
-  const clip = "eli-eye-clip-" + (++componentId);
+  const clip = "eli-eye-clip-" + ++componentId;
   const tone = "eli-eye-tone-" + componentId;
   const lidTone = "eli-eye-lid-tone-" + componentId;
 
@@ -304,63 +592,102 @@ function drawEyeComponent(parent, eye, options = {}) {
   const lid = `M ${280 - upperWidth - 31} ${top + 8 * open} L ${280 - 31 * open} ${top - 39 * open} Q 512 ${top - 39 * open - arch} ${744 + 31 * open} ${top - 39 * open} L ${744 + upperWidth + 31} ${top + 8 * open} Q 512 ${top - 16 * open - arch} ${280 - upperWidth - 31} ${top + 8 * open} Z`;
   const pupilWidth = 78 * (eye.pupil / 52);
   const pupilHeight = 112 * (eye.pupil / 52);
-  const pupilTop = amount < .65 ? top - 31 : 176;
+  const pupilTop = amount < 0.65 ? top - 31 : 176;
   const lidBase = thumbnail ? "#302a28" : "#2e2928";
 
   const artwork = G(elementId, parent, {
     transform,
-    "data-element": elementId
+    "data-element": elementId,
   });
   const defs = E("defs", {}, artwork);
   const clipPath = E("clipPath", { id: clip }, defs);
   P(aperture, {}, clipPath);
-  const toneGradient = E("linearGradient", { id: tone, x2: ".85", y2: "1" }, defs);
+  const toneGradient = E(
+    "linearGradient",
+    { id: tone, x2: ".85", y2: "1" },
+    defs,
+  );
   E("stop", { "stop-color": "#fff", "stop-opacity": ".11" }, toneGradient);
-  E("stop", { offset: ".52", "stop-color": "#fff", "stop-opacity": "0" }, toneGradient);
-  E("stop", { offset: "1", "stop-color": "#1f1614", "stop-opacity": ".16" }, toneGradient);
-  const lidGradient = E("linearGradient", { id: lidTone, x2: "0", y2: "1" }, defs);
+  E(
+    "stop",
+    { offset: ".52", "stop-color": "#fff", "stop-opacity": "0" },
+    toneGradient,
+  );
+  E(
+    "stop",
+    { offset: "1", "stop-color": "#1f1614", "stop-opacity": ".16" },
+    toneGradient,
+  );
+  const lidGradient = E(
+    "linearGradient",
+    { id: lidTone, x2: "0", y2: "1" },
+    defs,
+  );
   E("stop", { "stop-color": thumbnail ? "#302a28" : "#322d2c" }, lidGradient);
   E("stop", { offset: "1", "stop-color": lidBase }, lidGradient);
 
   const rotated = G("eye-rotation", artwork, {
-    transform: `rotate(${eye.tilt * open} 512 255)`
+    transform: `rotate(${eye.tilt * open} 512 255)`,
   });
 
   if (amount > 0) {
     P(aperture, { fill: "#ded8d7" }, rotated);
-    const clipped = G("eye-interior", rotated, { "clip-path": `url(#${clip})` });
-    const pupilGroup = G("eye-pupil", clipped, {
-      transform: `translate(${eye.x * 1.12} ${eye.y * 1.16})`
+    const clipped = G("eye-interior", rotated, {
+      "clip-path": `url(#${clip})`,
     });
-    const irisShape = "M 340 147 H 684 Q 665 320 629 365 H 395 Q 359 320 340 147 Z";
-    P(irisShape, { fill: eye.color, stroke: "#514846", "stroke-width": "4" }, pupilGroup);
+    const pupilGroup = G("eye-pupil", clipped, {
+      transform: `translate(${eye.x * 1.12} ${eye.y * 1.16})`,
+    });
+    const irisShape =
+      "M 340 147 H 684 Q 665 320 629 365 H 395 Q 359 320 340 147 Z";
+    P(
+      irisShape,
+      { fill: eye.color, stroke: "#514846", "stroke-width": "4" },
+      pupilGroup,
+    );
     P(irisShape, { fill: `url(#${tone})` }, pupilGroup);
-    E("rect", {
-      x: 512 - pupilWidth / 2,
-      y: pupilTop,
-      width: pupilWidth,
-      height: pupilHeight,
-      rx: pupilWidth * .36,
-      fill: "#2b2726"
-    }, pupilGroup);
-    P(aperture, {
-      fill: "none",
-      stroke: thumbnail ? "#49413d" : "#453c38",
-      "stroke-width": 8 * open,
-      "stroke-linejoin": "round"
-    }, rotated);
-    P(lid, {
-      fill: `url(#${lidTone})`,
-      stroke: thumbnail ? "#302a28" : "#443b38",
-      "stroke-width": open,
-      ...(lidOpacity < 1 ? { opacity: lidOpacity } : {})
-    }, rotated);
+    E(
+      "rect",
+      {
+        x: 512 - pupilWidth / 2,
+        y: pupilTop,
+        width: pupilWidth,
+        height: pupilHeight,
+        rx: pupilWidth * 0.36,
+        fill: "#2b2726",
+      },
+      pupilGroup,
+    );
+    P(
+      aperture,
+      {
+        fill: "none",
+        stroke: thumbnail ? "#49413d" : "#453c38",
+        "stroke-width": 8 * open,
+        "stroke-linejoin": "round",
+      },
+      rotated,
+    );
+    P(
+      lid,
+      {
+        fill: `url(#${lidTone})`,
+        stroke: thumbnail ? "#302a28" : "#443b38",
+        "stroke-width": open,
+        ...(lidOpacity < 1 ? { opacity: lidOpacity } : {}),
+      },
+      rotated,
+    );
   }
-  if (amount < .2) {
-    P(`M 249 ${top} H 775`, {
-      stroke: thumbnail ? "#302a28" : "#817471",
-      "stroke-width": 8 * (1 - open)
-    }, rotated);
+  if (amount < 0.2) {
+    P(
+      `M 249 ${top} H 775`,
+      {
+        stroke: thumbnail ? "#302a28" : "#817471",
+        "stroke-width": 8 * (1 - open),
+      },
+      rotated,
+    );
   }
   return artwork;
 }
@@ -371,7 +698,7 @@ function drawEyes(parent, face) {
   const contour = deriveHeadContour(head.geometry);
   const group = G("eyes", parent, {
     "data-element": "eyes",
-    "data-view-yaw": resolveHeadView(view).yaw
+    "data-view-yaw": resolveHeadView(view).yaw,
   });
   const scaleX = face.eyes.width / 526;
   const scaleY = face.eyes.height / 175;
@@ -379,26 +706,37 @@ function drawEyes(parent, face) {
     const left = index === 0;
     const eye = {
       ...face.eyes,
-      x: left ? -face.eyes.x : face.eyes.x
+      x: left ? -face.eyes.x : face.eyes.x,
     };
-    const visible = headSurfaceVisibility(center.x, center.y, head, view, { contour }) > .015;
+    const visible =
+      headSurfaceVisibility(center.x, center.y, head, view, { contour }) >
+      0.015;
     const transform = isFrontView(view)
-      ? "translate(" + N(center.x) + " " + N(center.y) + ") scale(" +
-        N(left ? -scaleX : scaleX) + " " + N(scaleY) + ") translate(-512 -255)"
+      ? "translate(" +
+        N(center.x) +
+        " " +
+        N(center.y) +
+        ") scale(" +
+        N(left ? -scaleX : scaleX) +
+        " " +
+        N(scaleY) +
+        ") translate(-512 -255)"
       : projectFeatureMatrix(center.x, center.y, head, view, {
-        unitScaleX: scaleX,
-        unitScaleY: scaleY,
-        sourceCenterX: 512,
-        sourceCenterY: 255,
-        mirrorX: left ? -1 : 1,
-        contour
-      }).matrix;
+          unitScaleX: scaleX,
+          unitScaleY: scaleY,
+          sourceCenterX: 512,
+          sourceCenterY: 255,
+          mirrorX: left ? -1 : 1,
+          contour,
+        }).matrix;
     drawEyeComponent(group, eye, {
       transform,
       elementId: left ? "eye-left" : "eye-right",
-      lidOpacity: face.eyes.lidWeight ?? 0.48
+      lidOpacity: face.eyes.lidWeight ?? 0.48,
     });
-    const artwork = group.children ? group.children[group.children.length - 1] : null;
+    const artwork = group.children
+      ? group.children[group.children.length - 1]
+      : null;
     if (artwork && !visible) artwork.setAttribute("opacity", "0");
     if (artwork) artwork.setAttribute("data-surface-visible", String(visible));
   });
@@ -412,8 +750,9 @@ function drawBrows(parent, face) {
   const contour = deriveHeadContour(head.geometry);
   const front = isFrontView(view);
   const group = G("brows", parent, {
-    "data-element": "brows", "data-style": brows.style,
-    "data-view-yaw": resolveHeadView(view).yaw
+    "data-element": "brows",
+    "data-style": brows.style,
+    "data-view-yaw": resolveHeadView(view).yaw,
   });
   const style = BROW_STYLES[brows.style] || BROW_STYLES.soft;
 
@@ -427,46 +766,134 @@ function drawBrows(parent, face) {
 
     if (front) {
       if (brows.style === "straight") {
-        d = "M " + N(left) + " " + N(center.y) + " Q " + N(center.x) + " " + N(center.y - curve) + " " + N(right) + " " + N(center.y);
+        d =
+          "M " +
+          N(left) +
+          " " +
+          N(center.y) +
+          " Q " +
+          N(center.x) +
+          " " +
+          N(center.y - curve) +
+          " " +
+          N(right) +
+          " " +
+          N(center.y);
       } else if (brows.style === "arched") {
-        d = "M " + N(left) + " " + N(center.y + curve * .30) + " Q " + N(center.x) + " " + N(center.y - curve) + " " + N(right) + " " + N(center.y + curve * .30);
+        d =
+          "M " +
+          N(left) +
+          " " +
+          N(center.y + curve * 0.3) +
+          " Q " +
+          N(center.x) +
+          " " +
+          N(center.y - curve) +
+          " " +
+          N(right) +
+          " " +
+          N(center.y + curve * 0.3);
       } else if (brows.style === "angled") {
-        d = "M " + N(left) + " " + N(center.y + curve * .35) + " Q " + N(center.x) + " " + N(center.y + curve * .08) + " " + N(right) + " " + N(center.y - curve * .55);
+        d =
+          "M " +
+          N(left) +
+          " " +
+          N(center.y + curve * 0.35) +
+          " Q " +
+          N(center.x) +
+          " " +
+          N(center.y + curve * 0.08) +
+          " " +
+          N(right) +
+          " " +
+          N(center.y - curve * 0.55);
       } else {
-        d = "M " + N(left) + " " + N(center.y + curve * .18) + " Q " + N(center.x) + " " + N(center.y - curve * .68) + " " + N(right) + " " + N(center.y + curve * .12);
+        d =
+          "M " +
+          N(left) +
+          " " +
+          N(center.y + curve * 0.18) +
+          " Q " +
+          N(center.x) +
+          " " +
+          N(center.y - curve * 0.68) +
+          " " +
+          N(right) +
+          " " +
+          N(center.y + curve * 0.12);
       }
       const pathGroup = G(index === 0 ? "brow-left" : "brow-right", group, {
-        transform: "rotate(" + N(angle) + " " + N(center.x) + " " + N(center.y) + ")",
-        "data-brow": index === 0 ? "left" : "right"
+        transform:
+          "rotate(" + N(angle) + " " + N(center.x) + " " + N(center.y) + ")",
+        "data-brow": index === 0 ? "left" : "right",
       });
-      P(d, {
-        fill: "none", stroke: C.detail,
-        "stroke-width": N(brows.thickness),
-        "stroke-linecap": "round", "stroke-linejoin": "round",
-        opacity: N(brows.opacity)
-      }, pathGroup);
+      P(
+        d,
+        {
+          fill: "none",
+          stroke: C.detail,
+          "stroke-width": N(brows.thickness),
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          opacity: N(brows.opacity),
+        },
+        pathGroup,
+      );
       return;
     }
 
-    const visible = headSurfaceVisibility(center.x, center.y, head, view, { contour }) > .015;
-    const slope = Math.tan(angle * Math.PI / 180);
-    const start = projectHeadSurfacePoint(left, center.y - halfWidth * slope, head, view, { contour });
-    const finish = projectHeadSurfacePoint(right, center.y + halfWidth * slope, head, view, { contour });
-    let controlY = center.y - curve * .45;
+    const visible =
+      headSurfaceVisibility(center.x, center.y, head, view, { contour }) >
+      0.015;
+    const slope = Math.tan((angle * Math.PI) / 180);
+    const start = projectHeadSurfacePoint(
+      left,
+      center.y - halfWidth * slope,
+      head,
+      view,
+      { contour },
+    );
+    const finish = projectHeadSurfacePoint(
+      right,
+      center.y + halfWidth * slope,
+      head,
+      view,
+      { contour },
+    );
+    let controlY = center.y - curve * 0.45;
     if (brows.style === "straight") controlY = center.y - curve;
-    if (brows.style === "angled") controlY = center.y + curve * .08;
-    const control = projectHeadSurfacePoint(center.x, controlY, head, view, { contour });
+    if (brows.style === "angled") controlY = center.y + curve * 0.08;
+    const control = projectHeadSurfacePoint(center.x, controlY, head, view, {
+      contour,
+    });
     const pathGroup = G(index === 0 ? "brow-left" : "brow-right", group, {
       "data-brow": index === 0 ? "left" : "right",
       opacity: visible ? 1 : 0,
-      "data-surface-visible": String(visible)
+      "data-surface-visible": String(visible),
     });
-    P("M " + N(start.x) + " " + N(start.y) + " Q " + N(control.x) + " " + N(control.y) + " " + N(finish.x) + " " + N(finish.y), {
-      fill: "none", stroke: C.detail,
-      "stroke-width": N(brows.thickness),
-      "stroke-linecap": "round", "stroke-linejoin": "round",
-      opacity: N(brows.opacity)
-    }, pathGroup);
+    P(
+      "M " +
+        N(start.x) +
+        " " +
+        N(start.y) +
+        " Q " +
+        N(control.x) +
+        " " +
+        N(control.y) +
+        " " +
+        N(finish.x) +
+        " " +
+        N(finish.y),
+      {
+        fill: "none",
+        stroke: C.detail,
+        "stroke-width": N(brows.thickness),
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        opacity: N(brows.opacity),
+      },
+      pathGroup,
+    );
   });
   return group;
 }
@@ -480,34 +907,118 @@ function drawNose(parent, face) {
   const front = isFrontView(view);
   const group = G("nose", parent, {
     "data-element": "nose",
-    "data-view-yaw": angles.yaw
+    "data-view-yaw": angles.yaw,
   });
-  const x = nose.centerX, y = nose.centerY, h = nose.length, w = nose.width;
+  const x = nose.centerX,
+    y = nose.centerY,
+    h = nose.length,
+    w = nose.width;
 
   if (front) {
     if (nose.style === "angular") {
-      P("M " + N(x - w * .18) + " " + N(y - h * .37) + " L " + N(x - w * .12) + " " + N(y + h * .30) + " L " + N(x + w * .54) + " " + N(y + h * .42) + " L " + N(x + w * .30) + " " + N(y + h * .50), {
-        fill: "none", stroke: C.ink, "stroke-width": ".014",
-        "stroke-linecap": "round", "stroke-linejoin": "round"
-      }, group);
+      P(
+        "M " +
+          N(x - w * 0.18) +
+          " " +
+          N(y - h * 0.37) +
+          " L " +
+          N(x - w * 0.12) +
+          " " +
+          N(y + h * 0.3) +
+          " L " +
+          N(x + w * 0.54) +
+          " " +
+          N(y + h * 0.42) +
+          " L " +
+          N(x + w * 0.3) +
+          " " +
+          N(y + h * 0.5),
+        {
+          fill: "none",
+          stroke: C.ink,
+          "stroke-width": ".014",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+        },
+        group,
+      );
     } else if (nose.style === "soft") {
-      P("M " + N(x - w * .05) + " " + N(y - h * .44) + " Q " + N(x - w * .16) + " " + N(y + h * .24) + " " + N(x + w * .35) + " " + N(y + h * .44), {
-        fill: "none", stroke: C.inkSoft, "stroke-width": ".016", "stroke-linecap": "round"
-      }, group);
-      P("M " + N(x + w * .10) + " " + N(y + h * .48) + " Q " + N(x + w * .34) + " " + N(y + h * .40) + " " + N(x + w * .50) + " " + N(y + h * .48), {
-        fill: "none", stroke: C.detail, "stroke-width": ".009", "stroke-linecap": "round"
-      }, group);
+      P(
+        "M " +
+          N(x - w * 0.05) +
+          " " +
+          N(y - h * 0.44) +
+          " Q " +
+          N(x - w * 0.16) +
+          " " +
+          N(y + h * 0.24) +
+          " " +
+          N(x + w * 0.35) +
+          " " +
+          N(y + h * 0.44),
+        {
+          fill: "none",
+          stroke: C.inkSoft,
+          "stroke-width": ".016",
+          "stroke-linecap": "round",
+        },
+        group,
+      );
+      P(
+        "M " +
+          N(x + w * 0.1) +
+          " " +
+          N(y + h * 0.48) +
+          " Q " +
+          N(x + w * 0.34) +
+          " " +
+          N(y + h * 0.4) +
+          " " +
+          N(x + w * 0.5) +
+          " " +
+          N(y + h * 0.48),
+        {
+          fill: "none",
+          stroke: C.detail,
+          "stroke-width": ".009",
+          "stroke-linecap": "round",
+        },
+        group,
+      );
     } else if (nose.style === "point") {
-      E("ellipse", {
-        cx: N(x), cy: N(y + h * .36),
-        rx: N(Math.max(.0045, w * .09)),
-        ry: N(Math.max(.0035, w * .065)),
-        fill: C.detail
-      }, group);
+      E(
+        "ellipse",
+        {
+          cx: N(x),
+          cy: N(y + h * 0.36),
+          rx: N(Math.max(0.0045, w * 0.09)),
+          ry: N(Math.max(0.0035, w * 0.065)),
+          fill: C.detail,
+        },
+        group,
+      );
     } else {
-      P("M " + N(x - w * .06) + " " + N(y - h * .44) + " Q " + N(x - w * .08) + " " + N(y + h * .26) + " " + N(x + w * .34) + " " + N(y + h * .39), {
-        fill: "none", stroke: C.ink, "stroke-width": ".014", "stroke-linecap": "round"
-      }, group);
+      P(
+        "M " +
+          N(x - w * 0.06) +
+          " " +
+          N(y - h * 0.44) +
+          " Q " +
+          N(x - w * 0.08) +
+          " " +
+          N(y + h * 0.26) +
+          " " +
+          N(x + w * 0.34) +
+          " " +
+          N(y + h * 0.39),
+        {
+          fill: "none",
+          stroke: C.ink,
+          "stroke-width": ".014",
+          "stroke-linecap": "round",
+        },
+        group,
+      );
     }
     return group;
   }
@@ -515,39 +1026,120 @@ function drawNose(parent, face) {
   // The tip is displaced forward from the face surface; the source visual
   // style is retained as an independent mark around the projected tip.
   const frame = projectFeatureMatrix(x, y, head, view, {
-    unitScaleX: 1, unitScaleY: 1,
-    depthOffset: h * .38, contour
+    unitScaleX: 1,
+    unitScaleY: 1,
+    depthOffset: h * 0.38,
+    contour,
   });
   const artwork = G("nose-artwork", group, { transform: frame.matrix });
   if (nose.style === "point") {
-    E("ellipse", {
-      cx: "0", cy: N(h * .18),
-      rx: N(Math.max(.0045, w * .09)),
-      ry: N(Math.max(.0035, w * .065)),
-      fill: C.detail
-    }, artwork);
+    E(
+      "ellipse",
+      {
+        cx: "0",
+        cy: N(h * 0.18),
+        rx: N(Math.max(0.0045, w * 0.09)),
+        ry: N(Math.max(0.0035, w * 0.065)),
+        fill: C.detail,
+      },
+      artwork,
+    );
   } else if (nose.style === "angular") {
-    P("M " + N(-w * .18) + " " + N(-h * .22) + " L " + N(-w * .12) + " " + N(h * .10) + " L " + N(w * .54) + " " + N(h * .22), {
-      fill: "none", stroke: C.ink, "stroke-width": ".014",
-      "stroke-linecap": "round", "stroke-linejoin": "round"
-    }, artwork);
+    P(
+      "M " +
+        N(-w * 0.18) +
+        " " +
+        N(-h * 0.22) +
+        " L " +
+        N(-w * 0.12) +
+        " " +
+        N(h * 0.1) +
+        " L " +
+        N(w * 0.54) +
+        " " +
+        N(h * 0.22),
+      {
+        fill: "none",
+        stroke: C.ink,
+        "stroke-width": ".014",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      artwork,
+    );
   } else {
-    P("M " + N(-w * .06) + " " + N(-h * .32) + " Q " + N(-w * .08) + " " + N(h * .08) + " " + N(w * .34) + " " + N(h * .24), {
-      fill: "none", stroke: C.inkSoft, "stroke-width": ".014", "stroke-linecap": "round"
-    }, artwork);
+    P(
+      "M " +
+        N(-w * 0.06) +
+        " " +
+        N(-h * 0.32) +
+        " Q " +
+        N(-w * 0.08) +
+        " " +
+        N(h * 0.08) +
+        " " +
+        N(w * 0.34) +
+        " " +
+        N(h * 0.24),
+      {
+        fill: "none",
+        stroke: C.inkSoft,
+        "stroke-width": ".014",
+        "stroke-linecap": "round",
+      },
+      artwork,
+    );
   }
 
   // Profile turns reveal a small bridge-to-tip contour, rather than leaving a
   // front-view point floating beside the projected face.
   if (Math.abs(angles.yaw) >= 48) {
-    const bridge = projectHeadSurfacePoint(x, y - h * .80, head, view, { depthOffset: h * .08, contour });
-    const mid = projectHeadSurfacePoint(x, y - h * .10, head, view, { depthOffset: h * .31, contour });
-    const tip = projectHeadSurfacePoint(x, y + h * .28, head, view, { depthOffset: h * .68, contour });
-    const base = projectHeadSurfacePoint(x, y + h * .62, head, view, { depthOffset: h * .34, contour });
-    P("M " + N(bridge.x) + " " + N(bridge.y) + " Q " + N(mid.x) + " " + N(mid.y) + " " + N(tip.x) + " " + N(tip.y) + " Q " + N(base.x) + " " + N(base.y) + " " + N(base.x - .012 * Math.sign(angles.yaw)) + " " + N(base.y + .006), {
-      fill: "none", stroke: C.inkSoft, "stroke-width": ".012",
-      "stroke-linecap": "round", "stroke-linejoin": "round"
-    }, group);
+    const bridge = projectHeadSurfacePoint(x, y - h * 0.8, head, view, {
+      depthOffset: h * 0.08,
+      contour,
+    });
+    const mid = projectHeadSurfacePoint(x, y - h * 0.1, head, view, {
+      depthOffset: h * 0.31,
+      contour,
+    });
+    const tip = projectHeadSurfacePoint(x, y + h * 0.28, head, view, {
+      depthOffset: h * 0.68,
+      contour,
+    });
+    const base = projectHeadSurfacePoint(x, y + h * 0.62, head, view, {
+      depthOffset: h * 0.34,
+      contour,
+    });
+    P(
+      "M " +
+        N(bridge.x) +
+        " " +
+        N(bridge.y) +
+        " Q " +
+        N(mid.x) +
+        " " +
+        N(mid.y) +
+        " " +
+        N(tip.x) +
+        " " +
+        N(tip.y) +
+        " Q " +
+        N(base.x) +
+        " " +
+        N(base.y) +
+        " " +
+        N(base.x - 0.012 * Math.sign(angles.yaw)) +
+        " " +
+        N(base.y + 0.006),
+      {
+        fill: "none",
+        stroke: C.inkSoft,
+        "stroke-width": ".012",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      group,
+    );
   }
   return group;
 }
@@ -555,96 +1147,194 @@ function drawNose(parent, face) {
 // Exact AdjustableMouth silhouette function.
 function mouthSilhouette(shape) {
   const [width, height, taper, radius, upper, lower] = shape;
-  const a = width / 2, b = a * taper, y = height / 2;
+  const a = width / 2,
+    b = a * taper,
+    y = height / 2;
   const r = Math.min(radius, y, b);
   const dx = (a - b) * (height ? r / height : 0);
   return `M${-a + r} ${-y} Q0 ${-y + upper} ${a - r} ${-y} Q${a} ${-y} ${a - dx} ${-y + r} L${b + dx} ${y - r} Q${b} ${y} ${b - r} ${y} Q0 ${y + lower} ${-b + r} ${y} Q${-b} ${y} ${-b - dx} ${y - r} L${-a + dx} ${-y + r} Q${-a} ${-y} ${-a + r} ${-y} Z`;
 }
 
 function drawMouthComponent(parent, shape, options = {}) {
-  const { thumbnail = false, transform = "", elementId = "mouth-shape" } = options;
+  const {
+    thumbnail = false,
+    transform = "",
+    elementId = "mouth-shape",
+  } = options;
   const [width, height, , , , , insert, tilt] = shape;
   const d = mouthSilhouette(shape);
-  const clip = "eli-mouth-clip-" + (++componentId);
-  const insetY = height * (.5 - insert * .96) + (1 - insert) * height;
+  const clip = "eli-mouth-clip-" + ++componentId;
+  const insetY = height * (0.5 - insert * 0.96) + (1 - insert) * height;
   const artwork = G(elementId, parent, {
     transform,
     color: C.ink,
-    "data-element": elementId
+    "data-element": elementId,
   });
-  const rotated = G("mouth-rotation", artwork, { transform: `rotate(${tilt})` });
+  const rotated = G("mouth-rotation", artwork, {
+    transform: `rotate(${tilt})`,
+  });
   const defs = E("defs", {}, rotated);
   const clipPath = E("clipPath", { id: clip }, defs);
   P(d, {}, clipPath);
   P(d, { fill: "currentColor" }, rotated);
   if (insert > 0) {
-    E("rect", {
-      x: "-155",
-      y: insetY,
-      width: "310",
-      height: "185",
-      fill: "#c8c0b8",
-      "clip-path": `url(#${clip})`
-    }, rotated);
-    P(d, {
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": Math.min(6, height * .29) * Math.min(1, insert * 5)
-    }, rotated);
+    E(
+      "rect",
+      {
+        x: "-155",
+        y: insetY,
+        width: "310",
+        height: "185",
+        fill: "#c8c0b8",
+        "clip-path": `url(#${clip})`,
+      },
+      rotated,
+    );
+    P(
+      d,
+      {
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": Math.min(6, height * 0.29) * Math.min(1, insert * 5),
+      },
+      rotated,
+    );
   }
   return artwork;
 }
 
 export function renderFace(character, options = {}) {
-  const includeBody=options.includeBody===true||options.only==="body";
-  const face=deriveFace(character.face||DEFAULT.face,{eyeOpening:options.eyeOpening,eyeX:options.eyeX,eyeY:options.eyeY});
-  const posed=includeBody?derivePose(character.body,character.pose,face.head):null,body=posed?.body||null;
-  if(options.mouthShape)face.mouth.shape=options.mouthShape;
-  const svg=E("svg",{xmlns:NS,
-    viewBox:(()=>{
-      if(includeBody){
-        const minX=Math.min(SPEC.canvas.x,body.bounds.minX),maxX=Math.max(SPEC.canvas.x+SPEC.canvas.width,body.bounds.maxX);
-        const top=Math.min(SPEC.canvas.y,body.bounds.minY),bottom=Math.max(SPEC.canvas.y+SPEC.canvas.height,headBottom(face.head),body.bounds.maxY);
-        return[minX,top,maxX-minX,bottom-top].join(" ");
-      }
-      const bottom=Math.max(SPEC.canvas.y+SPEC.canvas.height,headBottom(face.head));
-      return[SPEC.canvas.x,SPEC.canvas.y,SPEC.canvas.width,bottom-SPEC.canvas.y].join(" ");
-    })(),
-    role:"img","aria-label":(character.name||"Character")+(includeBody?" posed full character construction":" geometric face element preview"),
-    preserveAspectRatio:"xMidYMid meet","data-face-preview":"true",
-    ...(includeBody?{"data-character-preview":"true","data-figure-height-heads":N(body.figureHeightHeads),"data-pose-preset":posed.pose.preset,
-      "data-pose-balance":posed.validation.projectedSupport===null?"unassigned":posed.validation.projectedSupport?"inside":"outside"}:{}),
-    "data-head-yaw":face.view.yaw,"data-head-pitch":face.view.pitch,"data-head-roll":face.view.roll
+  const includeBody = options.includeBody === true || options.only === "body";
+  const face = deriveFace(character.face || DEFAULT.face, {
+    eyeOpening: options.eyeOpening,
+    eyeX: options.eyeX,
+    eyeY: options.eyeY,
   });
-  const root=G("face-artwork",svg);
-  if(includeBody)drawBody(root,posed,{guides:Boolean(options.bodyGuides||options.poseGuides)});
-  if(options.only==="body")return svg;
-  const faceRoot=includeBody?G("character-head",root,{transform:posed.transform,"data-head-follows-torso":"true"}):root;
-  if(!options.only||options.only==="head")drawHeadBase(faceRoot,face.head,face.view);
-  if(!options.only&&options.guide!==false)drawGuide(faceRoot,face.head,face.layout,face.view);
-  if(!options.only||options.only==="brows")drawBrows(faceRoot,face);
-  if(!options.only||options.only==="eyes")drawEyes(faceRoot,face);
-  if(!options.only||options.only==="nose")drawNose(faceRoot,face);
-  if(!options.only||options.only==="mouth"){
-    const unitScale=face.mouth.unitScale,contour=deriveHeadContour(face.head.geometry);
-    const transform=isFrontView(face.view)?"translate("+N(face.mouth.centerX)+" "+N(face.mouth.centerY)+") scale("+N(unitScale)+")":
-      projectFeatureMatrix(face.mouth.centerX,face.mouth.centerY,face.head,face.view,{unitScaleX:unitScale,unitScaleY:unitScale,depthOffset:.006,contour}).matrix;
-    drawMouthComponent(G("mouth",faceRoot,{"data-element":"mouth"}),face.mouth.shape,{transform});
+  const posed = includeBody
+      ? derivePose(character.body, character.pose, face.head)
+      : null,
+    body = posed?.body || null;
+  if (options.mouthShape) face.mouth.shape = options.mouthShape;
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: (() => {
+      if (includeBody) {
+        const minX = Math.min(SPEC.canvas.x, body.bounds.minX),
+          maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, body.bounds.maxX);
+        const top = Math.min(SPEC.canvas.y, body.bounds.minY),
+          bottom = Math.max(
+            SPEC.canvas.y + SPEC.canvas.height,
+            headBottom(face.head),
+            body.bounds.maxY,
+          );
+        return [minX, top, maxX - minX, bottom - top].join(" ");
+      }
+      const bottom = Math.max(
+        SPEC.canvas.y + SPEC.canvas.height,
+        headBottom(face.head),
+      );
+      return [
+        SPEC.canvas.x,
+        SPEC.canvas.y,
+        SPEC.canvas.width,
+        bottom - SPEC.canvas.y,
+      ].join(" ");
+    })(),
+    role: "img",
+    "aria-label":
+      (character.name || "Character") +
+      (includeBody
+        ? " posed full character construction"
+        : " geometric face element preview"),
+    preserveAspectRatio: "xMidYMid meet",
+    "data-face-preview": "true",
+    ...(includeBody
+      ? {
+          "data-character-preview": "true",
+          "data-figure-height-heads": N(body.figureHeightHeads),
+          "data-pose-preset": posed.pose.preset,
+          "data-pose-balance":
+            posed.validation.projectedSupport === null
+              ? "unassigned"
+              : posed.validation.projectedSupport
+                ? "inside"
+                : "outside",
+        }
+      : {}),
+    "data-head-yaw": face.view.yaw,
+    "data-head-pitch": face.view.pitch,
+    "data-head-roll": face.view.roll,
+  });
+  const root = G("face-artwork", svg);
+  if (includeBody)
+    drawBody(root, posed, {
+      guides: Boolean(options.bodyGuides || options.poseGuides),
+    });
+  if (options.only === "body") return svg;
+  const faceRoot = includeBody
+    ? G("character-head", root, {
+        transform: posed.transform,
+        "data-head-follows-torso": "true",
+      })
+    : root;
+  if (!options.only || options.only === "head")
+    drawHeadBase(faceRoot, face.head, face.view);
+  if (!options.only && options.guide !== false)
+    drawGuide(faceRoot, face.head, face.layout, face.view);
+  if (!options.only || options.only === "brows") drawBrows(faceRoot, face);
+  if (!options.only || options.only === "eyes") drawEyes(faceRoot, face);
+  if (!options.only || options.only === "nose") drawNose(faceRoot, face);
+  if (!options.only || options.only === "mouth") {
+    const unitScale = face.mouth.unitScale,
+      contour = deriveHeadContour(face.head.geometry);
+    const transform = isFrontView(face.view)
+      ? "translate(" +
+        N(face.mouth.centerX) +
+        " " +
+        N(face.mouth.centerY) +
+        ") scale(" +
+        N(unitScale) +
+        ")"
+      : projectFeatureMatrix(
+          face.mouth.centerX,
+          face.mouth.centerY,
+          face.head,
+          face.view,
+          {
+            unitScaleX: unitScale,
+            unitScaleY: unitScale,
+            depthOffset: 0.006,
+            contour,
+          },
+        ).matrix;
+    drawMouthComponent(
+      G("mouth", faceRoot, { "data-element": "mouth" }),
+      face.mouth.shape,
+      { transform },
+    );
   }
   return svg;
 }
 
 export function renderFaceElement(character, element, options = {}) {
-  if (!["head", "brows", "eyes", "nose", "mouth", "body"].includes(element)) throw new Error("Unknown face element: " + element);
+  if (!["head", "brows", "eyes", "nose", "mouth", "body"].includes(element))
+    throw new Error("Unknown face element: " + element);
   return renderFace(character, { ...options, guide: false, only: element });
 }
 
 export function renderCharacter(character, options = {}) {
   const frontCharacter = {
     ...character,
-    face: { ...(character.face || DEFAULT.face), view: { yaw: 0, pitch: 0, roll: 0 } }
+    face: {
+      ...(character.face || DEFAULT.face),
+      view: { yaw: 0, pitch: 0, roll: 0 },
+    },
   };
-  return renderFace(frontCharacter, { ...options, includeBody: true, guide: options.guide ?? false });
+  return renderFace(frontCharacter, {
+    ...options,
+    includeBody: true,
+    guide: options.guide ?? false,
+  });
 }
 
 export function renderStandaloneHead(character, options = {}) {
@@ -652,12 +1342,12 @@ export function renderStandaloneHead(character, options = {}) {
   const svg = E("svg", {
     xmlns: NS,
     viewBox: (() => {
-      const bottom = Math.max(1.80, headBottom(face.head));
+      const bottom = Math.max(1.8, headBottom(face.head));
       return [-0.72, -0.12, 1.44, bottom + 0.12].join(" ");
     })(),
     role: "img",
     "aria-label": "ELI LAB geometric head base",
-    "data-head-preview": "true"
+    "data-head-preview": "true",
   });
   drawHeadBase(svg, face.head, face.view);
   if (options.guides) drawGuide(svg, face.head, face.layout, face.view);
@@ -669,7 +1359,7 @@ export function renderStandaloneEye(character, options = {}) {
   const face = deriveFace(definition, {
     eyeOpening: options.opening,
     eyeX: options.x,
-    eyeY: options.y
+    eyeY: options.y,
   });
   // Face-eye presentation profiles belong to the assembled character only.
   // The standalone Eye Lab keeps AdjustableEye's own rotation and source presentation.
@@ -679,9 +1369,12 @@ export function renderStandaloneEye(character, options = {}) {
     viewBox: options.thumbnail ? "105 125 814 285" : "0 0 1024 512",
     role: "img",
     "aria-label": "AdjustableEye geometric eye",
-    "data-eye-preview": options.thumbnail ? "thumbnail" : "true"
+    "data-eye-preview": options.thumbnail ? "thumbnail" : "true",
   });
-  drawEyeComponent(svg, face.eyes, { thumbnail: Boolean(options.thumbnail), elementId: "eye-artwork" });
+  drawEyeComponent(svg, face.eyes, {
+    thumbnail: Boolean(options.thumbnail),
+    elementId: "eye-artwork",
+  });
   return svg;
 }
 
@@ -693,8 +1386,11 @@ export function renderStandaloneMouth(character, options = {}) {
     viewBox: options.thumbnail ? "-108 -53 216 106" : "-155 -92 310 184",
     role: "img",
     "aria-label": "AdjustableMouth geometric mouth",
-    "data-mouth-preview": options.thumbnail ? "thumbnail" : "true"
+    "data-mouth-preview": options.thumbnail ? "thumbnail" : "true",
   });
-  drawMouthComponent(svg, shape, { thumbnail: Boolean(options.thumbnail), elementId: "mouth-artwork" });
+  drawMouthComponent(svg, shape, {
+    thumbnail: Boolean(options.thumbnail),
+    elementId: "mouth-artwork",
+  });
   return svg;
 }

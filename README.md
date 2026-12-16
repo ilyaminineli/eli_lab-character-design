@@ -23,15 +23,15 @@ A measured, stylized character-construction system. Whole-character proportions,
 
 The head is not a single generic oval or four disconnected jaw presets. The outer contour is derived from parameters for:
 
-| Region | Parameters |
-|---|---|
-| Cranium | Width and height |
-| Forehead | Width |
-| Temples | Width and side transition |
+| Region     | Parameters                  |
+| ---------- | --------------------------- |
+| Cranium    | Width and height            |
+| Forehead   | Width                       |
+| Temples    | Width and side transition   |
 | Cheekbones | Width and vertical position |
-| Mandible | Jaw width and taper |
-| Chin | Width and roundness |
-| Neck | Width and length |
+| Mandible   | Jaw width and taper         |
+| Chin       | Width and roundness         |
+| Neck       | Width and length            |
 
 The renderer exposes named SVG groups: `head-base`, `head-neck`, `head-ears`, `head-silhouette`, `head-cranium`, `head-temples`, `head-cheeks`, `head-mandible` and `head-chin`. These are independently inspectable regions inside a connected head construction.
 
@@ -51,13 +51,13 @@ These are visual controls, not gender presets. Brow thickness, curvature, eye sh
 
 Face layout no longer stores nose and mouth positions as unrelated absolute values. It stores five relationships:
 
-| Parameter | Default | Function |
-|---|---:|---|
-| Eye line | 0.75 u | Vertical anchor for the eye pair |
-| Brow offset | −0.09 u | Brow landmark relative to the eye line |
-| Eye centre-to-centre span | 0.52 u | Horizontal separation before the eye-spacing multiplier |
-| Eye line → nose | 0.25 u | Nose placement relative to the eye line |
-| Nose → mouth | 0.25 u | Mouth placement relative to the nose |
+| Parameter                 | Default | Function                                                |
+| ------------------------- | ------: | ------------------------------------------------------- |
+| Eye line                  |  0.75 u | Vertical anchor for the eye pair                        |
+| Brow offset               | −0.09 u | Brow landmark relative to the eye line                  |
+| Eye centre-to-centre span |  0.52 u | Horizontal separation before the eye-spacing multiplier |
+| Eye line → nose           |  0.25 u | Nose placement relative to the eye line                 |
+| Nose → mouth              |  0.25 u | Mouth placement relative to the nose                    |
 
 The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .75 u with a broad rounded .32 u chin; temple and cheek widths are .90 u and .91 u respectively. The assembled face uses a softer upper-lid opacity (.48), adjustable in Construct; the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
 
@@ -143,13 +143,11 @@ GitHub Actions checks JavaScript module syntax and runs the geometry/renderer te
 - [AdjustableEye](https://github.com/ilyaminineli/AdjustableEye)
 - [AdjustableMouth](https://github.com/ilyaminineli/AdjustableMouth)
 
-
 ## Visual Reading
 
 The Visual Review workspace compares one character across front, three-quarter and profile views, then contrasts head-only contour and assembled facial features. Grayscale inspection is non-destructive. Its worksheet keeps intended visual qualities, observed audience reading and interpretation limits distinct from identity and saved geometry.
 
 This workflow is informed by [THE UNFIXED](https://github.com/ilyaminineli/eli_lab-unfixed): self-definition, presentation, social reading, narrative framing and context are separate layers. The studio tests the visual choices it actually renders; it does not infer who a character is.
-
 
 ## Whole-character silhouette
 

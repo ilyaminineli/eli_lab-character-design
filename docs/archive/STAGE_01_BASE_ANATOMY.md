@@ -14,6 +14,7 @@ Establish one stylized, androgynous, hairless and unclothed base body that can s
 ## Visual target
 
 The base should sit between a technical mannequin and a finished illustrated character:
+
 - a continuous outer silhouette with distinct ribcage and pelvic construction zones;
 - restrained angular geometry softened by deliberate curves, with readable shoulder, waist, iliac and crotch transitions;
 - a readable shoulder-to-waist-to-pelvis transition;
@@ -26,6 +27,7 @@ The body must remain androgynous. Do not introduce strongly gender-coded chest, 
 ## Stage 01 scope
 
 Included:
+
 - front, right-facing side and back orthographic views;
 - one shared vertical landmark schedule;
 - bare head, neck, torso/pelvis, arms, hands, legs and feet;
@@ -34,6 +36,7 @@ Included:
 - live segment readout and pivot overlay.
 
 Excluded until later stages:
+
 - eyes, eyebrows, nose and mouth as editable face components;
 - hair silhouettes and hair-layer rigging;
 - garments, footwear and accessories;
@@ -46,6 +49,7 @@ A simple head profile contour in the side view is part of the head silhouette, n
 ## Orthographic contract
 
 All three views share the same total height:
+
 - crown: Y = 0.00 u;
 - chin: Y = 1.50 u;
 - neck base: Y = 1.90 u;
@@ -59,19 +63,20 @@ The front and back use reflected left/right construction. The side view is a dep
 
 ## Morphology parameters
 
-| Control | Default | Range | Effect |
-|---|---:|---:|---|
-| Head width | 1.00 | 0.88–1.12 | Width only; head height stays 1.50 u |
-| Shoulder width | 1.00 | 0.82–1.18 | Shoulder span |
-| Hip width | 1.00 | 0.88–1.12 | Pelvic span |
-| Torso length | 1.00 | 0.88–1.12 | Relative share of fixed torso/leg budget |
-| Leg length | 1.00 | 0.88–1.12 | Relative share of fixed torso/leg budget |
+| Control        | Default |     Range | Effect                                   |
+| -------------- | ------: | --------: | ---------------------------------------- |
+| Head width     |    1.00 | 0.88–1.12 | Width only; head height stays 1.50 u     |
+| Shoulder width |    1.00 | 0.82–1.18 | Shoulder span                            |
+| Hip width      |    1.00 | 0.88–1.12 | Pelvic span                              |
+| Torso length   |    1.00 | 0.88–1.12 | Relative share of fixed torso/leg budget |
+| Leg length     |    1.00 | 0.88–1.12 | Relative share of fixed torso/leg budget |
 
 Torso and leg controls redistribute their shared 6.55 u budget. Total height must remain 10.00 u. Width controls must not affect vertical closure.
 
 ## Layer intention
 
 The current preview groups body geometry semantically, but it is not yet a finished animation rig. Future production segmentation should allow:
+
 - head and neck;
 - upper torso and pelvis;
 - left/right upper arm, forearm and hand;
@@ -83,6 +88,7 @@ Hidden overlaps and deformation allowances must be designed before parts are exp
 ## Acceptance criteria
 
 Stage 01 is ready for approval when:
+
 1. Front, side and back silhouettes read as the same body.
 2. The body reads as illustrated anatomy rather than clothing or a collection of primitives.
 3. The shape remains neutral and androgynous.

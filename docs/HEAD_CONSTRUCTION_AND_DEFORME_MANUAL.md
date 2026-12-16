@@ -66,19 +66,20 @@ For a frontal drawing, these masses can be represented by a rounded cranial cap 
 
 A construction grid is a starting point, not a universal law. The existing ELI LAB 1.10 × 1.50 u head frame and landmarks are an authored baseline:
 
-| Landmark | Current y | Interpretation |
-|---|---:|---|
-| Hairline guide | 0.25 u | Estimated visible hairline, not skull top |
-| Eye line | 0.75 u | Main horizontal face landmark |
-| Nose line | 1.00 u | Current nose anchor |
-| Mouth line | 1.25 u | Current mouth anchor |
-| Chin | 1.50 u | Lower-face boundary |
+| Landmark       | Current y | Interpretation                            |
+| -------------- | --------: | ----------------------------------------- |
+| Hairline guide |    0.25 u | Estimated visible hairline, not skull top |
+| Eye line       |    0.75 u | Main horizontal face landmark             |
+| Nose line      |    1.00 u | Current nose anchor                       |
+| Mouth line     |    1.25 u | Current mouth anchor                      |
+| Chin           |    1.50 u | Lower-face boundary                       |
 
 Do not hard-code these as biological truths. Allow styles to move the feature group relative to the head, while preserving sensible ordering and containment.
 
 ### 1.4 Width profile and contour flow
 
 The silhouette should be a continuous curve with meaningful controls at:
+
 - upper cranium width,
 - forehead width,
 - temple width,
@@ -98,6 +99,7 @@ A common failure in procedural faces is to interpolate each width independently 
 ### 2.1 Front view
 
 In front view:
+
 - the centreline is vertical;
 - the eye line is approximately horizontal;
 - the paired eye centres are mirrored around the centreline;
@@ -111,6 +113,7 @@ Front-view symmetry is a useful construction constraint, not a demand for a perf
 A three-quarter view must be treated as a view of a curved surface.
 
 Required behaviours:
+
 - the centreline bends around the near and far side of the head;
 - the far-side eye becomes narrower;
 - the far-side cheek/jaw contour compresses;
@@ -124,6 +127,7 @@ A fake two-dimensional shift of all far-side features is insufficient. It produc
 ### 2.3 Profile view
 
 In profile:
+
 - only one eye is visible, governed by eye depth and orbital position;
 - the brow ridge, nose bridge/tip, lips and chin establish the facial profile;
 - the ear is near its maximum visible size;
@@ -137,6 +141,7 @@ The profile must be a derived projection of the same parameterized character, no
 Use yaw, pitch and roll as view parameters. At minimum, model the face surface as a shallow ellipsoid or a hybrid ellipsoid-plus-front-plane. For each feature landmark store local surface coordinates (u, v) and optional depth z. Project them through a view transform; apply artist stylization after the projection.
 
 Suggested sequence:
+
 1. Convert normalized face-local coordinates to a 3D point on the head surface.
 2. Rotate by yaw/pitch/roll.
 3. Apply orthographic or weak-perspective projection.
@@ -154,6 +159,7 @@ For an eye component, preserve the original AdjustableEye local viewBox. Use an 
 ### 3.1 Ratios, not rules
 
 Useful drawing heuristics include:
+
 - an eye-line around the vertical middle of a simplified head;
 - the space between the eyes approximately comparable to one eye width in many styles;
 - nose and mouth placed in the lower half;
@@ -163,6 +169,7 @@ Useful drawing heuristics include:
 These are construction starting points found in common teaching methods. They are not universal anime law. Mature, childlike, graphic, semi-realistic, shōjo, shōnen, retro and chibi designs all redistribute these proportions.
 
 ELI LAB should encode **relationships** rather than a fixed canonical face:
+
 - eye line relative to head height;
 - brow offset relative to eye line;
 - eye centre span relative to head width;
@@ -176,6 +183,7 @@ ELI LAB should encode **relationships** rather than a fixed canonical face:
 Keep the existing canonical face units and positive-Y-down convention. Define all face landmarks in one shared coordinate space. Derive display pixels from the viewBox, never store screen pixels in the character definition.
 
 Recommended additional derived measurements:
+
 - `faceWidthAtEyeLine`
 - `faceWidthAtNoseLine`
 - `faceWidthAtMouthLine`
@@ -193,13 +201,14 @@ These are useful both for constraints and for visual diagnostics.
 ### 3.3 Avoid the “one eye width between the eyes” trap
 
 The one-eye-width gap is a handy drawing check, not a universal spacing rule. Large stylized eyes often need a wider or narrower gap depending on eye silhouette, iris placement and nose design. Store:
+
 - eye component width,
 - eye component height,
 - eye centre span,
 - inner-corner gap,
 - outer margin,
 - per-eye scale,
-as distinct properties. The current repository already separates important parts of this relationship; retain that separation.
+  as distinct properties. The current repository already separates important parts of this relationship; retain that separation.
 
 ---
 
@@ -209,17 +218,18 @@ Shape language is the deliberate use of broad geometric tendencies to guide visu
 
 ### 4.1 Three broad families
 
-| Family | Typical visual qualities | Possible use |
-|---|---|---|
-| Rounded / continuous | soft transitions, broad curves, few abrupt corners | gentleness, approachability, softness, comic simplicity |
-| Angular / faceted | corners, planes, directional changes, pointed accents | tension, sharpness, graphic aggression, severity |
-| Elongated / narrow | vertical emphasis, reduced width, long transitions | elegance, restraint, distance, stylized maturity |
+| Family               | Typical visual qualities                              | Possible use                                            |
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
+| Rounded / continuous | soft transitions, broad curves, few abrupt corners    | gentleness, approachability, softness, comic simplicity |
+| Angular / faceted    | corners, planes, directional changes, pointed accents | tension, sharpness, graphic aggression, severity        |
+| Elongated / narrow   | vertical emphasis, reduced width, long transitions    | elegance, restraint, distance, stylized maturity        |
 
 These can coexist. A rounded cranium with an angular eye and broad flat brow can be more interesting than a fully rounded or fully angular face.
 
 ### 4.2 Build shape language as independent axes
 
 Do not make a single “masculine/feminine” control. Use independent controls:
+
 - cranial height/width;
 - forehead width;
 - temple width;
@@ -241,16 +251,18 @@ A shape profile is a reusable starting combination of these dimensions. Every va
 ### 4.3 Avoid stereotyped coupling
 
 Do not automatically pair:
+
 - narrow jaw + large eyes + arched brows + long lashes;
 - broad jaw + small eyes + thick brows + heavy nose;
 - thin lips + narrow nose + small chin;
-as if these describe two natural gender categories.
+  as if these describe two natural gender categories.
 
 They are familiar visual conventions in some media, not anatomical laws. Androgyny is not the arithmetic midpoint of two binary presets. A convincing ambiguous design may have a broad lower face, soft chin, narrow eyes, straight brows, a short nose and full mouth. Preserve unexpected combinations.
 
 ### 4.4 Shape rhythm
 
 A face reads as a sequence of silhouette transitions:
+
 - cranium → temple;
 - temple → cheekbone;
 - cheekbone → jaw angle;
@@ -269,6 +281,7 @@ A design can be angular in one region and soft in another. ELI LAB should expose
 An eye is an eyeball/orbit volume represented through a stylized aperture. For a highly graphic anime face, the aperture may dominate the visible eye; the system still needs to preserve the logic of lids, iris and gaze.
 
 Separate the eye into:
+
 1. aperture/scleral opening;
 2. upper lid;
 3. lower lid;
@@ -278,6 +291,7 @@ Separate the eye into:
 7. optional lash/eyelid marks.
 
 Independent design axes:
+
 - width-to-height ratio;
 - inner and outer corner height;
 - aperture curvature;
@@ -298,6 +312,7 @@ The upturned/downturned impression is controlled by relative corner height and o
 Brows contribute strongly to expression and visual identity. Do not reduce them to a gender cue.
 
 Parameters:
+
 - width/length;
 - thickness;
 - curve;
@@ -310,6 +325,7 @@ Parameters:
 The brow shape and brow pose are separate concepts. A straight brow can be raised into surprise; a curved brow can be lowered into concentration. Keep **shape** stable while expression animates **pose**.
 
 Suggested shape bank:
+
 - straight / flat;
 - softly curved;
 - strongly arched;
@@ -318,6 +334,7 @@ Suggested shape bank:
 - segmented or minimal.
 
 Suggested pose bank:
+
 - neutral;
 - raised inner;
 - lowered inner;
@@ -332,6 +349,7 @@ Do not bake the pose bank into shape presets.
 The nose is often the most aggressively simplified feature. Think of it as a set of retained planes/marks, not a tiny photorealistic nose.
 
 Possible representations:
+
 - **point:** one tip mark;
 - **line:** bridge or side contour;
 - **plane:** triangular/soft tonal plane;
@@ -339,6 +357,7 @@ Possible representations:
 - **minimal shadow:** a small value shape with no outline.
 
 Independent parameters:
+
 - bridge length;
 - bridge width;
 - projection;
@@ -356,6 +375,7 @@ The nose must move consistently in profile and three-quarter projection. Its ove
 Separate the visual mouth from phoneme articulation.
 
 Visual shape:
+
 - width;
 - corner angle;
 - upper-lip curve;
@@ -366,6 +386,7 @@ Visual shape:
 - detail level.
 
 Articulation:
+
 - phoneme pose;
 - jaw opening;
 - viseme timing;
@@ -378,6 +399,7 @@ The existing AdjustableMouth bank is a useful articulation instrument. A graphic
 Ears are often simplified but help establish head scale, angle and silhouette.
 
 Model:
+
 - top/bottom landmarks;
 - attachment depth;
 - forward/backward tilt;
@@ -393,6 +415,7 @@ For stylized work, the internal ear can be 0–3 marks. More marks do not necess
 Hair is a volume placed over the skull, not a replacement for it.
 
 Separate:
+
 - skull cap;
 - hair mass / back hair;
 - side masses;
@@ -410,6 +433,7 @@ The hair silhouette may exaggerate the cranium, but the underlying skull should 
 ### 6.1 Two core operations
 
 **誇張 — exaggeration**
+
 - enlarge a selected feature;
 - broaden or lengthen a silhouette region;
 - shift feature placement;
@@ -417,6 +441,7 @@ The hair silhouette may exaggerate the cranium, but the underlying skull should 
 - emphasize distinctive asymmetry.
 
 **省略 — omission**
+
 - remove construction marks;
 - reduce internal lines;
 - simplify planes;
@@ -429,24 +454,25 @@ Keep these operations separate in data and UI. The same character may use high e
 
 Proposed axis model (0–1, where the endpoints are artistic ranges, not value judgements):
 
-| Axis | Low end | High end |
-|---|---|---|
-| Proportion exaggeration | restrained changes | pronounced feature/head scaling |
-| Feature simplification | explicit construction | minimal marks |
-| Cranium emphasis | smaller skull mass | dominant upper head |
-| Eye prominence | restrained aperture | enlarged dominant eye |
-| Cheek fullness | planar | rounded / full |
-| Jaw angularity | continuous curve | faceted corners |
-| Line density | few marks | many marks |
-| Line character | uniform | varied weight/taper |
-| Surface contrast | flat | more planes/shadows |
-| Asymmetry | near mirrored | intentionally expressive |
+| Axis                    | Low end               | High end                        |
+| ----------------------- | --------------------- | ------------------------------- |
+| Proportion exaggeration | restrained changes    | pronounced feature/head scaling |
+| Feature simplification  | explicit construction | minimal marks                   |
+| Cranium emphasis        | smaller skull mass    | dominant upper head             |
+| Eye prominence          | restrained aperture   | enlarged dominant eye           |
+| Cheek fullness          | planar                | rounded / full                  |
+| Jaw angularity          | continuous curve      | faceted corners                 |
+| Line density            | few marks             | many marks                      |
+| Line character          | uniform               | varied weight/taper             |
+| Surface contrast        | flat                  | more planes/shadows             |
+| Asymmetry               | near mirrored         | intentionally expressive        |
 
 Named styles should be presets over these axes, never alternate geometry engines.
 
 ### 6.3 Chibi / mini-character transformation
 
 Japanese chibi/mini-character guidance commonly uses:
+
 - larger head relative to body;
 - larger eyes;
 - fuller/rounder cheeks;
@@ -461,6 +487,7 @@ This is a specific stylization target, not the default for anime.
 A chibi transform should be **coordinated but non-uniform**. Do not simply scale the whole head and all parts. Give each feature its own multiplier and offset, while maintaining landmark constraints.
 
 Suggested first profile ranges (art-directed, adjustable):
+
 - head-to-body ratio: 2–4 heads tall for super-deformed reference modes;
 - eye prominence: 1.15–1.45× baseline;
 - cheek fullness: 1.05–1.25×;
@@ -475,6 +502,7 @@ These ranges are initial control ranges for experimentation, not sourced anatomi
 ### 6.4 Preserve identity under simplification
 
 Before transforming a character, record an identity vector:
+
 - head silhouette signature;
 - eye silhouette/tilt;
 - brow shape;
@@ -487,6 +515,7 @@ Rank those features by importance. Preserve the top-ranked traits even when othe
 ### 6.5 Avoid deformation collapse
 
 When stylization becomes strong, common failures include:
+
 - eyes too large for the face width;
 - nose/mouth pushed below the chin region;
 - cranium and jaw no longer connected;
@@ -631,6 +660,7 @@ This is a profile silhouette study, not an anatomy template. The goal is continu
 ### 8.1 Preserve current boundaries
 
 Current project facts:
+
 - browser application with no runtime dependencies;
 - geometry and rendering in separate modules;
 - schema 2.7.0, including a separate saved yaw/pitch/roll view transform;
@@ -645,6 +675,7 @@ Do not turn this into a new rendering engine. Extend the geometry model and keep
 
 **A. Structural head**  
 `head.geometry`
+
 - cranium width/height;
 - forehead, temple, cheek, jaw, chin stations;
 - jaw angle and contour tangents;
@@ -653,6 +684,7 @@ Do not turn this into a new rendering engine. Extend the geometry model and keep
 
 **B. Landmarks**  
 `face.layout`
+
 - eye line;
 - brow offset;
 - eye span;
@@ -664,6 +696,7 @@ Do not turn this into a new rendering engine. Extend the geometry model and keep
 
 **C. Projection**  
 `face.view`
+
 - yaw, pitch, roll;
 - projection mode;
 - face depth/curvature;
@@ -676,6 +709,7 @@ Each has its own geometry, placement, shape, expression pose, style treatment an
 
 **E. Stylization**  
 `face.stylization`
+
 - exaggeration axes;
 - omission/detail axes;
 - feature emphasis weights;
@@ -684,6 +718,7 @@ Each has its own geometry, placement, shape, expression pose, style treatment an
 
 **F. Identity anchors**  
 `identityAnchors`
+
 - prioritized silhouette/feature traits preserved across stylization;
 - descriptive tags are optional metadata and must not drive demographic classification.
 
@@ -725,7 +760,7 @@ This is a conceptual target shape; do not add it without a schema migration and 
       "omission": 0.24,
       "craniumEmphasis": 0.28,
       "eyeProminence": 0.12,
-      "jawAngularity": 0.20,
+      "jawAngularity": 0.2,
       "lineDensity": 0.45,
       "identityPreservation": 0.85
     }
@@ -736,6 +771,7 @@ This is a conceptual target shape; do not add it without a schema migration and 
 ### 8.4 Geometry API proposal
 
 Keep renderers pure: inputs in, derived geometry out. Candidate functions:
+
 - `buildHeadContour(headGeometry)`
 - `buildFaceSurface(headGeometry, depthModel)`
 - `resolveFaceLandmarks(layout, headGeometry)`
@@ -749,6 +785,7 @@ Do not store derived coordinates when they can be deterministically computed. St
 ### 8.5 Constraint model
 
 Hard constraints:
+
 - finite numbers only;
 - declared parameter ranges;
 - contour does not self-intersect;
@@ -762,6 +799,7 @@ Hard constraints:
 - no source Eye/Mouth path mutation from face-level presentation.
 
 Soft constraints / warnings:
+
 - eye-to-eye gap unusual for current scale;
 - brow collides with eyelid;
 - nose dominates or disappears at current detail level;
@@ -780,6 +818,7 @@ Warnings should not prevent intentional designs. Make them inspectable and dismi
 Treat these as named combinations of axes. They are authored starting points; every component remains editable.
 
 ### A. Balanced graphic
+
 - moderate cranium;
 - continuous cheek-to-chin transition;
 - medium eye prominence;
@@ -788,6 +827,7 @@ Treat these as named combinations of axes. They are authored starting points; ev
 - minimal line density.
 
 ### B. Soft rounded
+
 - fuller cheeks;
 - rounder chin;
 - softer eyelid/eye contour;
@@ -795,6 +835,7 @@ Treat these as named combinations of axes. They are authored starting points; ev
 - slightly softer line transitions.
 
 ### C. Angular graphic
+
 - more defined temple/cheek/jaw transitions;
 - narrower or more directional eye aperture;
 - flatter or angled brow;
@@ -802,6 +843,7 @@ Treat these as named combinations of axes. They are authored starting points; ev
 - deliberate corner accents.
 
 ### D. Elongated editorial
+
 - taller face;
 - narrower cheeks;
 - longer nose bridge;
@@ -810,6 +852,7 @@ Treat these as named combinations of axes. They are authored starting points; ev
 - sparse detail.
 
 ### E. Mini / super-deformed
+
 - larger head-to-body ratio;
 - lower feature group;
 - enlarged eyes;
@@ -819,6 +862,7 @@ Treat these as named combinations of axes. They are authored starting points; ev
 - identity anchors retained.
 
 ### F. Ambiguous mixed construction
+
 - broad or moderate cranial mass;
 - soft jaw with a visible angle;
 - straight or gently curved brows;
@@ -845,6 +889,7 @@ Treat these as named combinations of axes. They are authored starting points; ev
 ### 10.2 Rendering regression fixtures
 
 Create fixed fixtures for:
+
 1. balanced front;
 2. soft front;
 3. angular front;
@@ -859,6 +904,7 @@ Create fixed fixtures for:
 12. short-face constraint edge case.
 
 Render each fixture to SVG and compare structural geometry and raster snapshots. Visual QA must look for:
+
 - accidental hard kinks;
 - asymmetry in frontal neutral mode;
 - feature collisions;
@@ -870,6 +916,7 @@ Render each fixture to SVG and compare structural geometry and raster snapshots.
 ### 10.3 Artist acceptance
 
 A milestone is not complete because tests pass. It is complete when the artist can:
+
 - construct a head from the cranium outward;
 - explain each visible contour transition;
 - mix soft and angular features freely;
@@ -885,12 +932,14 @@ A milestone is not complete because tests pass. It is complete when the artist c
 This is a suggested refinement of the current roadmap, not a replacement of existing milestone IDs.
 
 ### M1.2 — Visual Nose and Mouth Construction
+
 - add nose mark/plane bank;
 - add separate visual mouth bank;
 - keep phoneme articulation source-owned;
 - add nose/mouth placement and collision diagnostics.
 
 ### M1.3 — Coordinated Expression and Stylization
+
 - separate shape from expression pose for brows and eyes;
 - add style axes for exaggeration and omission;
 - add named profiles as combinations of axes;
@@ -898,6 +947,7 @@ This is a suggested refinement of the current roadmap, not a replacement of exis
 - add soft/angular mixed examples and chibi transformation fixture.
 
 ### M1.4 — Multi-angle Head Projection (implemented in 1.2.0)
+
 - [x] add yaw/pitch/roll as a view-only transform;
 - [x] construct the shared 2.5D ellipsoid/wedge facial surface;
 - [x] implement far-eye/ear visibility, foreshortening and centreline wrapping;
@@ -906,12 +956,14 @@ This is a suggested refinement of the current roadmap, not a replacement of exis
 - [ ] artist review across different head geometries and validation in the target illustration application.
 
 ### M1.5 — Layer and Registration Tooling
+
 - align feature layers across views;
 - add independent left/right eye exports;
 - include guide overlays as optional non-production layers;
 - validate imports in target illustration applications.
 
 ### M2 — Hair, Ears and Full Character Shape Language
+
 - head/hair volume separation;
 - hair mass and parting construction;
 - detailed ear geometry;
@@ -986,11 +1038,11 @@ This is not a full anatomical mesh or a photorealistic 3D skull. It is a control
 
 The saved definition adds `face.view`, separate from `face.head.geometry`:
 
-| Field | Default | Range | Function |
-|---|---:|---:|---|
-| `yaw` | 0° | −90° to 90° | Turn left/right; front at 0°, profile at ±90° |
-| `pitch` | 0° | −30° to 30° | Tilt up/down |
-| `roll` | 0° | −25° to 25° | Tilt laterally |
+| Field   | Default |       Range | Function                                      |
+| ------- | ------: | ----------: | --------------------------------------------- |
+| `yaw`   |      0° | −90° to 90° | Turn left/right; front at 0°, profile at ±90° |
+| `pitch` |      0° | −30° to 30° | Tilt up/down                                  |
+| `roll`  |      0° | −25° to 25° | Tilt laterally                                |
 
 A view change does not alter the skull width, jaw width, chin roundness, eye size, brow thickness, nose style or mouth shape. The view is a rendering orientation, not an identity edit.
 

@@ -151,7 +151,6 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 **Current limit:** this is a front-view overlap convention and centre-line order check. It does not solve all thick-contour intersections, infer depth for custom crossings, or provide 3D occlusion.
 
-
 ## M2 — Additional presentation geometry
 
 - [ ] Add hair, detailed ears, accessories and marks as separate geometry families.
@@ -160,7 +159,6 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 ## Release principle
 
 A milestone is complete when its parameters are stored, rendering is deterministic, constraints validate, migration is tested and exports remain aligned. Code completion does not substitute for visual acceptance by the artist or validation in the target illustration application.
-
 
 ## M1.7.1 — Visual and Temporal Acceptance (**review workspace implemented; artist sign-off pending**)
 

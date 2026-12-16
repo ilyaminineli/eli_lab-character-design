@@ -9,6 +9,7 @@
 This is a synthesis of public drawing tutorials, including Japanese-language material from Palmie and English-language CLIP STUDIO TIPS articles. It is not a claim that all Japanese illustrators use one set of rules. The tutorials offer different teaching methods, example styles and use cases.
 
 The record separates:
+
 - **Source finding:** what the referenced tutorial explicitly teaches.
 - **ELI LAB interpretation:** how that observation should influence our software architecture.
 - **Implementation boundary:** whether the idea belongs in M0.9/M1.0 or a later milestone.
@@ -42,15 +43,15 @@ It recommends analysing a character into identifying traits before stylizing. Ex
 
 ### 2.3 Japanese terminology used in this project
 
-| Term | Reading / meaning | Use in ELI LAB |
-|---|---|---|
-| デフォルメ | *deformē* — stylized exaggeration / simplification | Style operation, not one fixed style |
-| 立体感 | *rittai-kan* — sense of volume | Head planes and coherent feature placement |
-| 正中線 | *seichūsen* — centreline | Front-view symmetry and future curved centreline |
-| つり目 | *tsurime* — upturned eyes | Eye-corner shape axis |
-| たれ目 | *tareme* — downturned eyes | Eye-corner shape axis |
-| 鼻尖 | *bishin* — nose tip | One possible minimal nose mark |
-| アゴ下 | *ago-shita* — underside of the chin | Under-chin plane / jaw-to-neck transition |
+| Term       | Reading / meaning                                  | Use in ELI LAB                                   |
+| ---------- | -------------------------------------------------- | ------------------------------------------------ |
+| デフォルメ | _deformē_ — stylized exaggeration / simplification | Style operation, not one fixed style             |
+| 立体感     | _rittai-kan_ — sense of volume                     | Head planes and coherent feature placement       |
+| 正中線     | _seichūsen_ — centreline                           | Front-view symmetry and future curved centreline |
+| つり目     | _tsurime_ — upturned eyes                          | Eye-corner shape axis                            |
+| たれ目     | _tareme_ — downturned eyes                         | Eye-corner shape axis                            |
+| 鼻尖       | _bishin_ — nose tip                                | One possible minimal nose mark                   |
+| アゴ下     | _ago-shita_ — underside of the chin                | Under-chin plane / jaw-to-neck transition        |
 
 ## 3. Additional visual-construction sources
 
@@ -89,6 +90,7 @@ The article connects proportion guides with structural deconstruction. It notes 
 ## 4. What these sources do — and do not — establish
 
 They support several useful principles:
+
 - head planes remain useful even in simplified art;
 - face features must agree with head direction;
 - stylization changes shape, size, line quality and detail selection;
@@ -100,20 +102,19 @@ They do **not** establish a universal anime head ratio, universal eye-size rule,
 
 ## 5. Implementation trace
 
-| Finding | ELI LAB response | Milestone |
-|---|---|---|
-| Head needs front/side/top structural thinking | Separate cranium, temple, cheek, jaw, chin and neck parameters | M0.9 |
-| Face must agree with contour and landmark flow | Relationship-driven layout and live landmark validation | M1.0 |
-| Eyes are stylized after their base form is understood | Independent face-level eye presentation profiles | M1.1 |
-| Nose simplification selects retained marks | Visual nose-construction bank | M1.2 |
-| Chibi exaggeration is one style, not every style | Separate style axes and named profiles | M1.3 |
-| Turned face wraps around a curved surface | Three-quarter/profile projection and far-eye compression | M1.4 |
-| Simplification should retain identity | Coordinated expression and style-profile tests | M1.3 |
+| Finding                                               | ELI LAB response                                               | Milestone |
+| ----------------------------------------------------- | -------------------------------------------------------------- | --------- |
+| Head needs front/side/top structural thinking         | Separate cranium, temple, cheek, jaw, chin and neck parameters | M0.9      |
+| Face must agree with contour and landmark flow        | Relationship-driven layout and live landmark validation        | M1.0      |
+| Eyes are stylized after their base form is understood | Independent face-level eye presentation profiles               | M1.1      |
+| Nose simplification selects retained marks            | Visual nose-construction bank                                  | M1.2      |
+| Chibi exaggeration is one style, not every style      | Separate style axes and named profiles                         | M1.3      |
+| Turned face wraps around a curved surface             | Three-quarter/profile projection and far-eye compression       | M1.4      |
+| Simplification should retain identity                 | Coordinated expression and style-profile tests                 | M1.3      |
 
 ## 6. Source access record
 
 The URLs above were reviewed on 2026-12-16. Palmie pages are Japanese drawing tutorials; CLIP STUDIO TIPS pages are community tutorials hosted by CELSYS. Some of the CLIP STUDIO pages are user-authored rather than official anatomy standards. They are used here as practical drawing references, not scientific consensus.
-
 
 ## 7. Rechecking the gender-neutral design approach
 
@@ -148,7 +149,6 @@ These values are ELI LAB design decisions based on the user's exported example. 
 ## 8. What the research does not establish
 
 The sources do not establish a universal androgynous anime ratio, a fixed neutral jaw width, or an objective relationship between gender and facial geometry. The numbers in schema 2.5.0 are authored software defaults, not findings extracted from the tutorials. Artist acceptance remains necessary.
-
 
 ## 9. M1.1 implementation trace — brows and face-eye presentation
 
