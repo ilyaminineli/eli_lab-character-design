@@ -7,7 +7,14 @@
 
 Character JSON stores independent body geometry, parametric head geometry, face-layout relationships and feature parameters. Derived body/head landmarks, SVGs and previews are outputs; editing them does not update the source definition.
 
-## 2. Whole-character layers\n\n- `character.svg` — assembled front-reference body, connected head and face;\n- `body.svg` — body silhouette only, aligned to the expanded character coordinate frame.\n\nBoth share the expanded front-view character viewBox. The whole-character renderer uses a cloned front head view and does not change the saved `face.view` in the character definition. Body SVG contains no head or facial features.\n\n## 3. Aligned face layers
+## 2. Whole-character layers
+
+- `character.svg` — assembled front-reference body, connected head and face;
+- `body.svg` — body silhouette only, aligned to the expanded character coordinate frame.
+
+Both share the expanded front-view character viewBox. The whole-character renderer uses a cloned front head view and does not change the saved `face.view` in the character definition. Body SVG contains no head or facial features.
+
+## 3. Aligned face layers
 
 - `head.svg` — head silhouette and regional head groups;
 - `eyes.svg` — paired source AdjustableEye components;
