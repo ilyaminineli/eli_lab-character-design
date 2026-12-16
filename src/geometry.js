@@ -19,14 +19,14 @@ export const HEAD_SHAPE_DEFAULTS = Object.freeze({
   craniumWidth: 0.97,
   craniumHeight: 0.49,
   foreheadWidth: 0.94,
-  templeWidth: 0.88,
-  cheekboneWidth: 0.89,
+  templeWidth: 0.90,
+  cheekboneWidth: 0.91,
   cheekboneHeight: 0.78,
-  jawWidth: 0.69,
+  jawWidth: 0.75,
   jawTaper: 0.52,
-  chinWidth: 0.29,
-  chinRoundness: 0.82,
-  neckWidth: 0.26,
+  chinWidth: 0.32,
+  chinRoundness: 0.68,
+  neckWidth: 0.28,
   neckLength: 0.16
 });
 
@@ -36,6 +36,14 @@ const LEGACY_HEAD_SHAPE_DEFAULTS = Object.freeze({
   craniumWidth: 1.00, craniumHeight: 0.65, foreheadWidth: 0.94, templeWidth: 0.87,
   cheekboneWidth: 0.97, cheekboneHeight: 0.77, jawWidth: 0.64, jawTaper: 0.54,
   chinWidth: 0.22, chinRoundness: 0.45, neckWidth: 0.32, neckLength: 0.27
+});
+
+// Untouched 1.1 / schema 2.6 balanced heads are migrated to the smoother,
+// less pinched and deliberately gender-neutral construction baseline.
+const PREVIOUS_BALANCED_HEAD_SHAPE_DEFAULTS = Object.freeze({
+  craniumWidth: 0.97, craniumHeight: 0.49, foreheadWidth: 0.94, templeWidth: 0.88,
+  cheekboneWidth: 0.89, cheekboneHeight: 0.78, jawWidth: 0.69, jawTaper: 0.52,
+  chinWidth: 0.29, chinRoundness: 0.82, neckWidth: 0.26, neckLength: 0.16
 });
 
 export const HEAD_SHAPE_FIELDS = [
@@ -326,7 +334,13 @@ export function normalize(input = {}) {
   const isUntouchedLegacyStandard = oldHead.jawStyle === "standard" &&
     Object.entries(LEGACY_HEAD_SHAPE_DEFAULTS).every(([key, value]) =>
       oldGeometry[key] === undefined || Math.abs(Number(oldGeometry[key]) - value) < 1e-6);
-  const headGeometry = { ...profileGeometry, ...(isUntouchedLegacyStandard ? {} : oldGeometry) };
+  const isUntouchedPreviousBalanced = oldHead.jawStyle === "neutral" &&
+    Object.entries(PREVIOUS_BALANCED_HEAD_SHAPE_DEFAULTS).every(([key, value]) =>
+      oldGeometry[key] === undefined || Math.abs(Number(oldGeometry[key]) - value) < 1e-6);
+  const headGeometry = {
+    ...profileGeometry,
+    ...(isUntouchedLegacyStandard || isUntouchedPreviousBalanced ? {} : oldGeometry)
+  };
   for (const group of HEAD_SHAPE_FIELDS) {
     for (const field of group.fields) {
       const value = Number(headGeometry[field.key] ?? HEAD_SHAPE_DEFAULTS[field.key]);
@@ -403,6 +417,164 @@ export function normalize(input = {}) {
     face,
     createdAt: input.createdAt || base.createdAt,
     updatedAt: input.updatedAt || base.updatedAt
+  };
+}
+
+// Build one side of the head as a shape-preserving cubic Hermite spline.
+// The PCHIP-style tangents preserve authored stations without overshooting them;
+// the mirrored side shares the same tangent directions for a continuous crown.
+function contourEndpointSlope(h0, h1, d0, d1) {
+  let slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+  if (Math.sign(slope) !== Math.sign(d0)) return 0;
+  if (Math.sign(d0) !== Math.sign(d1) && Math.abs(slope) > 3 * Math.abs(d0)) {
+    slope = 3 * d0;
+  }
+  return slope;
+}
+
+function contourSlopes(points) {
+  const intervals = [];
+  const secants = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const dy = points[i + 1].y - points[i].y;
+    if (!(dy > 0)) throw new Error("Head contour stations must have increasing Y coordinates.");
+    intervals.push(dy);
+    secants.push((points[i + 1].x - points[i].x) / dy);
+  }
+  if (points.length === 2) return [secants[0], secants[0]];
+
+  const slopes = new Array(points.length);
+  slopes[0] = contourEndpointSlope(intervals[0], intervals[1], secants[0], secants[1]);
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const previous = secants[i - 1];
+    const next = secants[i];
+    if (previous === 0 || next === 0 || Math.sign(previous) !== Math.sign(next)) {
+      slopes[i] = 0;
+      continue;
+    }
+    const hPrevious = intervals[i - 1];
+    const hNext = intervals[i];
+    const weightPrevious = 2 * hNext + hPrevious;
+    const weightNext = hNext + 2 * hPrevious;
+    slopes[i] = (weightPrevious + weightNext) /
+      (weightPrevious / previous + weightNext / next);
+  }
+  const last = points.length - 1;
+  slopes[last] = contourEndpointSlope(
+    intervals[last - 1],
+    intervals[last - 2],
+    secants[last - 1],
+    secants[last - 2]
+  );
+  return slopes;
+}
+
+function contourHermiteSegments(points, slopes) {
+  return points.slice(0, -1).map((point, index) => {
+    const next = points[index + 1];
+    const dy = next.y - point.y;
+    return {
+      p0: { x: point.x, y: point.y },
+      p1: { x: point.x + slopes[index] * dy / 3, y: point.y + dy / 3 },
+      p2: { x: next.x - slopes[index + 1] * dy / 3, y: next.y - dy / 3 },
+      p3: { x: next.x, y: next.y }
+    };
+  });
+}
+
+function mirrorReverseContourSegment(segment) {
+  return {
+    p0: { x: -segment.p3.x, y: segment.p3.y },
+    p1: { x: -segment.p2.x, y: segment.p2.y },
+    p2: { x: -segment.p1.x, y: segment.p1.y },
+    p3: { x: -segment.p0.x, y: segment.p0.y }
+  };
+}
+
+/**
+ * Derive a smooth, symmetric front-view head contour in canonical face units.
+ * The result is geometry-only: renderers decide how to serialize the Bezier
+ * segments. Ear visibility and facial feature artwork remain separate layers.
+ */
+export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
+  const clamp = (value, min, max, fallback) => {
+    const number = Number(value);
+    return Math.max(min, Math.min(max, Number.isFinite(number) ? number : fallback));
+  };
+  const shape = { ...HEAD_SHAPE_DEFAULTS, ...(input || {}) };
+  const craniumWidth = clamp(shape.craniumWidth, 0.88, 1.06, HEAD_SHAPE_DEFAULTS.craniumWidth);
+  const craniumHeight = clamp(shape.craniumHeight, 0.36, 0.58, HEAD_SHAPE_DEFAULTS.craniumHeight);
+  const foreheadWidth = clamp(shape.foreheadWidth, 0.80, 1.02, HEAD_SHAPE_DEFAULTS.foreheadWidth);
+  const templeWidth = clamp(shape.templeWidth, 0.72, 0.98, HEAD_SHAPE_DEFAULTS.templeWidth);
+  const cheekboneWidth = clamp(shape.cheekboneWidth, 0.82, 1.04, HEAD_SHAPE_DEFAULTS.cheekboneWidth);
+  const cheekboneHeight = clamp(shape.cheekboneHeight, 0.70, 0.90, HEAD_SHAPE_DEFAULTS.cheekboneHeight);
+  const jawWidth = clamp(shape.jawWidth, 0.60, 0.88, HEAD_SHAPE_DEFAULTS.jawWidth);
+  const jawTaper = clamp(shape.jawTaper, 0.20, 0.85, HEAD_SHAPE_DEFAULTS.jawTaper);
+  const chinWidth = clamp(shape.chinWidth, 0.20, 0.44, HEAD_SHAPE_DEFAULTS.chinWidth);
+  const chinRoundness = clamp(shape.chinRoundness, 0.10, 0.90, HEAD_SHAPE_DEFAULTS.chinRoundness);
+
+  const half = SPEC.head.width / 2;
+  const height = SPEC.head.height;
+  const topY = height * 0.014;
+  const foreheadY = height * 0.18;
+  const foreheadX = half * foreheadWidth * 0.48;
+  const cheekY = height * Math.max(0.72, cheekboneHeight);
+  const jawY = height * Math.max(0.88, Math.min(0.94, cheekboneHeight + 0.10));
+  const taperY = jawY + (height - jawY) * 0.55;
+  const midJawWidth = jawWidth + (chinWidth - jawWidth) * jawTaper;
+
+  const stations = [
+    { name: "forehead", x: foreheadX, y: foreheadY },
+    { name: "cranium", x: half * craniumWidth, y: height * craniumHeight },
+    { name: "temple", x: half * templeWidth, y: height * 0.68 },
+    { name: "cheek", x: half * cheekboneWidth, y: cheekY },
+    { name: "jaw", x: half * jawWidth, y: jawY },
+    { name: "jaw-taper", x: half * midJawWidth, y: taperY },
+    { name: "chin", x: half * chinWidth, y: height }
+  ].sort((a, b) => a.y - b.y);
+
+  // The cheek and temple stations are intentionally allowed to form a subtle
+  // lateral cheek apex. PCHIP tangents flatten at each local extremum instead
+  // of making the contour reverse abruptly between control handles.
+  const slopes = contourSlopes(stations);
+  const upperSegments = contourHermiteSegments(stations, slopes);
+  const upperDy = foreheadY - topY;
+  const cap = {
+    p0: { x: 0, y: topY },
+    p1: { x: foreheadX * 0.28, y: topY },
+    p2: { x: foreheadX - slopes[0] * upperDy / 3, y: foreheadY - upperDy / 3 },
+    p3: { x: foreheadX, y: foreheadY }
+  };
+
+  const chinDrop = 0.012 + chinRoundness * 0.020;
+  const chinBottomY = height * (1 + chinDrop);
+  const chinX = half * chinWidth;
+  const lastSlope = slopes[slopes.length - 1];
+  const chinHandleY = Math.min(
+    (chinBottomY - height) * 0.30,
+    chinX * 0.28 / Math.max(0.0001, -lastSlope)
+  );
+  const chinRight = {
+    p0: { x: chinX, y: height },
+    p1: { x: chinX + lastSlope * chinHandleY, y: height + chinHandleY },
+    p2: { x: chinX * 0.34, y: chinBottomY },
+    p3: { x: 0, y: chinBottomY }
+  };
+
+  const rightSide = [cap, ...upperSegments];
+  const segments = [
+    ...rightSide,
+    chinRight,
+    mirrorReverseContourSegment(chinRight),
+    ...upperSegments.slice().reverse().map(mirrorReverseContourSegment),
+    mirrorReverseContourSegment(cap)
+  ];
+
+  return {
+    stations,
+    segments,
+    chinBottomY,
+    model: "shape-preserving-cubic"
   };
 }
 
