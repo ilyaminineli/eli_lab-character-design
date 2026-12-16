@@ -1469,6 +1469,9 @@ export function renderFace(character, options = {}) {
       : null,
     body = posed?.body || null;
   if (options.mouthShape) face.mouth.shape = options.mouthShape;
+  const hairGeometry = !options.only
+    ? deriveHairGeometry(face.head, character.presentation?.hair, face.view)
+    : null;
   const svg = E("svg", {
     xmlns: NS,
     viewBox: (() => {
@@ -1536,9 +1539,6 @@ export function renderFace(character, options = {}) {
         "data-head-follows-torso": "true",
       })
     : root;
-  const hairGeometry = !options.only
-    ? deriveHairGeometry(face.head, character.presentation?.hair, face.view)
-    : null;
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairBack(faceRoot, face.head, hairGeometry);
   if (!options.only || options.only === "head")
