@@ -1,7 +1,7 @@
 # Character Definition Schema
 
 **Schema:** 2.7.0  
-**Implementation:** Character Design Studio 1.2.0
+**Implementation:** Character Design Studio 1.3.0
 
 ## 1. Principles
 
@@ -162,7 +162,8 @@ The eye pair remains symmetric in the front view. Head width, eye span, eye-spac
 - `gazeX`, `gazeY`: source component translation values.
 - `pupilSize`: source pupil scale, 10–100.
 - `lidWeight`: assembled-face opacity for the original upper-lid layer, 0.35–1.0; default .48. Construct provides a live control for this face-only value. Standalone Eye Lab rendering remains source-faithful and does not use this face-level presentation opacity.
-- `tilt`, `curve`: source component values.
+- `tilt`: independent assembled-face eye rotation, clamped to −18°–18°; it does not alter source eye path geometry.
+- `curve`: source component value.
 - `irisColor`: one of the five source palette colors.
 - `expression`: source preset id or `custom`.
 
@@ -172,6 +173,8 @@ Blink amount, auto-blink timer, pointer-follow state and pointer coordinates are
 
 - `presentation`: one of `soft`, `open`, `narrow` or `focused`. This face-level profile adjusts overall component bounds and a small presentation tilt without rewriting the AdjustableEye source paths.
 - `lidWeight`: 0.35–1.0; default .48. This controls upper-lid opacity only in the assembled face. Standalone Eye Lab remains source-faithful.
+
+Named face-eye presentation values (`soft`, `open`, `narrow`, `focused`) are backward-compatible starting combinations, not gender or identity categories. Face-level width, height, spacing and tilt remain independently editable. The standalone Eye Lab retains its source-local rendering behavior.
 
 ### Brows
 
@@ -212,3 +215,10 @@ The mouth tuple remains in AdjustableMouth component units and is mapped into fa
 Definitions from schema 2.6.0 and earlier normalize to schema 2.7.0 with a default front view (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing head geometry, feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
 
 New exports always use schema 2.7.0.
+
+
+## 5. Visual review metadata
+
+The Visual Review workspace is an inspection surface, not part of the character definition. Review notes are ephemeral and are not stored in face.json or package exports. It compares a single definition at front, left/right three-quarter and left/right profile, with head-only and assembled-face inspections. Grayscale is a presentation filter, not a destructive color conversion.
+
+Identity and interpretation remain outside the geometry schema. Do not store inferred gender or other identity categories as derived visual data.
