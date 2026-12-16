@@ -308,3 +308,22 @@ test("pose derivation exposes attachment anchors that follow articulated landmar
   assert.notDeepEqual(standingSockets.shoulderRight, asymmetricSockets.shoulderRight);
   assert.notDeepEqual(standingSockets.waist, asymmetricSockets.waist);
 });
+
+
+test("cranial attachment anchors scale with authored head dimensions", () => {
+  const shortHead = derivePose(DEFAULT.body, DEFAULT.pose, {
+    width: 1.1,
+    height: 1.35,
+    geometry: { neckLength: 0.16 },
+  });
+  const tallHead = derivePose(DEFAULT.body, DEFAULT.pose, {
+    width: 1.1,
+    height: 1.65,
+    geometry: { neckLength: 0.16 },
+  });
+  const shortSockets = deriveAttachmentSockets(shortHead);
+  const tallSockets = deriveAttachmentSockets(tallHead);
+  assert.notEqual(shortSockets.forehead.y, tallSockets.forehead.y);
+  assert.notEqual(shortSockets.earLeft.y, tallSockets.earLeft.y);
+  assert.notEqual(shortSockets.neck.y, tallSockets.neck.y);
+});
