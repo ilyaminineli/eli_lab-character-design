@@ -39,3 +39,12 @@ Presentation geometry is separate from the source body and face definition. The 
 ## Hair construction (M2.2)
 
 The Hair Lab creates rear mass, side locks, crown and fringe as independent SVG groups. Preset paths are derived from the same AdjustableHead construction rings used by the head renderer, then transformed through the same source frame and authored head scale. Rear mass is inserted before the head; side locks/crown follow the head base; fringe is inserted above facial features. Hair visibility and palette remain part of the character definition. `hair.svg` is exported in the same aligned source frame as the assembled character. The current `custom` option is a parameter-editable starting construction, not a freeform path editor; stored custom path strings are not inserted into the DOM.
+
+
+## Accessory construction (M2.3)
+
+Accessories are separate stable-ID records in `presentation.accessories[]`. Each record stores a family type, name, socket ID, local X/Y offset, rotation, independent X/Y scale, visibility, item stack order, main/detail colours and a family-specific variant. The Accessory Lab supports multiple instances, item selection, addition/removal, socket reassignment and per-item editing.
+
+The current source-controlled primitives cover rectangular/round glasses; drop/hoop earrings; cap/beanie headwear; tie/scarf neckwear; and wand/phone/book handheld props. Accessory shapes are emitted from fixed SVG primitive descriptors; arbitrary `geometry.path` or other user markup is never inserted into the DOM. Body-scoped items use pose-derived neck, shoulder, wrist, waist or hip sockets; head-scoped items use headTop, forehead or ear sockets. The current renderer stacks accessories above the assembled character in item-layer order; `layer` orders accessories relative to other accessories, not behind/between body and head layers.
+
+`renderAccessoryElement()` emits one item in the same front-projection viewBox as `character.svg`. Standalone export creates one SVG per accessory; the character package includes them under `accessories/` using stable item IDs. The assembled renderer includes every visible accessory, while head-only face previews omit body-scoped items.
