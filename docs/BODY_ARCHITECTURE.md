@@ -1,7 +1,7 @@
 # Whole-Character Body Architecture
 
-**Implementation:** Character Design Studio 1.5.0  
-**Schema:** 2.9.0  
+**Implementation:** Character Design Studio 1.6.0  
+**Schema:** 3.0.0  
 **Stage:** M1.6 — Whole-Character Body Architecture & Silhouette
 
 ## Purpose
