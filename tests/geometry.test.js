@@ -8,12 +8,14 @@ import {
   MOUTH_DEFAULT_CONTROLS, normalize, deriveFace, makeMouthShape, findMouthPose
 } from "../src/geometry.js";
 
+import { BODY_DEFAULTS, BODY_FIELDS, normalizeBody, deriveBody } from "../src/body-geometry.js";
+
 const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
 test("schema 2.6 stores the balanced head, face layout, brows and eye presentation", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.7.0");
-  assert.equal(SPEC.version, "1.3.0");
+  assert.equal(DEFAULT.schemaVersion, "2.8.0");
+  assert.equal(SPEC.version, "1.4.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose", "view"]);
   assert.deepEqual(DEFAULT.face.head, {
     width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS }
@@ -175,7 +177,7 @@ test("schema 2.5 faces migrate to default brows and soft face-eye presentation",
   assert.equal(old.face.eyes.presentation, "soft");
   assert.equal(old.face.eyes.width, 1.05);
   assert.equal(old.face.eyes.lidWeight, .6);
-  assert.equal(old.schemaVersion, "2.7.0");
+  assert.equal(old.schemaVersion, "2.8.0");
 });
 
 test("head view orientation defaults to front and persists independently from geometry", () => {
@@ -185,7 +187,7 @@ test("head view orientation defaults to front and persists independently from ge
     face: { view: { yaw: 42, pitch: -8, roll: 4 } }
   });
   assert.deepEqual(turned.face.view, { yaw: 42, pitch: -8, roll: 4 });
-  assert.equal(turned.schemaVersion, "2.7.0");
+  assert.equal(turned.schemaVersion, "2.8.0");
   assert.deepEqual(turned.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
   assert.equal(VIEW_FIELDS.length, 3);
 });
@@ -419,7 +421,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O"
     }
   });
-  assert.equal(legacy.schemaVersion, "2.7.0");
+  assert.equal(legacy.schemaVersion, "2.8.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, .03 * (526 / (.44 * 1.12)));
@@ -473,4 +475,60 @@ test("face eye tilt is independently bounded in the character schema", () => {
   assert.equal(deriveFace(authored.face).eyes.tilt, 7.5);
   assert.equal(normalize({ face: { eyes: { tilt: 90 } } }).face.eyes.tilt, 18);
   assert.equal(normalize({ face: { eyes: { tilt: -90 } } }).face.eyes.tilt, -18);
+});
+
+
+test("schema 2.8 includes independent body geometry without changing face parameter groups", () => {
+  assert.deepEqual(DEFAULT.body, { ...BODY_DEFAULTS });
+  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose", "view"]);
+  assert.equal(BODY_FIELDS.length, 4);
+  const migrated = normalize({ schemaVersion: "2.7.0", face: DEFAULT.face });
+  assert.deepEqual(migrated.body, { ...BODY_DEFAULTS });
+  assert.equal(migrated.schemaVersion, "2.8.0");
+});
+
+test("body measurements normalize independently and clamp to documented ranges", () => {
+  const body = normalizeBody({
+    shoulderSpan: 1.52, ribcageWidth: "not-a-number", waistWidth: 1.12,
+    thighLength: 1.55, calfWidth: 0.41
+  });
+  assert.equal(body.shoulderSpan, 1.52);
+  assert.equal(body.ribcageWidth, BODY_DEFAULTS.ribcageWidth);
+  assert.equal(body.waistWidth, 1.12);
+  assert.equal(body.thighLength, 1.55);
+  assert.equal(body.calfWidth, 0.41);
+  const clamped = normalizeBody({ shoulderSpan: 9, waistWidth: 0, legSpacing: -1 });
+  assert.equal(clamped.shoulderSpan, 1.75);
+  assert.equal(clamped.waistWidth, 0.52);
+  assert.equal(clamped.legSpacing, 0.12);
+});
+
+test("derived body uses head-relative width and height and validates connected proportions", () => {
+  const face = normalize();
+  const metrics = deriveBody(face.body, face.face.head);
+  assert.equal(metrics.validation.dimensionsFinite, true);
+  assert.equal(metrics.validation.lowerBodyFitsFrame, true);
+  assert.equal(metrics.validation.armsReachPastTorso, true);
+  assert.equal(metrics.validation.leftRightSymmetric, true);
+  assert.ok(metrics.figureHeightHeads > 5.5 && metrics.figureHeightHeads < 7.0);
+  assert.equal(metrics.headWidth, face.face.head.width);
+  assert.equal(metrics.headHeight, face.face.head.height);
+});
+
+test("body region controls remain independent rather than selecting a bundled body type", () => {
+  const base = deriveBody(BODY_DEFAULTS);
+  const authored = deriveBody({
+    ...BODY_DEFAULTS,
+    shoulderSpan: 1.62,
+    waistWidth: 1.08,
+    pelvisWidth: 0.88,
+    thighLength: 1.48
+  });
+  assert.equal(authored.shoulderSpan, 1.62);
+  assert.equal(authored.waistWidth, 1.08);
+  assert.equal(authored.pelvisWidth, 0.88);
+  assert.equal(authored.thighLength, 1.48);
+  assert.notEqual(authored.shoulderHalf, base.shoulderHalf);
+  assert.notEqual(authored.waistHalf, base.waistHalf);
+  assert.notEqual(authored.figureHeightHeads, base.figureHeightHeads);
 });
