@@ -21,6 +21,7 @@
         <button class="nav active" data-view="construct">CONSTRUCT</button>
         <button class="nav" data-view="body">BODY LAB</button>
         <button class="nav" data-view="hair">HAIR LAB</button>
+        <button class="nav" data-view="accessories">ACCESSORY LAB</button>
         <button class="nav" data-view="pose">POSE LAB</button>
         <button class="nav" data-view="sequence">POSE REVIEW</button>
         <button class="nav" data-view="head">HEAD LAB</button>
@@ -1154,6 +1155,135 @@
           are foreground layers; fringe is drawn above facial features. Custom
           freeform path editing and multi-angle hair depth are reserved for
           later refinement.
+        </p>
+      </section>
+
+      <section class="view lab-view accessory-lab" id="view-accessories">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">M2.3 / PRESENTATION GEOMETRY / SOCKET-ATTACHED OBJECTS</p>
+            <h2>Accessory laboratory<span>.</span></h2>
+            <p class="lede">
+              Assemble independent objects on the existing head, ear, neck and
+              wrist attachment sockets. Each item retains its own identity,
+              geometry variant, transform and palette.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="accessory-export">EXPORT SELECTED SVG</button>
+            <button class="quiet" id="accessory-remove">REMOVE ITEM</button>
+          </div>
+        </div>
+        <p class="body-intro">
+          Accessories are separate presentation records. Moving an item changes
+          only its local socket transform; it does not rewrite head, face, body
+          or pose geometry.
+        </p>
+        <div class="accessory-lab-grid">
+          <section class="accessory-controls-panel">
+            <header>
+              <b>01 / ACCESSORY INVENTORY</b>
+              <small>INDEPENDENT ITEMS</small>
+            </header>
+            <div class="accessory-add-row">
+              <select id="accessory-new-type">
+                <option value="glasses">Glasses</option>
+                <option value="earring">Earring</option>
+                <option value="headwear">Headwear</option>
+                <option value="neckwear">Neckwear</option>
+                <option value="handheld">Handheld prop</option>
+              </select>
+              <button class="primary" id="accessory-add">+ ADD</button>
+            </div>
+            <div class="accessory-list" id="accessory-list"></div>
+            <div class="accessory-control-section">
+              <h3>02 / ITEM DEFINITION</h3>
+              <label class="accessory-field">
+                Item name
+                <input type="text" id="accessory-name" maxlength="80" />
+              </label>
+              <label class="accessory-field">
+                Attachment socket
+                <select id="accessory-socket">
+                  <option value="headTop">Head top</option>
+                  <option value="forehead">Forehead</option>
+                  <option value="earLeft">Left ear</option>
+                  <option value="earRight">Right ear</option>
+                  <option value="neck">Neck</option>
+                  <option value="shoulderLeft">Left shoulder</option>
+                  <option value="shoulderRight">Right shoulder</option>
+                  <option value="wristLeft">Left wrist</option>
+                  <option value="wristRight">Right wrist</option>
+                  <option value="waist">Waist</option>
+                  <option value="hipLeft">Left hip</option>
+                  <option value="hipRight">Right hip</option>
+                </select>
+              </label>
+              <label class="accessory-field">
+                Construction variant
+                <select id="accessory-variant"></select>
+              </label>
+              <label class="body-guide-toggle">
+                <input type="checkbox" id="accessory-visible" checked />
+                Visible in assembled character
+              </label>
+            </div>
+            <div class="accessory-control-section">
+              <h3>03 / SOCKET TRANSFORM</h3>
+              <label class="accessory-range">
+                <span>Horizontal offset</span>
+                <input type="range" id="accessory-x" min="-1.5" max="1.5" step="0.01" />
+              </label>
+              <label class="accessory-range">
+                <span>Vertical offset</span>
+                <input type="range" id="accessory-y" min="-1" max="2" step="0.01" />
+              </label>
+              <label class="accessory-range">
+                <span>Rotation</span>
+                <input type="range" id="accessory-rotation" min="-180" max="180" step="1" />
+              </label>
+              <label class="accessory-range">
+                <span>Scale X</span>
+                <input type="range" id="accessory-scale-x" min="0.1" max="4" step="0.01" />
+              </label>
+              <label class="accessory-range">
+                <span>Scale Y</span>
+                <input type="range" id="accessory-scale-y" min="0.1" max="4" step="0.01" />
+              </label>
+              <label class="accessory-range">
+                <span>Draw order</span>
+                <input type="range" id="accessory-layer" min="-100" max="100" step="1" />
+              </label>
+            </div>
+            <div class="accessory-control-section accessory-palette">
+              <h3>04 / ITEM PALETTE</h3>
+              <label class="accessory-color-field">
+                <span>Main colour</span>
+                <input type="color" id="accessory-color" value="#34313a" />
+              </label>
+              <label class="accessory-color-field">
+                <span>Detail colour</span>
+                <input type="color" id="accessory-detail-color" value="#b18a58" />
+              </label>
+            </div>
+          </section>
+          <section class="accessory-preview-panel">
+            <header>
+              <b>05 / CHARACTER ASSEMBLY</b>
+              <small>LIVE SOCKET ATTACHMENT</small>
+            </header>
+            <div class="accessory-preview-stage" id="accessory-preview"></div>
+            <footer>
+              <span>SELECTED ITEM <b id="accessory-summary">NO ACCESSORY SELECTED</b></span>
+              <span>GLASSES · EARRINGS · HEADWEAR · NECKWEAR · PROPS</span>
+            </footer>
+          </section>
+        </div>
+        <p class="body-limit">
+          Included construction variants: rectangular/round glasses, drop/hoop
+          earrings, cap/beanie headwear, tie/scarf neckwear and wand/phone/book
+          handheld props. These are editable starting primitives; custom
+          freeform accessory drawing is reserved for a later geometry stage.
         </p>
       </section>
 
