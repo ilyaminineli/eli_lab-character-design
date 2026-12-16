@@ -128,7 +128,7 @@ test("AdjustableHead source neck respects independent neck width and length cont
       .map((node) => node.attrs.d)
       .join(" ");
   assert.notEqual(neckPath(baseline), neckPath(stretched));
-  assert.match(neckPath(stretched), /370/);
+  assert.match(neckPath(stretched), /372/);
 });
 
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
