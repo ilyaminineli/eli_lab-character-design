@@ -7,6 +7,7 @@ import {
   BROW_STYLES, BROW_DEFAULTS, EYE_PRESENTATION_STYLES, VIEW_DEFAULTS, VIEW_FIELDS
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
+import { createPosePreset, derivePose } from "./pose-geometry.js";
 import {
   renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
 } from "./renderer.js";
@@ -244,6 +245,7 @@ function render(options = {}) {
   if (labs && activeView === "mouth") renderMouthLab();
   if (labs && activeView === "review") renderReviewLab();
   if (labs && activeView === "body") renderBodyLab();
+  if (labs && activeView === "pose") renderPoseLab();
   if (persistState) persist();
 }
 
@@ -924,6 +926,48 @@ function bindBodyLab() {
   };
 }
 
+function renderPoseLab(){
+  const host=$("pose-controls");
+  const groups=[
+    {title:"TORSO",fields:[{key:"torsoLean",label:"Torso lean",min:-25,max:25},{key:"ribcageTilt",label:"Ribcage tilt",min:-22,max:22},{key:"pelvisTilt",label:"Pelvis tilt",min:-22,max:22}]},
+    ...["left","right"].map(side=>({title:side.toUpperCase()+" JOINTS",side,fields:[{key:"shoulder",label:"Shoulder",min:-150,max:150},{key:"elbow",label:"Elbow",min:-145,max:145},{key:"hip",label:"Hip",min:-75,max:75},{key:"knee",label:"Knee",min:-145,max:145},{key:"ankle",label:"Ankle",min:-70,max:70}]}))
+  ];
+  if(host&&host.dataset.initialized!=="true"){
+    for(const group of groups){
+      const section=document.createElement("section");section.className="body-control-group";
+      const title=document.createElement("h3");title.textContent=group.title;section.append(title);
+      for(const field of group.fields){
+        const label=document.createElement("label");label.className="source-range";
+        const name=document.createElement("span");name.textContent=field.label;
+        const key=(group.side||"torso")+"-"+field.key,output=document.createElement("output");output.id="pose-"+key+"-out";
+        const input=document.createElement("input");input.type="range";input.id="pose-"+key;input.min=field.min;input.max=field.max;input.step=1;
+        label.append(name,output,input);section.append(label);
+        input.oninput=()=>{if(group.side)faceDefinition.pose.joints[group.side][field.key]=Number(input.value);else faceDefinition.pose[field.key]=Number(input.value);
+          faceDefinition.pose.preset="custom";$("pose-preset").value="custom";render();};
+      }
+      host.append(section);
+    }
+    host.dataset.initialized="true";
+  }
+  $("pose-preset").value=faceDefinition.pose.preset;$("pose-support").value=faceDefinition.pose.supportFoot;
+  for(const group of groups)for(const field of group.fields){
+    const key=(group.side||"torso")+"-"+field.key,value=group.side?faceDefinition.pose.joints[group.side][field.key]:faceDefinition.pose[field.key];
+    const input=$("pose-"+key),output=$("pose-"+key+"-out");if(input)input.value=value;if(output)output.textContent=Number(value).toFixed(0)+"°";
+  }
+  const definition=clone(faceDefinition);definition.face.view={...VIEW_DEFAULTS};
+  const preview=$("pose-preview");if(preview)preview.replaceChildren(renderCharacter(definition,{poseGuides:$("pose-guides")?.checked}));
+  const metrics=derivePose(definition.body,definition.pose,definition.face.head);
+  setText("pose-com-readout","X "+metrics.centerOfMass.x.toFixed(3)+" / Y "+metrics.centerOfMass.y.toFixed(3));
+  const state=metrics.validation.projectedSupport,status=$("pose-balance-status");
+  if(status){status.textContent=state===null?"SUPPORT / UNASSIGNED":state?"PROJECTED SUPPORT / INSIDE":"PROJECTED SUPPORT / OUTSIDE";status.dataset.state=state===null?"unassigned":state?"pass":"review";}
+}
+function bindPoseLab(){
+  $("pose-preset").onchange=event=>{faceDefinition.pose=createPosePreset(event.target.value);render();};
+  $("pose-support").onchange=event=>{faceDefinition.pose.supportFoot=event.target.value;faceDefinition.pose.preset="custom";render();};
+  $("pose-reset").onclick=()=>{faceDefinition.pose=createPosePreset("standing");render();};
+  $("pose-guides").onchange=()=>renderPoseLab();
+}
+
 function renderReviewLab() {
   const host = $("review-matrix");
   if (!host) return;
@@ -1250,6 +1294,7 @@ function init() {
   bindMouthLab();
   bindReviewLab();
   bindBodyLab();
+  bindPoseLab();
 
   document.querySelectorAll(".source-ref-image").forEach(image => {
     image.addEventListener("error", () => {

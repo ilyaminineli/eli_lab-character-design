@@ -1,7 +1,7 @@
 # Whole-Character Body Architecture
 
-**Implementation:** Character Design Studio 1.4.0  
-**Schema:** 2.8.0  
+**Implementation:** Character Design Studio 1.5.0  
+**Schema:** 2.9.0  
 **Stage:** M1.6 — Whole-Character Body Architecture & Silhouette
 
 ## Purpose
@@ -106,7 +106,7 @@ The following are deliberately not part of body geometry:
 - **Head and face:** continue to use face.head, face.view, face.layout and independent face feature groups.
 - **Clothing:** will be a separate architecture for cut, seam, closure, fabric weight, stiffness, drape, padding, layering and movement. It must not rewrite body measurements.
 - **Hair and accessories:** separate presentation layers.
-- **Pose and acting:** a future joint/pose model that can change limb positions, posture and weight shift without changing the underlying body proportions.
+- **Pose and acting:** the separate top-level `pose` layer now changes trunk orientation and joint positions without changing body proportions. See [Pose, Articulation & Balance](POSE_AND_BALANCE.md).
 - **Camera:** a separate projection and framing layer.
 - **Identity and interpretation:** remain narrative/contextual, never inferred from body proportions.
 
@@ -121,7 +121,7 @@ M1.6 currently implements a symmetric front-reference body. It does not yet supp
 - independent garment and hairstyle silhouette layers;
 - detailed hands, fingers, feet, muscle groups, surface anatomy or age/stylization profiles.
 
-The head's existing yaw/pitch/roll system is intentionally not applied to the body in this stage. The full-character renderer uses a cloned front-facing head view, so it does not create a misleading turned head attached to a front-facing torso. The saved head view in the character definition is not modified.
+The head's existing yaw/pitch/roll system is intentionally not applied to the body in this stage. The full-character renderer uses a cloned front-facing head view, then applies the shared upper-body transform to the head and body. The saved head view in the character definition is not modified.
 
 ## Artist acceptance sequence
 
@@ -135,3 +135,10 @@ The head's existing yaw/pitch/roll system is intentionally not applied to the bo
 8. Review in varied clothing without allowing garment volume to overwrite body dimensions.
 
 Code completion does not constitute visual acceptance. The model's shape language, contour and attachment points still require artist review against the intended illustration practice.
+
+
+## Pose relationship (M1.7)
+
+Body geometry remains the source of segment lengths and widths. The independent top-level `pose` object supplies torso lean, ribcage/pelvis tilt and joint rotations. The posed renderer derives elbow, wrist, knee, ankle and foot endpoints from those controls. Body Lab previews the current pose; Pose Lab changes only the pose object.
+
+The support readout is a front-view horizontal projection of graphic mass proxies. It does not establish physical balance or replace later depth-aware construction.

@@ -3070,3 +3070,16 @@ footer {
 .body-limit{max-width:1000px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);line-height:1.65}
 @media(max-width:1050px){.body-lab-grid{grid-template-columns:1fr}.body-controls-panel{order:2}.body-preview-panel{order:1}.body-preview-stage{min-height:500px}.body-preview-stage svg{height:480px}}
 @media(max-width:620px){.body-preview-stage{min-height:400px;padding:10px}.body-preview-stage svg{height:380px}.body-silhouette-stage{min-height:260px}.body-silhouette-stage svg{height:250px}.body-preview-panel>footer{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* M1.7 — independent pose controls and front-projection review. */
+.pose-lab-grid{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:14px;align-items:start}
+.pose-selectors{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.pose-selectors label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font:9px var(--mono)}
+.pose-selectors select{width:100%;min-height:38px;border:1px solid var(--line);background:#fcf9f5;padding:7px;color:var(--ink);font:11px var(--sans)}
+.pose-controls{max-height:760px;overflow:auto}
+.pose-preview-stage{display:grid;place-items:center;min-height:610px;padding:18px;background:#f0eee8;background-image:linear-gradient(rgba(90,86,80,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(90,86,80,.035) 1px,transparent 1px);background-size:22px 22px}
+.pose-preview-stage svg{width:100%;height:590px;max-width:650px;overflow:visible}
+.body-validation[data-state="unassigned"]{color:var(--muted)}
+.pose-lab .body-validation[data-state="review"]{color:var(--accent)}
+@media(max-width:1050px){.pose-lab-grid{grid-template-columns:1fr}.pose-controls-panel{order:2}.pose-preview-panel{order:1}.pose-preview-stage{min-height:500px}.pose-preview-stage svg{height:480px}}
+@media(max-width:620px){.pose-selectors{grid-template-columns:1fr}.pose-preview-stage{min-height:400px;padding:10px}.pose-preview-stage svg{height:380px}.pose-preview-panel>footer{align-items:flex-start;flex-direction:column;gap:7px}}

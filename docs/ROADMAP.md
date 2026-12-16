@@ -121,6 +121,23 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 **Current limit:** M1.6 is a symmetric front-reference body, not an articulated rig or a complete anatomical 3D model. The full-character renderer uses a cloned front-facing head view and does not alter the saved head orientation.
 
+## M1.7 — Pose, Articulation & Balance (**implemented in 1.5.0 / schema 2.9.0**)
+
+- [x] Add a top-level pose object independent from body proportions and face geometry.
+- [x] Store torso lean, separate ribcage/pelvis tilt and independent left/right shoulder, elbow, hip, knee and ankle rotations.
+- [x] Add standing, asymmetric, walking-study and expressive arrangements using the same body parameters.
+- [x] Derive articulated limb endpoints from existing body segment dimensions.
+- [x] Apply a shared trunk transform to the upper section and head; articulate lower limbs from the pelvis.
+- [x] Keep selected pose in character JSON and render it in character.svg and body.svg.
+- [x] Add a front-view projected centre/support-interval diagnostic with explicit limitations.
+- [x] Migrate pre-2.9 definitions to Standing without rewriting body or face values.
+- [ ] Artist acceptance of joint attachments, segment overlap, silhouette continuity and gesture readability.
+- [ ] Review all four arrangements with varied body proportions.
+- [ ] Validate editable segment layers in the target illustration application.
+- [ ] Add depth-aware support contacts, 3D body projection and inverse kinematics only as later systems.
+
+**Current limit:** M1.7 is a static front-view 2D articulation layer. Its support diagnostic uses graphic mass proxies and a horizontal support interval; it is not a physical centre-of-mass solver or dynamic gait model.
+
 ## M2 — Additional presentation geometry
 
 - [ ] Add hair, detailed ears, accessories and marks as separate geometry families.

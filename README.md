@@ -2,15 +2,16 @@
 
 A measured, stylized character-construction system. Whole-character proportions, head geometry and face layout are independent parameter groups. The head is built from a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.4.0  
-**Schema:** 2.8.0  
-**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection; M1.6 — Whole-Character Body Architecture (front-reference)
+**Current version:** 1.5.0  
+**Schema:** 2.9.0  
+**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection; M1.6 — Whole-Character Body Architecture; M1.7 — Pose, Articulation & Balance (front projection)
 
 ## Workspaces
 
 - **Construct** — shared character definition, live face assembly, head width/profile, independent eye presentation and eyebrow controls.
 - **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters plus independent yaw, pitch and roll controls. The continuous head contour is projected from a shared ellipsoid/wedge surface; turning the head changes the view, not the stored character proportions.
-- **Body Lab** — independent shoulder, thorax, waist, pelvis, arm, hand, thigh, calf, ankle and foot parameters. The connected front-reference body shares the head coordinate frame and has its own construction guides and flat-silhouette comparison.
+- **Body Lab** — independent shoulder, thorax, waist, pelvis, arm, hand, thigh, calf, ankle and foot parameters. The connected body shares the head coordinate frame and has construction guides and a flat-silhouette comparison.
+- **Pose Lab** — independent ribcage/pelvis tilt, torso lean and left/right shoulder, elbow, hip, knee and ankle rotations; four editable starting arrangements and a limited front-projection support diagnostic.
 - **Face Layout** — brow/eye/nose/mouth landmarks expressed as relationships. Eye symmetry and landmark order are validated.
 - **Eye Lab** — original AdjustableEye aperture, iris, lid, pupil, palette, presets, pointer-follow and blink interactions. Its source geometry and viewBoxes remain unchanged; Construct adds separate face-level presentation.
 - **Mouth Lab** — original AdjustableMouth silhouette, phoneme and expression banks, source controls, morphing and pose loop.

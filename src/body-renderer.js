@@ -1,175 +1,64 @@
-const NS = "http://www.w3.org/2000/svg";
-const C = { ink: "#252423", skin: "#e9e0d7", guide: "#8d8178" };
-const N = value => Number(value).toFixed(4);
-const E = (tag, attrs = {}, parent) => {
-  const node = document.createElementNS(NS, tag);
-  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
-  parent?.appendChild(node);
-  return node;
-};
-const G = (name, parent, attrs = {}) => E("g", { id: name, "data-layer": name, ...attrs }, parent);
-const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
+const NS="http://www.w3.org/2000/svg";
+const C={ink:"#252423",skin:"#e9e0d7",guide:"#8d8178",balance:"#a63b35"};
+const N=v=>Number(v).toFixed(4);
+const E=(tag,attrs={},parent)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));parent?.appendChild(n);return n;};
+const G=(id,parent,attrs={})=>E("g",{id,"data-layer":id,...attrs},parent);
+const P=(d,attrs,parent)=>E("path",{d,...attrs},parent);
+const fmt=p=>N(p.x)+" "+N(p.y);
+function segmentPath(a,b,r0,r1){
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(.0001,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+ const off=(p,r,t=0)=>({x:p.x+nx*r+ux*t,y:p.y+ny*r+uy*t});
+ const a1=off(a,r0),a2=off(a,-r0),b1=off(b,r1),b2=off(b,-r1);
+ return["M",fmt(a1),"C",fmt(off(a,r0,len*.34)),fmt(off(b,r1,-len*.34)),fmt(b1),"Q",fmt(off(b,0,r1)),fmt(b2),
+ "C",fmt(off(b,-r1,-len*.34)),fmt(off(a,-r0,len*.34)),fmt(a2),"Q",fmt(off(a,0,-r0)),fmt(a1),"Z"].join(" ");
+}
+const limb=(parent,id,a,b,r0,r1,type)=>P(segmentPath(a,b,r0,r1),{id,fill:C.skin,stroke:C.ink,"stroke-width":".007","stroke-linejoin":"round","stroke-linecap":"round","data-body-part":type},parent);
 
-/**
- * Draw the front-view connected body as separately inspectable anatomical
- * masses. Coordinates share the head's crown-centred face frame.
- */
-export function drawBody(parent, body, options = {}) {
-  const { guides = false } = options;
-  const h = body.headHeight;
-  const x = (value, side = 1) => N(value * side);
-  const y = value => N(value);
-  const group = G("character-body", parent, {
-    "data-body-model": "independent-front-silhouette",
-    "data-body-unit": "head-relative",
-    "data-figure-height-heads": N(body.figureHeightHeads)
-  });
-
-  const legs = G("body-legs", group, { "data-body-region": "lower limbs" });
-  for (const side of [-1, 1]) {
-    const leg = G(side < 0 ? "leg-left" : "leg-right", legs, { "data-side": side < 0 ? "left" : "right" });
-    const d = [
-      "M " + x(body.legCenterX - body.thighHalf * .58, side) + " " + y(body.pelvisBottomY - h * .025),
-      "C " + x(body.legCenterX - body.thighHalf * .98, side) + " " + y(body.pelvisBottomY + h * .25) +
-        " " + x(body.legCenterX + body.thighHalf * 1.03, side) + " " + y(body.kneeY - h * .28) +
-        " " + x(body.legCenterX + body.thighHalf * .82, side) + " " + y(body.kneeY),
-      "C " + x(body.legCenterX + body.calfHalf * .98, side) + " " + y(body.kneeY + h * .36) +
-        " " + x(body.legCenterX + body.ankleHalf, side) + " " + y(body.ankleY - h * .15) +
-        " " + x(body.legCenterX + body.ankleHalf, side) + " " + y(body.ankleY),
-      "L " + x(body.legCenterX - body.ankleHalf, side) + " " + y(body.ankleY),
-      "C " + x(body.legCenterX - body.calfHalf * .98, side) + " " + y(body.kneeY + h * .36) +
-        " " + x(body.legCenterX - body.thighHalf * 1.03, side) + " " + y(body.kneeY - h * .28) +
-        " " + x(body.legCenterX - body.thighHalf * .82, side) + " " + y(body.kneeY),
-      "C " + x(body.legCenterX - body.thighHalf * .56, side) + " " + y(body.pelvisBottomY + h * .24) +
-        " " + x(body.legCenterX - body.thighHalf * .20, side) + " " + y(body.pelvisBottomY) +
-        " " + x(body.legCenterX - body.thighHalf * .58, side) + " " + y(body.pelvisBottomY - h * .025) + " Z"
-    ].join(" ");
-    P(d, {
-      fill: C.skin, stroke: C.ink, "stroke-width": ".007",
-      "stroke-linejoin": "round", "stroke-linecap": "round",
-      "data-body-part": "leg"
-    }, leg);
-
-    const foot = G(side < 0 ? "foot-left" : "foot-right", group, { "data-body-region": "foot" });
-    const footPath = [
-      "M " + x(body.legCenterX - body.ankleHalf * .78, side) + " " + y(body.ankleY - h * .015),
-      "Q " + x(body.legCenterX - body.footHalf * .62, side) + " " + y(body.ankleY + h * .06) +
-        " " + x(body.legCenterX - body.footHalf * .66, side) + " " + y(body.footBottomY - h * .02),
-      "Q " + x(body.legCenterX - body.footHalf * .12, side) + " " + y(body.footBottomY + h * .015) +
-        " " + x(body.legCenterX + body.footHalf * .92, side) + " " + y(body.footBottomY - h * .03),
-      "Q " + x(body.legCenterX + body.footHalf * 1.10, side) + " " + y(body.footBottomY - h * .12) +
-        " " + x(body.legCenterX + body.ankleHalf * .72, side) + " " + y(body.ankleY + h * .025) + " Z"
-    ].join(" ");
-    P(footPath, {
-      fill: C.skin, stroke: C.ink, "stroke-width": ".007",
-      "stroke-linejoin": "round", "stroke-linecap": "round",
-      "data-body-part": "foot"
-    }, foot);
-  }
-
-  const arms = G("body-arms", group, { "data-body-region": "upper limbs" });
-  const hands = G("body-hands", group, { "data-body-region": "hands" });
-  const elbowY = body.shoulderY + body.upperArmLength * h;
-  const wristY = elbowY + body.forearmLength * h;
-  for (const side of [-1, 1]) {
-    const arm = G(side < 0 ? "arm-left" : "arm-right", arms, { "data-side": side < 0 ? "left" : "right" });
-    const armPath = [
-      "M " + x(body.shoulderHalf - body.upperArmHalf * .58, side) + " " + y(body.shoulderY - h * .025),
-      "C " + x(body.shoulderHalf + body.upperArmHalf * .94, side) + " " + y(body.shoulderY + h * .22) +
-        " " + x(body.elbowX + body.upperArmHalf * .96, side) + " " + y(elbowY - h * .24) +
-        " " + x(body.elbowX + body.upperArmHalf * .72, side) + " " + y(elbowY),
-      "C " + x(body.elbowX + body.forearmHalf * .94, side) + " " + y(elbowY + h * .34) +
-        " " + x(body.wristX + body.forearmHalf * .78, side) + " " + y(wristY - h * .13) +
-        " " + x(body.wristX + body.forearmHalf * .58, side) + " " + y(wristY),
-      "L " + x(body.wristX - body.forearmHalf * .58, side) + " " + y(wristY),
-      "C " + x(body.wristX - body.forearmHalf * .83, side) + " " + y(wristY - h * .16) +
-        " " + x(body.elbowX - body.forearmHalf * .90, side) + " " + y(elbowY + h * .34) +
-        " " + x(body.elbowX - body.upperArmHalf * .72, side) + " " + y(elbowY),
-      "C " + x(body.elbowX - body.upperArmHalf * .92, side) + " " + y(elbowY - h * .24) +
-        " " + x(body.shoulderHalf - body.upperArmHalf * .94, side) + " " + y(body.shoulderY + h * .22) +
-        " " + x(body.shoulderHalf - body.upperArmHalf * .58, side) + " " + y(body.shoulderY - h * .025) + " Z"
-    ].join(" ");
-    P(armPath, {
-      fill: C.skin, stroke: C.ink, "stroke-width": ".007",
-      "stroke-linejoin": "round", "stroke-linecap": "round",
-      "data-body-part": "arm"
-    }, arm);
-
-    const hand = G(side < 0 ? "hand-left" : "hand-right", hands, { "data-side": side < 0 ? "left" : "right" });
-    const handPath = [
-      "M " + x(body.wristX - body.handHalf * .58, side) + " " + y(wristY - h * .025),
-      "Q " + x(body.wristX - body.handHalf * .82, side) + " " + y(wristY + h * .12) +
-        " " + x(body.handX - body.handHalf * .74, side) + " " + y(wristY + body.handLength * h),
-      "Q " + x(body.handX, side) + " " + y(wristY + body.handLength * h + h * .025) +
-        " " + x(body.handX + body.handHalf * .72, side) + " " + y(wristY + body.handLength * h * .86),
-      "Q " + x(body.handX + body.handHalf * .84, side) + " " + y(wristY + h * .14) +
-        " " + x(body.wristX + body.handHalf * .58, side) + " " + y(wristY - h * .025) + " Z"
-    ].join(" ");
-    P(handPath, {
-      fill: C.skin, stroke: C.ink, "stroke-width": ".007",
-      "stroke-linejoin": "round", "stroke-linecap": "round",
-      "data-body-part": "hand"
-    }, hand);
-  }
-
-  const torso = G("body-torso", group, { "data-body-region": "thorax, waist and pelvis" });
-  const chestY = body.shoulderY + body.ribcageHeight * h * .34;
-  const pelvisTopY = body.ribcageBottomY;
-  const torsoPath = [
-    "M " + x(body.neckHalf, -1) + " " + y(body.neckBottomY - h * .015),
-    "C " + x(body.neckHalf + h * .025, -1) + " " + y(body.shoulderY - h * .15) +
-      " " + x(body.shoulderHalf * .72, -1) + " " + y(body.shoulderY - h * .13) +
-      " " + x(body.shoulderHalf, -1) + " " + y(body.shoulderY + body.shoulderDrop),
-    "C " + x(body.shoulderHalf * .99, -1) + " " + y(body.shoulderY + h * .30) +
-      " " + x(body.ribcageHalf * 1.02, -1) + " " + y(chestY - h * .12) +
-      " " + x(body.ribcageHalf, -1) + " " + y(chestY),
-    "C " + x(body.ribcageHalf * .98, -1) + " " + y(body.waistY - h * .25) +
-      " " + x(body.waistHalf * 1.02, -1) + " " + y(body.waistY - h * .08) +
-      " " + x(body.waistHalf, -1) + " " + y(body.waistY),
-    "C " + x(body.waistHalf * 1.02, -1) + " " + y(body.waistY + h * .22) +
-      " " + x(body.pelvisHalf, -1) + " " + y(pelvisTopY + h * .10) +
-      " " + x(body.pelvisHalf, -1) + " " + y(pelvisTopY + h * .18),
-    "C " + x(body.pelvisHalf * 1.02, -1) + " " + y(body.pelvisBottomY - h * .22) +
-      " " + x(body.pelvisHalf * .78, -1) + " " + y(body.pelvisBottomY + h * .015) +
-      " " + x(body.pelvisHalf * .48, -1) + " " + y(body.pelvisBottomY),
-    "Q 0 " + y(body.pelvisBottomY + h * .055) +
-      " " + x(body.pelvisHalf * .48) + " " + y(body.pelvisBottomY),
-    "C " + x(body.pelvisHalf * .78) + " " + y(body.pelvisBottomY + h * .015) +
-      " " + x(body.pelvisHalf * 1.02) + " " + y(body.pelvisBottomY - h * .22) +
-      " " + x(body.pelvisHalf) + " " + y(pelvisTopY + h * .18),
-    "C " + x(body.pelvisHalf) + " " + y(pelvisTopY + h * .10) +
-      " " + x(body.waistHalf * 1.02) + " " + y(body.waistY + h * .22) +
-      " " + x(body.waistHalf) + " " + y(body.waistY),
-    "C " + x(body.waistHalf * 1.02) + " " + y(body.waistY - h * .08) +
-      " " + x(body.ribcageHalf * .98) + " " + y(body.waistY - h * .25) +
-      " " + x(body.ribcageHalf) + " " + y(chestY),
-    "C " + x(body.ribcageHalf * 1.02) + " " + y(chestY - h * .12) +
-      " " + x(body.shoulderHalf * .99) + " " + y(body.shoulderY + h * .30) +
-      " " + x(body.shoulderHalf) + " " + y(body.shoulderY + body.shoulderDrop),
-    "C " + x(body.shoulderHalf * .72) + " " + y(body.shoulderY - h * .13) +
-      " " + x(body.neckHalf + h * .025) + " " + y(body.shoulderY - h * .15) +
-      " " + x(body.neckHalf) + " " + y(body.neckBottomY - h * .015) + " Z"
-  ].join(" ");
-  P(torsoPath, {
-    fill: C.skin, stroke: C.ink, "stroke-width": ".007",
-    "stroke-linejoin": "round", "stroke-linecap": "round",
-    "data-body-part": "torso"
-  }, torso);
-
-  if (guides) {
-    const guide = G("body-construction-guides", group, { "data-body-guides": "true" });
-    const line = (x1, y1, x2, y2, name) => P(
-      "M " + x(x1) + " " + y(y1) + " L " + x(x2) + " " + y(y2),
-      { fill: "none", stroke: C.guide, "stroke-width": ".008", "stroke-dasharray": ".035 .025", "data-body-landmark": name },
-      guide
-    );
-    line(0, body.neckBottomY, 0, body.footBottomY, "spine-axis");
-    line(-body.shoulderHalf, body.shoulderY + body.shoulderDrop, body.shoulderHalf, body.shoulderY + body.shoulderDrop, "shoulder-line");
-    line(-body.ribcageHalf, chestY, body.ribcageHalf, chestY, "ribcage-line");
-    line(-body.waistHalf, body.waistY, body.waistHalf, body.waistY, "waist-line");
-    line(-body.pelvisHalf, pelvisTopY, body.pelvisHalf, pelvisTopY, "pelvis-line");
-    line(-body.legCenterX, body.kneeY, body.legCenterX, body.kneeY, "knee-level");
-    line(-body.legCenterX, body.ankleY, body.legCenterX, body.ankleY, "ankle-level");
-  }
-  return group;
+/** Articulated front-view body; all limb dimensions remain sourced from M1.6 body parameters. */
+export function drawBody(parent,posed,{guides=false}={}){
+ const b=posed.body,h=b.headHeight,p=posed.pose;
+ const root=G("character-body",parent,{"data-body-model":"independent-front-silhouette","data-body-unit":"head-relative",
+ "data-pose-preset":p.preset,"data-support-foot":p.supportFoot,"data-projected-com-x":N(posed.centerOfMass.x),
+ "data-projected-com-y":N(posed.centerOfMass.y),"data-projected-support":posed.validation.projectedSupport===null?"unassigned":posed.validation.projectedSupport?"inside":"outside"});
+ const lower=G("body-lower",root,{transform:posed.pelvisTransform,"data-pelvis-tilt":N(p.pelvisTilt)});
+ const upper=G("body-upper",lower,{transform:posed.torsoTransform,"data-torso-lean":N(p.torsoLean),"data-ribcage-tilt":N(p.ribcageTilt)});
+ const legs=G("body-legs",lower);
+ for(const side of ["left","right"]){
+  const l=posed.legs[side],j=p.joints[side],g=G("leg-"+side,legs,{"data-side":side,"data-joint-hip":N(j.hip),"data-joint-knee":N(j.knee),"data-joint-ankle":N(j.ankle)});
+  limb(g,"leg-upper-"+side,l.hip,l.knee,b.thighHalf*.76,b.thighHalf*.68,"thigh");
+  limb(g,"leg-lower-"+side,l.knee,l.ankle,b.calfHalf*.92,b.ankleHalf,"calf");
+  const foot=G("foot-"+side,legs,{"data-support-foot":p.supportFoot==="both"||p.supportFoot===side?"true":"false","data-foot-angle":N(l.footAngle)});
+  limb(foot,"foot-shape-"+side,l.ankle,l.toe,b.footHeight*h*.52,b.footHeight*h*.34,"foot");
+ }
+ const x=(v,s=1)=>N(v*s),y=N,top=b.shoulderY,chest=top+b.ribcageHeight*h*.34,pelvisTop=b.ribcageBottomY;
+ const torso=G("body-torso",upper,{"data-body-region":"ribcage, waist and pelvis"});
+ const d=["M",x(b.neckHalf,-1),y(b.neckBottomY-h*.015),
+ "C",x(b.neckHalf+h*.025,-1),y(top-h*.15),x(b.shoulderHalf*.72,-1),y(top-h*.13),x(b.shoulderHalf,-1),y(top+b.shoulderDrop),
+ "C",x(b.shoulderHalf*.99,-1),y(top+h*.30),x(b.ribcageHalf*1.02,-1),y(chest-h*.12),x(b.ribcageHalf,-1),y(chest),
+ "C",x(b.ribcageHalf*.98,-1),y(b.waistY-h*.25),x(b.waistHalf*1.02,-1),y(b.waistY-h*.08),x(b.waistHalf,-1),y(b.waistY),
+ "C",x(b.waistHalf*1.02,-1),y(b.waistY+h*.22),x(b.pelvisHalf,-1),y(pelvisTop+h*.10),x(b.pelvisHalf,-1),y(pelvisTop+h*.18),
+ "C",x(b.pelvisHalf*1.02,-1),y(b.pelvisBottomY-h*.22),x(b.pelvisHalf*.78,-1),y(b.pelvisBottomY+h*.015),x(b.pelvisHalf*.48,-1),y(b.pelvisBottomY),
+ "Q","0 "+y(b.pelvisBottomY+h*.055),x(b.pelvisHalf*.48),y(b.pelvisBottomY),
+ "C",x(b.pelvisHalf*.78),y(b.pelvisBottomY+h*.015),x(b.pelvisHalf*1.02),y(b.pelvisBottomY-h*.22),x(b.pelvisHalf),y(pelvisTop+h*.18),
+ "C",x(b.pelvisHalf),y(pelvisTop+h*.10),x(b.waistHalf*1.02),y(b.waistY+h*.22),x(b.waistHalf),y(b.waistY),
+ "C",x(b.waistHalf*1.02),y(b.waistY-h*.08),x(b.ribcageHalf*.98),y(b.waistY-h*.25),x(b.ribcageHalf),y(chest),
+ "C",x(b.ribcageHalf*1.02,-1),y(chest-h*.12),x(b.shoulderHalf*.99,-1),y(top+h*.30),x(b.shoulderHalf,-1),y(top+b.shoulderDrop),
+ "C",x(b.shoulderHalf*.72),y(top-h*.13),x(b.neckHalf+h*.025),y(top-h*.15),x(b.neckHalf),y(b.neckBottomY-h*.015),"Z"].join(" ");
+ P(d,{id:"body-torso-silhouette",fill:C.skin,stroke:C.ink,"stroke-width":".007","stroke-linejoin":"round","data-body-part":"torso"},torso);
+ const arms=G("body-arms",upper);
+ for(const side of ["left","right"]){
+  const a=posed.arms[side],j=p.joints[side],g=G("arm-"+side,arms,{"data-side":side,"data-joint-shoulder":N(j.shoulder),"data-joint-elbow":N(j.elbow)});
+  limb(g,"arm-upper-"+side,a.shoulder,a.elbow,b.upperArmHalf,b.upperArmHalf*.78,"upper arm");
+  limb(g,"arm-forearm-"+side,a.elbow,a.wrist,b.forearmHalf*.96,b.forearmHalf*.68,"forearm");
+  const hand=G("hand-"+side,upper);limb(hand,"hand-shape-"+side,a.wrist,a.handTip,b.handHalf*.72,b.handHalf*.36,"hand");
+ }
+ if(guides){
+  const guide=G("body-construction-guides",root,{"data-body-guides":"true"});
+  const dot=(name,pt,r=.022)=>E("circle",{id:"joint-"+name,cx:N(pt.x),cy:N(pt.y),r:N(r),fill:C.skin,stroke:C.guide,"stroke-width":".008"},guide);
+  for(const side of ["left","right"]){const a=posed.arms[side],l=posed.legs[side];dot("shoulder-"+side,a.shoulder);dot("elbow-"+side,a.elbow);dot("wrist-"+side,a.wrist,.016);dot("hip-"+side,l.hip);dot("knee-"+side,l.knee);dot("ankle-"+side,l.ankle,.016);}
+  E("circle",{id:"projected-center-of-mass",cx:N(posed.centerOfMass.x),cy:N(posed.centerOfMass.y),r:".035",fill:C.balance,stroke:"#fff","stroke-width":".009"},guide);
+  if(posed.supportBounds)P("M "+N(posed.supportBounds.minX)+" "+N(b.bounds.maxY-h*.05)+" L "+N(posed.supportBounds.maxX)+" "+N(b.bounds.maxY-h*.05),
+   {fill:"none",stroke:C.guide,"stroke-width":".008","stroke-dasharray":".035 .025","data-body-landmark":"support-interval"},guide);
+ }
+ return root;
 }

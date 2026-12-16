@@ -1,19 +1,19 @@
 # Character Definition Schema
 
-**Schema:** 2.8.0  
-**Implementation:** Character Design Studio 1.4.0
+**Schema:** 2.9.0  
+**Implementation:** Character Design Studio 1.5.0
 
 ## 1. Principles
 
 The character definition is the editable source of truth. Body geometry, head geometry and face-layout relationships are stored as normalized values. Preview pixels, pointer coordinates, timers, derived body landmarks and animation-frame handles are not serialized.
 
-The top-level `body` object is independent from `face`. The canonical face geometry groups remain `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of the authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
+The top-level `body` and `pose` objects are independent from `face` and from each other. Pose stores only editable torso and joint controls; endpoints and support diagnostics are derived. The canonical face geometry groups remain `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of the authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
 
 ## 2. Example
 
 ```json
 {
-  "schemaVersion": "2.8.0",
+  "schemaVersion": "2.9.0",
   "id": "eli-character-example",
   "name": "Untitled character",
   "body": {
@@ -282,3 +282,22 @@ New exports always use schema 2.8.0.
 The Visual Review workspace is an inspection surface, not part of the character definition. Review notes are ephemeral and are not stored in face.json or package exports. It compares a single definition at front, left/right three-quarter and left/right profile, with head-only and assembled-face inspections. Grayscale is a presentation filter, not a destructive color conversion.
 
 Identity and interpretation remain outside the geometry schema. Do not store inferred gender or other identity categories as derived visual data.
+
+
+## Pose layer (schema 2.9)
+
+The optional top-level `pose` object defaults to Standing when absent, so schema 2.8 and earlier definitions retain their body and face data.
+
+```json
+{
+  "pose": {
+    "preset": "standing", "torsoLean": 0, "ribcageTilt": 0, "pelvisTilt": 0, "supportFoot": "both",
+    "joints": {
+      "left": { "shoulder": 0, "elbow": 0, "hip": 0, "knee": 0, "ankle": 0 },
+      "right": { "shoulder": 0, "elbow": 0, "hip": 0, "knee": 0, "ankle": 0 }
+    }
+  }
+}
+```
+
+Angles are degrees in the front-view coordinate frame. Presets initialize editable controls; pose never rewrites body dimensions. Projected support is a drawing diagnostic, not a physical or 3D balance result.

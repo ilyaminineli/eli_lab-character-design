@@ -1,7 +1,7 @@
-# Milestone Acceptance Record — Character Design Studio 1.4
+# Milestone Acceptance Record — Character Design Studio 1.5
 
-**Current schema:** 2.8.0  
-**Current implementation:** 1.4.0
+**Current schema:** 2.9.0  
+**Current implementation:** 1.5.0
 
 This document records the implementation boundary and acceptance criteria for the character-construction stages. Roadmap completion means code, geometry and automated validation exist; it does not mean the visual result has been artist-approved.
 
@@ -215,3 +215,37 @@ This layer applies THE UNFIXED distinction between self-definition, presentation
 - Evaluate body-only, garment-only, pose-only and camera-only silhouette conditions once those independent layers are implemented.
 
 The implementation boundary follows THE UNFIXED distinction between body architecture, clothing, pose, camera and social interpretation. A parameterized body is not automatically inclusive; the range must remain coherent, the controls must not carry binary stereotypes, and the result still requires artist review.
+
+
+## M1.7 — Pose, Articulation & Balance
+
+**Status:** Implemented as a static front-view 2D articulation layer; artist acceptance remains open.
+
+### Implemented
+- Added a root-level `pose` object independent from body proportions and face geometry.
+- Added torso lean, ribcage/pelvis tilt and separate left/right shoulder, elbow, hip, knee and ankle rotations.
+- Added standing, asymmetric, walking-study and expressive arrangements; presets initialize the same controls rather than selecting different body types.
+- Rebuilt limb rendering as joint-connected segments whose lengths and widths remain sourced from M1.6 body parameters.
+- Applied shared upper-body orientation to head and trunk; lower limbs articulate from pelvis.
+- Added joint landmarks, support-foot selection and projected centre/support interval diagnostic.
+- Kept pose in JSON and applied it to character.svg and body.svg exports.
+- Migrated missing pose data to Standing without rewriting existing body/head/face values.
+
+### Automated acceptance checks
+- Joint controls clamp independently and leave all body parameters unchanged.
+- Presets create different endpoints from the same body definition.
+- Head and upper-body transform remains shared.
+- Rendering does not mutate source body, pose or saved head view.
+- Derived joint coordinates and support diagnostics remain finite.
+- Support result is explicitly labelled a front-view projection.
+
+### Current limitations
+- Front-view 2D only; no depth axis, perspective, body yaw/pitch or 3D rig.
+- No inverse kinematics, collision handling, floor-contact solver, detailed foot roll, fingers, animation timeline or continuous gait cycle.
+- Centre/support calculation uses graphic mass proxies and a horizontal interval only.
+
+### Still requires artist acceptance
+- Review silhouette continuity at shoulder, elbow, wrist, hip, knee and ankle joints.
+- Test four arrangements against varied independent body dimensions.
+- Review gesture readability and walking as an illustration study, not gait simulation.
+- Inspect SVG segment editability and layer order in the target illustration application.

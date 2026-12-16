@@ -1,7 +1,7 @@
 # Geometry Standard — Stylized Head, Face and Whole-Character Construction
 
-**Version:** 1.4.0  
-**Schema:** 2.8.0  
+**Version:** 1.5.0  
+**Schema:** 2.9.0  
 **Scope:** Independent front body construction / continuous head construction / shared 2.5D head surface / multi-angle face-feature projection / source-owned feature components
 
 ## 1. Coordinate frame
@@ -176,3 +176,10 @@ Automated checks prove normalization bounds, migration defaults, derived landmar
 
 
 M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.5 production layer and registration workflow.
+
+
+## M1.7 — Pose as a separate construction layer
+
+The root-level `pose` object stores torso lean, separate ribcage and pelvis tilt, support-foot selection and independent left/right shoulder, elbow, hip, knee and ankle rotations. It does not alter the root-level `body` object. Segment endpoints derive from body dimensions and joint angles at render time. The same resulting upper-body transform is applied to the head so the neck attachment remains coherent.
+
+The support diagnostic projects graphic mass proxies onto the front-view horizontal axis and checks the selected foot interval. It does not model depth, force, dynamic gait or three-dimensional equilibrium.

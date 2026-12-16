@@ -17,6 +17,7 @@
     <nav aria-label="Main navigation">
       <button class="nav active" data-view="construct">CONSTRUCT</button>
       <button class="nav" data-view="body">BODY LAB</button>
+      <button class="nav" data-view="pose">POSE LAB</button>
       <button class="nav" data-view="head">HEAD LAB</button>
       <button class="nav" data-view="layout">FACE LAYOUT</button>
       <button class="nav" data-view="eye">EYE LAB</button>
@@ -36,7 +37,7 @@
         <h1>Character <em>construction</em></h1>
         <p class="lede">A whole-character construction system with independent body, head and face geometry, plus source-faithful feature components.</p>
       </div>
-      <div class="revision">SPECIFICATION<strong>v1.4.0</strong>SCHEMA · 2.8.0 / BODY ARCHITECTURE</div>
+      <div class="revision">SPECIFICATION<strong>v1.5.0</strong>SCHEMA · 2.9.0 / BODY + POSE</div>
     </section>
 
     <section class="view active" id="view-construct">
@@ -57,6 +58,7 @@
               </select></label>
             <button class="link-action" data-open-lab="head">↗ OPEN HEAD LAB</button>
             <button class="link-action" data-open-lab="body">↗ OPEN BODY LAB</button>
+            <button class="link-action" data-open-lab="pose">↗ OPEN POSE LAB</button>
             <button class="link-action" data-open-lab="layout">↗ OPEN FACE LAYOUT</button>
           </section>
           <section class="control">
@@ -506,10 +508,33 @@
           <div class="body-silhouette-stage" id="character-silhouette-preview"></div>
         </section>
       </div>
-      <p class="body-limit">Current scope: a symmetric, neutral front-reference body construction. Pose, balance shifts, camera projection, garment volume, hair and accessories are separate systems and are not included in this body geometry. The same body should remain unchanged when those layers are introduced.</p>
+      <p class="body-limit">Body parameters define the silhouette and segment dimensions only. Pose and joint rotation live in the separate Pose Lab; changing a pose never rewrites this body geometry. Camera projection, garment volume, hair and accessories remain separate systems.</p>
     </section>
 
-<section class="view lab-view review-page" id="view-review">
+<section class="view lab-view pose-lab" id="view-pose">
+      <div class="lab-heading"><div>
+        <p class="eyebrow">STUDY / WHOLE-CHARACTER CONSTRUCTION / ARTICULATION</p>
+        <h2>Pose &amp; balance<span>.</span></h2>
+        <p class="lede">Articulate one unchanged body through joint rotations, torso lean and support selection.</p>
+      </div><div class="lab-heading-actions"><button class="quiet" id="pose-reset">↺ RESET POSE</button></div></div>
+      <p class="body-intro">Pose is stored separately from body proportions. Presets initialize the same independent controls; changing a joint does not change segment lengths, regional dimensions or head design.</p>
+      <div class="pose-lab-grid">
+        <section class="body-controls-panel"><header><b>01 / POSE ARRANGEMENT</b><small>INDEPENDENT JOINTS</small></header>
+          <div class="pose-selectors">
+            <label>Starting arrangement<select id="pose-preset"><option value="standing">Standing</option><option value="asymmetric">Asymmetric</option><option value="walking">Walking study</option><option value="expressive">Expressive</option><option value="custom">Custom</option></select></label>
+            <label>Support foot<select id="pose-support"><option value="both">Both feet</option><option value="left">Left foot</option><option value="right">Right foot</option><option value="none">Unassigned</option></select></label>
+          </div><div id="pose-controls" class="body-controls pose-controls"></div>
+        </section>
+        <section class="body-preview-panel"><header><b>02 / ARTICULATED CHARACTER</b><small>FRONT PROJECTION / SAME BODY</small></header>
+          <div class="pose-preview-stage" id="pose-preview"></div>
+          <footer><span>PROJECTED CENTRE <b id="pose-com-readout">—</b></span><span class="body-validation" id="pose-balance-status" data-state="pass">PROJECTED SUPPORT / INSIDE</span></footer>
+          <label class="body-guide-toggle"><input type="checkbox" id="pose-guides"> Show joints and support interval</label>
+        </section>
+      </div>
+      <p class="body-limit">The support status is a two-dimensional front-view projection of graphic mass proxies against the selected foot interval. It is not a 3D centre-of-mass result, physical force model or dynamic gait solver. Walking is a static illustration study.</p>
+    </section>
+
+    <section class="view lab-view review-page" id="view-review">
       <div class="lab-heading"><div>
         <p class="eyebrow">STUDY / VISUAL LANGUAGE / CROSS-CONTEXT CHECK</p>
         <h2>Visual reading<span>.</span></h2>
@@ -577,13 +602,16 @@
           <h3>Whole-body architecture</h3>
           <p>A connected front-reference figure is built from independent shoulder, thorax, waist, pelvis and limb dimensions. Body geometry remains separate from face, clothing, pose, camera and identity.</p><b>SHOULDER / THORAX / PELVIS / LIMBS</b>
         </article>
-        <article><small>SYS / 06</small>
+        <article><small>SYS / 06 / M1.7</small>
+          <h3>Pose &amp; articulation</h3><p>Independent shoulder, elbow, hip, knee and ankle controls articulate one unchanged body. Ribcage, pelvis and head remain related through a shared pose frame; support is checked in front projection.</p><b>JOINTS / GESTURE / SUPPORT</b>
+        </article>
+        <article><small>SYS / 07</small>
           <h3>Portable elements</h3>
           <p>The head base and face elements share one normalized coordinate frame. JSON stores editable geometry and SVG provides independent layer interchange.</p><b>BODY → HEAD → FEATURES → ASSEMBLY</b>
         </article>
       </div>
       <div class="docs">
-        <a href="docs/BODY_ARCHITECTURE.md">00 / Body architecture ↗</a><a href="docs/VISUAL_READING_REVIEW.md">01 / Visual reading review ↗</a><a href="docs/PHILOSOPHY.md">02 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">03 / Face
+        <a href="docs/BODY_ARCHITECTURE.md">00 / Body architecture ↗</a><a href="docs/POSE_AND_BALANCE.md">01 / Pose &amp; balance ↗</a><a href="docs/VISUAL_READING_REVIEW.md">01 / Visual reading review ↗</a><a href="docs/PHILOSOPHY.md">02 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">03 / Face
           element standard ↗</a>
         <a href="docs/CHARACTER_SCHEMA.md">04 / Character data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">05 / Export
           pipeline ↗</a><a href="docs/ROADMAP.md">06 / Roadmap ↗</a><a href="docs/STYLE_GUIDE.md">07 / Stylization guide ↗</a><a href="docs/JAPANESE_STYLIZATION_RESEARCH.md">08 / Japanese stylization research ↗</a><a href="docs/MILESTONES.md">09 / Milestones ↗</a><a href="docs/HEAD_CONSTRUCTION_AND_DEFORME_MANUAL.md">10 / Head construction &amp; デフォルメ manual ↗</a>

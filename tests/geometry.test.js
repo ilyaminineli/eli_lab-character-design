@@ -13,9 +13,9 @@ import { BODY_DEFAULTS, BODY_FIELDS, normalizeBody, deriveBody } from "../src/bo
 const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
-test("schema 2.8 stores independent body geometry and the balanced head/face layout", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.8.0");
-  assert.equal(SPEC.version, "1.4.0");
+test("schema 2.9 stores independent body and pose layers with the balanced head/face layout", () => {
+  assert.equal(DEFAULT.schemaVersion, "2.9.0");
+  assert.equal(SPEC.version, "1.5.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose", "view"]);
   assert.deepEqual(DEFAULT.face.head, {
     width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS }
