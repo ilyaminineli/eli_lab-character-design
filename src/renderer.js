@@ -611,17 +611,28 @@ export function renderFace(character, options = {}) {
     role: "img",
     "aria-label": (character.name || "Face") + " geometric face element preview",
     "preserveAspectRatio": "xMidYMid meet",
-    "data-face-preview": "true"
+    "data-face-preview": "true",
+    "data-head-yaw": face.view.yaw,
+    "data-head-pitch": face.view.pitch,
+    "data-head-roll": face.view.roll
   });
   const root = G("face-artwork", svg);
-  if (!options.only || options.only === "head") drawHeadBase(root, face.head);
-  if (!options.only && options.guide !== false) drawGuide(root, face.head, face.layout);
+  if (!options.only || options.only === "head") drawHeadBase(root, face.head, face.view);
+  if (!options.only && options.guide !== false) drawGuide(root, face.head, face.layout, face.view);
   if (!options.only || options.only === "brows") drawBrows(root, face);
   if (!options.only || options.only === "eyes") drawEyes(root, face);
   if (!options.only || options.only === "nose") drawNose(root, face);
   if (!options.only || options.only === "mouth") {
     const unitScale = face.mouth.unitScale;
-    const transform = `translate(${N(face.mouth.centerX)} ${N(face.mouth.centerY)}) scale(${N(unitScale)})`;
+    const contour = deriveHeadContour(face.head.geometry);
+    const transform = isFrontView(face.view)
+      ? "translate(" + N(face.mouth.centerX) + " " + N(face.mouth.centerY) + ") scale(" + N(unitScale) + ")"
+      : projectFeatureMatrix(face.mouth.centerX, face.mouth.centerY, face.head, face.view, {
+        unitScaleX: unitScale,
+        unitScaleY: unitScale,
+        depthOffset: .006,
+        contour
+      }).matrix;
     const mouthLayer = G("mouth", root, { "data-element": "mouth" });
     drawMouthComponent(mouthLayer, face.mouth.shape, { transform });
   }
@@ -645,8 +656,8 @@ export function renderStandaloneHead(character, options = {}) {
     "aria-label": "ELI LAB geometric head base",
     "data-head-preview": "true"
   });
-  drawHeadBase(svg, face.head);
-  if (options.guides) drawGuide(svg, face.head, face.layout);
+  drawHeadBase(svg, face.head, face.view);
+  if (options.guides) drawGuide(svg, face.head, face.layout, face.view);
   return svg;
 }
 
