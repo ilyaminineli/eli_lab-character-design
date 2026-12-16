@@ -1,7 +1,7 @@
 # ELI LAB Character Construction — Design Philosophy
 
-**Version:** 1.1.0  
-**Status:** Parametric front head + relational face layout + source-faithful feature instruments
+**Version:** 1.2.0  
+**Status:** Independent front body + parametric head + relational face layout + source-faithful feature instruments
 
 ## 1. Construction before styling
 
