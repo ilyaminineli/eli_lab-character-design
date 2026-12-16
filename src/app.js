@@ -1050,6 +1050,7 @@ function activate(view) {
     button.classList.toggle("active", button.dataset.view === view);
   });
   if (view === "library") showLibrary();
+  if (view === "review") renderReviewLab();
   render({ persistState: false });
 }
 
@@ -1175,6 +1176,7 @@ function init() {
   bindLayoutLab();
   bindEyeLab();
   bindMouthLab();
+  bindReviewLab();
 
   document.querySelectorAll(".source-ref-image").forEach(image => {
     image.addEventListener("error", () => {
