@@ -1,7 +1,7 @@
-# Milestone Acceptance Record — Character Design Studio 1.2
+# Milestone Acceptance Record — Character Design Studio 1.4
 
-**Current schema:** 2.7.0  
-**Current implementation:** 1.3.0
+**Current schema:** 2.8.0  
+**Current implementation:** 1.4.0
 
 This document records the implementation boundary and acceptance criteria for the character-construction stages. Roadmap completion means code, geometry and automated validation exist; it does not mean the visual result has been artist-approved.
 
@@ -175,3 +175,43 @@ The current surface is an illustration-oriented 2.5D projection model, not a ful
 - Test interpretation across intended cultural and media contexts without treating readings as identity evidence.
 
 This layer applies THE UNFIXED distinction between self-definition, presentation, social reading, narrative framing and context. It does not turn those dimensions into appearance presets.
+
+
+## M1.6 — Whole-Character Body Architecture & Silhouette
+
+**Status:** Implemented as a front-reference construction layer; artist acceptance remains open.
+
+### Implemented
+- Added a top-level body object, independent from face geometry, with schema 2.8 migration defaults.
+- Added continuous regional parameters for shoulder girdle, thorax, waist, pelvis, arms, hands, thighs, calves, ankles and feet.
+- Used head-relative drawing units for widths and vertical segment lengths; these are not human norms.
+- Derived shoulder, ribcage, waist, pelvis, knee, ankle and foot landmarks from editable parameters.
+- Added a connected front-view body with semantic SVG layers beneath the existing head and neck.
+- Added a Body Lab with independent sliders, construction landmarks, figure-height readout and a flat silhouette preview.
+- Added body.svg and character.svg exports and included both in the portable character package.
+- Kept clothing, hair/accessories, pose, camera and identity separate from body geometry.
+
+### Automated acceptance checks
+- Missing body data in older definitions normalizes to the current body defaults.
+- Each body value is clamped independently to its own documented bounds.
+- Changing one body parameter does not rewrite neighbouring body fields or any face field.
+- Derived body landmarks are finite and preserve lower-body segment order.
+- The full-character renderer paints the body beneath the existing head.
+- Body-only SVG contains body regions without head or facial layers.
+- Full-character export uses a cloned front-facing head view and does not mutate the saved face.view.
+
+### Current limitations
+- Symmetric front-reference only; no pose rig, asymmetric stance or body yaw/pitch/roll.
+- No joint range-of-motion, centre-of-mass, support-foot or balance calculations.
+- No perspective or body depth model.
+- Clothing, hair, accessories, expression/acting and camera remain separate future layers.
+- Hands, feet and limb surfaces are simplified stylized masses, not detailed anatomy.
+
+### Still requires artist acceptance
+- Review proportions at thumbnail, working and presentation scales.
+- Test a broad range of independently mixed body dimensions, not two bundled body templates.
+- Review neck-to-torso and arm attachment at the silhouette boundary.
+- Inspect body.svg and character.svg in the target illustration application.
+- Evaluate body-only, garment-only, pose-only and camera-only silhouette conditions once those independent layers are implemented.
+
+The implementation boundary follows THE UNFIXED distinction between body architecture, clothing, pose, camera and social interpretation. A parameterized body is not automatically inclusive; the range must remain coherent, the controls must not carry binary stereotypes, and the result still requires artist review.
