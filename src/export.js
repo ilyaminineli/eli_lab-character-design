@@ -73,7 +73,7 @@ async function zipStore(entries) {
 function makeFacePackage(def) {
   const metrics = deriveFace(def.face);
   const readme = [
-    "# " + def.name, "", "ELI LAB Face Element Package / schema " + def.schemaVersion, "",
+    "# " + def.name, "", "ELI LAB Character Construction Package / schema " + def.schemaVersion, "",
     "- face.json: canonical editable parameters, including independent body geometry and face.view yaw / pitch / roll.",
     "- character.svg: assembled front-view character, with body beneath the connected head and face.",
     "- body.svg: independent whole-body silhouette layer in the shared character coordinate frame.",
@@ -85,11 +85,12 @@ function makeFacePackage(def) {
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
     "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face without construction guides.",
+    "- geometry.json: derived face and body metrics plus validation.",
     "- geometry.json: normalized dimensions and validation.", "",
-    "Face-layer SVGs share the same face viewBox and origin and are exported in face.view orientation. Standalone component SVGs retain their source-local viewBoxes."
+    "character.svg and body.svg share the expanded front-view character viewBox. Face feature SVGs share the face viewBox and retain the saved face.view orientation. Standalone component SVGs retain their source-local viewBoxes."
   ].join("\n");
   const view = metrics.view || def.face?.view || { yaw: 0, pitch: 0, roll: 0 };
-  const manifest = ["ELI LAB FACE ELEMENT PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: character / body / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "View: yaw " + view.yaw + "°, pitch " + view.pitch + "°, roll " + view.roll + "°", "Eyes symmetric in local front view: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
+  const manifest = ["ELI LAB CHARACTER CONSTRUCTION PACKAGE", "Schema: " + def.schemaVersion, "Name: " + def.name, "Assets: character / body / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview", "Unit: " + SPEC.unit, "Body and character SVG view: front reference", "Face-layer view: yaw " + view.yaw + "°, pitch " + view.pitch + "°, roll " + view.roll + "°", "Eyes symmetric in local front view: " + metrics.validation.eyesSymmetric, "Generated: " + new Date().toISOString()].join("\n");
   const bodyMetrics = deriveBody(def.body, metrics.head);
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
