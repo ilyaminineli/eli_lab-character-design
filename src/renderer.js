@@ -1,4 +1,6 @@
-import { SPEC, deriveFace, deriveHeadContour, BROW_STYLES } from "./geometry.js";
+import { SPEC, deriveFace, deriveHeadContour, BROW_STYLES, DEFAULT } from "./geometry.js";
+import { deriveBody } from "./body-geometry.js";
+import { drawBody } from "./body-renderer.js";
 import {
   headSurfaceVisibility, projectFeatureMatrix, projectHeadOutline, projectHeadPoint3D,
   sampleHeadHalfWidth,
@@ -594,29 +596,38 @@ function drawMouthComponent(parent, shape, options = {}) {
 }
 
 export function renderFace(character, options = {}) {
-  const face = deriveFace(character.face, {
+  const includeBody = options.includeBody === true || options.only === "body";
+  const face = deriveFace(character.face || DEFAULT.face, {
     eyeOpening: options.eyeOpening,
     eyeX: options.eyeX,
     eyeY: options.eyeY
   });
-  if (options.mouthShape) {
-    face.mouth.shape = options.mouthShape;
-  }
+  const body = includeBody ? deriveBody(character.body, face.head) : null;
+  if (options.mouthShape) face.mouth.shape = options.mouthShape;
   const svg = E("svg", {
     xmlns: NS,
     viewBox: (() => {
+      if (includeBody) {
+        const minX = Math.min(SPEC.canvas.x, body.bounds.minX);
+        const maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, body.bounds.maxX);
+        const bottom = Math.max(SPEC.canvas.y + SPEC.canvas.height, headBottom(face.head), body.bounds.maxY);
+        return [minX, SPEC.canvas.y, maxX - minX, bottom - SPEC.canvas.y].join(" ");
+      }
       const bottom = Math.max(SPEC.canvas.y + SPEC.canvas.height, headBottom(face.head));
       return [SPEC.canvas.x, SPEC.canvas.y, SPEC.canvas.width, bottom - SPEC.canvas.y].join(" ");
     })(),
     role: "img",
-    "aria-label": (character.name || "Face") + " geometric face element preview",
+    "aria-label": (character.name || "Character") + (includeBody ? " full character construction" : " geometric face element preview"),
     "preserveAspectRatio": "xMidYMid meet",
     "data-face-preview": "true",
+    ...(includeBody ? { "data-character-preview": "true", "data-figure-height-heads": N(body.figureHeightHeads) } : {}),
     "data-head-yaw": face.view.yaw,
     "data-head-pitch": face.view.pitch,
     "data-head-roll": face.view.roll
   });
   const root = G("face-artwork", svg);
+  if (includeBody) drawBody(root, body, { guides: Boolean(options.bodyGuides) });
+  if (options.only === "body") return svg;
   if (!options.only || options.only === "head") drawHeadBase(root, face.head, face.view);
   if (!options.only && options.guide !== false) drawGuide(root, face.head, face.layout, face.view);
   if (!options.only || options.only === "brows") drawBrows(root, face);
@@ -640,8 +651,12 @@ export function renderFace(character, options = {}) {
 }
 
 export function renderFaceElement(character, element, options = {}) {
-  if (!["head", "brows", "eyes", "nose", "mouth"].includes(element)) throw new Error("Unknown face element: " + element);
+  if (!["head", "brows", "eyes", "nose", "mouth", "body"].includes(element)) throw new Error("Unknown face element: " + element);
   return renderFace(character, { ...options, guide: false, only: element });
+}
+
+export function renderCharacter(character, options = {}) {
+  return renderFace(character, { ...options, includeBody: true, guide: options.guide ?? false });
 }
 
 export function renderStandaloneHead(character, options = {}) {
