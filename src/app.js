@@ -4,7 +4,7 @@ import {
   MOUTH_DEFAULT_CONTROLS, findMouthPose, makeMouthShape,
   HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS,
   HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS,
-  BROW_STYLES, BROW_DEFAULTS, EYE_PRESENTATION_STYLES
+  BROW_STYLES, BROW_DEFAULTS, EYE_PRESENTATION_STYLES, VIEW_DEFAULTS, VIEW_FIELDS
 } from "./geometry.js";
 import {
   renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
@@ -348,6 +348,52 @@ function renderHeadLab() {
       setText("head-shape-" + field.key + "-out",
         Number(faceDefinition.face.head.geometry[field.key]).toFixed(2));
     }
+  }
+
+  const viewHost = $("head-view-controls");
+  if (viewHost && viewHost.dataset.initialized !== "true") {
+    const section = document.createElement("section");
+    section.className = "head-view-group";
+    const heading = document.createElement("h3");
+    heading.textContent = "HEAD ORIENTATION / VIEW TRANSFORM";
+    section.append(heading);
+    for (const field of VIEW_FIELDS) {
+      const label = document.createElement("label");
+      label.className = "range";
+      label.textContent = field.label;
+      const output = document.createElement("output");
+      output.id = "head-view-" + field.key + "-out";
+      const input = document.createElement("input");
+      input.type = "range";
+      input.id = "head-view-" + field.key;
+      input.min = field.min;
+      input.max = field.max;
+      input.step = field.step;
+      input.dataset.headViewField = field.key;
+      label.append(output, input);
+      section.append(label);
+      input.oninput = () => {
+        faceDefinition.face.view[field.key] = Number(input.value);
+        render();
+      };
+    }
+    const resetView = document.createElement("button");
+    resetView.type = "button";
+    resetView.className = "quiet";
+    resetView.textContent = "RESET VIEW";
+    resetView.onclick = () => {
+      faceDefinition.face.view = { ...VIEW_DEFAULTS };
+      render();
+    };
+    section.append(resetView);
+    viewHost.append(section);
+    viewHost.dataset.initialized = "true";
+  }
+  for (const field of VIEW_FIELDS) {
+    const input = $("head-view-" + field.key);
+    const value = Number(faceDefinition.face.view[field.key] ?? VIEW_DEFAULTS[field.key]);
+    if (input) input.value = value;
+    setText("head-view-" + field.key + "-out", value.toFixed(0) + "°");
   }
 
   const jawHost = $("head-jaw-presets");
@@ -896,7 +942,8 @@ function bindHeadLab() {
     faceDefinition.face.head.width = 1.10;
     faceDefinition.face.head.height = 1.50;
     faceDefinition.face.head.jawStyle = "neutral";
-    faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS, ...HEAD_JAW_STYLES.standard.geometry };
+    faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS };
+    faceDefinition.face.view = { ...VIEW_DEFAULTS };
     syncControls();
     render();
   };
