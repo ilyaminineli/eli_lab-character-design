@@ -168,9 +168,12 @@ function drawHeadBase(parent, head = {}, view = {}) {
   const y = (value) => 31 + value * (248 / 1.5);
   const jaw = Number(contour.jawControl ?? 50);
   const neckCenter = -27 * sin;
-  const neckHalf = 37 + jaw * 0.08;
+  const neckHalf = (37 + jaw * 0.08) * (neckWidth / 0.28);
   const neckLeft = neckCenter - neckHalf;
   const neckRight = neckCenter + neckHalf;
+  const neckBottom = 31 + (SPEC.head.height * (1 + neckLength + 0.025)) / sourceScale;
+  const neckYScale = (neckBottom - 219) / (325 - 219);
+  const neckY = (value) => 219 + (value - 219) * neckYScale;
   const pivotX = project(0, 78);
   const midfaceX = project(0, 72);
   const lipX = project(0, 64);
@@ -182,17 +185,17 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "data-source-shape": "AdjustableHead",
   });
   P(
-    `M ${neckLeft - 7} 219 C ${neckLeft + 1} 266 ${neckLeft + 10} 302 ${neckLeft - 27} 325 Q ${neckCenter} 341 ${neckRight + 27} 325 C ${neckRight - 10} 302 ${neckRight - 1} 266 ${neckRight + 7} 219 Z`,
+    `M ${neckLeft - 7} ${neckY(219)} C ${neckLeft + 1} ${neckY(266)} ${neckLeft + 10} ${neckY(302)} ${neckLeft - 27} ${neckY(325)} Q ${neckCenter} ${neckY(341)} ${neckRight + 27} ${neckY(325)} C ${neckRight - 10} ${neckY(302)} ${neckRight - 1} ${neckY(266)} ${neckRight + 7} ${neckY(219)} Z`,
     { fill: "#eee5e9", stroke: "none" },
     neck,
   );
   P(
-    `M ${neckLeft - 4} 234 Q ${neckCenter} 256 ${neckRight + 4} 234 L ${neckRight - 3} 283 Q ${chinX * 0.5 + neckCenter * 0.5} ${299 - Math.abs(sin) * 10} ${neckLeft + 3} 283 Z`,
+    `M ${neckLeft - 4} ${neckY(234)} Q ${neckCenter} ${neckY(256)} ${neckRight + 4} ${neckY(234)} L ${neckRight - 3} ${neckY(283)} Q ${chinX * 0.5 + neckCenter * 0.5} ${neckY(299 - Math.abs(sin) * 10)} ${neckLeft + 3} ${neckY(283)} Z`,
     { fill: "#bcaec0", stroke: "none" },
     neck,
   );
   P(
-    `M ${neckLeft - 7} 219 C ${neckLeft + 1} 266 ${neckLeft + 10} 302 ${neckLeft - 27} 325 M ${neckRight + 7} 219 C ${neckRight - 1} 266 ${neckRight - 10} 302 ${neckRight + 27} 325`,
+    `M ${neckLeft - 7} ${neckY(219)} C ${neckLeft + 1} ${neckY(266)} ${neckLeft + 10} ${neckY(302)} ${neckLeft - 27} ${neckY(325)} M ${neckRight + 7} ${neckY(219)} C ${neckRight - 1} ${neckY(266)} ${neckRight - 10} ${neckY(302)} ${neckRight + 27} ${neckY(325)}`,
     {
       fill: "none",
       stroke: "#382f3a",
