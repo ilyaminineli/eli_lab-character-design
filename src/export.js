@@ -5,6 +5,7 @@ import {
   renderFaceElement,
   renderCharacter,
   renderHairElement,
+  renderAccessoryElement,
   renderStandaloneEye,
   renderStandaloneMouth,
 } from "./renderer.js";
@@ -43,6 +44,14 @@ export function svgExport(def) {
       type: "image/svg+xml;charset=utf-8",
     }),
     safeName(def.name) + ".face-preview.svg",
+  );
+}
+export function accessorySvgExport(def, accessoryId) {
+  download(
+    new Blob([serialize(renderAccessoryElement(def, accessoryId))], {
+      type: "image/svg+xml;charset=utf-8",
+    }),
+    safeName(def.name) + "." + safeName(accessoryId) + ".accessory.svg",
   );
 }
 export function hairSvgExport(def) {
@@ -219,6 +228,7 @@ function makeFacePackage(def) {
     "- character.svg: assembled front-view character, with body beneath the connected head and face.",
     "- body.svg: independent whole-body silhouette layer in the shared character coordinate frame.",
     "- hair.svg: independent rear, side, crown and fringe layers aligned to the head source frame.",
+    "- accessories/: one aligned transparent SVG per accessory record, named by stable item ID.",
     "- head.svg: normalized head base with width, jaw/chin profile and saved projected view.",
     "- brows.svg: independent eyebrow pair aligned in shared face coordinates.",
     "- eyes.svg: paired AdjustableEye components aligned in shared face coordinates.",
@@ -236,7 +246,7 @@ function makeFacePackage(def) {
     "ELI LAB CHARACTER CONSTRUCTION PACKAGE",
     "Schema: " + def.schemaVersion,
     "Name: " + def.name,
-    "Assets: character / body / hair / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview",
+    "Assets: character / body / hair / accessories/*.svg / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview",
     "Unit: " + SPEC.unit,
     "Body and character SVG view: front reference",
     "Face-layer view: yaw " +
@@ -250,6 +260,11 @@ function makeFacePackage(def) {
     "Generated: " + new Date().toISOString(),
   ].join("\n");
   const bodyMetrics = deriveBody(def.body, metrics.head);
+  const accessoryEntries = (def.presentation?.accessories || [])
+    .map((item) => [
+      "accessories/" + safeName(item.id) + ".svg",
+      encoder.encode(serialize(renderAccessoryElement(def, item.id))),
+    ]);
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
     [
@@ -260,6 +275,7 @@ function makeFacePackage(def) {
     ],
     ["character.svg", encoder.encode(serialize(renderCharacter(def)))],
     ["hair.svg", encoder.encode(serialize(renderHairElement(def)))],
+    ...accessoryEntries,
     ["body.svg", encoder.encode(serialize(renderFaceElement(def, "body")))],
     ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
     ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows")))],
