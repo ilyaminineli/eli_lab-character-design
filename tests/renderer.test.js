@@ -17,6 +17,7 @@ import {
   renderStandaloneEye,
   renderStandaloneMouth,
   renderStandaloneHead,
+  renderHairElement,
 } from "../src/renderer.js";
 
 class FakeSvgElement {
@@ -644,5 +645,60 @@ test("attachment socket guides are optional, selected and excluded from default 
   assert.equal(
     find(hiddenPreview, (node) => node.attrs?.id === "socket-wristRight"),
     undefined,
+  );
+});
+
+
+test("assembled hair renders in rear-to-front layer order without changing head construction", () => {
+  const character = normalize({
+    presentation: {
+      hair: {
+        style: "bob",
+        color: "#123456",
+        accent: "#abcdef",
+        fringe: "straight",
+      },
+    },
+  });
+  const beforeHead = JSON.stringify(character.face.head);
+  const svg = renderCharacter(character);
+  const nodes = all(svg);
+  const indexOf = (id) => nodes.findIndex((node) => node.attrs?.id === id);
+  assert.ok(indexOf("hair-back") >= 0);
+  assert.ok(indexOf("hair-back") < indexOf("head-base"));
+  assert.ok(indexOf("hair-front") > indexOf("head-base"));
+  assert.ok(indexOf("hair-side-locks") > indexOf("head-base"));
+  assert.ok(indexOf("hair-crown") > indexOf("head-base"));
+  assert.ok(indexOf("hair-fringe") > indexOf("mouth"));
+  const hairFill = find(svg, (node) => node.tag === "path" && node.attrs?.fill === "#123456");
+  assert.ok(hairFill);
+  assert.equal(JSON.stringify(character.face.head), beforeHead);
+});
+
+test("hair can be hidden from the assembled character and exported as its own aligned SVG", () => {
+  const visible = normalize({
+    presentation: { hair: { style: "long", fringe: "split" } },
+  });
+  const hidden = normalize({
+    presentation: { hair: { style: "long", visible: false } },
+  });
+  const visibleSvg = renderCharacter(visible);
+  const hiddenSvg = renderCharacter(hidden);
+  assert.ok(find(visibleSvg, (node) => node.attrs?.id === "hair-back"));
+  assert.equal(
+    find(hiddenSvg, (node) => node.attrs?.id === "hair-back"),
+    undefined,
+  );
+  const hairSvg = renderHairElement(visible);
+  assert.equal(hairSvg.attrs["data-hair-preview"], "true");
+  assert.equal(hairSvg.attrs["data-hair-style"], "long");
+  assert.ok(find(hairSvg, (node) => node.attrs?.id === "hair-back"));
+  assert.ok(find(hairSvg, (node) => node.attrs?.id === "hair-fringe"));
+  const shortSvg = renderFace(normalize({
+    presentation: { hair: { style: "short" } },
+  }), { guide: false });
+  assert.ok(
+    Number(hairSvg.attrs.viewBox.split(" ")[3]) >
+    Number(shortSvg.attrs.viewBox.split(" ")[3]),
   );
 });
