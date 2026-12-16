@@ -358,3 +358,23 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Check cranial socket positions against the current head construction at narrow and wide head dimensions.
 - Inspect socket overlap and marker legibility at working and thumbnail scales.
 - Refine cranial attachment offsets without changing the frozen head contour.
+
+
+## M2.2 — Hair construction
+
+**Status:** Implemented in Character Design Studio 1.8.0; artist visual acceptance remains open.
+
+### Implemented
+- Added editable starting presets: None, Short/Crop, Bob, Long, Twin Tails, Bun and Custom Construction.
+- Built independent rear mass, left/right side locks, crown and fringe SVG layers.
+- Derived scalp-relative paths from AdjustableHead construction rings; authored head width/height and current head view feed the same source frame.
+- Added Hair Lab controls for preset/fringe type, rear and side length, crown volume, fringe depth, palette and visibility.
+- Included hair in assembled character rendering and added an aligned standalone `hair.svg` export to the package.
+- Extended hair bounds so long styles and buns remain inside the preview viewBox.
+- Added geometry, layer-order, visibility, head-independence and export tests.
+
+### Still requires artist review
+- Inspect short, bob, long, twin-tail and bun silhouettes against the intended drawing style.
+- Check side-lock/ear overlap and fringe placement at working and thumbnail scales.
+- Review front, three-quarter and profile exports; refine hair projection and silhouette offsets without changing AdjustableHead geometry.
+- Freeform path editing and sanitized custom SVG import remain future work.
