@@ -1,8 +1,8 @@
 # Geometry Standard — Balanced Stylized Head and Face
 
-**Version:** 1.1.0  
-**Schema:** 2.6.0  
-**Scope:** Front head construction / face layout / source-owned feature components
+**Version:** 1.2.0  
+**Schema:** 2.7.0  
+**Scope:** Continuous front head construction / shared 2.5D head surface / multi-angle feature projection / source-owned feature components
 
 ## 1. Coordinate frame
 
@@ -107,9 +107,9 @@ For source-derived drawing research and ELI LAB interpretations, see [Japanese S
 
 ## 8. Source component contracts
 
-AdjustableEye retains its original aperture, lid, iris, pupil, gradients, source viewBoxes, presets and standalone editor. Face assembly uses only outer placement and a face-level opacity on the upper-lid path; it does not alter the source path data.
+AdjustableEye retains its original aperture, lid, iris, pupil, gradients, source viewBoxes, presets and standalone editor. Face assembly applies an outer affine projection matrix and a face-level opacity on the upper-lid path; it does not alter the source path data or source-local viewBox.
 
-AdjustableMouth retains its original eight-value silhouette tuple, clipping, phoneme/expression banks and local coordinate system. Face-level placement maps the source component into the shared face coordinates.
+AdjustableMouth retains its original eight-value silhouette tuple, clipping, phoneme/expression banks and local coordinate system. Face-level placement maps the source component into the shared face coordinates with an outer projected matrix; it does not rewrite the source tuple or path.
 
 ## 9. SVG contract
 
@@ -121,6 +121,32 @@ Aligned transparent layers:
 
 These share one viewBox and origin. Standalone `eye.svg` and `mouth-component.svg` preserve their source-local viewBoxes. Placement guides are not included in production feature-layer exports.
 
-## 10. Next stages
+## 10. M1.4 — Shared head surface and view projection
 
-M1.1 eyebrows and eye presentation; M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.4 front/three-quarter/profile projection; M1.5 production layer and registration workflow.
+The current view transform is stored at `face.view` and is deliberately separate from the character's head shape and face identity.
+
+| Field | Default | Range | Meaning |
+|---|---:|---:|---|
+| `yaw` | 0° | −90°–90° | Left/right turn; front at 0°, profile at ±90° |
+| `pitch` | 0° | −30°–30° | Up/down head orientation |
+| `roll` | 0° | −25°–25° | Lateral head tilt |
+
+The implementation is an artist-directed **2.5D illustration surface**, not a full anatomical mesh. It derives a depth radius from the same smooth silhouette stations used by the front contour. The upper cranium retains more volume; the lower facial wedge becomes shallower toward the chin. Each feature landmark is mapped onto that surface, rotated, and projected back to the shared normalized face coordinate system.
+
+Projection behaviour:
+
+- The front view (0 / 0 / 0) retains the established front contour and its existing feature placement.
+- Three-quarter views wrap the centreline and landmark guides across the surface. The far eye and ear compress and become occluded as their surface normals turn away.
+- Profile views derive the outer contour from the cross-section's front-to-back depth, exposing the head's cranial depth rather than flattening it into a narrow front-view silhouette.
+- Eyes, brows, nose and mouth receive outer feature matrices computed from the same local surface. Source-owned eye and mouth geometry remains unchanged.
+- The nose receives a small forward depth offset; at profile turns, a bridge-to-tip contour is exposed.
+- The ear pair is attached to the lateral surface and visibility-gated; ears do not create notches in the head silhouette.
+- Yaw, pitch and roll change view orientation only. They never change jaw width, chin width, cheek fullness, eye presentation, brow shape or any gender presentation.
+
+The model is deliberately neutral with respect to gender. There is no masculine/feminine turn mode and no angle-dependent gender cue bundle. Shape and presentation remain artist-authored independent parameters. Automated visibility and projection checks establish geometric behaviour, not gender identity or an artist-approved likeness.
+
+The aligned SVG exports use the current saved view. The standalone AdjustableEye and AdjustableMouth component exports remain in their source-local viewBoxes and are not transformed.
+
+## 11. Next stages
+
+M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.5 production layer and registration workflow.
