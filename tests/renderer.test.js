@@ -614,3 +614,35 @@ test("whole-character front projection does not mutate a stored turned head view
   assert.equal(svg.attrs["data-head-roll"], "0");
   assert.deepEqual(character.face.view, { yaw: 45, pitch: 5, roll: -2 });
 });
+
+
+test("attachment socket guides are optional, selected and excluded from default character output", () => {
+  const character = normalize();
+  const baseline = renderCharacter(character);
+  assert.equal(
+    find(baseline, (node) => node.attrs?.id === "attachment-socket-guides"),
+    undefined,
+  );
+
+  const inspected = renderCharacter(character, {
+    socketGuides: true,
+    selectedSocket: "wristRight",
+  });
+  const group = find(inspected, (node) => node.attrs?.id === "attachment-socket-guides");
+  const wrist = find(inspected, (node) => node.attrs?.id === "socket-wristRight");
+  const head = find(inspected, (node) => node.attrs?.id === "socket-headTop");
+  assert.ok(group);
+  assert.equal(wrist.attrs["data-selected"], "true");
+  assert.equal(head.attrs["data-selected"], "false");
+  assert.ok(Number.isFinite(Number(wrist.attrs["data-socket-x"])));
+  assert.ok(Number.isFinite(Number(wrist.attrs["data-socket-y"])));
+
+  const hidden = normalize({
+    rig: { hiddenSockets: ["wristRight"] },
+  });
+  const hiddenPreview = renderCharacter(hidden, { socketGuides: true });
+  assert.equal(
+    find(hiddenPreview, (node) => node.attrs?.id === "socket-wristRight"),
+    undefined,
+  );
+});
