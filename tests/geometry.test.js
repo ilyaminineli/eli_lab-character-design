@@ -41,9 +41,9 @@ const close = (actual, expected, tolerance = 1e-9) =>
     `expected ${actual} to be within ${tolerance} of ${expected}`,
   );
 
-test("schema 2.9 stores independent body and pose layers with the balanced head/face layout", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.9.0");
-  assert.equal(SPEC.version, "1.5.0");
+test("schema 3.0 stores independent body and pose layers with the AdjustableHead face layout", () => {
+  assert.equal(DEFAULT.schemaVersion, "3.0.0");
+  assert.equal(SPEC.version, "1.6.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), [
     "brows",
     "eyes",
@@ -131,7 +131,7 @@ test("head geometry is normalized, backward-compatible and independently editabl
   close(derived.head.width, 1.2);
   close(derived.head.height, 1.5);
   assert.equal(derived.head.jawStyle, "angular");
-  close(derived.eyes.centers[1].x, 0.26 * (1.2 / 1.1));
+  close(derived.eyes.centers[1].x, 0.22 * (1.2 / 1.1));
   close(derived.eyes.centers[1].y, 0.75);
 });
 
@@ -171,9 +171,9 @@ test("untouched 1.1 balanced heads migrate to the broader mixed construction bas
   assert.equal(authored.face.head.geometry.chinWidth, 0.29);
 });
 
-test("head contour uses ordered shape-preserving cubic stations with C1 joins", () => {
+test("head contour uses AdjustableHead's shared Catmull-Rom construction rings", () => {
   const contour = deriveHeadContour();
-  assert.equal(contour.model, "shape-preserving-cubic-rounded-chin");
+  assert.equal(contour.model, "adjustable-head-catmull-rom-rings");
   assert.ok(contour.stations.length >= 6);
   assert.ok(contour.stations.some((station) => station.name === "chin-shoulder"));
   for (let i = 1; i < contour.stations.length; i += 1) {
@@ -207,7 +207,7 @@ test("head contour uses ordered shape-preserving cubic stations with C1 joins", 
   assert.ok(contour.chinBottomY > SPEC.head.height);
 });
 
-test("chin roundness independently reshapes the lower chin arc", () => {
+test("chin roundness independently reshapes the AdjustableHead chin ring", () => {
   const round = deriveHeadContour({
     ...HEAD_SHAPE_DEFAULTS,
     chinRoundness: 0.9,
@@ -221,8 +221,8 @@ test("chin roundness independently reshapes the lower chin arc", () => {
   const roundHandle = round.rightSegments.at(-1).p2.x;
   const narrowHandle = narrow.rightSegments.at(-1).p2.x;
   assert.ok(roundHandle > narrowHandle);
-  assert.ok(roundShoulder.x < narrowShoulder.x);
-  assert.ok(round.chinBottomY > narrow.chinBottomY);
+  assert.ok(roundShoulder.x > narrowShoulder.x);
+  assert.ok(roundShoulder.y < narrowShoulder.y);
 });
 
 test("head contour remains finite and ordered at geometry extremes", () => {
@@ -306,7 +306,7 @@ test("schema 2.5 faces migrate to default brows and soft face-eye presentation",
   assert.equal(old.face.eyes.presentation, "soft");
   assert.equal(old.face.eyes.width, 1.05);
   assert.equal(old.face.eyes.lidWeight, 0.6);
-  assert.equal(old.schemaVersion, "2.9.0");
+  assert.equal(old.schemaVersion, "3.0.0");
 });
 
 test("head view orientation defaults to front and persists independently from geometry", () => {
@@ -316,7 +316,7 @@ test("head view orientation defaults to front and persists independently from ge
     face: { view: { yaw: 42, pitch: -8, roll: 4 } },
   });
   assert.deepEqual(turned.face.view, { yaw: 42, pitch: -8, roll: 4 });
-  assert.equal(turned.schemaVersion, "2.9.0");
+  assert.equal(turned.schemaVersion, "3.0.0");
   assert.deepEqual(turned.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
   assert.equal(VIEW_FIELDS.length, 3);
 });
@@ -424,7 +424,7 @@ test("face layout derives all features from shared landmark relationships", () =
   assert.deepEqual(face.layout, {
     browLine: 0.66,
     eyeLine: 0.75,
-    eyeSpan: 0.52,
+    eyeSpan: 0.44,
     noseLine: 1.0,
     mouthLine: 1.25,
     browOffset: -0.09,
@@ -592,8 +592,8 @@ test("face derivation places the eye pair symmetrically in normalized face units
   close(face.brows.centers[0].y, 0.66);
   close(face.brows.centers[1].y, 0.66);
   close(face.brows.width, 0.3 * BROW_DEFAULTS.width);
-  close(face.eyes.centers[0].x, -0.26);
-  close(face.eyes.centers[1].x, 0.26);
+  close(face.eyes.centers[0].x, -0.22);
+  close(face.eyes.centers[1].x, 0.22);
   close(face.eyes.centers[0].y, 0.75);
   close(face.eyes.centers[1].y, 0.75);
 });
@@ -647,7 +647,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O",
     },
   });
-  assert.equal(legacy.schemaVersion, "2.9.0");
+  assert.equal(legacy.schemaVersion, "3.0.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, 0.03 * (526 / (0.44 * 1.12)));
@@ -726,7 +726,7 @@ test("face eye tilt is independently bounded in the character schema", () => {
   );
 });
 
-test("schema 2.9 retains independent body geometry without changing face parameter groups", () => {
+test("schema 3.0 retains independent body geometry without changing face parameter groups", () => {
   assert.deepEqual(DEFAULT.body, { ...BODY_DEFAULTS });
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), [
     "brows",
@@ -740,7 +740,7 @@ test("schema 2.9 retains independent body geometry without changing face paramet
   assert.equal(BODY_FIELDS.length, 4);
   const migrated = normalize({ schemaVersion: "2.7.0", face: DEFAULT.face });
   assert.deepEqual(migrated.body, { ...BODY_DEFAULTS });
-  assert.equal(migrated.schemaVersion, "2.9.0");
+  assert.equal(migrated.schemaVersion, "3.0.0");
 });
 
 test("body measurements normalize independently and clamp to documented ranges", () => {
