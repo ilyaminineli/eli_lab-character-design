@@ -25,14 +25,14 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `brows`, `nose` and 
         "craniumWidth": 0.97,
         "craniumHeight": 0.49,
         "foreheadWidth": 0.94,
-        "templeWidth": 0.88,
-        "cheekboneWidth": 0.89,
+        "templeWidth": 0.90,
+        "cheekboneWidth": 0.91,
         "cheekboneHeight": 0.78,
-        "jawWidth": 0.69,
+        "jawWidth": 0.75,
         "jawTaper": 0.52,
-        "chinWidth": 0.29,
-        "chinRoundness": 0.82,
-        "neckWidth": 0.26,
+        "chinWidth": 0.32,
+        "chinRoundness": 0.68,
+        "neckWidth": 0.28,
         "neckLength": 0.16
       }
     },
@@ -105,17 +105,17 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `brows`, `nose` and 
 | `craniumWidth` | .97 | .88–1.06 | Upper skull mass |
 | `craniumHeight` | .49 | .36–.58 | Cranium side-break height |
 | `foreheadWidth` | .94 | .80–1.02 | Forehead |
-| `templeWidth` | .88 | .72–.98 | Temple transition |
-| `cheekboneWidth` | .89 | .82–1.04 | Cheek width |
+| `templeWidth` | .90 | .72–.98 | Temple transition |
+| `cheekboneWidth` | .91 | .82–1.04 | Cheek width |
 | `cheekboneHeight` | .78 | .70–.90 | Cheek fullness height |
-| `jawWidth` | .69 | .60–.88 | Lower-face width |
+| `jawWidth` | .75 | .60–.88 | Lower-face width |
 | `jawTaper` | .52 | .20–.85 | Cheek-to-chin transition |
-| `chinWidth` | .29 | .20–.44 | Chin width |
-| `chinRoundness` | .82 | .10–.90 | Chin curvature |
-| `neckWidth` | .26 | .20–.44 | Neck attachment |
+| `chinWidth` | .32 | .20–.44 | Chin width |
+| `chinRoundness` | .68 | .10–.90 | Chin curvature |
+| `neckWidth` | .28 | .20–.44 | Neck attachment |
 | `neckLength` | .16 | .14–.38 | Neck length below chin |
 
-The cheekbone-height field is constrained to remain below the cranium side-break. Profiles initialize these values but do not determine other face parts. Editing regional sliders changes the style to `custom`; the values remain serialized.
+The cheekbone-height field is constrained to remain below the cranium side-break. Profiles initialize these values but do not determine other face parts. Editing regional sliders changes the style to `custom`; the values remain serialized. The current default contour is rendered from ordered head stations using shape-preserving cubic interpolation with C1 joins. Untouched schema 2.6 Balanced definitions containing the previous default values are migrated to the current baseline; definitions with authored geometry changes retain those values.
 
 ### Face layout
 
