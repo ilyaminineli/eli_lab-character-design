@@ -342,3 +342,19 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 ### Still required
 - M2.1 runtime socket positions must derive from current pose output, including torso and limb articulation.
 - Artist review of socket placement and draw order before accessories are rendered.
+
+
+## M2.1 — Attachment socket inspector
+
+**Status:** Implemented as an optional, non-exported Pose Lab inspection overlay.
+
+### Implemented
+- Derived head, neck, shoulder, wrist, waist and hip anchors from `derivePose()` output.
+- Ensured body-connected sockets follow the same torso and limb transforms as the rendered figure.
+- Added individually hideable socket markers and a selected socket readout in Pose Lab.
+- Kept markers out of default previews and production SVG exports.
+
+### Still requires artist review
+- Check cranial socket positions against the current head construction at narrow and wide head dimensions.
+- Inspect socket overlap and marker legibility at working and thumbnail scales.
+- Refine cranial attachment offsets without changing the frozen head contour.
