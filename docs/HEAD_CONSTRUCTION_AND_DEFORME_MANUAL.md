@@ -633,7 +633,7 @@ This is a profile silhouette study, not an anatomy template. The goal is continu
 Current project facts:
 - browser application with no runtime dependencies;
 - geometry and rendering in separate modules;
-- schema 2.6.0;
+- schema 2.7.0, including a separate saved yaw/pitch/roll view transform;
 - normalized units and shared face viewBox;
 - face layers exported as aligned SVGs;
 - original eye and mouth source instruments remain separate;
