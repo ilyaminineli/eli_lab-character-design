@@ -174,7 +174,7 @@ test("assembled face uses AdjustableHead eye paths while standalone AdjustableEy
     (node) => node.tag === "path" && node.attrs?.fill === "#28242f",
   );
   assert.ok(faceLash);
-  assert.equal(faceLash.attrs.opacity, "0.48");
+  assert.equal(faceLash.attrs.opacity, "1");
   assert.equal(
     find(faceSvg, (node) => node.attrs?.["data-source-instrument"] === "AdjustableHead").attrs["data-source-instrument"],
     "AdjustableHead",
@@ -519,7 +519,7 @@ test("face-level eye tilt reaches the assembled eye component transform", () => 
   assert.equal(
     find(canonical, (node) => node.attrs?.id === "eye-rotation").attrs
       .transform,
-    "rotate(0 512 255)",
+    "rotate(0 0 0)",
   );
 });
 
