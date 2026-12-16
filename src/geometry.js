@@ -1125,72 +1125,19 @@ function mirrorReverseContourSegment(segment) {
 export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const clamp = (value, min, max, fallback) => {
     const number = Number(value);
-    return Math.max(
-      min,
-      Math.min(max, Number.isFinite(number) ? number : fallback),
-    );
+    return Math.max(min, Math.min(max, Number.isFinite(number) ? number : fallback));
   };
   const shape = { ...HEAD_SHAPE_DEFAULTS, ...(input || {}) };
-  const craniumWidth = clamp(
-    shape.craniumWidth,
-    0.88,
-    1.06,
-    HEAD_SHAPE_DEFAULTS.craniumWidth,
-  );
-  const craniumHeight = clamp(
-    shape.craniumHeight,
-    0.36,
-    0.58,
-    HEAD_SHAPE_DEFAULTS.craniumHeight,
-  );
-  const foreheadWidth = clamp(
-    shape.foreheadWidth,
-    0.8,
-    1.02,
-    HEAD_SHAPE_DEFAULTS.foreheadWidth,
-  );
-  const templeWidth = clamp(
-    shape.templeWidth,
-    0.72,
-    0.98,
-    HEAD_SHAPE_DEFAULTS.templeWidth,
-  );
-  const cheekboneWidth = clamp(
-    shape.cheekboneWidth,
-    0.82,
-    1.04,
-    HEAD_SHAPE_DEFAULTS.cheekboneWidth,
-  );
-  const cheekboneHeight = clamp(
-    shape.cheekboneHeight,
-    0.7,
-    0.9,
-    HEAD_SHAPE_DEFAULTS.cheekboneHeight,
-  );
-  const jawWidth = clamp(
-    shape.jawWidth,
-    0.6,
-    0.88,
-    HEAD_SHAPE_DEFAULTS.jawWidth,
-  );
-  const jawTaper = clamp(
-    shape.jawTaper,
-    0.2,
-    0.85,
-    HEAD_SHAPE_DEFAULTS.jawTaper,
-  );
-  const chinWidth = clamp(
-    shape.chinWidth,
-    0.2,
-    0.44,
-    HEAD_SHAPE_DEFAULTS.chinWidth,
-  );
-  const chinRoundness = clamp(
-    shape.chinRoundness,
-    0.1,
-    0.9,
-    HEAD_SHAPE_DEFAULTS.chinRoundness,
-  );
+  const craniumWidth = clamp(shape.craniumWidth, 0.88, 1.06, HEAD_SHAPE_DEFAULTS.craniumWidth);
+  const craniumHeight = clamp(shape.craniumHeight, 0.36, 0.58, HEAD_SHAPE_DEFAULTS.craniumHeight);
+  const foreheadWidth = clamp(shape.foreheadWidth, 0.8, 1.02, HEAD_SHAPE_DEFAULTS.foreheadWidth);
+  const templeWidth = clamp(shape.templeWidth, 0.72, 0.98, HEAD_SHAPE_DEFAULTS.templeWidth);
+  const cheekboneWidth = clamp(shape.cheekboneWidth, 0.82, 1.04, HEAD_SHAPE_DEFAULTS.cheekboneWidth);
+  const cheekboneHeight = clamp(shape.cheekboneHeight, 0.7, 0.9, HEAD_SHAPE_DEFAULTS.cheekboneHeight);
+  const jawWidth = clamp(shape.jawWidth, 0.6, 0.88, HEAD_SHAPE_DEFAULTS.jawWidth);
+  const jawTaper = clamp(shape.jawTaper, 0.2, 0.85, HEAD_SHAPE_DEFAULTS.jawTaper);
+  const chinWidth = clamp(shape.chinWidth, 0.2, 0.44, HEAD_SHAPE_DEFAULTS.chinWidth);
+  const chinRoundness = clamp(shape.chinRoundness, 0.1, 0.9, HEAD_SHAPE_DEFAULTS.chinRoundness);
 
   const half = SPEC.head.width / 2;
   const height = SPEC.head.height;
@@ -1199,8 +1146,14 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const craniumY = height * craniumHeight;
   const cheekY = height * Math.max(0.72, cheekboneHeight);
   const jawY = height * Math.max(0.88, Math.min(0.94, cheekboneHeight + 0.1));
-  const taperY = jawY + (height - jawY) * 0.55;
+  const taperY = jawY + (height - jawY) * 0.48;
+  const chinY = height * 0.985;
   const midJawWidth = jawWidth + (chinWidth - jawWidth) * jawTaper;
+  // A dedicated lower-face station spreads the cheek-to-chin transition over
+  // more vertical distance. It avoids the long straight convergence that
+  // makes the default anime contour read as a pointed wedge.
+  const lowerJawWidth = midJawWidth + (chinWidth - midJawWidth) * (0.58 + chinRoundness * 0.12);
+  const chinSupportWidth = chinWidth * (0.42 + chinRoundness * 0.22);
 
   const stations = [
     { name: "cranium", x: craniumX, y: craniumY },
@@ -1208,12 +1161,9 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     { name: "cheek", x: half * cheekboneWidth, y: cheekY },
     { name: "jaw", x: half * jawWidth, y: jawY },
     { name: "jaw-taper", x: half * midJawWidth, y: taperY },
-    { name: "chin", x: half * chinWidth, y: height },
+    { name: "chin-shoulder", x: half * lowerJawWidth, y: chinY },
   ].sort((a, b) => a.y - b.y);
 
-  // The cheek and temple stations may form a subtle cheek apex. PCHIP
-  // tangents flatten at local extrema instead of allowing control handles to
-  // reverse Y or produce the small hooks visible in the previous contour.
   const slopes = contourSlopes(stations);
   if (stations[0].x >= stations[1].x) slopes[0] = 0;
   const upperSegments = contourHermiteSegments(stations, slopes);
@@ -1225,25 +1175,23 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     p3: { x: craniumX, y: craniumY },
   };
 
-  const chinDrop = 0.012 + chinRoundness * 0.02;
-  const chinBottomY = height * (1 + chinDrop);
-  const chinX = half * chinWidth;
-  const lastSlope = slopes[slopes.length - 1];
-  const chinHandleY = Math.min(
-    (chinBottomY - height) * 0.3,
-    (chinX * 0.28) / Math.max(0.0001, -lastSlope),
-  );
+  // Rounded anime chin: the lower arc is a broad quadratic-like cubic whose
+  // curvature responds continuously to chinRoundness. Its endpoint is shared
+  // at the centreline, so front and projected views use exactly one contour.
+  const chinBottomY = height * (1 + 0.006 + chinRoundness * 0.014);
+  const chinX = half * chinSupportWidth;
+  const shoulderX = half * lowerJawWidth;
+  const arcDepth = chinBottomY - chinY;
   const chinRight = {
-    p0: { x: chinX, y: height },
-    p1: { x: chinX + lastSlope * chinHandleY, y: height + chinHandleY },
-    // Roundness changes the width of the lower chin arc without changing the jaw or other facial cues.
-    p2: { x: chinX * (0.15 + chinRoundness * 0.3), y: chinBottomY },
+    p0: { x: shoulderX, y: chinY },
+    p1: { x: shoulderX - (shoulderX - chinX) * (0.16 + chinRoundness * 0.12), y: chinY + arcDepth * 0.44 },
+    p2: { x: chinX * (0.25 + chinRoundness * 0.1), y: chinBottomY },
     p3: { x: 0, y: chinBottomY },
   };
 
-  const rightSide = [cap, ...upperSegments];
   const segments = [
-    ...rightSide,
+    cap,
+    ...upperSegments,
     chinRight,
     mirrorReverseContourSegment(chinRight),
     ...upperSegments.slice().reverse().map(mirrorReverseContourSegment),
@@ -1255,10 +1203,9 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     segments,
     rightSegments: [cap, ...upperSegments, chinRight],
     chinBottomY,
-    model: "shape-preserving-cubic",
+    model: "shape-preserving-cubic-rounded-chin",
   };
 }
-
 export function deriveFace(face = DEFAULT.face, options = {}) {
   const headDefinition = face.head || DEFAULT.face.head;
   const eyes = face.eyes || DEFAULT.face.eyes;
