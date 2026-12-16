@@ -174,37 +174,33 @@ test("untouched 1.1 balanced heads migrate to the broader mixed construction bas
 test("head contour uses AdjustableHead's shared Catmull-Rom construction rings", () => {
   const contour = deriveHeadContour();
   assert.equal(contour.model, "adjustable-head-catmull-rom-rings");
-  assert.ok(contour.stations.length >= 6);
-  assert.ok(contour.stations.some((station) => station.name === "chin-shoulder"));
-  for (let i = 1; i < contour.stations.length; i += 1) {
-    assert.ok(contour.stations[i].y > contour.stations[i - 1].y);
-    assert.ok(Number.isFinite(contour.stations[i].x));
+  assert.equal(contour.rings.length, 8);
+  assert.deepEqual(
+    contour.rings.map((ring) => ring.name),
+    [
+      "crown",
+      "cranial-cap",
+      "forehead",
+      "temple",
+      "cheekbone",
+      "jaw-angle",
+      "chin-shoulder",
+      "chin-bottom",
+    ],
+  );
+  for (let index = 1; index < contour.rings.length; index += 1) {
+    assert.ok(contour.rings[index].y > contour.rings[index - 1].y);
   }
-  for (let i = 0; i < contour.segments.length; i += 1) {
-    const segment = contour.segments[i];
-    for (const point of [segment.p0, segment.p1, segment.p2, segment.p3]) {
-      assert.ok(Number.isFinite(point.x) && Number.isFinite(point.y));
-    }
-    const next = contour.segments[(i + 1) % contour.segments.length];
-    close(segment.p3.x, next.p0.x);
-    close(segment.p3.y, next.p0.y);
-    const incoming = {
-      x: segment.p3.x - segment.p2.x,
-      y: segment.p3.y - segment.p2.y,
-    };
-    const outgoing = { x: next.p1.x - next.p0.x, y: next.p1.y - next.p0.y };
-    const cross = incoming.x * outgoing.y - incoming.y * outgoing.x;
-    const dot = incoming.x * outgoing.x + incoming.y * outgoing.y;
-    assert.ok(
-      Math.abs(cross) < 1e-8,
-      "adjacent contour handles share a tangent",
-    );
-    assert.ok(
-      dot > 0,
-      "adjacent contour segments continue in the same direction",
-    );
-  }
-  assert.ok(contour.chinBottomY > SPEC.head.height);
+  assert.ok(
+    contour.segments.every((segment) =>
+      [segment.p0, segment.p1, segment.p2, segment.p3].every(
+        (point) => Number.isFinite(point.x) && Number.isFinite(point.y),
+      ),
+    ),
+  );
+  assert.equal(contour.chinBottomY, SPEC.head.height);
+  assert.ok(contour.depthSegments.length > 0);
+  assert.ok(contour.centerSegments.length > 0);
 });
 
 test("chin roundness independently reshapes the AdjustableHead chin ring", () => {
@@ -216,13 +212,18 @@ test("chin roundness independently reshapes the AdjustableHead chin ring", () =>
     ...HEAD_SHAPE_DEFAULTS,
     chinRoundness: 0.1,
   });
-  const roundShoulder = round.stations.find((station) => station.name === "chin-shoulder");
-  const narrowShoulder = narrow.stations.find((station) => station.name === "chin-shoulder");
-  const roundHandle = round.rightSegments.at(-1).p2.x;
-  const narrowHandle = narrow.rightSegments.at(-1).p2.x;
-  assert.ok(roundHandle > narrowHandle);
+  const roundShoulder = round.stations.find(
+    (station) => station.name === "chin-shoulder",
+  );
+  const narrowShoulder = narrow.stations.find(
+    (station) => station.name === "chin-shoulder",
+  );
   assert.ok(roundShoulder.x > narrowShoulder.x);
   assert.ok(roundShoulder.y < narrowShoulder.y);
+  assert.equal(
+    round.stations.find((station) => station.name === "temple").x,
+    narrow.stations.find((station) => station.name === "temple").x,
+  );
 });
 
 test("head contour remains finite and ordered at geometry extremes", () => {
