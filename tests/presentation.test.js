@@ -50,7 +50,7 @@ test("accessories clamp transforms and require known attachment sockets", () => 
 test("accessory factory supplies typed defaults", () => {
   const glasses = createAccessory("glasses", { id: "main-specs" });
   assert.equal(glasses.id, "main-specs");
-  assert.equal(glasses.socket, "headTop");
+  assert.equal(glasses.socket, "forehead");
   assert.equal(glasses.type, "glasses");
 });
 
