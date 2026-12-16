@@ -1668,12 +1668,19 @@ export function renderCharacter(character, options = {}) {
 }
 
 export function renderAccessoryElement(character, accessoryId) {
-  const face = deriveFace(character.face || DEFAULT.face);
-  const posed = derivePose(character.body, character.pose, face.head);
+  const frontCharacter = {
+    ...character,
+    face: {
+      ...(character.face || DEFAULT.face),
+      view: { yaw: 0, pitch: 0, roll: 0 },
+    },
+  };
+  const face = deriveFace(frontCharacter.face);
+  const posed = derivePose(frontCharacter.body, frontCharacter.pose, face.head);
   const body = posed.body;
   const hairGeometry = deriveHairGeometry(
     face.head,
-    character.presentation?.hair,
+    frontCharacter.presentation?.hair,
     face.view,
   );
   const scaleY = Number(
@@ -1700,13 +1707,13 @@ export function renderAccessoryElement(character, accessoryId) {
     "data-accessory-preview": "true",
     "data-accessory-id": accessoryId,
   });
-  const accessory = character.presentation?.accessories?.find(
+  const accessory = frontCharacter.presentation?.accessories?.find(
     (item) => item.id === accessoryId,
   );
   if (accessory)
     drawAccessoryItems(
       svg,
-      { ...character, presentation: { accessories: [accessory] } },
+      { ...frontCharacter, presentation: { accessories: [accessory] } },
       posed,
       { includeBody: true },
     );
