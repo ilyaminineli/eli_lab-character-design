@@ -36,16 +36,12 @@ function drawHeadBase(parent, head = {}) {
   const shape = head.geometry || {};
   const half = SPEC.head.width / 2;
   const h = SPEC.head.height;
-  const x = ratio => N(half * Number(ratio));
   const y = ratio => N(h * Number(ratio));
   const craniumWidth = Number(shape.craniumWidth ?? .98);
   const craniumHeight = Number(shape.craniumHeight ?? .46);
-  const foreheadWidth = Number(shape.foreheadWidth ?? .95);
   const templeWidth = Number(shape.templeWidth ?? .90);
   const cheekboneWidth = Number(shape.cheekboneWidth ?? .93);
-  const cheekboneHeight = Number(shape.cheekboneHeight ?? .80);
   const jawWidth = Number(shape.jawWidth ?? .76);
-  const jawTaper = Number(shape.jawTaper ?? .46);
   const chinWidth = Number(shape.chinWidth ?? .30);
   const chinRoundness = Number(shape.chinRoundness ?? .76);
   const neckWidth = Number(shape.neckWidth ?? .27);
