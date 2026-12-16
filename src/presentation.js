@@ -6,6 +6,12 @@
 export const PRESENTATION_DEFAULTS = Object.freeze({
   hair: Object.freeze({
     style: "none",
+    fringe: "none",
+    rearLength: 0,
+    sideLength: 0,
+    crownVolume: 0,
+    fringeDepth: 0.14,
+    partOffset: 0,
     color: "#34313a",
     accent: "#6b5665",
     visible: true,
