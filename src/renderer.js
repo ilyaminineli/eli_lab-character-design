@@ -936,13 +936,14 @@ function drawNose(parent, face) {
   const contour = deriveHeadContour(head.geometry);
   const angles = resolveHeadView(view);
   const front = isFrontView(view);
-  if (nose.style === "point") {
-    return drawAdjustableHeadNose(parent, nose, head, angles, contour);
-  }
   const group = G("nose", parent, {
     "data-element": "nose",
     "data-view-yaw": angles.yaw,
   });
+  if (nose.style === "point") {
+    drawAdjustableHeadNose(group, nose, head, angles, contour);
+    return group;
+  }
   const x = nose.centerX,
     y = nose.centerY,
     h = nose.length,
@@ -1390,7 +1391,7 @@ export function renderFace(character, options = {}) {
           },
         ).matrix;
     const mouthGroup = G("mouth", faceRoot, { "data-element": "mouth" });
-    if (face.mouth.mode === "rest") {
+    if (face.mouth.mode === "rest" && !options.mouthShape) {
       drawAdjustableHeadMouth(mouthGroup, face, contour);
     } else {
       drawMouthComponent(mouthGroup, face.mouth.shape, { transform });
