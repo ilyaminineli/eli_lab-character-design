@@ -1478,11 +1478,19 @@ export function renderFace(character, options = {}) {
       if (includeBody) {
         const minX = Math.min(SPEC.canvas.x, body.bounds.minX),
           maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, body.bounds.maxX);
-        const top = Math.min(SPEC.canvas.y, body.bounds.minY),
+        const hairTop = hairGeometry?.bounds?.minY
+          ? hairGeometry.bounds.minY *
+            Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
+          : 0;
+        const top = Math.min(SPEC.canvas.y, body.bounds.minY, hairTop),
           bottom = Math.max(
             SPEC.canvas.y + SPEC.canvas.height,
             headBottom(face.head),
             body.bounds.maxY,
+            hairGeometry?.bounds?.maxY
+              ? hairGeometry.bounds.maxY *
+                Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
+              : 0,
           );
         return [minX, top, maxX - minX, bottom - top].join(" ");
       }
@@ -1490,6 +1498,13 @@ export function renderFace(character, options = {}) {
         ? hairGeometry.bounds.maxY *
           Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
         : 0;
+      const top = Math.min(
+        SPEC.canvas.y,
+        hairGeometry?.bounds?.minY
+          ? hairGeometry.bounds.minY *
+            Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
+          : 0,
+      );
       const bottom = Math.max(
         SPEC.canvas.y + SPEC.canvas.height,
         headBottom(face.head),
@@ -1497,9 +1512,9 @@ export function renderFace(character, options = {}) {
       );
       return [
         SPEC.canvas.x,
-        SPEC.canvas.y,
+        top,
         SPEC.canvas.width,
-        bottom - SPEC.canvas.y,
+        bottom - top,
       ].join(" ");
     })(),
     role: "img",
@@ -1624,13 +1639,14 @@ export function renderHairElement(character) {
   const scaleY = Number(
     face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height,
   );
+  const top = Math.min(-0.15, hairGeometry.bounds.minY * scaleY);
   const bottom = Math.max(
     headBottom(face.head),
     hairGeometry.bounds.maxY * scaleY,
   );
   const svg = E("svg", {
     xmlns: NS,
-    viewBox: [-0.85, -0.15, 1.7, bottom + 0.3].join(" "),
+    viewBox: [-0.85, top, 1.7, bottom - top + 0.3].join(" "),
     role: "img",
     "aria-label": "ELI LAB independent hair construction",
     "data-hair-preview": "true",
