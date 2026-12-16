@@ -1,8 +1,8 @@
 # ELI LAB — Stylized Character Construction Guide
 
 **Guide version:** 1.2  
-**Current baseline:** Balanced / androgynous starting geometry  
-**Applies to:** M0.9 Head Construction / M1.0 Face Layout / M1.1 Brows and Eye Presentation; informs M1.2–M1.4
+**Current baseline:** Independent head and body construction parameters  
+**Applies to:** M0.9 Head Construction / M1.0 Face Layout / M1.1 Brows and Eye Presentation / M1.4 Head Projection / M1.6 Body Architecture
 
 ## 1. Purpose
 
@@ -109,3 +109,23 @@ Review a design through front, both three-quarter angles, both profiles, silhoue
 Record intended visual qualities separately from the reading the design actually produces. Identify which observable cues dominate (head silhouette, eye aperture, brow direction, feature spacing, line weight and so on). Do not write inferred identity as a visual result. A viewer's reading can inform design legibility, but it is not evidence of the character's self-definition.
 
 The current tool only renders head and face components. Body silhouette, clothing, gesture, pose, accessories, props, voice and narrative framing must be reviewed in the wider character artwork.
+
+
+## 10. Whole-body silhouette construction
+
+Construct the body through independent regions: shoulder girdle, ribcage, waist, pelvis, upper/lower arms, hands, thighs, calves, ankles and feet. Head-relative units are convenient comparison measures for one drawing system, not universal anatomical targets.
+
+Do not encode a body type as a package of shoulder, waist and pelvis values. The artist should be able to edit each region independently and preserve unusual or contradictory combinations when they are intentional. Do not turn shoulder breadth, waist definition, pelvis width, limb mass or posture into identity controls.
+
+### Separate the silhouette tests
+
+Use the following layers as distinct evaluations:
+
+1. **Body-only:** examine the underlying body masses without gender/identity claims.
+2. **Garment-only:** evaluate cut, fabric weight, padding, drape, length and layering independently.
+3. **Pose-only:** vary stance, gesture and weight shift while holding body dimensions constant.
+4. **Camera-only:** compare camera angle, distance and crop without changing the body model.
+
+The current Body Lab renders a symmetric front-reference body. It does not yet provide articulated posing, centre-of-mass calculations, profile/three-quarter body projection or clothing geometry. Keep those limitations visible rather than approximating them with body proportion edits.
+
+Review the flat silhouette at thumbnail size and compare it with the assembled figure. A successful parameter range must remain coherent across many combinations; a large slider range by itself is not a guarantee of useful or inclusive output.
