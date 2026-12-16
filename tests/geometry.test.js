@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS,
+  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, deriveHeadContour,
   FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
   BROW_DEFAULTS, BROW_STYLES, EYE_PRESENTATION_STYLES,
   MOUTH_PHONEMES, MOUTH_EXPRESSIONS, MOUTH_SHAPES,
@@ -61,6 +61,68 @@ test("head geometry is normalized, backward-compatible and independently editabl
   assert.equal(derived.head.jawStyle, "angular");
   close(derived.eyes.centers[1].x, .26 * (1.20 / 1.10));
   close(derived.eyes.centers[1].y, .75);
+});
+
+test("untouched 1.1 balanced heads migrate to the broader mixed construction baseline", () => {
+  const previousBalanced = {
+    craniumWidth: .97, craniumHeight: .49, foreheadWidth: .94, templeWidth: .88,
+    cheekboneWidth: .89, cheekboneHeight: .78, jawWidth: .69, jawTaper: .52,
+    chinWidth: .29, chinRoundness: .82, neckWidth: .26, neckLength: .16
+  };
+  const migrated = normalize({
+    schemaVersion: "2.6.0",
+    face: { head: { jawStyle: "neutral", geometry: previousBalanced } }
+  });
+  assert.deepEqual(migrated.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
+  assert.equal(migrated.face.head.geometry.jawWidth, .75);
+  assert.equal(migrated.face.head.geometry.chinWidth, .32);
+
+  const authored = normalize({
+    schemaVersion: "2.6.0",
+    face: { head: { jawStyle: "neutral", geometry: { ...previousBalanced, jawWidth: .71 } } }
+  });
+  assert.equal(authored.face.head.geometry.jawWidth, .71);
+  assert.equal(authored.face.head.geometry.chinWidth, .29);
+});
+
+test("head contour uses ordered shape-preserving cubic stations with C1 joins", () => {
+  const contour = deriveHeadContour();
+  assert.equal(contour.model, "shape-preserving-cubic");
+  assert.ok(contour.stations.length >= 7);
+  for (let i = 1; i < contour.stations.length; i += 1) {
+    assert.ok(contour.stations[i].y > contour.stations[i - 1].y);
+    assert.ok(Number.isFinite(contour.stations[i].x));
+  }
+  for (let i = 0; i < contour.segments.length; i += 1) {
+    const segment = contour.segments[i];
+    for (const point of [segment.p0, segment.p1, segment.p2, segment.p3]) {
+      assert.ok(Number.isFinite(point.x) && Number.isFinite(point.y));
+    }
+    const next = contour.segments[(i + 1) % contour.segments.length];
+    close(segment.p3.x, next.p0.x);
+    close(segment.p3.y, next.p0.y);
+    const incoming = { x: segment.p3.x - segment.p2.x, y: segment.p3.y - segment.p2.y };
+    const outgoing = { x: next.p1.x - next.p0.x, y: next.p1.y - next.p0.y };
+    const cross = incoming.x * outgoing.y - incoming.y * outgoing.x;
+    const dot = incoming.x * outgoing.x + incoming.y * outgoing.y;
+    assert.ok(Math.abs(cross) < 1e-8, "adjacent contour handles share a tangent");
+    assert.ok(dot > 0, "adjacent contour segments continue in the same direction");
+  }
+  assert.ok(contour.chinBottomY > SPEC.head.height);
+});
+
+test("head contour remains finite and ordered at geometry extremes", () => {
+  const contour = deriveHeadContour({
+    craniumWidth: 1.06, craniumHeight: .58, foreheadWidth: 1.02,
+    templeWidth: .72, cheekboneWidth: 1.04, cheekboneHeight: .90,
+    jawWidth: .88, jawTaper: .85, chinWidth: .20, chinRoundness: .90
+  });
+  assert.ok(contour.segments.length >= 14);
+  assert.ok(contour.segments.every(segment =>
+    [segment.p0, segment.p1, segment.p2, segment.p3].every(point =>
+      Number.isFinite(point.x) && Number.isFinite(point.y)
+    )
+  ));
 });
 
 test("schema 2.4 untouched Standard head migrates to balanced defaults without replacing custom heads", () => {
