@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DEFAULT, deriveFace, HEAD_SHAPE_DEFAULTS, deriveHeadContour } from "../src/geometry.js";
 import {
   headSurfaceVisibility, projectFeatureMatrix, projectHeadOutline,
-  projectHeadSurfacePoint, resolveHeadView, sampleHeadDepthRadius, sampleHeadHalfWidth
+  projectHeadSurfacePoint, resolveHeadView, rotateHeadPoint, sampleHeadDepthRadius, sampleHeadHalfWidth
 } from "../src/projection.js";
 
 const close = (a, b, tolerance = 1e-6) =>
@@ -50,6 +50,14 @@ test("profile projection exposes depth as the horizontal silhouette and yields o
   assert.ok(headSurfaceVisibility(-.26, .75, head, { yaw: 90 }, { contour }) < 0);
   assert.ok(sampleHeadDepthRadius(contour, .75) > 0);
   assert.ok(sampleHeadHalfWidth(contour, .75) > 0);
+});
+
+test("pitch and roll rotate around the head centre instead of translating the pivot", () => {
+  const pivot = { x: 0, y: .75, z: 0 };
+  const transformed = rotateHeadPoint(pivot, { yaw: 38, pitch: 24, roll: -16 });
+  close(transformed.x, pivot.x);
+  close(transformed.y, pivot.y);
+  close(transformed.z, pivot.z);
 });
 
 test("pitch and roll alter projected coordinates without changing head geometry", () => {
