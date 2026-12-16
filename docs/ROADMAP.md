@@ -50,6 +50,8 @@
 - [x] Migrate schema 2.5 definitions to 2.6 with default brow geometry and Soft eye presentation.
 - [x] Keep AdjustableEye source controls, viewBoxes and component paths unchanged.
 - [ ] Artist review of brow-to-eye spacing, brow shapes and eye presentation variants.
+- [x] Add independent face-level eye tilt to existing width/height/spacing controls.
+- [x] Keep named eye presentation profiles as backward-compatible starting combinations, not identity labels.
 - [ ] Refine lash emphasis, inner/outer corner geometry and eye-socket/brow relationship after artist review.
 
 ## M1.2 — Visual Nose and Mouth
@@ -83,6 +85,16 @@
 - [ ] Validate profile nose/ear construction and aligned layer editing in the target illustration application.
 
 The current head surface is an artist-directed 2.5D projection model, not a full anatomical mesh or perspective-calibrated 3D character rig.
+
+## Visual Reading & Presentation Review (implemented in 1.3.0)
+
+- [x] Compare the same character in front, left/right three-quarter and left/right profile.
+- [x] Compare head-only silhouette against the assembled face.
+- [x] Add non-destructive grayscale inspection.
+- [x] Add an ephemeral worksheet separating intended design, observed reading, dominant cues and interpretation limits.
+- [x] Keep review notes outside character JSON and exports.
+- [x] Keep identity and inferred social categories outside geometry.
+- [ ] Review complete characters in body, clothing, gesture, props, voice and narrative context.
 
 ## M1.5 — Production Layering
 
