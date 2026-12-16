@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#efeee9">
   <meta name="description"
-    content="ELI LAB stylized character construction with parametric head geometry and constraint-aware face layout.">
+    content="ELI LAB stylized character construction with independent head, face and whole-body geometry.">
   <title>ELI LAB — Character Design Studio</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
@@ -34,7 +34,7 @@
       <div>
         <p class="eyebrow">ELI LAB / GEOMETRIC CHARACTER STANDARD / 002</p>
         <h1>Character <em>construction</em></h1>
-        <p class="lede">A parametric head and coordinated face layout, with independent source-faithful eye and mouth components.</p>
+        <p class="lede">A whole-character construction system with independent body, head and face geometry, plus source-faithful feature components.</p>
       </div>
       <div class="revision">SPECIFICATION<strong>v1.4.0</strong>SCHEMA · 2.8.0 / BODY ARCHITECTURE</div>
     </section>
@@ -572,6 +572,10 @@
         <article><small>SYS / 04 / M1.4</small>
           <h3>Head surface &amp; view</h3>
           <p>A shared 2.5D head surface projects the same continuous contour, eyes, brows, nose, mouth and ears into front, three-quarter and profile views. Yaw, pitch and roll do not change character proportions or gender presentation.</p><b>SURFACE / OCCLUSION / YAW · PITCH · ROLL</b>
+        </article>
+        <article><small>SYS / 05 / M1.6</small>
+          <h3>Whole-body architecture</h3>
+          <p>A connected front-reference figure is built from independent shoulder, thorax, waist, pelvis and limb dimensions. Body geometry remains separate from face, clothing, pose, camera and identity.</p><b>SHOULDER / THORAX / PELVIS / LIMBS</b>
         </article>
         <article><small>SYS / 05</small>
           <h3>Portable elements</h3>
