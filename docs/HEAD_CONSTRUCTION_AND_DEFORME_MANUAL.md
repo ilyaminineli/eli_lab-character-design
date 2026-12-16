@@ -1096,3 +1096,15 @@ The surface-aware head construction described in this manual is now implemented 
 The next quality gate is **artist review across diverse head geometries and target-application layer validation**, not another gendered preset. After that, continue with visual nose/mouth construction and coordinated expressions while preserving independent feature controls, identity anchors, and the separation between stylization exaggeration and omission.
 
 This keeps the program useful as a construction instrument rather than turning it into a preset picker.
+
+
+## 13.8 — AdjustableHead reference adaptation: softer continuous chin
+
+**Source instrument:** [AdjustableHead](https://github.com/ilyaminineli/AdjustableHead).  
+**Integration boundary:** its adjustable width, height, jaw control and three-quarter preview are useful design references, but its standalone React/SVG rig is not imported into Character Design Studio. The studio retains its canonical `face.head.geometry`, shared `deriveHeadContour()`, and M1.4 surface projection.
+
+The first contour adaptation adds a dedicated lower-jaw / chin-shoulder station between the jaw taper and the terminal chin arc. This spreads the transition over more vertical distance rather than allowing the cheek and jaw to converge into a long pointed wedge. The lower arc remains symmetric and is mirrored from one source side. Chin roundness affects both the chin support width and the depth of the terminal arc; chin width remains separately editable.
+
+The same derived contour is consumed by the frontal SVG outline, projected outline, surface-width sampling, feature visibility and construction guides. This avoids a separate "soft" silhouette that would disagree with three-quarter views or attached features.
+
+Visual acceptance is still open. Inspect front, both three-quarter directions and profile across narrow, broad, short and tall heads. The rounded terminal arc should read as a soft anime contour—not a spherical ball chin, an abrupt shelf, or an automatic feminine-coded jaw.
