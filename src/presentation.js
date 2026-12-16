@@ -220,33 +220,22 @@ export function normalizeRig(input = {}) {
   };
 }
 
-export function deriveAttachmentSockets(bodyMetrics = {}) {
-  const h = Number(bodyMetrics.headHeight) || 1.5;
-  const y = Number(bodyMetrics.shoulderY) || h * 1.3;
-  const shoulder = Number(bodyMetrics.shoulderHalf) || 0.748;
-  const wristY = Number(bodyMetrics.armEndY) || y + 1.4 * h;
-  const pelvisY = Number(bodyMetrics.pelvisBottomY) || y + 2.0 * h;
-  const waistY = Number(bodyMetrics.waistY) || y + 0.7 * h;
-  const leg = Number(bodyMetrics.legCenterX) || 0.297;
-  const map = {
-    headTop: { x: 0, y: 0.02 },
-    forehead: { x: 0, y: 0.34 },
-    earLeft: { x: -0.51, y: 0.78 },
-    earRight: { x: 0.51, y: 0.78 },
-    neck: { x: 0, y: h + 0.16 },
-    shoulderLeft: { x: -shoulder, y },
-    shoulderRight: { x: shoulder, y },
-    wristLeft: { x: -shoulder - 0.25, y: wristY },
-    wristRight: { x: shoulder + 0.25, y: wristY },
-    waist: { x: 0, y: waistY },
-    hipLeft: { x: -leg, y: pelvisY },
-    hipRight: { x: leg, y: pelvisY },
-  };
+export function deriveAttachmentSockets(poseOutput = {}) {
+  const anchors = poseOutput.anchors || {};
   return Object.fromEntries(
-    Object.entries(ATTACHMENT_SOCKETS).map(([key, socket]) => [
-      key,
-      { ...socket, ...(map[key] || {}) },
-    ]),
+    Object.entries(ATTACHMENT_SOCKETS).map(([key, socket]) => {
+      const point = anchors[key] || socket;
+      const x = Number(point.x);
+      const y = Number(point.y);
+      return [
+        key,
+        {
+          ...socket,
+          x: Number.isFinite(x) ? x : socket.x,
+          y: Number.isFinite(y) ? y : socket.y,
+        },
+      ];
+    }),
   );
 }
 
