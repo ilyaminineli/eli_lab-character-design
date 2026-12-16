@@ -25,6 +25,7 @@ import {
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
+import { ATTACHMENT_SOCKETS, deriveAttachmentSockets } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
   renderFace,
@@ -53,6 +54,7 @@ const sessionKey = "eliLab.faceElements.current.v1";
 let activeView = "construct";
 let activePoseSequence = "reachReturn";
 let activePoseSequenceIndex = 0;
+let selectedRigSocket = "headTop";
 const poseReviewStoragePrefix = "eliLab.poseReview.m1.7.1.v1.";
 
 let eyeTrackEnabled = false;
@@ -1164,15 +1166,38 @@ function renderPoseLab() {
     }
   const definition = clone(faceDefinition);
   definition.face.view = { ...VIEW_DEFAULTS };
+  const socketGuides = $("rig-socket-guides");
+  const socketSelect = $("rig-selected-socket");
+  const socketVisible = $("rig-selected-visible");
+  if (socketGuides) socketGuides.checked = Boolean(faceDefinition.rig.showSockets);
+  if (socketSelect) socketSelect.value = selectedRigSocket;
   const preview = $("pose-preview");
   if (preview)
     preview.replaceChildren(
-      renderCharacter(definition, { poseGuides: $("pose-guides")?.checked }),
+      renderCharacter(definition, {
+        poseGuides: $("pose-guides")?.checked,
+        socketGuides: Boolean(faceDefinition.rig.showSockets),
+        selectedSocket: selectedRigSocket,
+      }),
     );
   const metrics = derivePose(
     definition.body,
     definition.pose,
     definition.face.head,
+  );
+  const sockets = deriveAttachmentSockets(metrics);
+  const selectedSocket = sockets[selectedRigSocket] || sockets.headTop;
+  if (socketSelect && !sockets[selectedRigSocket]) {
+    selectedRigSocket = "headTop";
+    socketSelect.value = selectedRigSocket;
+  }
+  if (socketVisible)
+    socketVisible.checked = !faceDefinition.rig.hiddenSockets.includes(selectedRigSocket);
+  setText(
+    "rig-socket-readout",
+    selectedSocket.label +
+      " / X " + selectedSocket.x.toFixed(3) +
+      " / Y " + selectedSocket.y.toFixed(3),
   );
   setText(
     "pose-com-readout",
@@ -1209,6 +1234,23 @@ function bindPoseLab() {
     render();
   };
   $("pose-guides").onchange = () => renderPoseLab();
+  $("rig-socket-guides").onchange = () => {
+    faceDefinition.rig.showSockets = $("rig-socket-guides").checked;
+    render();
+  };
+  $("rig-selected-socket").onchange = (event) => {
+    selectedRigSocket = Object.hasOwn(ATTACHMENT_SOCKETS, event.target.value)
+      ? event.target.value
+      : "headTop";
+    renderPoseLab();
+  };
+  $("rig-selected-visible").onchange = () => {
+    const hidden = new Set(faceDefinition.rig.hiddenSockets);
+    if ($("rig-selected-visible").checked) hidden.delete(selectedRigSocket);
+    else hidden.add(selectedRigSocket);
+    faceDefinition.rig.hiddenSockets = [...hidden];
+    render();
+  };
 }
 
 function poseReviewStorageKey() {
