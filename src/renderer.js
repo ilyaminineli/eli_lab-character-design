@@ -7,7 +7,8 @@ import {
 } from "./geometry.js";
 import { derivePose } from "./pose-geometry.js";
 import { drawBody } from "./body-renderer.js";
-import { deriveAttachmentSockets } from "./presentation.js";
+import { deriveAttachmentSockets, accessoryTransform } from "./presentation.js";
+import { deriveAccessoryArtwork } from "./accessory-geometry.js";
 import { deriveHairGeometry } from "./hair-geometry.js";
 import {
   headSurfaceVisibility,
@@ -1405,6 +1406,41 @@ function drawHairFringe(parent, head, geometry) {
   return art;
 }
 
+function drawAccessoryItems(parent, character, poseOutput, options = {}) {
+  const accessories = Array.isArray(character.presentation?.accessories)
+    ? character.presentation.accessories
+    : [];
+  if (!accessories.length) return [];
+  const sockets = deriveAttachmentSockets(poseOutput);
+  const ordered = accessories
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => item?.visible !== false)
+    .sort((a, b) => Number(a.item.layer || 0) - Number(b.item.layer || 0) || a.index - b.index);
+  const groups = [];
+  for (const { item } of ordered) {
+    const socket = sockets[item.socket];
+    if (!socket) continue;
+    if (!options.includeBody && socket.scope === "body") continue;
+    const artwork = deriveAccessoryArtwork(item);
+    const group = G("accessory-" + item.id, parent, {
+      transform: accessoryTransform(item, socket),
+      "data-accessory-id": item.id,
+      "data-accessory-type": artwork.type,
+      "data-accessory-variant": artwork.variant,
+      "data-attachment-socket": item.socket,
+      "data-accessory-layer": item.layer,
+    });
+    for (const shape of artwork.shapes) {
+      if (shape.tag === "path") P(shape.attrs.d, Object.fromEntries(
+        Object.entries(shape.attrs).filter(([key]) => key !== "d"),
+      ), group);
+      else E(shape.tag, shape.attrs, group);
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
 function drawAttachmentSocketGuides(parent, posed, selectedSocket, hiddenSockets = []) {
   const sockets = deriveAttachmentSockets(posed);
   const hidden = new Set(hiddenSockets);
@@ -1467,6 +1503,7 @@ export function renderFace(character, options = {}) {
   const posed = includeBody
       ? derivePose(character.body, character.pose, face.head)
       : null,
+    attachmentPose = posed || derivePose(character.body, undefined, face.head),
     body = posed?.body || null;
   if (options.mouthShape) face.mouth.shape = options.mouthShape;
   const hairGeometry = !options.only
@@ -1597,6 +1634,7 @@ export function renderFace(character, options = {}) {
   }
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairFringe(faceRoot, face.head, hairGeometry);
+  drawAccessoryItems(root, character, attachmentPose, { includeBody });
   if (includeBody && options.socketGuides) {
     drawAttachmentSocketGuides(
       root,
