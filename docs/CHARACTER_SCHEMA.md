@@ -13,7 +13,7 @@ The canonical geometry groups are `head`, `view`, `layout`, `eyes`, `brows`, `no
 
 ```json
 {
-  "schemaVersion": "2.6.0",
+  "schemaVersion": "2.7.0",
   "id": "eli-character-example",
   "name": "Untitled character",
   "face": {
