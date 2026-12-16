@@ -1,6 +1,6 @@
 # ELI LAB — Stylized Character Construction Guide
 
-**Guide version:** 1.2  
+**Guide version:** 1.3  
 **Current baseline:** Independent head and body construction parameters  
 **Applies to:** M0.9 Head Construction / M1.0 Face Layout / M1.1 Brows and Eye Presentation / M1.4 Head Projection / M1.6 Body Architecture
 
