@@ -2944,3 +2944,42 @@ footer {
     overflow-y: auto
   }
 }
+
+
+/* M1.4 — orientation controls stay independent from structural shape values */
+.head-view-controls {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px
+}
+
+.head-view-group {
+  display: grid;
+  gap: 6px
+}
+
+.head-view-group h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: 600 9px var(--mono);
+  letter-spacing: .08em
+}
+
+.head-view-group .range {
+  margin: 7px 0 9px
+}
+
+.head-view-group .range output {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums
+}
+
+.head-view-group input {
+  accent-color: var(--accent)
+}
+
+.head-view-group button {
+  justify-self: start;
+  margin-top: 2px
+}
