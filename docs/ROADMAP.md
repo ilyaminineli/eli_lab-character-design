@@ -1,4 +1,12 @@
+# Development Roadmap — Character Design Studio
 
+## Completed foundation
+
+- [x] Define the normalized `u` coordinate frame and shared face-layer viewBox.
+- [x] Port source AdjustableEye and AdjustableMouth geometry and interaction models.
+- [x] Keep source component local coordinates separate from face placement.
+- [x] Build the front-facing head + feature assembly and browser-local library.
+- [x] Preserve older face definitions through normalization.
 
 ## M1.4 / M1.5 — AdjustableHead visual SVG integration (**implemented in 1.6.0 / schema 3.0.0**)
 
@@ -12,16 +20,6 @@
 - [ ] Validate SVG editability and layer order in the target illustration application.
 
 **Current limit:** the port is an illustration-oriented SVG/2.5D surface, not a true 3D head mesh.
-
-# Development Roadmap — Character Design Studio
-
-## Completed foundation
-
-- [x] Define the normalized `u` coordinate frame and shared face-layer viewBox.
-- [x] Port source AdjustableEye and AdjustableMouth geometry and interaction models.
-- [x] Keep source component local coordinates separate from face placement.
-- [x] Build the front-facing head + feature assembly and browser-local library.
-- [x] Preserve older face definitions through normalization.
 
 ## M0.9 — Parametric Head Construction (**implemented in 1.0.2**)
 
