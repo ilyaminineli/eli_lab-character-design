@@ -131,7 +131,7 @@ The current view transform is stored at `face.view` and is deliberately separate
 | `pitch` | 0° | −30°–30° | Up/down head orientation |
 | `roll` | 0° | −25°–25° | Lateral head tilt |
 
-The implementation is an artist-directed **2.5D illustration surface**, not a full anatomical mesh. It derives a depth radius from the same smooth silhouette stations used by the front contour. The upper cranium retains more volume; the lower facial wedge becomes shallower toward the chin. Each feature landmark is mapped onto that surface, rotated, and projected back to the shared normalized face coordinate system.
+The implementation is an artist-directed **2.5D illustration surface**, not a full anatomical mesh. It derives a depth radius from the same smooth silhouette stations used by the front contour. The upper cranium retains more volume; the lower facial wedge becomes shallower toward the chin. Each feature landmark is mapped onto that surface, rotated, and projected back to the shared normalized face coordinate system. Yaw turns around the vertical head axis; pitch and roll pivot around the head centre at Y = .75 u, so orientation does not translate the crown as an accidental side effect.
 
 Projection behaviour:
 
