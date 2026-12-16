@@ -19,10 +19,11 @@ M1.7.1 remains open until every authored pose-review frame is inspected at thumb
 
 ## M2.1 — Attachment socket inspector
 
-- Render named socket markers without changing character artwork.
-- Derive sockets from body and current pose output, not hand-maintained duplicate coordinates.
-- Support per-socket visibility, labels and a selected socket readout.
-- Keep socket marker state out of production exports unless explicitly requested.
+- [x] Derive stable socket positions from the live `derivePose()` anchor output.
+- [x] Render named socket markers as an optional Pose Lab overlay without changing character artwork.
+- [x] Support per-socket visibility and a selected socket label/coordinate readout.
+- [x] Keep socket marker state out of normal previews and production exports.
+- [ ] Artist review of cranial anchor placement across head widths, heights and turned head previews.
 
 ## M2.2 — Hair construction
 
