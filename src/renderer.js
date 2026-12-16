@@ -8,6 +8,7 @@ import {
 import { derivePose } from "./pose-geometry.js";
 import { drawBody } from "./body-renderer.js";
 import { deriveAttachmentSockets } from "./presentation.js";
+import { deriveHairGeometry } from "./hair-geometry.js";
 import {
   headSurfaceVisibility,
   projectFeatureMatrix,
@@ -1285,6 +1286,125 @@ function drawMouthComponent(parent, shape, options = {}) {
 }
 
 
+
+function hairSourceFrame(parent, name, head) {
+  const width = Number(head.width || SPEC.head.width);
+  const height = Number(head.height || SPEC.head.height);
+  const scaleX = Number(head.scaleX || width / SPEC.head.width);
+  const scaleY = Number(head.scaleY || height / SPEC.head.height);
+  const sourceScale = 1 / (248 / 1.5);
+  const transform = `translate(${N(-160 * sourceScale)} ${N(-31 * sourceScale)}) scale(${N(sourceScale)})`;
+  const frame = G(name, parent, {
+    transform: `scale(${N(scaleX)} ${N(scaleY)})`,
+    "data-head-width": width,
+    "data-head-height": height,
+  });
+  return G(name + "-source", frame, {
+    transform,
+    "data-source-viewbox": "0 0 320 357",
+  });
+}
+
+function drawHairBack(parent, head, geometry) {
+  const hair = geometry.hair;
+  const layers = geometry.layers;
+  if (!layers.back && !layers.tails?.length && !layers.bun) return null;
+  const art = hairSourceFrame(parent, "hair-back", head);
+  for (const tail of layers.tails || []) {
+    P(tail.path, {
+      fill: hair.color,
+      stroke: "#382f3a",
+      "stroke-width": "2.1",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+    }, art);
+  }
+  if (layers.back) {
+    P(layers.back, {
+      fill: hair.color,
+      stroke: "#382f3a",
+      "stroke-width": "2.1",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      "data-hair-mass": "rear",
+    }, art);
+  }
+  if (layers.bun) {
+    P(layers.bun, {
+      fill: hair.color,
+      stroke: "#382f3a",
+      "stroke-width": "2.1",
+      "stroke-linejoin": "round",
+      "data-hair-mass": "bun",
+    }, art);
+  }
+  for (const tail of layers.tails || []) {
+    P(tail.tie, {
+      fill: hair.accent,
+      stroke: "#382f3a",
+      "stroke-width": "1.4",
+      "stroke-linejoin": "round",
+    }, art);
+  }
+  return art;
+}
+
+function drawHairFront(parent, head, geometry) {
+  const hair = geometry.hair;
+  const layers = geometry.layers;
+  if (!layers.crown && !layers.sides?.left && !layers.sides?.right) return null;
+  const art = hairSourceFrame(parent, "hair-front", head);
+  const sides = G("hair-side-locks", art, {
+    "data-hair-layer": "side-locks",
+  });
+  if (layers.sides?.left)
+    P(layers.sides.left, {
+      fill: hair.color,
+      stroke: "#382f3a",
+      "stroke-width": "2.0",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      "data-side": "left",
+    }, sides);
+  if (layers.sides?.right)
+    P(layers.sides.right, {
+      fill: hair.color,
+      stroke: "#382f3a",
+      "stroke-width": "2.0",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      "data-side": "right",
+    }, sides);
+  if (layers.crown) {
+    const crown = G("hair-crown", art, {
+      "data-hair-layer": "crown",
+    });
+    P(layers.crown, {
+      fill: hair.color,
+      stroke: "#382f3a",
+      "stroke-width": "2.2",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+    }, crown);
+  }
+  return art;
+}
+
+function drawHairFringe(parent, head, geometry) {
+  const path = geometry.layers.fringe;
+  if (!path) return null;
+  const art = hairSourceFrame(parent, "hair-fringe", head);
+  P(path, {
+    fill: geometry.hair.color,
+    stroke: "#382f3a",
+    "stroke-width": "1.9",
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round",
+    "data-hair-layer": "fringe",
+  }, art);
+  return art;
+}
+
 function drawAttachmentSocketGuides(parent, posed, selectedSocket, hiddenSockets = []) {
   const sockets = deriveAttachmentSockets(posed);
   const hidden = new Set(hiddenSockets);
@@ -1363,9 +1483,14 @@ export function renderFace(character, options = {}) {
           );
         return [minX, top, maxX - minX, bottom - top].join(" ");
       }
+      const hairBottom = hairGeometry?.bounds?.maxY
+        ? hairGeometry.bounds.maxY *
+          Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
+        : 0;
       const bottom = Math.max(
         SPEC.canvas.y + SPEC.canvas.height,
         headBottom(face.head),
+        hairBottom,
       );
       return [
         SPEC.canvas.x,
@@ -1411,8 +1536,15 @@ export function renderFace(character, options = {}) {
         "data-head-follows-torso": "true",
       })
     : root;
+  const hairGeometry = !options.only
+    ? deriveHairGeometry(face.head, character.presentation?.hair, face.view)
+    : null;
+  if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
+    drawHairBack(faceRoot, face.head, hairGeometry);
   if (!options.only || options.only === "head")
     drawHeadBase(faceRoot, face.head, face.view);
+  if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
+    drawHairFront(faceRoot, face.head, hairGeometry);
   if (!options.only && options.guide !== false)
     drawGuide(faceRoot, face.head, face.layout, face.view);
   if (!options.only || options.only === "brows") drawBrows(faceRoot, face);
@@ -1448,6 +1580,8 @@ export function renderFace(character, options = {}) {
       drawMouthComponent(mouthGroup, face.mouth.shape, { transform });
     }
   }
+  if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
+    drawHairFringe(faceRoot, face.head, hairGeometry);
   if (includeBody && options.socketGuides) {
     drawAttachmentSocketGuides(
       root,
