@@ -37,10 +37,14 @@ M1.7.1 remains open until every authored pose-review frame is inspected at thumb
 
 ## M2.3 — Accessory laboratory
 
-- Start with glasses, earrings, headwear, neckwear and handheld props.
-- Attach by stable socket ID; expose translation, rotation, scale, visibility and draw order.
-- Use stable item IDs so duplicate instances remain independently editable.
-- Export each accessory as a named transparent SVG layer.
+- [x] Add glasses, earrings, headwear, neckwear and handheld-prop construction families.
+- [x] Add source-controlled variants: rectangular/round frames, drop/hoop earrings, cap/beanie, tie/scarf and wand/phone/book.
+- [x] Attach each item to a stable socket ID; expose local translation, rotation, independent X/Y scale, visibility, palette and accessory stack order.
+- [x] Support multiple independently selectable instances with stable item IDs and add/remove controls.
+- [x] Render accessories in assembled character output without mutating body, pose, head or face geometry.
+- [x] Export each accessory as an individual aligned SVG and include all items under `accessories/` in the character package.
+- [ ] Artist review of attachment offsets, overlap and silhouette at working and thumbnail scales.
+- [ ] Add freeform accessory path editing after the primitive shapes are visually accepted.
 
 ## M2.4 — Clothing construction
 
