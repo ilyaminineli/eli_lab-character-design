@@ -672,7 +672,7 @@ export const DEFAULT = {
       pupilSize: 52,
       tilt: 0,
       curve: 0,
-      lidWeight: 0.48,
+      lidWeight: 1.0,
       irisColor: EYE_PALETTES[0].color,
       expression: "neutral",
     },
@@ -985,7 +985,7 @@ export function normalize(input = {}) {
       gazeX: Number(legacyGazeX),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
       pupilSize: Math.max(10, Math.min(100, Number(legacyPupilSize))),
-      lidWeight: Math.max(0.35, Math.min(1, Number(eyes.lidWeight ?? 0.48))),
+      lidWeight: Math.max(0.35, Math.min(1, Number(eyes.lidWeight ?? 1.0))),
       tilt: finiteClamp(eyes.tilt, 0, -18, 18),
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some((item) => item.color === eyes.irisColor)
