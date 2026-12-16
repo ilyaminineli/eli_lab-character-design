@@ -4,7 +4,7 @@ import { BODY_DEFAULTS, normalizeBody } from "./body-geometry.js";
 import { POSE_DEFAULTS, normalizePose } from "./pose-geometry.js";
 import { normalizePresentation, normalizeRig } from "./presentation.js";
 export const SPEC = Object.freeze({
-  version: "1.7.0",
+  version: "1.8.0",
   schemaVersion: "3.1.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.7, height: 2.2 },
