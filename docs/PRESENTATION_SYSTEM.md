@@ -6,7 +6,7 @@ Presentation geometry is separate from the source body and face definition. The 
 
 ## Normalized record
 
-- `hair`: one hairstyle family, palette, visibility and optional ordered layer path records.
+- `hair`: a preset family (`none`, `short`, `bob`, `long`, `twin-tails`, `bun`, `custom`), fringe mode, rear/side lengths, crown volume, fringe depth, part offset, palette, visibility and optional semantic layer records.
 - `accessories[]`: independent records with stable ID, type, name, attachment socket, visibility, local translation, rotation, scale, draw order, palette and type-specific geometry.
 - `clothing[]`: independent garment records with stable ID, type, visibility, order, palette and geometry.
 - `rig`: inspector state only in the foundation; runtime joint transforms remain derived from `body` and `pose`.
@@ -34,3 +34,8 @@ Presentation geometry is separate from the source body and face definition. The 
 5. M2.3 first accessory presets (glasses, earrings, headwear) and aligned layer exports.
 6. M2.4 garment silhouette primitives and overlap review.
 7. M2.5 complete layer package and round-trip validation.
+
+
+## Hair construction (M2.2)
+
+The Hair Lab creates rear mass, side locks, crown and fringe as independent SVG groups. Preset paths are derived from the same AdjustableHead construction rings used by the head renderer, then transformed through the same source frame and authored head scale. Rear mass is inserted before the head; side locks/crown follow the head base; fringe is inserted above facial features. Hair visibility and palette remain part of the character definition. `hair.svg` is exported in the same aligned source frame as the assembled character. The current `custom` option is a parameter-editable starting construction, not a freeform path editor; stored custom path strings are not inserted into the DOM.
