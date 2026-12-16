@@ -93,7 +93,7 @@ test("head outline uses a mirrored shape-preserving cubic contour with a rounded
   assert.ok(outline, "head contour exists");
   assert.ok(outline.attrs.d.startsWith("M 0.0000 0.0210 C "));
   assert.match(outline.attrs.d, / Z$/);
-  assert.equal(outline.attrs["data-contour-model"], "shape-preserving-cubic");
+  assert.equal(outline.attrs["data-contour-model"], "shape-preserving-cubic-rounded-chin");
   assert.equal(outline.attrs["data-contour-continuity"], "C1");
   const expected = deriveHeadContour(face.face.head.geometry);
   assert.equal(
