@@ -853,6 +853,59 @@ function importFile(event) {
   reader.readAsText(file);
 }
 
+
+function renderReviewLab() {
+  const host = $("review-matrix");
+  if (!host) return;
+  const views = [
+    { label: "FRONT", yaw: 0 },
+    { label: "¾ LEFT", yaw: -45 },
+    { label: "¾ RIGHT", yaw: 45 },
+    { label: "PROFILE L", yaw: -90 },
+    { label: "PROFILE R", yaw: 90 }
+  ];
+  host.replaceChildren();
+  for (const view of views) {
+    const definition = clone(faceDefinition);
+    definition.face.view = { ...VIEW_DEFAULTS, yaw: view.yaw };
+    const card = document.createElement("article");
+    card.className = "review-card";
+    const header = document.createElement("header");
+    const title = document.createElement("b");
+    title.textContent = view.label;
+    const angle = document.createElement("small");
+    angle.textContent = "YAW " + view.yaw + "°";
+    header.append(title, angle);
+    const preview = document.createElement("div");
+    preview.className = "review-preview";
+    preview.append(renderFace(definition, { guide: false }));
+    const footer = document.createElement("footer");
+    footer.textContent = view.yaw === 0 ? "CANONICAL FRONT" : "SAME CHARACTER / PROJECTED VIEW";
+    card.append(header, preview, footer);
+    host.append(card);
+  }
+  const head = clone(faceDefinition);
+  head.face.view = { ...VIEW_DEFAULTS };
+  $("review-head-only")?.replaceChildren(renderFace(head, { only: "head", guide: false }));
+  const assembled = clone(faceDefinition);
+  assembled.face.view = { ...VIEW_DEFAULTS };
+  $("review-face-only")?.replaceChildren(renderFace(assembled, { guide: false }));
+  $("review-character-name").textContent = faceDefinition.name || "Untitled face";
+  const valid = deriveFace(faceDefinition.face).validation;
+  const pass = valid.layoutOrderValid && valid.faceFitsHead && valid.featuresInsideGuide;
+  const status = $("review-geometry-status");
+  status.textContent = pass ? "CONSTRUCTION CHECK / PASS" : "CONSTRUCTION CHECK / REVIEW";
+  status.dataset.state = pass ? "pass" : "review";
+}
+
+function bindReviewLab() {
+  $("review-grayscale").onchange = event =>
+    $("review-workspace").classList.toggle("is-grayscale", event.target.checked);
+  $("review-notes-reset").onclick = () =>
+    document.querySelectorAll("[data-review-note]").forEach(field => { field.value = ""; });
+  $("review-print").onclick = () => window.print();
+}
+
 function bindEyeLab() {
   const controls = {
     "eye-open": ["opening", Number],
