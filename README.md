@@ -1,15 +1,15 @@
 # ELI LAB — Character Design Studio
 
-A measured, stylized character-construction system. Whole-character proportions, head geometry and face layout are independent parameter groups. The head is built from a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
+A measured, stylized character-construction system. Whole-character proportions, head geometry and face layout are independent parameter groups. The assembled head is rendered from the AdjustableHead source SVG construction: its Catmull–Rom head rings, pastel radial fill, clipped face planes, underjaw and attached ears. Its prototype eye, nose and resting-mouth marks are ported into the assembled face. The original AdjustableEye and AdjustableMouth editors remain separate source-owned instruments.
 
-**Current version:** 1.5.0  
-**Schema:** 2.9.0  
+**Current version:** 1.6.0  
+**Schema:** 3.0.0  
 **Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection; M1.6 — Whole-Character Body Architecture; M1.7 — Pose, Articulation & Balance (front projection)
 
 ## Workspaces
 
 - **Construct** — shared character definition, live face assembly, head width/profile, independent eye presentation and eyebrow controls.
-- **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters plus independent yaw, pitch and roll controls. The continuous head contour is projected from a shared ellipsoid/wedge surface; turning the head changes the view, not the stored character proportions.
+- **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters plus independent yaw, pitch and roll controls. The continuous head contour is derived from the AdjustableHead source rings and projected through the same surface model; turning the head changes the view, not the stored character proportions.
 - **Body Lab** — independent shoulder, thorax, waist, pelvis, arm, hand, thigh, calf, ankle and foot parameters. The connected body shares the head coordinate frame and has construction guides and a flat-silhouette comparison.
 - **Pose Lab** — independent ribcage/pelvis tilt, torso lean and left/right shoulder, elbow, hip, knee and ankle rotations; four editable starting arrangements and a limited front-projection support diagnostic.
 - **Face Layout** — brow/eye/nose/mouth landmarks expressed as relationships. Eye symmetry and landmark order are validated.
@@ -55,11 +55,11 @@ Face layout no longer stores nose and mouth positions as unrelated absolute valu
 | ------------------------- | ------: | ------------------------------------------------------- |
 | Eye line                  |  0.75 u | Vertical anchor for the eye pair                        |
 | Brow offset               | −0.09 u | Brow landmark relative to the eye line                  |
-| Eye centre-to-centre span |  0.52 u | Horizontal separation before the eye-spacing multiplier |
+| Eye centre-to-centre span |  0.44 u | Horizontal separation before the eye-spacing multiplier |
 | Eye line → nose           |  0.25 u | Nose placement relative to the eye line                 |
 | Nose → mouth              |  0.25 u | Mouth placement relative to the nose                    |
 
-The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .75 u with a broad rounded .32 u chin; temple and cheek widths are .90 u and .91 u respectively. The assembled face uses a softer upper-lid opacity (.48), adjustable in Construct; the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
+The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.44 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .75 u with a broad rounded .32 u chin; temple and cheek widths are .90 u and .91 u respectively. The assembled face uses the source-weighted dark upper-lid shape by default; its face-level lid weight remains adjustable in Construct. The standalone AdjustableEye editor retains its original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
 
 The system clamps layout parameters to declared ranges and reduces vertical spacing when a shorter head would otherwise push the mouth below the chin. Validation checks bilateral eye symmetry, eye containment, mouth containment and top-to-bottom landmark order.
 
