@@ -1,7 +1,7 @@
 # Milestone Acceptance Record — Character Design Studio 1.0
 
-**Current schema:** 2.4.0  
-**Current implementation:** 1.0.0
+**Current schema:** 2.7.0  
+**Current implementation:** 1.2.0
 
 This document records the implementation boundary and acceptance criteria for the character-construction stages. Roadmap completion means code, geometry and automated validation exist; it does not mean the visual result has been artist-approved.
 
@@ -61,10 +61,8 @@ This document records the implementation boundary and acceptance criteria for th
 
 | Milestone | Scope | Depends on |
 |---|---|---|
-| M1.1 | Eyebrow component, four face-eye constructions, lash/corner presentation | M0.9 + M1.0 |
 | M1.2 | Visual nose variants and six visual mouth shapes | M1.0; preserve AdjustableMouth phoneme bank |
 | M1.3 | Coordinated expressions and six-axis stylization profiles | M1.1 + M1.2 |
-| M1.4 | Front/three-quarter/profile view model, curved face surface and far-eye compression | M0.9 + M1.0 |
 | M1.5 | Complete independent production layers, marks and registration | M1.1–M1.4 |
 
 ## Release gate
@@ -114,3 +112,37 @@ Do not mark artist review or target-application import validation complete based
 - Review default brow spacing, thickness and opacity across several head/eye combinations.
 - Review the four face-eye profiles against the intended androgynous character language.
 - Decide whether inner/outer eye-corner and lash controls are needed before M1.2.
+
+## M1.4 — Multi-angle Head Surface Projection
+
+**Status:** Implemented in code; visual artist acceptance remains open.
+
+### Implemented
+- Added persistent `face.view` orientation: yaw, pitch and roll, independent from head proportions and facial feature design.
+- Added a shared artist-directed 2.5D ellipsoid/wedge surface derived from the existing continuous head contour.
+- Projected the head silhouette from depth cross-sections for three-quarter and profile views.
+- Attached ears to the lateral head surface and gated far-side visibility.
+- Projected eye, brow, nose and mouth feature frames through the same surface transform.
+- Added a nose depth offset and a profile bridge-to-tip contour.
+- Projected centreline and horizontal landmark guides around the head.
+- Added Head Lab orientation controls and reset-to-front.
+- Kept zero-angle front rendering as the reference view.
+- Kept AdjustableEye and AdjustableMouth source paths and local viewBoxes unchanged.
+- Updated aligned SVG exports to use the saved view orientation.
+- Schema 2.6 definitions migrate to schema 2.7 with a default front view.
+
+### Automated acceptance checks
+- Zero-angle surface mapping preserves the canonical front landmark coordinates.
+- The near/far eye and ear visibility changes with yaw.
+- Three-quarter feature matrices are finite and differ from front-view matrices.
+- Profile projection derives a side silhouette from cross-sectional depth.
+- Pitch and roll affect projected positions without rewriting stored head geometry.
+- Rendering keeps the shared contour, eye, mouth and nose in the same normalized face coordinate system.
+
+### Still requires artist acceptance
+- Review front, 25°/45° three-quarter, and 85°/90° profile results across broad, narrow, soft and angular head shapes.
+- Review the nose bridge/tip and ear attachment in profile.
+- Check perceived depth and foreshortening against the intended Japanese anime/manga construction language.
+- Inspect aligned layers in the target illustration application; confirm the current turn can be continued in external illustration workflows.
+
+The current surface is an illustration-oriented 2.5D projection model, not a full anatomical head mesh. Its purpose is coherent view-dependent construction while preserving independent, gender-neutral design controls.
