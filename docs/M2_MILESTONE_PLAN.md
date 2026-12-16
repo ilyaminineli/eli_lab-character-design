@@ -12,8 +12,10 @@ M1.7.1 remains open until every authored pose-review frame is inspected at thumb
 - [x] Define stable attachment socket identifiers for head and body regions.
 - [x] Add finite/clamped transforms, IDs, visibility, palettes and item limits.
 - [x] Add empty defaults so schema 3.0 definitions can migrate without changing appearance.
-- [ ] Integrate presentation fields into the character definition normalizer and bump schema only with integration tests.
-- [ ] Document import/export compatibility and round-trip fixtures.
+- [x] Integrate top-level `presentation` and `rig` fields into the character definition normalizer.
+- [x] Bump the schema additively from 3.0.0 to 3.1.0; older characters receive empty presentation defaults.
+- [x] Add legacy migration and JSON round-trip tests; preserve body, pose and face geometry.
+- [x] Document import/export compatibility and the non-deforming rig-inspector boundary.
 
 ## M2.1 — Attachment socket inspector
 
