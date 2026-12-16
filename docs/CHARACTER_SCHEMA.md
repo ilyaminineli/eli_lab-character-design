@@ -1,13 +1,13 @@
 # Character Definition Schema
 
-**Schema:** 2.6.0  
-**Implementation:** Character Design Studio 1.1.0
+**Schema:** 2.7.0  
+**Implementation:** Character Design Studio 1.2.0
 
 ## 1. Principles
 
 The character definition is the editable source of truth. Head geometry and face-layout relationships are stored as normalized values. Preview pixels, pointer coordinates, timers and animation-frame handles are not serialized.
 
-The canonical geometry groups are `head`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
+The canonical geometry groups are `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of the authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
 
 ## 2. Example
 
@@ -35,6 +35,11 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `brows`, `nose` and 
         "neckWidth": 0.28,
         "neckLength": 0.16
       }
+    },
+    "view": {
+      "yaw": 0,
+      "pitch": 0,
+      "roll": 0
     },
     "layout": {
       "browOffset": -0.09,
@@ -117,6 +122,18 @@ The canonical geometry groups are `head`, `layout`, `eyes`, `brows`, `nose` and 
 
 The cheekbone-height field is constrained to remain below the cranium side-break. Profiles initialize these values but do not determine other face parts. Editing regional sliders changes the style to `custom`; the values remain serialized. The current default contour is rendered from ordered head stations using shape-preserving cubic interpolation with C1 joins. Untouched schema 2.6 Balanced definitions containing the previous default values are migrated to the current baseline; definitions with authored geometry changes retain those values.
 
+### View orientation
+
+`face.view` stores the viewing orientation separately from head geometry and facial identity. Angles affect projection only; they do not rewrite cranium, jaw, eye, brow, nose or mouth parameters.
+
+| Field | Default | Range | Meaning |
+|---|---:|---:|---|
+| `yaw` | 0° | −90°–90° | Left/right head turn; 0° is front, ±90° is profile |
+| `pitch` | 0° | −30°–30° | Vertical head tilt |
+| `roll` | 0° | −25°–25° | Lateral head tilt |
+
+The renderer maps each front-view landmark onto a shared ellipsoid/wedge surface derived from the head contour. It then applies yaw, pitch and roll, and computes an outer projected silhouette from the same cross-section. Surface normals determine near/far visibility; the far eye and ear are hidden as their side turns away. Eye and mouth source viewBoxes and path data remain untouched: face assembly applies an outer projected feature matrix.
+
 ### Face layout
 
 The five layout fields are relationships, not screen pixels:
@@ -192,6 +209,6 @@ The mouth tuple remains in AdjustableMouth component units and is mapped into fa
 
 ## 4. Compatibility
 
-Definitions from schema 2.5.0 and earlier normalize to schema 2.6.0. An untouched schema 2.4.0 Standard head receives the Balanced geometry. If any old regional value was customized, those custom values are preserved. Older definitions with no head geometry receive the Balanced defaults. Existing Eye/Mouth component parameters and mouth tuples remain importable.
+Definitions from schema 2.6.0 and earlier normalize to schema 2.7.0 with a default front view (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing head geometry, feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
 
-New exports always use schema 2.6.0.
+New exports always use schema 2.7.0.
