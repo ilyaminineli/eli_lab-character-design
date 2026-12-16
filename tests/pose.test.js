@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {DEFAULT,normalize} from "../src/geometry.js";
+import {DEFAULT,SPEC,normalize} from "../src/geometry.js";
 import {BODY_DEFAULTS,deriveBody} from "../src/body-geometry.js";
 import {POSE_DEFAULTS,POSE_PRESETS,createPosePreset,normalizePose,derivePose} from "../src/pose-geometry.js";
 import {renderCharacter,renderFaceElement} from "../src/renderer.js";
@@ -8,7 +8,7 @@ class FakeSvgElement{constructor(tag){this.tag=tag;this.attrs={};this.children=[
 globalThis.document={createElementNS(_ns,tag){return new FakeSvgElement(tag);}};
 const all=n=>[n,...(n.children||[]).flatMap(all)],find=(r,id)=>all(r).find(n=>n.attrs?.id===id);
 test("schema 2.9 adds a root-level pose independent of body and face",()=>{
- assert.equal(DEFAULT.schemaVersion,"2.9.0");assert.equal(DEFAULT.version,"1.5.0");assert.deepEqual(DEFAULT.pose,POSE_DEFAULTS);assert.deepEqual(DEFAULT.body,BODY_DEFAULTS);
+ assert.equal(DEFAULT.schemaVersion,"2.9.0");assert.equal(SPEC.version,"1.5.0");assert.deepEqual(DEFAULT.pose,POSE_DEFAULTS);assert.deepEqual(DEFAULT.body,BODY_DEFAULTS);
  const old=normalize({schemaVersion:"2.8.0",body:{shoulderSpan:1.42},face:{view:{yaw:35}}});assert.deepEqual(old.pose,POSE_DEFAULTS);assert.equal(old.body.shoulderSpan,1.42);assert.equal(old.face.view.yaw,35);
 });
 test("joint, torso and support controls normalize independently",()=>{

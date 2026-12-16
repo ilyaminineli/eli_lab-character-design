@@ -44,28 +44,31 @@ export function derivePose(bodyInput,poseInput=POSE_DEFAULTS,head={}){
  const body=deriveBody(bodyInput,head),pose=normalizePose(poseInput),h=body.headHeight;
  const pelvisPivot={x:0,y:body.pelvisBottomY},pelvisAngle=pose.pelvisTilt;
  const ribPivot=around({x:0,y:body.ribcageBottomY},pelvisPivot,pelvisAngle);
- const torsoAngle=pose.torsoLean+pose.ribcageTilt;
- const torsoTransform="rotate("+torsoAngle.toFixed(3)+" 0 "+body.ribcageBottomY.toFixed(4)+")";
- const pelvisTransform="rotate("+pelvisAngle.toFixed(3)+" 0 "+body.pelvisBottomY.toFixed(4)+")";
- const transform="rotate("+pose.torsoLean.toFixed(3)+" 0 "+body.pelvisBottomY.toFixed(4)+")";
- const upperPoint=point=>around(around(point,pelvisPivot,pelvisAngle),ribPivot,pose.torsoLean+pose.ribcageTilt-pelvisAngle);
+ const torsoAngle=pose.torsoLean+pose.ribcageTilt-pelvisAngle;
+ const globalTorsoAngle=torsoAngle+pelvisAngle;
+ // SVG lists apply right-to-left: rotate at the pelvis, then at the displaced ribcage pivot.
+ const transform="rotate("+torsoAngle.toFixed(3)+" 0 "+ribPivot.y.toFixed(4)+") rotate("+
+  pelvisAngle.toFixed(3)+" 0 "+pelvisPivot.y.toFixed(4)+")";
+ const upperPoint=point=>around(around(point,pelvisPivot,pelvisAngle),ribPivot,torsoAngle);
  const arms={},legs={};
  for(const side of ["left","right"]){
   const sign=side==="left"?-1:1,j=pose.joints[side];
   const shoulder=upperPoint({x:sign*body.shoulderHalf,y:body.shoulderY+body.shoulderDrop});
-  const elbow=add(shoulder,rotate({x:sign*body.armReach,y:body.upperArmLength*h},j.shoulder+torsoAngle));
-  const wrist=add(elbow,rotate({x:sign*body.armReach*.18,y:body.forearmLength*h},j.shoulder+j.elbow+torsoAngle));
-  const handTip=add(wrist,rotate({x:sign*body.handHalf*.1,y:body.handLength*h},j.shoulder+j.elbow+torsoAngle));
+  const elbow=add(shoulder,rotate({x:sign*body.armReach,y:body.upperArmLength*h},j.shoulder+globalTorsoAngle));
+  const wrist=add(elbow,rotate({x:sign*body.armReach*.18,y:body.forearmLength*h},j.shoulder+j.elbow+globalTorsoAngle));
+  const handTip=add(wrist,rotate({x:sign*body.handHalf*.1,y:body.handLength*h},j.shoulder+j.elbow+globalTorsoAngle));
   arms[side]={shoulder,elbow,wrist,handTip};
-  const hip=around({x:sign*body.legCenterX,y:body.pelvisBottomY},pelvisPivot,pelvisAngle);
-  const knee=add(hip,rotate({x:0,y:body.thighLength*h},pelvisAngle+j.hip));
-  const ankle=add(knee,rotate({x:0,y:body.calfLength*h},pelvisAngle+j.hip+j.knee));
-  const toe=add(ankle,rotate({x:sign*body.footHalf*1.55,y:body.footHeight*h*.24},pelvisAngle+j.hip+j.knee+j.ankle));
-  legs[side]={hip,knee,ankle,toe,footAngle:pelvisAngle+j.hip+j.knee+j.ankle};
+  const hip=upperPoint({x:sign*body.legCenterX,y:body.pelvisBottomY});
+  const knee=add(hip,rotate({x:0,y:body.thighLength*h},globalTorsoAngle+j.hip));
+  const ankle=add(knee,rotate({x:0,y:body.calfLength*h},globalTorsoAngle+j.hip+j.knee));
+  const toe=add(ankle,rotate({x:sign*body.footHalf*1.55,y:body.footHeight*h*.24},globalTorsoAngle+j.hip+j.knee+j.ankle));
+  legs[side]={hip,knee,ankle,toe,footAngle:globalTorsoAngle+j.hip+j.knee+j.ankle};
  }
  const samples=[],mass=(point,weight)=>{if(weight>0&&Number.isFinite(weight))samples.push({point,weight});};
- mass(upperPoint({x:0,y:h*.52}),1.25);mass(upperPoint({x:0,y:(body.shoulderY+body.pelvisBottomY)/2}),4.2);
- for(const side of ["left","right"]){const a=arms[side],l=legs[side];
+ mass(upperPoint({x:0,y:h*.52}),1.25);
+ mass(upperPoint({x:0,y:(body.shoulderY+body.pelvisBottomY)/2}),4.2);
+ for(const side of ["left","right"]){
+  const a=arms[side],l=legs[side];
   mass(mid(a.shoulder,a.elbow),body.upperArmWidth*body.upperArmLength*1.15);
   mass(mid(a.elbow,a.wrist),body.forearmWidth*body.forearmLength);
   mass(mid(a.wrist,a.handTip),body.handWidth*body.handLength*.72);
@@ -79,13 +82,22 @@ export function derivePose(bodyInput,poseInput=POSE_DEFAULTS,head={}){
  const ranges=supports.map(side=>({min:Math.min(legs[side].ankle.x,legs[side].toe.x)-pad,max:Math.max(legs[side].ankle.x,legs[side].toe.x)+pad}));
  const supportBounds=ranges.length?{minX:Math.min(...ranges.map(r=>r.min)),maxX:Math.max(...ranges.map(r=>r.max))}:null;
  const projectedSupport=supportBounds?centerOfMass.x>=supportBounds.minX&&centerOfMass.x<=supportBounds.maxX:null;
- const points=[...Object.values(arms).flatMap(a=>Object.values(a)),...Object.values(legs).flatMap(l=>[l.hip,l.knee,l.ankle,l.toe])];
- const margin=Math.max(body.upperArmHalf,body.forearmHalf,body.handHalf,body.thighHalf,body.calfHalf,body.footHalf);
+ const limbPoints=[...Object.values(arms).flatMap(a=>Object.values(a)),...Object.values(legs).flatMap(l=>[l.hip,l.knee,l.ankle,l.toe])];
+ const headWidth=Number(head.width)||body.headWidth,headHeight=Number(head.height)||body.headHeight;
+ const neckBottom=headHeight*(1+Number(head.geometry?.neckLength??.16));
+ const framePoints=[
+  {x:-body.shoulderHalf*1.15,y:body.shoulderY},{x:body.shoulderHalf*1.15,y:body.shoulderY},
+  {x:-body.ribcageHalf*1.15,y:body.ribcageBottomY},{x:body.ribcageHalf*1.15,y:body.ribcageBottomY},
+  {x:-body.pelvisHalf*1.15,y:body.pelvisBottomY},{x:body.pelvisHalf*1.15,y:body.pelvisBottomY},
+  {x:-headWidth*.55,y:0},{x:headWidth*.55,y:0},{x:-headWidth*.55,y:neckBottom},{x:headWidth*.55,y:neckBottom}
+ ].map(upperPoint);
+ const points=[...limbPoints,...framePoints],margin=Math.max(body.upperArmHalf,body.forearmHalf,body.handHalf,body.thighHalf,body.calfHalf,body.footHalf);
  body.bounds={minX:Math.min(body.bounds.minX,...points.map(p=>p.x-margin)),maxX:Math.max(body.bounds.maxX,...points.map(p=>p.x+margin)),
   minY:Math.min(body.bounds.minY,...points.map(p=>p.y-margin)),maxY:Math.max(body.bounds.maxY,...points.map(p=>p.y+margin))};
  body.figureHeightHeads=body.bounds.maxY/h;
  const finite=[...points.flatMap(p=>[p.x,p.y]),centerOfMass.x,centerOfMass.y,pose.torsoLean,pose.ribcageTilt,pose.pelvisTilt];
- return{body,pose,arms,legs,transform,torsoTransform,pelvisTransform,ribPivot,centerOfMass,supportBounds,
-  validation:{...body.validation,poseFinite:finite.every(Number.isFinite),centerOfMassFinite:Number.isFinite(centerOfMass.x)&&Number.isFinite(centerOfMass.y),
-   projectedSupport,supportAssigned:pose.supportFoot!=="none"}};
+ return{body,pose,arms,legs,transform,centerOfMass,supportBounds,validation:{
+  ...body.validation,poseFinite:finite.every(Number.isFinite),centerOfMassFinite:Number.isFinite(centerOfMass.x)&&Number.isFinite(centerOfMass.y),
+  projectedSupport,supportAssigned:pose.supportFoot!=="none"
+ }};
 }

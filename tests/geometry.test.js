@@ -177,7 +177,7 @@ test("schema 2.5 faces migrate to default brows and soft face-eye presentation",
   assert.equal(old.face.eyes.presentation, "soft");
   assert.equal(old.face.eyes.width, 1.05);
   assert.equal(old.face.eyes.lidWeight, .6);
-  assert.equal(old.schemaVersion, "2.8.0");
+  assert.equal(old.schemaVersion, "2.9.0");
 });
 
 test("head view orientation defaults to front and persists independently from geometry", () => {
@@ -187,7 +187,7 @@ test("head view orientation defaults to front and persists independently from ge
     face: { view: { yaw: 42, pitch: -8, roll: 4 } }
   });
   assert.deepEqual(turned.face.view, { yaw: 42, pitch: -8, roll: 4 });
-  assert.equal(turned.schemaVersion, "2.8.0");
+  assert.equal(turned.schemaVersion, "2.9.0");
   assert.deepEqual(turned.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
   assert.equal(VIEW_FIELDS.length, 3);
 });
@@ -421,7 +421,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O"
     }
   });
-  assert.equal(legacy.schemaVersion, "2.8.0");
+  assert.equal(legacy.schemaVersion, "2.9.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, .03 * (526 / (.44 * 1.12)));
@@ -478,13 +478,13 @@ test("face eye tilt is independently bounded in the character schema", () => {
 });
 
 
-test("schema 2.8 includes independent body geometry without changing face parameter groups", () => {
+test("schema 2.9 retains independent body geometry without changing face parameter groups", () => {
   assert.deepEqual(DEFAULT.body, { ...BODY_DEFAULTS });
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose", "view"]);
   assert.equal(BODY_FIELDS.length, 4);
   const migrated = normalize({ schemaVersion: "2.7.0", face: DEFAULT.face });
   assert.deepEqual(migrated.body, { ...BODY_DEFAULTS });
-  assert.equal(migrated.schemaVersion, "2.8.0");
+  assert.equal(migrated.schemaVersion, "2.9.0");
 });
 
 test("body measurements normalize independently and clamp to documented ranges", () => {
