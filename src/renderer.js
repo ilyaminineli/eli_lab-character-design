@@ -106,7 +106,10 @@ function adjustableHeadSourceOutline(contour, angles, sourceScale) {
     edge(rings[0]),
     ...rings.slice(1, -1).map((ring) => edge(ring, 1)),
     edge(rings[rings.length - 1]),
-    ...rings.slice(1, -1).reverse().map((ring) => edge(ring, -1)),
+    ...rings
+      .slice(1, -1)
+      .reverse()
+      .map((ring) => edge(ring, -1)),
   ];
   return sourceCatmullRomPath(points, true);
 }
@@ -171,7 +174,8 @@ function drawHeadBase(parent, head = {}, view = {}) {
   const neckHalf = (37 + jaw * 0.08) * (neckWidth / 0.28);
   const neckLeft = neckCenter - neckHalf;
   const neckRight = neckCenter + neckHalf;
-  const neckBottom = 31 + (SPEC.head.height * (1 + neckLength + 0.025)) / sourceScale;
+  const neckBottom =
+    31 + (SPEC.head.height * (1 + neckLength + 0.025)) / sourceScale;
   const neckYScale = (neckBottom - 219) / (325 - 219);
   const neckY = (value) => 219 + (value - 219) * neckYScale;
   const pivotX = project(0, 78);
@@ -250,11 +254,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
             { contour },
           ) > 0.015
         : side === profileSide;
-    drawSourceEar(
-      side,
-      visible ? 1 : 0,
-      side < 0 ? "ear-left" : "ear-right",
-    );
+    drawSourceEar(side, visible ? 1 : 0, side < 0 ? "ear-left" : "ear-right");
   }
 
   const silhouetteGroup = G("head-silhouette", art, {
@@ -643,11 +643,7 @@ function drawHeadEyeComponent(parent, eye, options = {}) {
       },
       iris,
     );
-    P(
-      "M-3-2H3V5Q0 8-3 5Z",
-      { fill: "#29242f" },
-      iris,
-    );
+    P("M-3-2H3V5Q0 8-3 5Z", { fill: "#29242f" }, iris);
     P(
       "M-26 2 -19-3 17-4 25 0 16-1 -19 0Z",
       {
@@ -905,9 +901,7 @@ function drawAdjustableHeadNose(parent, nose, head, view, contour) {
         x:
           Number(nose.centerX || 0) +
           (point.x * cos + point.z * sin) * sourceScale * scale,
-        y:
-          Number(nose.centerY || 1) +
-          (point.y - 1) * scale,
+        y: Number(nose.centerY || 1) + (point.y - 1) * scale,
         z: 0,
       },
       { yaw: 0, pitch: view.pitch, roll: view.roll },

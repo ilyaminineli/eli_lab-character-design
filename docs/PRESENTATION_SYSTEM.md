@@ -1,0 +1,35 @@
+# Presentation & Attachment System — M2 foundation
+
+## Boundary
+
+Presentation geometry is separate from the source body and face definition. The initial layer contains hair, accessories, and clothing collections. It does not infer identity, alter body proportions, or rewrite pose. Existing character records normalize to empty presentation collections.
+
+## Normalized record
+
+- `hair`: one hairstyle family, palette, visibility and optional ordered layer path records.
+- `accessories[]`: independent records with stable ID, type, name, attachment socket, visibility, local translation, rotation, scale, draw order, palette and type-specific geometry.
+- `clothing[]`: independent garment records with stable ID, type, visibility, order, palette and geometry.
+- `rig`: inspector state only in the foundation; runtime joint transforms remain derived from `body` and `pose`.
+
+## Attachment sockets
+
+`ATTACHMENT_SOCKETS` defines the stable key set. `deriveAttachmentSockets()` derives body-connected positions from current body metrics, while fixed cranial anchors remain in the head coordinate frame. The current scaffold is a front-reference 2D placement convention, not a depth-aware bone rig. Socket keys form a compatibility contract; positions may be refined without renaming them.
+
+## Constraints
+
+- Accessory transforms are clamped to finite values.
+- Socket names must resolve to a known socket; malformed names fall back to `headTop`.
+- User-authored SVG path payloads are bounded and must be sanitized before DOM insertion in a later rendering milestone.
+- Layer collections have conservative item limits.
+- No accessory can modify body or face source fields.
+- Hair layers are ordered by semantic kind: back, side, top, fringe. Runtime ordering is defined by the renderer, not array order alone.
+
+## Next implementation gates
+
+1. Artist acceptance of M1.7.1 and editable SVG segment inspection.
+2. M2.0 schema and migration, including export compatibility.
+3. M2.1 socket overlay and editable placement inspector.
+4. M2.2 source-free hair geometry primitives, then custom SVG import with sanitization.
+5. M2.3 first accessory presets (glasses, earrings, headwear) and aligned layer exports.
+6. M2.4 garment silhouette primitives and overlap review.
+7. M2.5 complete layer package and round-trip validation.

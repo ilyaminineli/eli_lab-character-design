@@ -94,13 +94,20 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
   );
   assert.ok(outline, "head contour exists");
   assert.equal(head.attrs["data-surface-model"], "adjustable-head-rings");
-  assert.equal(outline.attrs["data-contour-model"], "adjustable-head-catmull-rom-rings");
+  assert.equal(
+    outline.attrs["data-contour-model"],
+    "adjustable-head-catmull-rom-rings",
+  );
   assert.equal(outline.attrs["data-contour-continuity"], "Catmull-Rom");
   assert.equal(outline.attrs.fill, "none");
   assert.ok(outline.attrs.d.startsWith("M 160 31 C "));
   assert.ok(nodes.some((node) => node.tag === "radialGradient"));
   assert.ok(nodes.some((node) => node.attrs?.id === "head-surface-planes"));
-  assert.ok(nodes.some((node) => node.attrs?.["data-region"] === "temple and cheek side planes"));
+  assert.ok(
+    nodes.some(
+      (node) => node.attrs?.["data-region"] === "temple and cheek side planes",
+    ),
+  );
   assert.equal(
     outline.attrs["data-contour-bottom"],
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
@@ -123,8 +130,8 @@ test("AdjustableHead source neck respects independent neck width and length cont
     "head",
   );
   const neckPath = (root) =>
-    find(root, (node) => node.attrs?.id === "head-neck").children
-      .filter((node) => node.tag === "path")
+    find(root, (node) => node.attrs?.id === "head-neck")
+      .children.filter((node) => node.tag === "path")
       .map((node) => node.attrs.d)
       .join(" ");
   assert.notEqual(neckPath(baseline), neckPath(stretched));
@@ -201,13 +208,18 @@ test("assembled face uses AdjustableHead eye paths while standalone AdjustableEy
   assert.ok(faceLash);
   assert.equal(faceLash.attrs.opacity, "1");
   assert.equal(
-    find(faceSvg, (node) => node.attrs?.["data-source-instrument"] === "AdjustableHead").attrs["data-source-instrument"],
+    find(
+      faceSvg,
+      (node) => node.attrs?.["data-source-instrument"] === "AdjustableHead",
+    ).attrs["data-source-instrument"],
     "AdjustableHead",
   );
   const standalone = renderStandaloneEye(DEFAULT);
   const sourceLid = find(
     standalone,
-    (node) => node.tag === "path" && String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"),
+    (node) =>
+      node.tag === "path" &&
+      String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"),
   );
   assert.ok(sourceLid);
   assert.equal(sourceLid.attrs.opacity, undefined);
@@ -317,19 +329,29 @@ test("three-quarter rendering projects AdjustableHead outline and source feature
   const svg = renderFace(face, { guide: true });
   const nodes = all(svg);
   const head = find(svg, (node) => node.attrs?.id === "head-base");
-  const outline = find(svg, (node) => node.attrs?.["data-head-outline"] === "true");
+  const outline = find(
+    svg,
+    (node) => node.attrs?.["data-head-outline"] === "true",
+  );
   const leftEye = find(svg, (node) => node.attrs?.id === "eye-left");
   const rightEye = find(svg, (node) => node.attrs?.id === "eye-right");
   const nose = find(svg, (node) => node.attrs?.id === "nose-artwork");
   const mouth = find(svg, (node) => node.attrs?.id === "mouth-shape");
   assert.equal(svg.attrs["data-head-yaw"], "45");
   assert.equal(head.attrs["data-surface-model"], "adjustable-head-rings");
-  assert.equal(outline.attrs["data-contour-model"], "projected-adjustable-head-catmull-rom-rings");
+  assert.equal(
+    outline.attrs["data-contour-model"],
+    "projected-adjustable-head-catmull-rom-rings",
+  );
   assert.match(leftEye.attrs.transform, /^matrix\(/);
   assert.match(rightEye.attrs.transform, /^matrix\(/);
   assert.ok(nose && find(nose, (node) => node.tag === "path"));
   assert.match(mouth.attrs.transform, /^matrix\(/);
-  assert.ok(nodes.some((node) => node.attrs?.["data-guide-plane"] === "projected-centreline"));
+  assert.ok(
+    nodes.some(
+      (node) => node.attrs?.["data-guide-plane"] === "projected-centreline",
+    ),
+  );
   assert.ok(find(svg, (node) => node.attrs?.id === "ear-left"));
   assert.ok(find(svg, (node) => node.attrs?.id === "ear-right"));
 });

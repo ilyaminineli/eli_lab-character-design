@@ -1097,7 +1097,6 @@ The next quality gate is **artist review across diverse head geometries and targ
 
 This keeps the program useful as a construction instrument rather than turning it into a preset picker.
 
-
 ## 13.8 — AdjustableHead reference adaptation: softer continuous chin
 
 **Source instrument:** [AdjustableHead](https://github.com/ilyaminineli/AdjustableHead).  

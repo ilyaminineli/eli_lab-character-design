@@ -307,7 +307,6 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 
 **M1.8 is postponed and blocked until M1.7.1 is artist-accepted.** No further rig complexity should be implemented before this exit gate is complete.
 
-
 ## M1.4 / M1.5 — AdjustableHead visual SVG integration
 
 **Status:** Implemented; artist visual acceptance remains open.

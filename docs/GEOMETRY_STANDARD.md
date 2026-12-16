@@ -185,7 +185,6 @@ The root-level `pose` object stores torso lean, separate ribcage and pelvis tilt
 
 The support diagnostic projects graphic mass proxies onto the front-view horizontal axis and checks the selected foot interval. It does not model depth, force, dynamic gait or three-dimensional equilibrium.
 
-
 ## 13. AdjustableHead source SVG rendering
 
 The assembled head now follows the actual `HeadRig` source geometry from [AdjustableHead](https://github.com/ilyaminineli/AdjustableHead): eight vertical construction rings are converted into one mirrored Catmull–Rom outline. The same ring data drives the visible outline, head-width sampling, depth profile, feature surface placement and far-side visibility.

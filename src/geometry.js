@@ -1155,19 +1155,72 @@ function mirrorReverseContourSegment(segment) {
 export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const clamp = (value, min, max, fallback) => {
     const number = Number(value);
-    return Math.max(min, Math.min(max, Number.isFinite(number) ? number : fallback));
+    return Math.max(
+      min,
+      Math.min(max, Number.isFinite(number) ? number : fallback),
+    );
   };
   const shape = { ...HEAD_SHAPE_DEFAULTS, ...(input || {}) };
-  const craniumWidth = clamp(shape.craniumWidth, 0.88, 1.06, HEAD_SHAPE_DEFAULTS.craniumWidth);
-  const craniumHeight = clamp(shape.craniumHeight, 0.36, 0.58, HEAD_SHAPE_DEFAULTS.craniumHeight);
-  const foreheadWidth = clamp(shape.foreheadWidth, 0.8, 1.02, HEAD_SHAPE_DEFAULTS.foreheadWidth);
-  const templeWidth = clamp(shape.templeWidth, 0.72, 0.98, HEAD_SHAPE_DEFAULTS.templeWidth);
-  const cheekboneWidth = clamp(shape.cheekboneWidth, 0.82, 1.04, HEAD_SHAPE_DEFAULTS.cheekboneWidth);
-  const cheekboneHeight = clamp(shape.cheekboneHeight, 0.7, 0.9, HEAD_SHAPE_DEFAULTS.cheekboneHeight);
-  const jawWidth = clamp(shape.jawWidth, 0.6, 0.88, HEAD_SHAPE_DEFAULTS.jawWidth);
-  const jawTaper = clamp(shape.jawTaper, 0.2, 0.85, HEAD_SHAPE_DEFAULTS.jawTaper);
-  const chinWidth = clamp(shape.chinWidth, 0.2, 0.44, HEAD_SHAPE_DEFAULTS.chinWidth);
-  const chinRoundness = clamp(shape.chinRoundness, 0.1, 0.9, HEAD_SHAPE_DEFAULTS.chinRoundness);
+  const craniumWidth = clamp(
+    shape.craniumWidth,
+    0.88,
+    1.06,
+    HEAD_SHAPE_DEFAULTS.craniumWidth,
+  );
+  const craniumHeight = clamp(
+    shape.craniumHeight,
+    0.36,
+    0.58,
+    HEAD_SHAPE_DEFAULTS.craniumHeight,
+  );
+  const foreheadWidth = clamp(
+    shape.foreheadWidth,
+    0.8,
+    1.02,
+    HEAD_SHAPE_DEFAULTS.foreheadWidth,
+  );
+  const templeWidth = clamp(
+    shape.templeWidth,
+    0.72,
+    0.98,
+    HEAD_SHAPE_DEFAULTS.templeWidth,
+  );
+  const cheekboneWidth = clamp(
+    shape.cheekboneWidth,
+    0.82,
+    1.04,
+    HEAD_SHAPE_DEFAULTS.cheekboneWidth,
+  );
+  const cheekboneHeight = clamp(
+    shape.cheekboneHeight,
+    0.7,
+    0.9,
+    HEAD_SHAPE_DEFAULTS.cheekboneHeight,
+  );
+  const jawWidth = clamp(
+    shape.jawWidth,
+    0.6,
+    0.88,
+    HEAD_SHAPE_DEFAULTS.jawWidth,
+  );
+  const jawTaper = clamp(
+    shape.jawTaper,
+    0.2,
+    0.85,
+    HEAD_SHAPE_DEFAULTS.jawTaper,
+  );
+  const chinWidth = clamp(
+    shape.chinWidth,
+    0.2,
+    0.44,
+    HEAD_SHAPE_DEFAULTS.chinWidth,
+  );
+  const chinRoundness = clamp(
+    shape.chinRoundness,
+    0.1,
+    0.9,
+    HEAD_SHAPE_DEFAULTS.chinRoundness,
+  );
 
   // Directly adapt AdjustableHead/src/App.tsx construction rings. The source
   // instrument uses 248 vertical units for a 1.50 u head, so X and Y share
@@ -1178,18 +1231,15 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const y = (sourceY) => (sourceY - sourceTop) * unit;
   const jaw = 10 + ((jawWidth - 0.6) / 0.28) * 80;
   const jawStation = (49 + jaw * 0.22) * (jawWidth / 0.75);
-  const chinStation = (17 + jaw * 0.11) *
+  const chinStation =
+    (17 + jaw * 0.11) *
     (chinWidth / 0.32) *
     (0.82 + jawTaper * 0.35) *
     (0.9 + chinRoundness * 0.15);
   // Region-height controls deform the same source rings rather than creating
   // a second outline model. The defaults are calibrated to the original
   // AdjustableHead ring positions (temple 0.75u, cheek 0.996u, jaw 1.165u).
-  const templeY = clamp(
-    0.75 + (craniumHeight - 0.49) * 0.9,
-    0.63,
-    0.84,
-  );
+  const templeY = clamp(0.75 + (craniumHeight - 0.49) * 0.9, 0.63, 0.84);
   const cheekY = clamp(
     0.996 + (cheekboneHeight - 0.78) * 0.5,
     templeY + 0.08,
@@ -1203,12 +1253,48 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
 
   const rings = [
     { name: "crown", y: y(31), width: 0, depth: 0, center: -12 * unit },
-    { name: "cranial-cap", y: y(55), width: 57 * (craniumWidth / 0.97) * unit, depth: 57 * unit, center: -13 * unit },
-    { name: "forehead", y: y(103), width: 0.55 * sourceUnit * (foreheadWidth / 0.94) * unit, depth: 85 * unit, center: -11 * unit },
-    { name: "temple", y: templeY, width: 87 * (templeWidth / 0.9) * unit, depth: 83 * unit, center: -6 * unit },
-    { name: "cheekbone", y: cheekY, width: 78 * (cheekboneWidth / 0.91) * unit, depth: 71 * unit, center: 1 * unit },
-    { name: "jaw-angle", y: jawY, width: jawStation * unit, depth: 48 * unit, center: 15 * unit },
-    { name: "chin-shoulder", y: y(263 - (chinRoundness - 0.68) * 5), width: chinStation * unit, depth: 20 * unit, center: 42 * unit },
+    {
+      name: "cranial-cap",
+      y: y(55),
+      width: 57 * (craniumWidth / 0.97) * unit,
+      depth: 57 * unit,
+      center: -13 * unit,
+    },
+    {
+      name: "forehead",
+      y: y(103),
+      width: 0.55 * sourceUnit * (foreheadWidth / 0.94) * unit,
+      depth: 85 * unit,
+      center: -11 * unit,
+    },
+    {
+      name: "temple",
+      y: templeY,
+      width: 87 * (templeWidth / 0.9) * unit,
+      depth: 83 * unit,
+      center: -6 * unit,
+    },
+    {
+      name: "cheekbone",
+      y: cheekY,
+      width: 78 * (cheekboneWidth / 0.91) * unit,
+      depth: 71 * unit,
+      center: 1 * unit,
+    },
+    {
+      name: "jaw-angle",
+      y: jawY,
+      width: jawStation * unit,
+      depth: 48 * unit,
+      center: 15 * unit,
+    },
+    {
+      name: "chin-shoulder",
+      y: y(263 - (chinRoundness - 0.68) * 5),
+      width: chinStation * unit,
+      depth: 20 * unit,
+      center: 42 * unit,
+    },
     { name: "chin-bottom", y: y(279), width: 0, depth: 0, center: 51 * unit },
   ].map((ring) => ({
     ...ring,
@@ -1219,7 +1305,10 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     { x: rings[0].center * 0, y: rings[0].y },
     ...rings.slice(1, -1).map((ring) => ({ x: ring.width, y: ring.y })),
     { x: 0, y: rings[rings.length - 1].y },
-    ...rings.slice(1, -1).reverse().map((ring) => ({ x: -ring.width, y: ring.y })),
+    ...rings
+      .slice(1, -1)
+      .reverse()
+      .map((ring) => ({ x: -ring.width, y: ring.y })),
   ];
   const count = edgePoints.length;
   const segments = edgePoints.map((point, index) => {
@@ -1248,8 +1337,14 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
       const after = values[Math.min(values.length - 1, index + 2)];
       return {
         p0: { ...point },
-        p1: { x: point.x + (next.x - previous.x) / 6, y: point.y + (next.y - previous.y) / 6 },
-        p2: { x: next.x - (after.x - point.x) / 6, y: next.y - (after.y - point.y) / 6 },
+        p1: {
+          x: point.x + (next.x - previous.x) / 6,
+          y: point.y + (next.y - previous.y) / 6,
+        },
+        p2: {
+          x: next.x - (after.x - point.x) / 6,
+          y: next.y - (after.y - point.y) / 6,
+        },
         p3: { ...next },
       };
     });
