@@ -1,8 +1,8 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 export const SPEC = Object.freeze({
-  version: "1.1.0",
-  schemaVersion: "2.6.0",
+  version: "1.2.0",
+  schemaVersion: "2.7.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 2.20 },
   head: { width: 1.10, height: 1.50 },
@@ -67,6 +67,18 @@ export const HEAD_SHAPE_FIELDS = [
     { key: "neckWidth", label: "Neck width", min: 0.20, max: 0.44, step: 0.01 },
     { key: "neckLength", label: "Neck length", min: 0.14, max: 0.38, step: 0.01 }
   ]}
+];
+
+export const VIEW_DEFAULTS = Object.freeze({
+  yaw: 0,
+  pitch: 0,
+  roll: 0
+});
+
+export const VIEW_FIELDS = [
+  { key: "yaw", label: "Yaw · left / right turn", min: -90, max: 90, step: 1, unit: "°" },
+  { key: "pitch", label: "Pitch · head tilt", min: -30, max: 30, step: 1, unit: "°" },
+  { key: "roll", label: "Roll · lateral tilt", min: -25, max: 25, step: 1, unit: "°" }
 ];
 
 export const FACE_LAYOUT_DEFAULTS = Object.freeze({
@@ -218,6 +230,7 @@ export const DEFAULT = {
   name: "Untitled face",
   face: {
     head: { width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS } },
+    view: { ...VIEW_DEFAULTS },
     layout: { ...FACE_LAYOUT_DEFAULTS },
     eyes: {
       width: 1, height: 1, spacing: 1, presentation: "soft",
@@ -349,6 +362,16 @@ export function normalize(input = {}) {
     }
   }
   headGeometry.cheekboneHeight = Math.max(headGeometry.cheekboneHeight, headGeometry.craniumHeight + 0.04);
+  const oldView = legacyFace.view && typeof legacyFace.view === "object" ? legacyFace.view : {};
+  const finiteClamp = (raw, fallback, min, max) => {
+    const value = Number(raw ?? fallback);
+    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));
+  };
+  const view = {
+    yaw: finiteClamp(oldView.yaw, VIEW_DEFAULTS.yaw, -90, 90),
+    pitch: finiteClamp(oldView.pitch, VIEW_DEFAULTS.pitch, -30, 30),
+    roll: finiteClamp(oldView.roll, VIEW_DEFAULTS.roll, -25, 25)
+  };
   const oldLayout = legacyFace.layout && typeof legacyFace.layout === "object" ? legacyFace.layout : {};
   const layout = { ...FACE_LAYOUT_DEFAULTS };
   for (const field of FACE_LAYOUT_FIELDS) {
@@ -361,10 +384,6 @@ export function normalize(input = {}) {
   const availableFaceLength = Math.max(0.24, safeHeadHeight - layout.eyeLine - 0.08);
   layout.eyeToNose = Math.min(layout.eyeToNose, Math.max(0.12, availableFaceLength - 0.12));
   layout.noseToMouth = Math.min(layout.noseToMouth, Math.max(0.12, availableFaceLength - layout.eyeToNose));
-  const finiteClamp = (raw, fallback, min, max) => {
-    const value = Number(raw ?? fallback);
-    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));
-  };
   const face = {
     head: {
       width: Math.max(1.00, Math.min(1.20, Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width)),
@@ -372,6 +391,7 @@ export function normalize(input = {}) {
       jawStyle: oldHead.jawStyle === "custom" ? "custom" : requestedJaw,
       geometry: headGeometry
     },
+    view,
     layout,
     eyes: {
       presentation: Object.hasOwn(EYE_PRESENTATION_STYLES, eyes.presentation) ? eyes.presentation : "soft",
@@ -574,6 +594,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   return {
     stations,
     segments,
+    rightSegments: [cap, ...upperSegments, chinRight],
     chinBottomY,
     model: "shape-preserving-cubic"
   };
@@ -618,6 +639,11 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       geometry,
       scaleX: headScaleX,
       scaleY: headScaleY
+    },
+    view: {
+      yaw: Number(face.view?.yaw ?? VIEW_DEFAULTS.yaw),
+      pitch: Number(face.view?.pitch ?? VIEW_DEFAULTS.pitch),
+      roll: Number(face.view?.roll ?? VIEW_DEFAULTS.roll)
     },
     layout: {
       browLine: browLine * headScaleY,
