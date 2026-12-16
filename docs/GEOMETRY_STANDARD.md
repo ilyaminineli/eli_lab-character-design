@@ -31,14 +31,14 @@ The Balanced profile is a moderate androgynous starting point, not a gender cate
 | Cranium width | .97 | Upper skull width |
 | Cranium side-break height | .49 | Where the cranial mass turns toward the temple |
 | Forehead width | .94 | Upper forehead fullness |
-| Temple width | .88 | Side transition |
-| Cheek width / height | .89 / .78 | Moderate cheek volume |
-| Lower-face width | .69 | Jaw region |
+| Temple width | .90 | Side transition |
+| Cheek width / height | .91 / .78 | Moderate cheek volume |
+| Lower-face width | .75 | Jaw region; avoids a pinched lower third |
 | Cheek-to-chin transition | .52 | Smooth lower-face taper |
-| Chin width / roundness | .29 / .82 | Rounded chin character |
-| Neck width / length | .26 / .16 | Short, slightly tapered attachment |
+| Chin width / roundness | .32 / .68 | Broadly rounded chin without a pointed or overly soft bias |
+| Neck width / length | .28 / .16 | Short, slightly tapered attachment |
 
-These are authored design parameters in ELI LAB units, not real-world measurements or gender-coded values.
+These are authored design parameters in ELI LAB units, not real-world measurements or gender-coded values. The previous untouched schema 2.6 Balanced defaults are recognized during normalization and moved to this revised baseline; individually customized geometry is preserved.
 
 ## 3. Lower-face profiles
 
@@ -59,6 +59,8 @@ The head is one continuous mirrored contour. It includes:
 - rounded chin baseline;
 - smaller, partially occluded ears;
 - shorter neck with a slight base flare.
+
+The contour is derived from ordered cranium, temple, cheek, jaw, jaw-taper and chin stations. A shape-preserving cubic Hermite interpolation (PCHIP-style tangent calculation) keeps adjacent segments C1-continuous and prevents the small cheek/temple hooks caused by independently placed Bézier handles. The crown is a separate mirrored cap joined to the station spline; the chin is a mirrored lower arc with a horizontal tangent at its centre. The contour model and continuity are exposed as SVG metadata. Ears remain a separate layer behind the silhouette and never create notches in the outer contour.
 
 The contour uses a lighter line than the previous construction. Internal temple/cheek/mandible marks are low contrast and optional visual structure, not additional silhouette lines. The named SVG groups remain exposed for layer editing.
 
