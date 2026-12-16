@@ -343,7 +343,7 @@ test("three-quarter rendering projects the head, paired eyes, brows, nose and mo
   assert.equal(head.attrs["data-surface-model"], "ellipsoid-wedge");
   assert.equal(
     outline.attrs["data-contour-model"],
-    "projected-shape-preserving-cubic",
+    "projected-shape-preserving-cubic-rounded-chin",
   );
   assert.match(leftEye.attrs.transform, /^matrix\(/);
   assert.match(rightEye.attrs.transform, /^matrix\(/);
@@ -375,7 +375,7 @@ test("profile view culls far-side facial components and retains the near-side ey
     find(svg, (node) => node.attrs?.["data-head-outline"] === "true").attrs[
       "data-contour-model"
     ],
-    "projected-shape-preserving-cubic",
+    "projected-shape-preserving-cubic-rounded-chin",
   );
 });
 
