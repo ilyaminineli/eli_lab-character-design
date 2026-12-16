@@ -154,7 +154,7 @@ function syncControls() {
   const headWidth = $("head-width-construct");
   const headWidthOut = $("head-width-construct-out");
   if (headWidth && headWidthOut) headWidthOut.textContent = Number(headWidth.value).toFixed(2) + " u";
-  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "brow-width", "brow-thickness", "brow-curve", "brow-angle", "brow-offset", "brow-opacity", "nose-scale", "nose-offset", "mouth-offset"]) {
+  for (const id of ["eye-width", "eye-height", "eye-spacing", "eye-lid-weight", "eye-tilt", "brow-width", "brow-thickness", "brow-curve", "brow-angle", "brow-offset", "brow-opacity", "nose-scale", "nose-offset", "mouth-offset"]) {
     const input = $(id);
     const output = $(id + "-out");
     if (input && output) output.textContent = Number(input.value).toFixed(2);
