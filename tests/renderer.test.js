@@ -217,7 +217,7 @@ test("four face-eye presentation profiles alter assembled eyes but not standalon
     find(root, (node) => node.attrs?.id === "eye-rotation").attrs.transform;
   assert.notEqual(leftTransform(soft), leftTransform(open));
   assert.notEqual(leftTransform(soft), leftTransform(narrow));
-  assert.equal(leftTransform(soft), leftTransform(focused));
+  assert.notEqual(leftTransform(soft), leftTransform(focused));
   assert.notEqual(rotation(soft), rotation(focused));
 
   const standaloneSignature = (root) =>
