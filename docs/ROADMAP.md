@@ -191,9 +191,14 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [ ] Artist visual review across head proportions and head orientations.
 - [ ] Add freeform path editing and sanitized custom geometry import.
 
-### M2.3 — Accessory laboratory
+### M2.3 — Accessory laboratory (**implemented in 1.9.0; artist review open**)
 
-- [ ] Build glasses, earrings, headwear, neckwear and handheld props with stable socket attachment.
+- [x] Add glasses, earrings, headwear, neckwear and handheld props with stable socket attachment.
+- [x] Add family-specific construction variants and multiple independently editable instances.
+- [x] Add socket, transform, visibility, palette and accessory stack-order controls.
+- [x] Include each accessory as an aligned SVG layer in individual export and character packages.
+- [ ] Artist review of alignment, style, overlap and prop orientation.
+- [ ] Add freeform path editing and depth-aware occlusion after primitive acceptance.
 
 ### M2.4 — Clothing construction
 
@@ -393,9 +398,14 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [ ] Artist visual review across head proportions and head orientations.
 - [ ] Add freeform path editing and sanitized custom geometry import.
 
-### M2.3 — Accessory laboratory
+### M2.3 — Accessory laboratory (**implemented in 1.9.0; artist review open**)
 
-- [ ] Build glasses, earrings, headwear, neckwear and handheld props with stable socket attachment.
+- [x] Add glasses, earrings, headwear, neckwear and handheld props with stable socket attachment.
+- [x] Add family-specific construction variants and multiple independently editable instances.
+- [x] Add socket, transform, visibility, palette and accessory stack-order controls.
+- [x] Include each accessory as an aligned SVG layer in individual export and character packages.
+- [ ] Artist review of alignment, style, overlap and prop orientation.
+- [ ] Add freeform path editing and depth-aware occlusion after primitive acceptance.
 
 ### M2.4 — Clothing construction
 
