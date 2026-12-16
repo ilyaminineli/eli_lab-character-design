@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, deriveHeadContour,
+  DEFAULT, SPEC, HEAD_JAW_STYLES, HEAD_WIDTH_VARIANTS, HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, deriveHeadContour, VIEW_DEFAULTS, VIEW_FIELDS,
   FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS, EYE_PRESETS, EYE_PALETTES, NOSE_STYLES,
   BROW_DEFAULTS, BROW_STYLES, EYE_PRESENTATION_STYLES,
   MOUTH_PHONEMES, MOUTH_EXPRESSIONS, MOUTH_SHAPES,
@@ -12,13 +12,14 @@ const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
 
 test("schema 2.6 stores the balanced head, face layout, brows and eye presentation", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.6.0");
-  assert.equal(SPEC.version, "1.1.0");
-  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose"]);
+  assert.equal(DEFAULT.schemaVersion, "2.7.0");
+  assert.equal(SPEC.version, "1.2.0");
+  assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose", "view"]);
   assert.deepEqual(DEFAULT.face.head, {
     width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS }
   });
   assert.deepEqual(DEFAULT.face.layout, { ...FACE_LAYOUT_DEFAULTS });
+  assert.deepEqual(DEFAULT.face.view, { ...VIEW_DEFAULTS });
   assert.deepEqual(DEFAULT.face.brows, { ...BROW_DEFAULTS });
   assert.equal(DEFAULT.face.eyes.presentation, "soft");
   assert.deepEqual(Object.keys(EYE_PRESENTATION_STYLES), ["soft", "open", "narrow", "focused"]);
@@ -174,7 +175,26 @@ test("schema 2.5 faces migrate to default brows and soft face-eye presentation",
   assert.equal(old.face.eyes.presentation, "soft");
   assert.equal(old.face.eyes.width, 1.05);
   assert.equal(old.face.eyes.lidWeight, .6);
-  assert.equal(old.schemaVersion, "2.6.0");
+  assert.equal(old.schemaVersion, "2.7.0");
+});
+
+test("head view orientation defaults to front and persists independently from geometry", () => {
+  assert.deepEqual(DEFAULT.face.view, { ...VIEW_DEFAULTS });
+  const turned = normalize({
+    schemaVersion: "2.6.0",
+    face: { view: { yaw: 42, pitch: -8, roll: 4 } }
+  });
+  assert.deepEqual(turned.face.view, { yaw: 42, pitch: -8, roll: 4 });
+  assert.equal(turned.schemaVersion, "2.7.0");
+  assert.deepEqual(turned.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
+  assert.equal(VIEW_FIELDS.length, 3);
+});
+
+test("invalid and out-of-range view angles are safely normalized", () => {
+  const turned = normalize({
+    face: { view: { yaw: 140, pitch: -80, roll: "not-a-number" } }
+  });
+  assert.deepEqual(turned.face.view, { yaw: 90, pitch: -30, roll: 0 });
 });
 
 test("custom brow parameters and eye presentation are independently normalized", () => {
@@ -399,7 +419,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O"
     }
   });
-  assert.equal(legacy.schemaVersion, "2.6.0");
+  assert.equal(legacy.schemaVersion, "2.7.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, .03 * (526 / (.44 * 1.12)));
