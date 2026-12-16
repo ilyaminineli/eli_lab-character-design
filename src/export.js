@@ -75,7 +75,9 @@ function makeFacePackage(def) {
   const readme = [
     "# " + def.name, "", "ELI LAB Face Element Package / schema " + def.schemaVersion, "",
     "- face.json: canonical editable parameters, including independent body geometry and face.view yaw / pitch / roll.",
-    "- character.svg: assembled front-view character, with body beneath the connected head and face.\n    "- body.svg: independent whole-body silhouette layer in the shared character coordinate frame.\n    - head.svg: normalized head base with width, jaw/chin profile and saved projected view.",
+    "- character.svg: assembled front-view character, with body beneath the connected head and face.",
+    "- body.svg: independent whole-body silhouette layer in the shared character coordinate frame.",
+    "- head.svg: normalized head base with width, jaw/chin profile and saved projected view.",
     "- brows.svg: independent eyebrow pair aligned in shared face coordinates.",
     "- eyes.svg: paired AdjustableEye components aligned in shared face coordinates.",
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
