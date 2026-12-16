@@ -2,7 +2,7 @@
 
 **Version:** 1.6.0  
 **Schema:** 3.0.0  
-**Scope:** Independent front body construction / continuous head construction / shared 2.5D head surface / multi-angle face-feature projection / source-owned feature components
+**Scope:** Independent front body construction / continuous head construction / AdjustableHead ring-derived surface / multi-angle face-feature projection / source-owned feature components
 
 ## 1. Coordinate frame
 
@@ -184,3 +184,14 @@ M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profil
 The root-level `pose` object stores torso lean, separate ribcage and pelvis tilt, support-foot selection and independent left/right shoulder, elbow, hip, knee and ankle rotations. It does not alter the root-level `body` object. Segment endpoints derive from body dimensions and joint angles at render time. The same resulting upper-body transform is applied to the head so the neck attachment remains coherent.
 
 The support diagnostic projects graphic mass proxies onto the front-view horizontal axis and checks the selected foot interval. It does not model depth, force, dynamic gait or three-dimensional equilibrium.
+
+
+## 13. AdjustableHead source SVG rendering
+
+The assembled head now follows the actual `HeadRig` source geometry from [AdjustableHead](https://github.com/ilyaminineli/AdjustableHead): eight vertical construction rings are converted into one mirrored Catmull–Rom outline. The same ring data drives the visible outline, head-width sampling, depth profile, feature surface placement and far-side visibility.
+
+The renderer ports the source radial skin gradient, clipped midface and jaw regions, temple/cheek shading, underjaw mass, organic ear paths, PrototypeEye artwork, bridge/tip nose mark and resting-mouth curves. These are real SVG paths and gradients, not an embedded raster reference. The source repository generates these SVG shapes from React; it does not provide a standalone collection of source `.svg` files.
+
+The original `AdjustableEye` and `AdjustableMouth` editors remain separate and source-faithful. Their local coordinate systems are not replaced by the HeadRig prototype shapes. The assembled character renderer uses the HeadRig prototype by default while retaining face-level positioning and expression controls.
+
+The ring geometry remains an illustration-oriented 2.5D surface. It is not a full 3D mesh. Artist acceptance and import inspection in the target illustration application remain open.
