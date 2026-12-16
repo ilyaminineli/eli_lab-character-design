@@ -11,6 +11,7 @@
 ## M0.9 — Parametric Head Construction (**implemented in 1.0.2**)
 
 - [x] Replace the four hard-coded outline choices with a continuous contour driven by head-region parameters.
+- [x] Add an intermediate chin-shoulder station and broaden the lower chin arc to avoid a pointed terminal convergence (AdjustableHead adaptation; shared front/projected contour).
 - [x] Expose cranium width/height and forehead width.
 - [x] Expose temple width, cheekbone width and cheekbone height.
 - [x] Expose mandible width/taper and chin width/roundness.
