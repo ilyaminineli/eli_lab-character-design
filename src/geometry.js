@@ -3,8 +3,8 @@
 import { BODY_DEFAULTS, normalizeBody } from "./body-geometry.js";
 import { POSE_DEFAULTS, normalizePose } from "./pose-geometry.js";
 export const SPEC = Object.freeze({
-  version: "1.5.0",
-  schemaVersion: "2.9.0",
+  version: "1.6.0",
+  schemaVersion: "3.0.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.7, height: 2.2 },
   head: { width: 1.1, height: 1.5 },
@@ -209,9 +209,17 @@ export const VIEW_FIELDS = [
 export const FACE_LAYOUT_DEFAULTS = Object.freeze({
   browOffset: -0.09,
   eyeLine: 0.75,
-  eyeSpan: 0.52,
+  eyeSpan: 0.44,
   eyeToNose: 0.25,
   noseToMouth: 0.25,
+});
+
+// Schema 2.9 used a wider default eye span. Migrate only untouched layout
+// defaults; authored layouts (including an intentionally wider eye span)
+// remain exactly as saved.
+const PREVIOUS_FACE_LAYOUT_DEFAULTS = Object.freeze({
+  ...FACE_LAYOUT_DEFAULTS,
+  eyeSpan: 0.52,
 });
 
 export const FACE_LAYOUT_FIELDS = [
@@ -903,7 +911,17 @@ export function normalize(input = {}) {
     legacyFace.layout && typeof legacyFace.layout === "object"
       ? legacyFace.layout
       : {};
-  const layout = { ...FACE_LAYOUT_DEFAULTS };
+  const isUntouchedPreviousLayout = Object.entries(
+    PREVIOUS_FACE_LAYOUT_DEFAULTS,
+  ).every(
+    ([key, value]) =>
+      oldLayout[key] === undefined ||
+      Math.abs(Number(oldLayout[key]) - value) < 1e-6,
+  );
+  const layout = {
+    ...FACE_LAYOUT_DEFAULTS,
+    ...(isUntouchedPreviousLayout ? {} : oldLayout),
+  };
   for (const field of FACE_LAYOUT_FIELDS) {
     const value = Number(
       oldLayout[field.key] ?? FACE_LAYOUT_DEFAULTS[field.key],
@@ -1214,6 +1232,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     depthSegments: makeChannelSegments("depth"),
     centerSegments: makeChannelSegments("center"),
     chinBottomY: rings[rings.length - 1].y,
+    jawControl: jaw,
     model: "adjustable-head-catmull-rom-rings",
   };
 }
