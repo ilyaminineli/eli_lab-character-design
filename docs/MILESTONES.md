@@ -277,7 +277,7 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Used the selected support side to place the support leg behind the swing leg; retained a stable left-back/right-front fallback when both or neither foot is selected.
 - Added front-projected centre-line separation diagnostics to derived pose validation and SVG metadata. Deliberate custom crossings are preserved and reported, not automatically corrected.
 - Added automated coverage for four arrangements × four contrasting body studies, attachment-layer presence, support-dependent leg ordering and custom crossing reporting.
-- Kept schema 2.9.0 and body/face/pose independence unchanged.
+- Kept schema 3.0.0 and body/face/pose independence unchanged.
 
 **Remaining acceptance:** visual review in the target illustration application. Automated centre-line ordering is not a substitute for inspecting contour quality, especially in deliberately crossed or unusually overlapping custom poses.
 
