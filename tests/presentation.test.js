@@ -6,6 +6,7 @@ import {
   normalizePresentation,
   normalizeHair,
   normalizeRig,
+  ACCESSORY_VARIANTS,
   createAccessory,
   deriveAttachmentSockets,
 } from "../src/presentation.js";
@@ -99,4 +100,35 @@ test("accessory transform composes socket and local transform without mutating e
     scaleX: 1.2,
     scaleY: 0.8,
   });
+});
+
+
+test("accessory factory chooses family-specific sockets and construction variants", () => {
+  const expectations = [
+    ["glasses", "forehead", "rectangular"],
+    ["earring", "earRight", "drop"],
+    ["headwear", "headTop", "cap"],
+    ["neckwear", "neck", "tie"],
+    ["handheld", "wristRight", "wand"],
+  ];
+  for (const [type, socket, variant] of expectations) {
+    const item = createAccessory(type);
+    assert.equal(item.type, type);
+    assert.equal(item.socket, socket);
+    assert.equal(item.geometry.variant, variant);
+    assert.ok(ACCESSORY_VARIANTS[type].includes(item.geometry.variant));
+  }
+});
+
+test("accessory normalization constrains variants to the selected accessory family", () => {
+  const presentation = normalizePresentation({
+    accessories: [
+      { id: "glasses", type: "glasses", geometry: { variant: "phone" } },
+      { id: "phone", type: "handheld", geometry: { variant: "phone" } },
+      { id: "earring", type: "earring", geometry: { variant: "hoop" } },
+    ],
+  });
+  assert.equal(presentation.accessories[0].geometry.variant, "rectangular");
+  assert.equal(presentation.accessories[1].geometry.variant, "phone");
+  assert.equal(presentation.accessories[2].geometry.variant, "hoop");
 });
