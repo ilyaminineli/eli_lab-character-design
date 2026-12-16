@@ -173,8 +173,9 @@ test("untouched 1.1 balanced heads migrate to the broader mixed construction bas
 
 test("head contour uses ordered shape-preserving cubic stations with C1 joins", () => {
   const contour = deriveHeadContour();
-  assert.equal(contour.model, "shape-preserving-cubic");
+  assert.equal(contour.model, "shape-preserving-cubic-rounded-chin");
   assert.ok(contour.stations.length >= 6);
+  assert.ok(contour.stations.some((station) => station.name === "chin-shoulder"));
   for (let i = 1; i < contour.stations.length; i += 1) {
     assert.ok(contour.stations[i].y > contour.stations[i - 1].y);
     assert.ok(Number.isFinite(contour.stations[i].x));
