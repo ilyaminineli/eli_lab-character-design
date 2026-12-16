@@ -330,7 +330,7 @@ test("schema 2.9 untouched assembled-eye lash weight migrates to AdjustableHead 
     schemaVersion: "2.9.0",
     face: { eyes: { lidWeight: 0.48 } },
   });
-  assert.equal(migrated.schemaVersion, "3.0.0");
+  assert.equal(migrated.schemaVersion, "3.1.0");
   assert.equal(migrated.face.eyes.lidWeight, 1);
 });
 
@@ -346,7 +346,7 @@ test("schema 2.5 faces migrate to default brows and soft face-eye presentation",
   assert.equal(old.face.eyes.presentation, "soft");
   assert.equal(old.face.eyes.width, 1.05);
   assert.equal(old.face.eyes.lidWeight, 0.6);
-  assert.equal(old.schemaVersion, "3.0.0");
+  assert.equal(old.schemaVersion, "3.1.0");
 });
 
 test("head view orientation defaults to front and persists independently from geometry", () => {
@@ -356,7 +356,7 @@ test("head view orientation defaults to front and persists independently from ge
     face: { view: { yaw: 42, pitch: -8, roll: 4 } },
   });
   assert.deepEqual(turned.face.view, { yaw: 42, pitch: -8, roll: 4 });
-  assert.equal(turned.schemaVersion, "3.0.0");
+  assert.equal(turned.schemaVersion, "3.1.0");
   assert.deepEqual(turned.face.head.geometry, { ...HEAD_SHAPE_DEFAULTS });
   assert.equal(VIEW_FIELDS.length, 3);
 });
@@ -687,7 +687,7 @@ test("legacy face JSON preserves phoneme strings, gaze and iris scale", () => {
       mouth: "O",
     },
   });
-  assert.equal(legacy.schemaVersion, "3.0.0");
+  assert.equal(legacy.schemaVersion, "3.1.0");
   assert.equal(legacy.id, "legacy-face");
   assert.equal(legacy.face.mouth.phoneme, "O");
   close(legacy.face.eyes.gazeX, 0.03 * (526 / (0.44 * 1.12)));
@@ -780,7 +780,7 @@ test("schema 3.0 retains independent body geometry without changing face paramet
   assert.equal(BODY_FIELDS.length, 4);
   const migrated = normalize({ schemaVersion: "2.7.0", face: DEFAULT.face });
   assert.deepEqual(migrated.body, { ...BODY_DEFAULTS });
-  assert.equal(migrated.schemaVersion, "3.0.0");
+  assert.equal(migrated.schemaVersion, "3.1.0");
 });
 
 test("body measurements normalize independently and clamp to documented ranges", () => {
