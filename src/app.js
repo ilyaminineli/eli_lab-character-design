@@ -357,6 +357,27 @@ function renderHeadLab() {
     const heading = document.createElement("h3");
     heading.textContent = "HEAD ORIENTATION / VIEW TRANSFORM";
     section.append(heading);
+    const presetHost = document.createElement("div");
+    presetHost.className = "head-view-presets";
+    const viewPresets = [
+      { id: "front", label: "FRONT", yaw: 0 },
+      { id: "three-quarter-left", label: "¾ LEFT", yaw: -45 },
+      { id: "three-quarter-right", label: "¾ RIGHT", yaw: 45 },
+      { id: "profile-left", label: "PROFILE L", yaw: -90 },
+      { id: "profile-right", label: "PROFILE R", yaw: 90 }
+    ];
+    for (const preset of viewPresets) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = preset.label;
+      button.dataset.headViewPreset = preset.id;
+      button.onclick = () => {
+        faceDefinition.face.view = { ...VIEW_DEFAULTS, yaw: preset.yaw };
+        render();
+      };
+      presetHost.append(button);
+    }
+    section.append(presetHost);
     for (const field of VIEW_FIELDS) {
       const label = document.createElement("label");
       label.className = "range";
@@ -395,6 +416,21 @@ function renderHeadLab() {
     if (input) input.value = value;
     setText("head-view-" + field.key + "-out", value.toFixed(0) + "°");
   }
+  const presetYaw = {
+    front: 0,
+    "three-quarter-left": -45,
+    "three-quarter-right": 45,
+    "profile-left": -90,
+    "profile-right": 90
+  };
+  const selectedPreset = faceDefinition.face.view.pitch === 0 && faceDefinition.face.view.roll === 0
+    ? Object.entries(presetYaw).find(([, yaw]) => faceDefinition.face.view.yaw === yaw)?.[0]
+    : null;
+  viewHost.querySelectorAll("[data-head-view-preset]").forEach(button => {
+    const selected = button.dataset.headViewPreset === selectedPreset;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
 
   const jawHost = $("head-jaw-presets");
   if (!jawHost) return;
