@@ -656,7 +656,11 @@ export function renderFaceElement(character, element, options = {}) {
 }
 
 export function renderCharacter(character, options = {}) {
-  return renderFace(character, { ...options, includeBody: true, guide: options.guide ?? false });
+  const frontCharacter = {
+    ...character,
+    face: { ...(character.face || DEFAULT.face), view: { yaw: 0, pitch: 0, roll: 0 } }
+  };
+  return renderFace(frontCharacter, { ...options, includeBody: true, guide: options.guide ?? false });
 }
 
 export function renderStandaloneHead(character, options = {}) {
