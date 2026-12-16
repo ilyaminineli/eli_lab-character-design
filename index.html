@@ -1112,6 +1112,38 @@
               ><input type="checkbox" id="pose-guides" /> Show joints and
               support interval</label
             >
+            <section class="rig-socket-inspector">
+              <header>
+                <b>03 / ATTACHMENT SOCKET INSPECTOR</b>
+                <small>POSE-DERIVED 2D ANCHORS</small>
+              </header>
+              <label class="body-guide-toggle"
+                ><input type="checkbox" id="rig-socket-guides" />
+                Show attachment sockets</label
+              >
+              <label class="rig-socket-select">
+                Selected socket
+                <select id="rig-selected-socket">
+                  <option value="headTop">Head top</option>
+                  <option value="forehead">Forehead</option>
+                  <option value="earLeft">Left ear</option>
+                  <option value="earRight">Right ear</option>
+                  <option value="neck">Neck</option>
+                  <option value="shoulderLeft">Left shoulder</option>
+                  <option value="shoulderRight">Right shoulder</option>
+                  <option value="wristLeft">Left wrist</option>
+                  <option value="wristRight">Right wrist</option>
+                  <option value="waist">Waist</option>
+                  <option value="hipLeft">Left hip</option>
+                  <option value="hipRight">Right hip</option>
+                </select>
+              </label>
+              <label class="body-guide-toggle"
+                ><input type="checkbox" id="rig-selected-visible" checked />
+                Show selected socket</label
+              >
+              <output id="rig-socket-readout">Head top / X 0.000 / Y 0.020</output>
+            </section>
           </section>
         </div>
         <p class="body-limit">
