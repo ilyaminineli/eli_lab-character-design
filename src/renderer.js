@@ -364,7 +364,13 @@ function drawEyeComponent(parent, eye, options = {}) {
 }
 
 function drawEyes(parent, face) {
-  const group = G("eyes", parent, { "data-element": "eyes" });
+  const view = face.view || {};
+  const head = face.head;
+  const contour = deriveHeadContour(head.geometry);
+  const group = G("eyes", parent, {
+    "data-element": "eyes",
+    "data-view-yaw": resolveHeadView(view).yaw
+  });
   const scaleX = face.eyes.width / 526;
   const scaleY = face.eyes.height / 175;
   face.eyes.centers.forEach((center, index) => {
@@ -373,19 +379,40 @@ function drawEyes(parent, face) {
       ...face.eyes,
       x: left ? -face.eyes.x : face.eyes.x
     };
-    const transform = `translate(${N(center.x)} ${N(center.y)}) scale(${N(left ? -scaleX : scaleX)} ${N(scaleY)}) translate(-512 -255)`;
+    const visible = headSurfaceVisibility(center.x, center.y, head, view, { contour }) > .015;
+    const transform = isFrontView(view)
+      ? "translate(" + N(center.x) + " " + N(center.y) + ") scale(" +
+        N(left ? -scaleX : scaleX) + " " + N(scaleY) + ") translate(-512 -255)"
+      : projectFeatureMatrix(center.x, center.y, head, view, {
+        unitScaleX: scaleX,
+        unitScaleY: scaleY,
+        sourceCenterX: 512,
+        sourceCenterY: 255,
+        mirrorX: left ? -1 : 1,
+        contour
+      }).matrix;
     drawEyeComponent(group, eye, {
       transform,
       elementId: left ? "eye-left" : "eye-right",
       lidOpacity: face.eyes.lidWeight ?? 0.48
     });
+    const artwork = group.children ? group.children[group.children.length - 1] : null;
+    if (artwork && !visible) artwork.setAttribute("opacity", "0");
+    if (artwork) artwork.setAttribute("data-surface-visible", String(visible));
   });
   return group;
 }
 
 function drawBrows(parent, face) {
   const brows = face.brows;
-  const group = G("brows", parent, { "data-element": "brows", "data-style": brows.style });
+  const view = face.view || {};
+  const head = face.head;
+  const contour = deriveHeadContour(head.geometry);
+  const front = isFrontView(view);
+  const group = G("brows", parent, {
+    "data-element": "brows", "data-style": brows.style,
+    "data-view-yaw": resolveHeadView(view).yaw
+  });
   const style = BROW_STYLES[brows.style] || BROW_STYLES.soft;
 
   brows.centers.forEach((center, index) => {
@@ -396,26 +423,46 @@ function drawBrows(parent, face) {
     const angle = (brows.angle + style.angle) * (index === 0 ? -1 : 1);
     let d;
 
-    if (brows.style === "straight") {
-      d = `M ${N(left)} ${N(center.y)} Q ${N(center.x)} ${N(center.y - curve)} ${N(right)} ${N(center.y)}`;
-    } else if (brows.style === "arched") {
-      d = `M ${N(left)} ${N(center.y + curve * .30)} Q ${N(center.x)} ${N(center.y - curve)} ${N(right)} ${N(center.y + curve * .30)}`;
-    } else if (brows.style === "angled") {
-      d = `M ${N(left)} ${N(center.y + curve * .35)} Q ${N(center.x)} ${N(center.y + curve * .08)} ${N(right)} ${N(center.y - curve * .55)}`;
-    } else {
-      d = `M ${N(left)} ${N(center.y + curve * .18)} Q ${N(center.x)} ${N(center.y - curve * .68)} ${N(right)} ${N(center.y + curve * .12)}`;
+    if (front) {
+      if (brows.style === "straight") {
+        d = "M " + N(left) + " " + N(center.y) + " Q " + N(center.x) + " " + N(center.y - curve) + " " + N(right) + " " + N(center.y);
+      } else if (brows.style === "arched") {
+        d = "M " + N(left) + " " + N(center.y + curve * .30) + " Q " + N(center.x) + " " + N(center.y - curve) + " " + N(right) + " " + N(center.y + curve * .30);
+      } else if (brows.style === "angled") {
+        d = "M " + N(left) + " " + N(center.y + curve * .35) + " Q " + N(center.x) + " " + N(center.y + curve * .08) + " " + N(right) + " " + N(center.y - curve * .55);
+      } else {
+        d = "M " + N(left) + " " + N(center.y + curve * .18) + " Q " + N(center.x) + " " + N(center.y - curve * .68) + " " + N(right) + " " + N(center.y + curve * .12);
+      }
+      const pathGroup = G(index === 0 ? "brow-left" : "brow-right", group, {
+        transform: "rotate(" + N(angle) + " " + N(center.x) + " " + N(center.y) + ")",
+        "data-brow": index === 0 ? "left" : "right"
+      });
+      P(d, {
+        fill: "none", stroke: C.detail,
+        "stroke-width": N(brows.thickness),
+        "stroke-linecap": "round", "stroke-linejoin": "round",
+        opacity: N(brows.opacity)
+      }, pathGroup);
+      return;
     }
 
+    const visible = headSurfaceVisibility(center.x, center.y, head, view, { contour }) > .015;
+    const slope = Math.tan(angle * Math.PI / 180);
+    const start = projectHeadSurfacePoint(left, center.y - halfWidth * slope, head, view, { contour });
+    const finish = projectHeadSurfacePoint(right, center.y + halfWidth * slope, head, view, { contour });
+    let controlY = center.y - curve * .45;
+    if (brows.style === "straight") controlY = center.y - curve;
+    if (brows.style === "angled") controlY = center.y + curve * .08;
+    const control = projectHeadSurfacePoint(center.x, controlY, head, view, { contour });
     const pathGroup = G(index === 0 ? "brow-left" : "brow-right", group, {
-      transform: `rotate(${N(angle)} ${N(center.x)} ${N(center.y)})`,
-      "data-brow": index === 0 ? "left" : "right"
+      "data-brow": index === 0 ? "left" : "right",
+      opacity: visible ? 1 : 0,
+      "data-surface-visible": String(visible)
     });
-    P(d, {
-      fill: "none",
-      stroke: C.detail,
+    P("M " + N(start.x) + " " + N(start.y) + " Q " + N(control.x) + " " + N(control.y) + " " + N(finish.x) + " " + N(finish.y), {
+      fill: "none", stroke: C.detail,
       "stroke-width": N(brows.thickness),
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
+      "stroke-linecap": "round", "stroke-linejoin": "round",
       opacity: N(brows.opacity)
     }, pathGroup);
   });
@@ -424,30 +471,80 @@ function drawBrows(parent, face) {
 
 function drawNose(parent, face) {
   const nose = face.nose;
-  const group = G("nose", parent, { "data-element": "nose" });
+  const view = face.view || {};
+  const head = face.head;
+  const contour = deriveHeadContour(head.geometry);
+  const angles = resolveHeadView(view);
+  const front = isFrontView(view);
+  const group = G("nose", parent, {
+    "data-element": "nose",
+    "data-view-yaw": angles.yaw
+  });
   const x = nose.centerX, y = nose.centerY, h = nose.length, w = nose.width;
-  if (nose.style === "angular") {
-    P(`M ${N(x - w * .18)} ${N(y - h * .37)} L ${N(x - w * .12)} ${N(y + h * .30)} L ${N(x + w * .54)} ${N(y + h * .42)} L ${N(x + w * .30)} ${N(y + h * .50)}`, {
-      fill: "none", stroke: C.ink, "stroke-width": ".014", "stroke-linecap": "round", "stroke-linejoin": "round"
-    }, group);
-  } else if (nose.style === "soft") {
-    P(`M ${N(x - w * .05)} ${N(y - h * .44)} Q ${N(x - w * .16)} ${N(y + h * .24)} ${N(x + w * .35)} ${N(y + h * .44)}`, {
-      fill: "none", stroke: C.inkSoft, "stroke-width": ".016", "stroke-linecap": "round"
-    }, group);
-    P(`M ${N(x + w * .10)} ${N(y + h * .48)} Q ${N(x + w * .34)} ${N(y + h * .40)} ${N(x + w * .50)} ${N(y + h * .48)}`, {
-      fill: "none", stroke: C.detail, "stroke-width": ".009", "stroke-linecap": "round"
-    }, group);
-  } else if (nose.style === "point") {
+
+  if (front) {
+    if (nose.style === "angular") {
+      P("M " + N(x - w * .18) + " " + N(y - h * .37) + " L " + N(x - w * .12) + " " + N(y + h * .30) + " L " + N(x + w * .54) + " " + N(y + h * .42) + " L " + N(x + w * .30) + " " + N(y + h * .50), {
+        fill: "none", stroke: C.ink, "stroke-width": ".014",
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, group);
+    } else if (nose.style === "soft") {
+      P("M " + N(x - w * .05) + " " + N(y - h * .44) + " Q " + N(x - w * .16) + " " + N(y + h * .24) + " " + N(x + w * .35) + " " + N(y + h * .44), {
+        fill: "none", stroke: C.inkSoft, "stroke-width": ".016", "stroke-linecap": "round"
+      }, group);
+      P("M " + N(x + w * .10) + " " + N(y + h * .48) + " Q " + N(x + w * .34) + " " + N(y + h * .40) + " " + N(x + w * .50) + " " + N(y + h * .48), {
+        fill: "none", stroke: C.detail, "stroke-width": ".009", "stroke-linecap": "round"
+      }, group);
+    } else if (nose.style === "point") {
+      E("ellipse", {
+        cx: N(x), cy: N(y + h * .36),
+        rx: N(Math.max(.0045, w * .09)),
+        ry: N(Math.max(.0035, w * .065)),
+        fill: C.detail
+      }, group);
+    } else {
+      P("M " + N(x - w * .06) + " " + N(y - h * .44) + " Q " + N(x - w * .08) + " " + N(y + h * .26) + " " + N(x + w * .34) + " " + N(y + h * .39), {
+        fill: "none", stroke: C.ink, "stroke-width": ".014", "stroke-linecap": "round"
+      }, group);
+    }
+    return group;
+  }
+
+  // The tip is displaced forward from the face surface; the source visual
+  // style is retained as an independent mark around the projected tip.
+  const frame = projectFeatureMatrix(x, y, head, view, {
+    unitScaleX: 1, unitScaleY: 1,
+    depthOffset: h * .38, contour
+  });
+  const artwork = G("nose-artwork", group, { transform: frame.matrix });
+  if (nose.style === "point") {
     E("ellipse", {
-      cx: N(x),
-      cy: N(y + h * .36),
+      cx: "0", cy: N(h * .18),
       rx: N(Math.max(.0045, w * .09)),
       ry: N(Math.max(.0035, w * .065)),
       fill: C.detail
-    }, group);
+    }, artwork);
+  } else if (nose.style === "angular") {
+    P("M " + N(-w * .18) + " " + N(-h * .22) + " L " + N(-w * .12) + " " + N(h * .10) + " L " + N(w * .54) + " " + N(h * .22), {
+      fill: "none", stroke: C.ink, "stroke-width": ".014",
+      "stroke-linecap": "round", "stroke-linejoin": "round"
+    }, artwork);
   } else {
-    P(`M ${N(x - w * .06)} ${N(y - h * .44)} Q ${N(x - w * .08)} ${N(y + h * .26)} ${N(x + w * .34)} ${N(y + h * .39)}`, {
-      fill: "none", stroke: C.ink, "stroke-width": ".014", "stroke-linecap": "round"
+    P("M " + N(-w * .06) + " " + N(-h * .32) + " Q " + N(-w * .08) + " " + N(h * .08) + " " + N(w * .34) + " " + N(h * .24), {
+      fill: "none", stroke: C.inkSoft, "stroke-width": ".014", "stroke-linecap": "round"
+    }, artwork);
+  }
+
+  // Profile turns reveal a small bridge-to-tip contour, rather than leaving a
+  // front-view point floating beside the projected face.
+  if (Math.abs(angles.yaw) >= 48) {
+    const bridge = projectHeadSurfacePoint(x, y - h * .80, head, view, { depthOffset: h * .08, contour });
+    const mid = projectHeadSurfacePoint(x, y - h * .10, head, view, { depthOffset: h * .31, contour });
+    const tip = projectHeadSurfacePoint(x, y + h * .28, head, view, { depthOffset: h * .68, contour });
+    const base = projectHeadSurfacePoint(x, y + h * .62, head, view, { depthOffset: h * .34, contour });
+    P("M " + N(bridge.x) + " " + N(bridge.y) + " Q " + N(mid.x) + " " + N(mid.y) + " " + N(tip.x) + " " + N(tip.y) + " Q " + N(base.x) + " " + N(base.y) + " " + N(base.x - .012 * Math.sign(angles.yaw)) + " " + N(base.y + .006), {
+      fill: "none", stroke: C.inkSoft, "stroke-width": ".012",
+      "stroke-linecap": "round", "stroke-linejoin": "round"
     }, group);
   }
   return group;
