@@ -1,6 +1,10 @@
 # ELI LAB — Character Design Studio
 
-This working package contains the M2 presentation-system foundation prepared against the current `main` baseline. The current face preview is deliberately frozen; no head-contour or face-layout implementation is changed here.
+ELI LAB Character Design Studio 1.7.0 / schema 3.1.0. The current face preview and head-contour controls are deliberately frozen while the project moves into presentation systems.
+
+The M2.0 presentation schema is integrated into the character definition: independent hair, accessory, clothing and rig-inspector records with legacy migration and JSON round-trip tests. This is data integration only; hair, accessory and garment rendering are separate future milestones.
+
+See `docs/M2_MILESTONE_PLAN.md` and `docs/PRESENTATION_SYSTEM.md` for the system boundaries and next implementation stages.
 
 ## M2 work
 
