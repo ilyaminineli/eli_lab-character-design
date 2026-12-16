@@ -33,9 +33,9 @@ globalThis.document = {
 };
 const all = (n) => [n, ...(n.children || []).flatMap(all)],
   find = (r, id) => all(r).find((n) => n.attrs?.id === id);
-test("schema 2.9 adds a root-level pose independent of body and face", () => {
-  assert.equal(DEFAULT.schemaVersion, "2.9.0");
-  assert.equal(SPEC.version, "1.5.0");
+test("schema 3.0 adds a root-level pose independent of body and face", () => {
+  assert.equal(DEFAULT.schemaVersion, "3.0.0");
+  assert.equal(SPEC.version, "1.6.0");
   assert.deepEqual(DEFAULT.pose, POSE_DEFAULTS);
   assert.deepEqual(DEFAULT.body, BODY_DEFAULTS);
   const old = normalize({
