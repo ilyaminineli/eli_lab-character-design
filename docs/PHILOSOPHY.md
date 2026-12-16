@@ -57,3 +57,16 @@ A geometry milestone is complete when its parameters are stored, rendering is de
 ## 9. Balanced default revision
 
 The 1.0.2 default uses a higher upper-cranium transition, moderate cheeks, a slightly narrower lower face, gradual cheek-to-chin flow and a rounded chin, smaller partially occluded ears, a shorter tapered neck, restrained internal marks, a centered point nose and reduced, user-adjustable upper-lid opacity in face assembly. This is a starting profile for artist review, not a universal model of gender-neutral faces.
+
+
+## 10. Self-definition, presentation and reading are separate
+
+The character system may define visible presentation, but it must not claim to determine identity. Keep these questions separate:
+
+- **Self-definition:** how a character describes themself in the story. This is authored narrative data, not inferred from a face.
+- **Presentation:** visible design choices—silhouette, hair, clothing, face, gesture, color, voice and style.
+- **Social reading:** what an observer interprets from those choices in a specific context. It may be mistaken, multiple or contradictory.
+- **Narrative framing:** what the work tells the audience about the character and their position.
+- **Context:** culture, era, genre, medium, scene and audience knowledge.
+
+The Visual Reading workspace critiques visible presentation and social reading. It does not classify the character. Its notes remain outside the reusable face definition so a visual guess cannot silently become an identity attribute.
