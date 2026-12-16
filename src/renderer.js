@@ -317,7 +317,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
     midface,
   );
 
-  P(
+  const silhouette = P(
     sourcePath,
     {
       fill: "none",
