@@ -837,6 +837,18 @@ export function normalize(input = {}) {
         : oldEye.irisScale !== undefined
           ? Number(oldEye.irisScale) * 52
           : 52;
+  const schemaMajor = Number.parseInt(
+    String(input.schemaVersion || "0").split(".")[0],
+    10,
+  );
+  const storedLidWeight = Number(oldEye.lidWeight ?? 1);
+  // Schema 2.x's untouched assembled-eye default (.48) softened the lash
+  // wedge away from the AdjustableHead source. Promote that old untouched
+  // default to the source's full-weight lash while preserving authored values.
+  const migratedLidWeight =
+    schemaMajor < 3 && Math.abs(storedLidWeight - 0.48) < 1e-6
+      ? 1
+      : storedLidWeight;
   const rawHeadWidth = Number(oldHead.width ?? SPEC.head.width);
   const rawHeadHeight = Number(oldHead.height ?? SPEC.head.height);
   const requestedJaw =
@@ -985,7 +997,7 @@ export function normalize(input = {}) {
       gazeX: Number(legacyGazeX),
       gazeY: Number(eyes.gazeY ?? eyes.y ?? 0),
       pupilSize: Math.max(10, Math.min(100, Number(legacyPupilSize))),
-      lidWeight: Math.max(0.35, Math.min(1, Number(eyes.lidWeight ?? 1.0))),
+      lidWeight: Math.max(0.35, Math.min(1, migratedLidWeight)),
       tilt: finiteClamp(eyes.tilt, 0, -18, 18),
       curve: Number(eyes.curve || 0),
       irisColor: EYE_PALETTES.some((item) => item.color === eyes.irisColor)
