@@ -312,17 +312,6 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 
 **Status:** Implemented; artist visual acceptance remains open.
 
-- Added a dedicated chin-shoulder station between jaw taper and chin.
-- Broadened and softened the lower chin arc while preserving independent jaw taper, chin width and roundness.
-- Kept one contour source for front SVG, projected outlines and surface-width queries.
-- Did not import the standalone AdjustableHead rig or change the schema.
-- Acceptance still requires front / three-quarter / profile review at varied head proportions and target-application inspection.
-
-
-## M1.4 / M1.5 — AdjustableHead visual SVG integration
-
-**Status:** Implemented; artist visual acceptance remains open.
-
 - Ported the source ring-derived Catmull–Rom outline and shared multi-angle projection into the existing renderer.
 - Ported the source radial gradient, clipped midface/jaw/temple planes, underjaw mass, organic ears and source linework.
 - Ported the source prototype eye geometry and default nose/rest-mouth marks into assembled character rendering.
