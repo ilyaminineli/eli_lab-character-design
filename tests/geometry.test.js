@@ -13,7 +13,7 @@ const close = (actual, expected, tolerance = 1e-9) =>
 
 test("schema 2.6 stores the balanced head, face layout, brows and eye presentation", () => {
   assert.equal(DEFAULT.schemaVersion, "2.7.0");
-  assert.equal(SPEC.version, "1.2.0");
+  assert.equal(SPEC.version, "1.3.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), ["brows", "eyes", "head", "layout", "mouth", "nose", "view"]);
   assert.deepEqual(DEFAULT.face.head, {
     width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS }
