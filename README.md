@@ -2,17 +2,19 @@
 
 A measured, stylized character-construction system. The head is built from independent structural parameters and a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.3.0  
-**Schema:** 2.7.0  
-**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection
+**Current version:** 1.4.0  
+**Schema:** 2.8.0  
+**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection; M1.6 — Whole-Character Body Architecture (front-reference)
 
 ## Workspaces
 
-- **Construct** — shared character definition, live assembly, head width/profile, four face-eye presentation profiles and independent eyebrow controls.
+- **Construct** — shared character definition, live face assembly, head width/profile, independent eye presentation and eyebrow controls.
 - **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters plus independent yaw, pitch and roll controls. The continuous head contour is projected from a shared ellipsoid/wedge surface; turning the head changes the view, not the stored character proportions.
+- **Body Lab** — independent shoulder, thorax, waist, pelvis, arm, hand, thigh, calf, ankle and foot parameters. The connected front-reference body shares the head coordinate frame and has its own construction guides and flat-silhouette comparison.
 - **Face Layout** — brow/eye/nose/mouth landmarks expressed as relationships. Eye symmetry and landmark order are validated.
 - **Eye Lab** — original AdjustableEye aperture, iris, lid, pupil, palette, presets, pointer-follow and blink interactions. Its source geometry and viewBoxes remain unchanged; Construct adds separate face-level presentation.
 - **Mouth Lab** — original AdjustableMouth silhouette, phoneme and expression banks, source controls, morphing and pose loop.
+- **Visual Review** — compare face construction across five head views, inspect grayscale and record design/perception notes outside character identity.
 - **Library** — browser-local reusable character definitions.
 - **System** — geometry standard, source component contract, stylization guide, research notes and milestones.
 
@@ -115,7 +117,7 @@ The face-layer SVGs share the same viewBox and origin. `head.svg` is production 
 
 ## Roadmap
 
-M0.9, M1.0, M1.1 and M1.4 are implemented in code; artist acceptance remains open. M1.4 adds a shared 2.5D head surface, projected contour, view-dependent feature placement/visibility and saved yaw/pitch/roll controls. The next stages are visual nose and mouth shape banks (M1.2), coordinated expressions and style profiles (M1.3), then final layer/registration tooling (M1.5). See [Milestones](docs/MILESTONES.md).
+M0.9, M1.0, M1.1, M1.4 and the front-reference body-construction layer M1.6 are implemented in code; artist acceptance remains open. M1.6 adds independent head-relative body parameters, a connected front silhouette, Body Lab and full-character/body SVG exports. Articulated pose, balance, body camera projection and garment layers remain separate future systems. See [Roadmap](docs/ROADMAP.md) and [Milestones](docs/MILESTONES.md).
 
 ## Run locally
 
@@ -146,3 +148,10 @@ GitHub Actions checks JavaScript module syntax and runs the geometry/renderer te
 The Visual Review workspace compares one character across front, three-quarter and profile views, then contrasts head-only contour and assembled facial features. Grayscale inspection is non-destructive. Its worksheet keeps intended visual qualities, observed audience reading and interpretation limits distinct from identity and saved geometry.
 
 This workflow is informed by [THE UNFIXED](https://github.com/ilyaminineli/eli_lab-unfixed): self-definition, presentation, social reading, narrative framing and context are separate layers. The studio tests the visual choices it actually renders; it does not infer who a character is.
+
+
+## Whole-character silhouette
+
+M1.6 applies THE UNFIXED distinction between body architecture, clothing, pose and camera. The Body Lab does not use gender presets or body types; it exposes independent continuous dimensions and evaluates a connected front-reference figure. Its measurements are relative drawing units, not universal anatomy standards.
+
+The current scope is front-reference only. See [Body Architecture](docs/BODY_ARCHITECTURE.md) for parameter semantics, rendering layers, validation limits and artist acceptance checks.
