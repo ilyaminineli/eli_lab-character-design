@@ -65,12 +65,24 @@
 - [ ] Save reproducible style profiles without presenting anime as one universal preset.
 - [ ] Test expression compatibility across the head and feature proportions.
 
-## M1.4 — Multi-angle Construction
+## M1.4 — Multi-angle Head Surface Projection (**implemented in 1.2.0 / schema 2.7.0**)
 
-- [ ] Add front, three-quarter and profile head construction.
-- [ ] Add front/side/top plane controls and head-turn parameters.
-- [ ] Project features around the face curvature and compress the far-side eye.
-- [ ] Validate brow, nose, mouth and ear displacement across view angles.
+- [x] Store yaw, pitch and roll independently under `face.view`.
+- [x] Preserve the existing zero-angle front construction as the reference view.
+- [x] Derive an illustration-oriented 2.5D ellipsoid/wedge surface from the same continuous head contour.
+- [x] Generate a view-dependent outer contour from head-depth cross-sections.
+- [x] Project eyes, brows, nose and mouth through the shared surface transform.
+- [x] Attach ears to the lateral surface and cull far-side ears/eyes by transformed surface visibility.
+- [x] Wrap centreline and landmark guides around the head in turned views.
+- [x] Add direct FRONT, ¾ LEFT, ¾ RIGHT, PROFILE LEFT and PROFILE RIGHT view presets in Head Lab.
+- [x] Keep view orientation independent from head geometry and gender presentation.
+- [x] Preserve AdjustableEye and AdjustableMouth source-local paths and viewBoxes.
+- [x] Export aligned face layers in the saved view orientation.
+- [x] Test front identity, three-quarter foreshortening, profile silhouette, far-side occlusion and pitch/roll.
+- [ ] Artist review across broad, narrow, angular and soft head shapes.
+- [ ] Validate profile nose/ear construction and aligned layer editing in the target illustration application.
+
+The current head surface is an artist-directed 2.5D projection model, not a full anatomical mesh or perspective-calibrated 3D character rig.
 
 ## M1.5 — Production Layering
 
