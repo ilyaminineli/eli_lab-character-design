@@ -368,3 +368,13 @@ test("feature-level render overrides flow through to the source components", () 
 test("unknown face element export requests fail explicitly", () => {
   assert.throws(() => renderFaceElement(DEFAULT, "hair"), /Unknown face element/);
 });
+
+test("face-level eye tilt reaches the assembled eye component transform", () => {
+  const tilted = normalize({ face: { eyes: { tilt: 8 } } });
+  const assembled = renderFaceElement(tilted, "eyes");
+  assert.equal(find(assembled, node => node.attrs?.id === "eye-rotation").attrs.transform,
+    "rotate(8 512 255)");
+  const canonical = renderFaceElement(DEFAULT, "eyes");
+  assert.equal(find(canonical, node => node.attrs?.id === "eye-rotation").attrs.transform,
+    "rotate(0 512 255)");
+});
