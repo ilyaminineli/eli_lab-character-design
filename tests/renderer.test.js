@@ -42,7 +42,7 @@ test("head outline uses a mirrored shape-preserving cubic contour with a rounded
   const svg = renderFace(face, { guide: false });
   const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
   assert.ok(outline, "head contour exists");
-  assert.match(outline.attrs.d, /^M 0\\.0210 C /);
+  assert.ok(outline.attrs.d.startsWith("M 0.0000 0.0210 C "));
   assert.match(outline.attrs.d, / Z$/);
   assert.equal(outline.attrs["data-contour-model"], "shape-preserving-cubic");
   assert.equal(outline.attrs["data-contour-continuity"], "C1");
