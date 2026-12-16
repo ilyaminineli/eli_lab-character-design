@@ -1,8 +1,8 @@
-# Geometry Standard — Balanced Stylized Head and Face
+# Geometry Standard — Stylized Head, Face and Whole-Character Construction
 
-**Version:** 1.2.0  
-**Schema:** 2.7.0  
-**Scope:** Continuous front head construction / shared 2.5D head surface / multi-angle feature projection / source-owned feature components
+**Version:** 1.4.0  
+**Schema:** 2.8.0  
+**Scope:** Independent front body construction / continuous head construction / shared 2.5D head surface / multi-angle face-feature projection / source-owned feature components
 
 ## 1. Coordinate frame
 
@@ -147,6 +147,32 @@ The model is deliberately neutral with respect to gender. There is no masculine/
 
 The aligned SVG exports use the current saved view. The standalone AdjustableEye and AdjustableMouth component exports remain in their source-local viewBoxes and are not transformed.
 
-## 11. Next stages
+
+## 11. M1.6 — Whole-character body construction
+
+The canonical character definition stores body parameters at the root, separately from the face geometry. Body widths are expressed as multiples of the authored head width; vertical segment lengths are multiples of head height. These are drawing units for one character, not universal anatomical proportions.
+
+The body model exposes independent values for:
+
+- shoulder span, shoulder slope and arm reach;
+- ribcage width/height, waist width/position and pelvis width/height;
+- upper-arm and forearm lengths/widths, hand width/length;
+- leg spacing, thigh/calf lengths and widths, ankle width and foot width/height.
+
+The body renderer derives shoulder, ribcage, waist, pelvis, knee, ankle and foot landmarks from these values. It draws torso, arms/hands, legs/feet as semantic SVG layers beneath the head. The head's existing neck geometry remains the source of the neck-to-torso connection.
+
+The body uses the same crown-origin coordinate frame as the head. The full-character renderer computes an expanded viewBox from body bounds and renders the head in a cloned front view, without changing the saved face.view. The existing face-only renderer remains face-only unless the body layer is explicitly requested.
+
+The M1.6 body is a symmetric front-reference construction, not an articulated rig or 3D anatomical model. Pose, balance, camera, clothing, hair/accessories and identity are separate systems. The body parameters do not encode gender categories or infer gender from proportions.
+
+Body SVG layers:
+- body.svg — body masses only, in the shared character frame;
+- character.svg — assembled front-view body, connected head and face;
+- face-preview.svg — the existing face-only asset.
+
+Automated checks prove normalization bounds, migration defaults, derived landmark order, layer separation and front-view composition. They do not establish visual correctness or artist acceptance.
+
+## 12. Next stages
+
 
 M1.2 visual nose/mouth bank; M1.3 coordinated expressions and named style profiles; M1.5 production layer and registration workflow.
