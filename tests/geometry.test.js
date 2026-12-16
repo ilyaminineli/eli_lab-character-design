@@ -226,6 +226,36 @@ test("chin roundness independently reshapes the AdjustableHead chin ring", () =>
   );
 });
 
+test("cranium and cheek-height controls deform their corresponding AdjustableHead rings", () => {
+  const baseline = deriveHeadContour();
+  const tallerCranium = deriveHeadContour({
+    ...HEAD_SHAPE_DEFAULTS,
+    craniumHeight: 0.56,
+  });
+  const fullerCheek = deriveHeadContour({
+    ...HEAD_SHAPE_DEFAULTS,
+    cheekboneHeight: 0.88,
+  });
+  const station = (contour, name) =>
+    contour.stations.find((item) => item.name === name);
+  assert.notEqual(
+    station(tallerCranium, "temple").y,
+    station(baseline, "temple").y,
+  );
+  assert.notEqual(
+    station(fullerCheek, "cheekbone").y,
+    station(baseline, "cheekbone").y,
+  );
+  assert.equal(
+    station(tallerCranium, "temple").x,
+    station(baseline, "temple").x,
+  );
+  assert.equal(
+    station(fullerCheek, "jaw-angle").x,
+    station(baseline, "jaw-angle").x,
+  );
+});
+
 test("head contour remains finite and ordered at geometry extremes", () => {
   const contour = deriveHeadContour({
     craniumWidth: 1.06,
