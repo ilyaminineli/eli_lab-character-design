@@ -1,15 +1,15 @@
 # ELI LAB — Character Design Studio
 
-A measured, stylized character-construction system. The head is built from independent structural parameters; eyes, brows, nose and mouth are placed through shared face-layout relationships. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
+A measured, stylized character-construction system. The head is built from independent structural parameters and a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
-**Current version:** 1.1.0  
-**Schema:** 2.6.0  
-**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation
+**Current version:** 1.2.0  
+**Schema:** 2.7.0  
+**Implemented milestones:** M0.9 — Parametric Head Construction; M1.0 — Constraint-aware Face Layout; M1.1 — Eyebrows and Eye Presentation; M1.4 — Multi-angle Head Surface Projection
 
 ## Workspaces
 
 - **Construct** — shared character definition, live assembly, head width/profile, four face-eye presentation profiles and independent eyebrow controls.
-- **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters. The contour is continuous, while each region has independent controls.
+- **Head Lab** — cranium, forehead, temple, cheekbone, mandible, chin and neck parameters plus independent yaw, pitch and roll controls. The continuous head contour is projected from a shared ellipsoid/wedge surface; turning the head changes the view, not the stored character proportions.
 - **Face Layout** — brow/eye/nose/mouth landmarks expressed as relationships. Eye symmetry and landmark order are validated.
 - **Eye Lab** — original AdjustableEye aperture, iris, lid, pupil, palette, presets, pointer-follow and blink interactions. Its source geometry and viewBoxes remain unchanged; Construct adds separate face-level presentation.
 - **Mouth Lab** — original AdjustableMouth silhouette, phoneme and expression banks, source controls, morphing and pose loop.
@@ -105,17 +105,17 @@ The phoneme bank is an articulation/lip-sync tool. A separate visual-mouth bank 
 
 The canonical face uses normalized units (`u`), with positive Y down and positive X toward character-right. The current standard exports:
 
-- `face.json` — editable schema 2.6.0 definition;
-- `geometry.json` — derived head, layout and feature measurements;
+- `face.json` — editable schema 2.7.0 definition, including independent head-view orientation;
+- `geometry.json` — derived head, view, layout and feature measurements;
 - `head.svg`, `eyes.svg`, `brows.svg`, `nose.svg`, `mouth.svg` — aligned transparent layers sharing one face viewBox;
 - `eye.svg`, `mouth-component.svg` — standalone source components in their original local viewBoxes;
 - `face-preview.svg` and `face-preview.png` — assembled visual reference.
 
-The face-layer SVGs share the same viewBox and origin. `head.svg` is production geometry; the optional centerline and construction landmarks are not included in that export. PSD-native and Blender-native export are not implemented.
+The face-layer SVGs share the same viewBox and origin. `head.svg` is production geometry; the optional centerline and construction landmarks are not included in that export. PSD-native and Blender-native export are not implemented. The aligned layer exports are generated in the character's saved `face.view` orientation. Standalone `eye.svg` and `mouth-component.svg` remain source-local component assets and are not turned with the head.
 
 ## Roadmap
 
-M0.9, M1.0 and M1.1 are implemented in code; artist acceptance remains open. The next stages are visual nose and mouth shape banks (M1.2), coordinated expressions and style profiles (M1.3), multi-angle head construction and curved-surface feature wrapping (M1.4), then final layer/registration tooling (M1.5). See [Milestones](docs/MILESTONES.md).
+M0.9, M1.0, M1.1 and M1.4 are implemented in code; artist acceptance remains open. M1.4 adds a shared 2.5D head surface, projected contour, view-dependent feature placement/visibility and saved yaw/pitch/roll controls. The next stages are visual nose and mouth shape banks (M1.2), coordinated expressions and style profiles (M1.3), then final layer/registration tooling (M1.5). See [Milestones](docs/MILESTONES.md).
 
 ## Run locally
 
