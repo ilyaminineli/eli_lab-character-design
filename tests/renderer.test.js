@@ -207,6 +207,45 @@ test("head contour is composed from independent cranium cheek jaw and chin param
   assert.equal(group.attrs["data-chin-width"], "0.36");
 });
 
+test("three-quarter rendering projects the head, paired eyes, brows, nose and mouth through one surface", () => {
+  const face = normalize({ face: { view: { yaw: 45, pitch: 4, roll: -2 } } });
+  const svg = renderFace(face, { guide: true });
+  const nodes = all(svg);
+  const head = find(svg, node => node.attrs?.id === "head-base");
+  const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
+  const leftEye = find(svg, node => node.attrs?.id === "eye-left");
+  const rightEye = find(svg, node => node.attrs?.id === "eye-right");
+  const nose = find(svg, node => node.attrs?.id === "nose-artwork");
+  const mouth = find(svg, node => node.attrs?.id === "mouth-shape");
+  assert.equal(svg.attrs["data-head-yaw"], "45");
+  assert.equal(head.attrs["data-surface-model"], "ellipsoid-wedge");
+  assert.equal(outline.attrs["data-contour-model"], "projected-shape-preserving-cubic");
+  assert.match(leftEye.attrs.transform, /^matrix\(/);
+  assert.match(rightEye.attrs.transform, /^matrix\(/);
+  assert.match(nose.attrs.transform, /^matrix\(/);
+  assert.match(mouth.attrs.transform, /^matrix\(/);
+  assert.ok(nodes.some(node => node.attrs?.["data-guide-plane"] === "projected-centreline"));
+  assert.ok(find(svg, node => node.attrs?.id === "ear-left"));
+  assert.ok(find(svg, node => node.attrs?.id === "ear-right"));
+});
+
+test("profile view culls far-side facial components and retains the near-side eye and ear", () => {
+  const face = normalize({ face: { view: { yaw: 85 } } });
+  const svg = renderFace(face, { guide: false });
+  const leftEye = find(svg, node => node.attrs?.id === "eye-left");
+  const rightEye = find(svg, node => node.attrs?.id === "eye-right");
+  const leftEar = find(svg, node => node.attrs?.id === "ear-left");
+  const rightEar = find(svg, node => node.attrs?.id === "ear-right");
+  assert.equal(leftEye.attrs["data-surface-visible"], "false");
+  assert.equal(rightEye.attrs["data-surface-visible"], "true");
+  assert.equal(leftEye.attrs.opacity, "0");
+  assert.notEqual(rightEye.attrs.opacity, "0");
+  assert.equal(leftEar.attrs["data-visible"], "false");
+  assert.equal(rightEar.attrs["data-visible"], "true");
+  assert.equal(find(svg, node => node.attrs?.["data-head-outline"] === "true").attrs["data-contour-model"],
+    "projected-shape-preserving-cubic");
+});
+
 test("face layout controls move landmarks while keeping both source eyes symmetric", () => {
   const face = normalize({
     face: { layout: { eyeLine: .80, eyeSpan: .60, eyeToNose: .22, noseToMouth: .20 } }
