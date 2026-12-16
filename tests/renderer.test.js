@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT, EYE_PRESETS, MOUTH_PHONEMES, MOUTH_EXPRESSIONS,
-  MOUTH_DEFAULT_CONTROLS, normalize, makeMouthShape
+  MOUTH_DEFAULT_CONTROLS, normalize, makeMouthShape, deriveHeadContour
 } from "../src/geometry.js";
 import {
   renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
@@ -35,23 +35,21 @@ test("assembled face includes a head base, landmark guide and three feature laye
   }
 });
 
-test("head outline closes through a mirrored upper cranium arc and stays within the chin baseline", () => {
+test("head outline uses a mirrored shape-preserving cubic contour with a rounded chin", () => {
   const face = normalize({
     face: { head: { geometry: { craniumWidth: 1.06, jawWidth: .64, chinWidth: .22, neckLength: .29 } } }
   });
   const svg = renderFace(face, { guide: false });
   const outline = find(svg, node => node.attrs?.["data-head-outline"] === "true");
   assert.ok(outline, "head contour exists");
-  const path = outline.attrs.d;
-  assert.match(path, /^M 0 0\.0210 C /);
-  assert.match(path, /C -[\d.]+ 0\.0300 -[\d.]+ 0\.0030 0 0\.0210 Z$/);
-  const numbers = path.match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi).map(Number);
-  const yValues = numbers.filter((_value, index) => index % 2 === 1);
-  assert.ok(Math.max(...yValues) <= 1.52, "chin control points must not overshoot the 1.50 u head baseline");
-  assert.ok(Math.min(...yValues) >= -.02, "upper contour should stay close to the crown");
-  assert.equal(outline.attrs["data-contour-bottom"], "1.5123");
+  assert.match(outline.attrs.d, /^M 0\\.0210 C /);
+  assert.match(outline.attrs.d, / Z$/);
+  assert.equal(outline.attrs["data-contour-model"], "shape-preserving-cubic");
+  assert.equal(outline.attrs["data-contour-continuity"], "C1");
+  const expected = deriveHeadContour(face.face.head.geometry);
+  assert.equal(outline.attrs["data-contour-bottom"], expected.chinBottomY.toFixed(4));
+  assert.ok(expected.chinBottomY > 1.50, "rounded chin extends beneath the chin station");
 });
-
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
   const face = normalize({
     face: { head: { height: 1.65, geometry: { neckLength: .38 } } }
