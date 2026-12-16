@@ -88,7 +88,7 @@ function showLibrary() {
   if (!list.length) {
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "NO SAVED FACES YET / SAVE A FACE DEFINITION FROM THE CONSTRUCTOR.";
+    empty.textContent = "NO SAVED CHARACTERS YET / SAVE A CHARACTER FROM THE CONSTRUCTOR.";
     host.append(empty);
     return;
   }
@@ -849,7 +849,7 @@ function importFile(event) {
       render();
       activate("construct");
     } catch (error) {
-      alert("Face import failed: " + error.message);
+      alert("Character import failed: " + error.message);
     }
     event.target.value = "";
   };
