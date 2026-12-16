@@ -866,6 +866,52 @@ function drawBrows(parent, face) {
   return group;
 }
 
+function drawAdjustableHeadNose(parent, nose, head, view, contour) {
+  const sourceScale = 1 / (248 / 1.5);
+  const yaw = (view.yaw * Math.PI) / 180;
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  const scale = Math.max(0.1, Number(nose.length || 0.18) / 0.18);
+  const sourcePoints = [
+    { x: -2, z: 75, y: 0.85 },
+    { x: -1, z: 76, y: 0.94 },
+    { x: 0, z: 86, y: 0.98 },
+    { x: 1, z: 86, y: 1.0 },
+    { x: 6, z: 78, y: 1.0 + sourceScale },
+  ];
+  const points = sourcePoints.map((point) =>
+    projectHeadPoint3D(
+      {
+        x:
+          Number(nose.centerX || 0) +
+          (point.x * cos + point.z * sin) * sourceScale * scale,
+        y:
+          Number(nose.centerY || 1) +
+          (point.y - 1) * scale,
+        z: 0,
+      },
+      { yaw: 0, pitch: view.pitch, roll: view.roll },
+    ),
+  );
+  const [a, b, c, d, e] = points;
+  const group = G("nose-artwork", parent, {
+    "data-source-instrument": "AdjustableHead",
+    "data-element": "nose-artwork",
+  });
+  P(
+    `M ${N(a.x)} ${N(a.y)} Q ${N(b.x)} ${N(b.y)} ${N(c.x)} ${N(c.y)} Q ${N(d.x)} ${N(d.y)} ${N(e.x)} ${N(e.y)}`,
+    {
+      fill: "none",
+      stroke: "#936c79",
+      "stroke-width": N(1.15 * sourceScale),
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    group,
+  );
+  return group;
+}
+
 function drawNose(parent, face) {
   const nose = face.nose;
   const view = face.view || {};
@@ -873,6 +919,9 @@ function drawNose(parent, face) {
   const contour = deriveHeadContour(head.geometry);
   const angles = resolveHeadView(view);
   const front = isFrontView(view);
+  if (nose.style === "point") {
+    return drawAdjustableHeadNose(parent, nose, head, angles, contour);
+  }
   const group = G("nose", parent, {
     "data-element": "nose",
     "data-view-yaw": angles.yaw,
@@ -1123,6 +1172,54 @@ function mouthSilhouette(shape) {
   return `M${-a + r} ${-y} Q0 ${-y + upper} ${a - r} ${-y} Q${a} ${-y} ${a - dx} ${-y + r} L${b + dx} ${y - r} Q${b} ${y} ${b - r} ${y} Q0 ${y + lower} ${-b + r} ${y} Q${-b} ${y} ${-b - dx} ${y - r} L${-a + dx} ${-y + r} Q${-a} ${-y} ${-a + r} ${-y} Z`;
 }
 
+function drawAdjustableHeadMouth(parent, face, contour) {
+  const sourceScale = 1 / (248 / 1.5);
+  const defaultWidth = (157 * SPEC.face.mouth.width) / 176;
+  const scale = sourceScale * (face.mouth.width / defaultWidth);
+  const transform = isFrontView(face.view)
+    ? `translate(${N(face.mouth.centerX)} ${N(face.mouth.centerY)}) scale(${N(scale)})`
+    : projectFeatureMatrix(
+        face.mouth.centerX,
+        face.mouth.centerY,
+        face.head,
+        face.view,
+        {
+          unitScaleX: scale,
+          unitScaleY: scale,
+          sourceCenterX: 0,
+          sourceCenterY: 0,
+          depthOffset: 0.006,
+          contour,
+        },
+      ).matrix;
+  const artwork = G("mouth-shape", parent, {
+    transform,
+    "data-element": "mouth-shape",
+    "data-source-instrument": "AdjustableHead",
+  });
+  P(
+    "M-13-1Q-4 1 0 0Q5 1 13-1",
+    {
+      fill: "none",
+      stroke: "#54414d",
+      "stroke-width": "1.4",
+      "stroke-linecap": "round",
+    },
+    artwork,
+  );
+  P(
+    "M-5 5Q0 6 5 5",
+    {
+      fill: "none",
+      stroke: "#a8818b",
+      "stroke-width": ".9",
+      "stroke-linecap": "round",
+    },
+    artwork,
+  );
+  return artwork;
+}
+
 function drawMouthComponent(parent, shape, options = {}) {
   const {
     thumbnail = false,
@@ -1275,11 +1372,12 @@ export function renderFace(character, options = {}) {
             contour,
           },
         ).matrix;
-    drawMouthComponent(
-      G("mouth", faceRoot, { "data-element": "mouth" }),
-      face.mouth.shape,
-      { transform },
-    );
+    const mouthGroup = G("mouth", faceRoot, { "data-element": "mouth" });
+    if (face.mouth.mode === "rest") {
+      drawAdjustableHeadMouth(mouthGroup, face, contour);
+    } else {
+      drawMouthComponent(mouthGroup, face.mouth.shape, { transform });
+    }
   }
   return svg;
 }
