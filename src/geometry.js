@@ -1,8 +1,9 @@
 // ELI LAB face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
+import { BODY_DEFAULTS, normalizeBody } from "./body-geometry.js";
 export const SPEC = Object.freeze({
-  version: "1.3.0",
-  schemaVersion: "2.7.0",
+  version: "1.4.0",
+  schemaVersion: "2.8.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.70, height: 2.20 },
   head: { width: 1.10, height: 1.50 },
@@ -228,6 +229,7 @@ export const DEFAULT = {
   schemaVersion: SPEC.schemaVersion,
   id: "eli-face-" + Date.now().toString(36),
   name: "Untitled face",
+  body: { ...BODY_DEFAULTS },
   face: {
     head: { width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS } },
     view: { ...VIEW_DEFAULTS },
@@ -434,6 +436,7 @@ export function normalize(input = {}) {
     schemaVersion: SPEC.schemaVersion,
     id: input.id || base.id,
     name: input.name || base.name,
+    body: normalizeBody(input.body),
     face,
     createdAt: input.createdAt || base.createdAt,
     updatedAt: input.updatedAt || base.updatedAt
