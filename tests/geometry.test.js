@@ -840,7 +840,19 @@ test("body region controls remain independent rather than selecting a bundled bo
 test("schema 3.1 defaults presentation and rig state without adding artwork", () => {
   assert.deepEqual(DEFAULT.rig, { version: 1, showSockets: false, hiddenSockets: [] });
   assert.deepEqual(DEFAULT.presentation, {
-    hair: { style: "none", color: "#34313a", accent: "#6b5665", visible: true, layers: [] },
+    hair: {
+      style: "none",
+      fringe: "none",
+      rearLength: 0,
+      sideLength: 0,
+      crownVolume: 0,
+      fringeDepth: 0.14,
+      partOffset: 0,
+      color: "#34313a",
+      accent: "#6b5665",
+      visible: true,
+      layers: [],
+    },
     accessories: [],
     clothing: [],
   });
