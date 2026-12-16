@@ -272,9 +272,9 @@ The current renderer only produces a symmetric front-reference body. Whole-chara
 
 ## 4. Compatibility
 
-Definitions from schema 2.7.0 and earlier normalize to schema 2.8.0 with a default body object. Existing head/face geometry and any saved `face.view` angles are preserved; definitions without a view retain the default front orientation (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
+Definitions from schema 2.9.0 and earlier normalize to schema 3.0.0. Existing body, pose, authored head geometry, face views, feature parameters and source component tuples remain importable. For schema 2.x files only, an untouched default eye span of .52 u migrates to the AdjustableHead reference value of .44 u; any custom eye span is preserved. The old untouched assembled-eye lid weight (.48) migrates to the source-weighted default (1.0); other authored values are preserved. These are presentation defaults only and do not change body or pose geometry.
 
-New exports always use schema 2.8.0.
+New exports always use schema 3.0.0.
 
 ## 5. Visual review metadata
 
@@ -282,7 +282,7 @@ The Visual Review workspace is an inspection surface, not part of the character 
 
 Identity and interpretation remain outside the geometry schema. Do not store inferred gender or other identity categories as derived visual data.
 
-## Pose layer (schema 2.9)
+## Pose layer (introduced in schema 2.9)
 
 The optional top-level `pose` object defaults to Standing when absent, so schema 2.8 and earlier definitions retain their body and face data.
 
