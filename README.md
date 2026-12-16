@@ -59,7 +59,7 @@ Face layout no longer stores nose and mouth positions as unrelated absolute valu
 | Eye line → nose           |  0.25 u | Nose placement relative to the eye line                 |
 | Nose → mouth              |  0.25 u | Mouth placement relative to the nose                    |
 
-The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.44 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .75 u with a broad rounded .32 u chin; temple and cheek widths are .90 u and .91 u respectively. The assembled face uses the source-weighted dark upper-lid shape by default; its face-level lid weight remains adjustable in Construct. The standalone AdjustableEye editor retains its original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
+The Balanced face uses 0.30 × 0.145 u eye bounds and the 0.44 u centre span shown in the construction sheet. The assembled face now uses the AdjustableHead source eye, nose and resting-mouth shapes, including the dark full-weight upper-lid mark, with face-level controls retained. Its source HeadRig appearance uses a pastel radial fill, clipped midface/jaw/temple planes, a separate underjaw mass and organic ears. The standalone AdjustableEye and AdjustableMouth editors keep their own original SVG rendering and viewBoxes.
 
 The system clamps layout parameters to declared ranges and reduces vertical spacing when a shorter head would otherwise push the mouth below the chin. Validation checks bilateral eye symmetry, eye containment, mouth containment and top-to-bottom landmark order.
 
