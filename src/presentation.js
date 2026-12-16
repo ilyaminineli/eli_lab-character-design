@@ -43,6 +43,42 @@ const safeId = (value, fallback) => {
 const safeColor = (value, fallback) =>
   /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value) : fallback;
 
+export const HAIR_PRESETS = Object.freeze({
+  none: Object.freeze({
+    style: "none", fringe: "none", rearLength: 0, sideLength: 0,
+    crownVolume: 0, fringeDepth: 0.14, partOffset: 0,
+  }),
+  short: Object.freeze({
+    style: "short", fringe: "side-swept", rearLength: 0.42, sideLength: 0.42,
+    crownVolume: 0.16, fringeDepth: 0.2, partOffset: 0.3,
+  }),
+  bob: Object.freeze({
+    style: "bob", fringe: "straight", rearLength: 0.88, sideLength: 0.86,
+    crownVolume: 0.13, fringeDepth: 0.23, partOffset: 0,
+  }),
+  long: Object.freeze({
+    style: "long", fringe: "split", rearLength: 1.76, sideLength: 1.7,
+    crownVolume: 0.12, fringeDepth: 0.2, partOffset: 0,
+  }),
+  "twin-tails": Object.freeze({
+    style: "twin-tails", fringe: "straight", rearLength: 0.72, sideLength: 0.7,
+    crownVolume: 0.16, fringeDepth: 0.22, partOffset: 0,
+  }),
+  bun: Object.freeze({
+    style: "bun", fringe: "side-swept", rearLength: 0.46, sideLength: 0.48,
+    crownVolume: 0.2, fringeDepth: 0.2, partOffset: -0.28,
+  }),
+  custom: Object.freeze({
+    style: "custom", fringe: "side-swept", rearLength: 0.9, sideLength: 0.9,
+    crownVolume: 0.14, fringeDepth: 0.22, partOffset: 0,
+  }),
+});
+
+export function createHairPreset(style = "short", overrides = {}) {
+  const preset = HAIR_PRESETS[style] || HAIR_PRESETS.short;
+  return normalizeHair({ ...preset, ...overrides, style: preset.style });
+}
+
 export function normalizeHair(input = {}) {
   const source = input && typeof input === "object" ? input : {};
   const style = [
@@ -56,8 +92,20 @@ export function normalizeHair(input = {}) {
   ].includes(source.style)
     ? source.style
     : "none";
+  const preset = HAIR_PRESETS[style] || HAIR_PRESETS.none;
+  const fringe = ["none", "straight", "side-swept", "split"].includes(
+    source.fringe,
+  )
+    ? source.fringe
+    : preset.fringe;
   return {
     style,
+    fringe,
+    rearLength: clamp(source.rearLength, 0, 2.1, preset.rearLength),
+    sideLength: clamp(source.sideLength, 0, 2.1, preset.sideLength),
+    crownVolume: clamp(source.crownVolume, 0, 0.6, preset.crownVolume),
+    fringeDepth: clamp(source.fringeDepth, 0.06, 0.42, preset.fringeDepth),
+    partOffset: clamp(source.partOffset, -0.7, 0.7, preset.partOffset),
     color: safeColor(source.color, PRESENTATION_DEFAULTS.hair.color),
     accent: safeColor(source.accent, PRESENTATION_DEFAULTS.hair.accent),
     visible: source.visible !== false,
