@@ -25,7 +25,7 @@ import {
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
-import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, createHairPreset, normalizeHair } from "./presentation.js";
+import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, createAccessory, normalizePresentation, createHairPreset, normalizeHair } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
   renderFace,
@@ -34,6 +34,7 @@ import {
   renderStandaloneEye,
   renderStandaloneMouth,
   renderStandaloneHead,
+  renderAccessoryElement,
 } from "./renderer.js";
 import {
   jsonExport,
@@ -46,6 +47,7 @@ import {
   mouthComponentSvgExport,
   characterSvgExport,
   hairSvgExport,
+  accessorySvgExport,
 } from "./export.js";
 
 let faceDefinition = clone();
@@ -56,6 +58,7 @@ let activeView = "construct";
 let activePoseSequence = "reachReturn";
 let activePoseSequenceIndex = 0;
 let selectedRigSocket = "headTop";
+let selectedAccessoryId = null;
 const poseReviewStoragePrefix = "eliLab.poseReview.m1.7.1.v1.";
 
 let eyeTrackEnabled = false;
@@ -331,6 +334,7 @@ function render(options = {}) {
   if (labs && activeView === "review") renderReviewLab();
   if (labs && activeView === "body") renderBodyLab();
   if (labs && activeView === "hair") renderHairLab();
+  if (labs && activeView === "accessories") renderAccessoryLab();
   if (labs && activeView === "pose") renderPoseLab();
   if (labs && activeView === "sequence") renderPoseSequenceReview();
   if (persistState) persist();
@@ -1165,6 +1169,174 @@ function bindHairLab() {
   $("hair-export").onclick = () => hairSvgExport(faceDefinition);
 }
 
+
+function selectedAccessory() {
+  const accessories = faceDefinition.presentation.accessories;
+  const item = accessories.find((entry) => entry.id === selectedAccessoryId);
+  if (!item && accessories.length) selectedAccessoryId = accessories[0].id;
+  return accessories.find((entry) => entry.id === selectedAccessoryId) || null;
+}
+
+function updateSelectedAccessory(changes) {
+  const current = selectedAccessory();
+  if (!current) return;
+  faceDefinition.presentation = normalizePresentation({
+    ...faceDefinition.presentation,
+    accessories: faceDefinition.presentation.accessories.map((item) =>
+      item.id === current.id ? { ...item, ...changes,
+        geometry: { ...item.geometry, ...(changes.geometry || {}) },
+      } : item,
+    ),
+  });
+  render();
+}
+
+function renderAccessoryLab() {
+  const list = $("accessory-list");
+  const accessories = faceDefinition.presentation.accessories;
+  const selected = selectedAccessory();
+  if (list) {
+    list.replaceChildren();
+    if (!accessories.length) {
+      const empty = document.createElement("p");
+      empty.className = "accessory-empty";
+      empty.textContent = "No accessories yet. Add an item to begin.";
+      list.append(empty);
+    }
+    for (const item of accessories) {
+      const row = document.createElement("div");
+      row.className = "accessory-list-row";
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "accessory-list-select" +
+        (item.id === selectedAccessoryId ? " active" : "");
+      select.textContent = item.name + " / " + item.type.toUpperCase();
+      select.onclick = () => {
+        selectedAccessoryId = item.id;
+        renderAccessoryLab();
+      };
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "accessory-list-remove";
+      remove.textContent = "×";
+      remove.title = "Remove " + item.name;
+      remove.onclick = () => {
+        faceDefinition.presentation = normalizePresentation({
+          ...faceDefinition.presentation,
+          accessories: accessories.filter((entry) => entry.id !== item.id),
+        });
+        selectedAccessoryId = faceDefinition.presentation.accessories[0]?.id || null;
+        render();
+      };
+      row.append(select, remove);
+      list.append(row);
+    }
+  }
+
+  const controls = [
+    "accessory-name", "accessory-socket", "accessory-variant",
+    "accessory-x", "accessory-y", "accessory-rotation",
+    "accessory-scale-x", "accessory-scale-y", "accessory-layer",
+    "accessory-color", "accessory-detail-color", "accessory-visible",
+    "accessory-export", "accessory-remove",
+  ];
+  for (const id of controls) {
+    const node = $(id);
+    if (node) node.disabled = !selected;
+  }
+  const preview = $("accessory-preview");
+  if (preview)
+    preview.replaceChildren(renderCharacter(clone(faceDefinition)));
+  if (!selected) {
+    setText("accessory-summary", "NO ACCESSORY SELECTED");
+    return;
+  }
+
+  const fields = {
+    "accessory-name": selected.name,
+    "accessory-socket": selected.socket,
+    "accessory-x": selected.x,
+    "accessory-y": selected.y,
+    "accessory-rotation": selected.rotation,
+    "accessory-scale-x": selected.scaleX,
+    "accessory-scale-y": selected.scaleY,
+    "accessory-layer": selected.layer,
+    "accessory-color": selected.color,
+    "accessory-detail-color": selected.detailColor,
+    "accessory-visible": selected.visible,
+  };
+  for (const [id, value] of Object.entries(fields)) {
+    const input = $(id);
+    if (!input) continue;
+    if (input.type === "checkbox") input.checked = Boolean(value);
+    else input.value = value;
+  }
+  const variant = $("accessory-variant");
+  const options = ACCESSORY_VARIANTS[selected.type] || ACCESSORY_VARIANTS.custom;
+  if (variant) {
+    variant.replaceChildren();
+    for (const value of options) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value.replaceAll("-", " ").toUpperCase();
+      variant.append(option);
+    }
+    variant.value = options.includes(selected.geometry?.variant)
+      ? selected.geometry.variant
+      : options[0];
+    variant.disabled = false;
+  }
+  setText(
+    "accessory-summary",
+    selected.name.toUpperCase() + " / " + selected.socket.toUpperCase(),
+  );
+}
+
+function bindAccessoryLab() {
+  $("accessory-add").onclick = () => {
+    const type = $("accessory-new-type").value;
+    const item = createAccessory(type);
+    faceDefinition.presentation = normalizePresentation({
+      ...faceDefinition.presentation,
+      accessories: [...faceDefinition.presentation.accessories, item],
+    });
+    selectedAccessoryId = item.id;
+    render();
+  };
+  $("accessory-remove").onclick = () => {
+    const current = selectedAccessory();
+    if (!current) return;
+    faceDefinition.presentation = normalizePresentation({
+      ...faceDefinition.presentation,
+      accessories: faceDefinition.presentation.accessories.filter((item) => item.id !== current.id),
+    });
+    selectedAccessoryId = faceDefinition.presentation.accessories[0]?.id || null;
+    render();
+  };
+  $("accessory-name").oninput = (event) => updateSelectedAccessory({ name: event.target.value });
+  $("accessory-socket").onchange = (event) => updateSelectedAccessory({ socket: event.target.value });
+  $("accessory-variant").onchange = (event) =>
+    updateSelectedAccessory({ geometry: { variant: event.target.value } });
+  for (const [id, key] of [
+    ["accessory-x", "x"],
+    ["accessory-y", "y"],
+    ["accessory-rotation", "rotation"],
+    ["accessory-scale-x", "scaleX"],
+    ["accessory-scale-y", "scaleY"],
+    ["accessory-layer", "layer"],
+  ]) {
+    const input = $(id);
+    input.oninput = () => updateSelectedAccessory({ [key]: Number(input.value) });
+  }
+  $("accessory-color").oninput = (event) => updateSelectedAccessory({ color: event.target.value });
+  $("accessory-detail-color").oninput = (event) => updateSelectedAccessory({ detailColor: event.target.value });
+  $("accessory-visible").onchange = (event) => updateSelectedAccessory({ visible: event.target.checked });
+  $("accessory-export").onclick = () => {
+    const current = selectedAccessory();
+    if (current) accessorySvgExport(faceDefinition, current.id);
+  };
+}
+
 function renderPoseLab() {
   const host = $("pose-controls");
   const groups = [
@@ -1923,6 +2095,7 @@ function init() {
   bindReviewLab();
   bindBodyLab();
   bindHairLab();
+  bindAccessoryLab();
   bindPoseLab();
   bindPoseSequenceReview();
 
