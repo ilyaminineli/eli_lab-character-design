@@ -2,9 +2,10 @@
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 import { BODY_DEFAULTS, normalizeBody } from "./body-geometry.js";
 import { POSE_DEFAULTS, normalizePose } from "./pose-geometry.js";
+import { normalizePresentation, normalizeRig } from "./presentation.js";
 export const SPEC = Object.freeze({
-  version: "1.6.0",
-  schemaVersion: "3.0.0",
+  version: "1.7.0",
+  schemaVersion: "3.1.0",
   unit: "u",
   canvas: { x: -0.85, y: -0.15, width: 1.7, height: 2.2 },
   head: { width: 1.1, height: 1.5 },
@@ -652,6 +653,8 @@ export const DEFAULT = {
       right: { ...POSE_DEFAULTS.joints.right },
     },
   },
+  rig: normalizeRig(),
+  presentation: normalizePresentation(),
   face: {
     head: {
       width: 1.1,
@@ -1057,6 +1060,8 @@ export function normalize(input = {}) {
     name: input.name || base.name,
     body: normalizeBody(input.body),
     pose: normalizePose(input.pose),
+    rig: normalizeRig(input.rig),
+    presentation: normalizePresentation(input.presentation),
     face,
     createdAt: input.createdAt || base.createdAt,
     updatedAt: input.updatedAt || base.updatedAt,
