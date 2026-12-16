@@ -106,6 +106,31 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
+test("AdjustableHead source neck respects independent neck width and length controls", () => {
+  const baseline = renderFaceElement(DEFAULT, "head");
+  const stretched = renderFaceElement(
+    normalize({
+      face: {
+        head: {
+          geometry: {
+            ...HEAD_SHAPE_DEFAULTS,
+            neckWidth: 0.4,
+            neckLength: 0.35,
+          },
+        },
+      },
+    }),
+    "head",
+  );
+  const neckPath = (root) =>
+    find(root, (node) => node.attrs?.id === "head-neck").children
+      .filter((node) => node.tag === "path")
+      .map((node) => node.attrs.d)
+      .join(" ");
+  assert.notEqual(neckPath(baseline), neckPath(stretched));
+  assert.match(neckPath(stretched), /370/);
+});
+
 test("face viewBox expands to contain the full neck for tall heads and long neck settings", () => {
   const face = normalize({
     face: { head: { height: 1.65, geometry: { neckLength: 0.38 } } },
