@@ -113,7 +113,7 @@ test("AdjustableHead source neck respects independent neck width and length cont
       face: {
         head: {
           geometry: {
-            ...HEAD_SHAPE_DEFAULTS,
+            ...DEFAULT.face.head.geometry,
             neckWidth: 0.4,
             neckLength: 0.35,
           },
@@ -262,7 +262,7 @@ test("four face-eye presentation profiles alter assembled eyes but not standalon
   assert.equal(
     find(standaloneFocused, (node) => node.attrs?.id === "eye-rotation").attrs
       .transform,
-    "rotate(0 0 0)",
+    "rotate(0 512 255)",
   );
 });
 
