@@ -1,7 +1,7 @@
 # Character Definition Schema
 
-**Schema:** 2.9.0  
-**Implementation:** Character Design Studio 1.5.0
+**Schema:** 3.0.0  
+**Implementation:** Character Design Studio 1.6.0
 
 ## 1. Principles
 
@@ -13,7 +13,7 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
 
 ```json
 {
-  "schemaVersion": "2.9.0",
+  "schemaVersion": "3.0.0",
   "id": "eli-character-example",
   "name": "Untitled character",
   "body": {
@@ -69,7 +69,7 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
     "layout": {
       "browOffset": -0.09,
       "eyeLine": 0.75,
-      "eyeSpan": 0.52,
+      "eyeSpan": 0.44,
       "eyeToNose": 0.25,
       "noseToMouth": 0.25
     },
@@ -82,7 +82,7 @@ The top-level `body` and `pose` objects are independent from `face` and from eac
       "gazeX": 0,
       "gazeY": 0,
       "pupilSize": 52,
-      "lidWeight": 0.48,
+      "lidWeight": 1.0,
       "tilt": 0,
       "curve": 0,
       "irisColor": "#a19895",
@@ -167,7 +167,7 @@ The five layout fields are relationships, not screen pixels:
 | ------------- | ------: | -----------: | ------------------------------------------------------- |
 | `eyeLine`     |   .75 u |      .60–.88 | Eye pair vertical anchor                                |
 | `browOffset`  |  −.09 u | −.18 to −.03 | Brow landmark relative to eye line                      |
-| `eyeSpan`     |   .52 u |      .40–.68 | Eye centre-to-centre span before eye-spacing multiplier |
+| `eyeSpan`     |   .44 u |      .40–.68 | Eye centre-to-centre span before eye-spacing multiplier |
 | `eyeToNose`   |   .25 u |      .12–.36 | Eye line to nose line                                   |
 | `noseToMouth` |   .25 u |      .12–.34 | Nose line to mouth line                                 |
 
