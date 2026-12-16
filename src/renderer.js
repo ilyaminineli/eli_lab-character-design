@@ -235,33 +235,28 @@ function drawHeadBase(parent, head = {}, view = {}) {
   };
   for (const side of [-1, 1]) {
     const x = side * 89 * sourceScale;
+    const profileSide =
+      Math.abs(angles.yaw) >= 60 ? (angles.yaw > 0 ? 1 : -1) : null;
     const visible =
-      headSurfaceVisibility(x, 0.75, { ...head, scaleX: 1, scaleY: 1 }, angles, {
-        contour,
-      }) > 0.015;
-    drawSourceEar(side, angles.yaw === 0 ? 1 : visible ? 1 : 0, side < 0 ? "ear-left" : "ear-right");
+      profileSide === null
+        ? headSurfaceVisibility(
+            x,
+            0.75,
+            { ...head, scaleX: 1, scaleY: 1 },
+            angles,
+            { contour },
+          ) > 0.015
+        : side === profileSide;
+    drawSourceEar(
+      side,
+      visible ? 1 : 0,
+      side < 0 ? "ear-left" : "ear-right",
+    );
   }
 
   const silhouetteGroup = G("head-silhouette", art, {
     "data-region": "continuous projected head contour",
   });
-  const silhouette = P(
-    sourcePath,
-    {
-      fill: `url(#${paintId})`,
-      stroke: "#382f3a",
-      "stroke-width": "1.7",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "data-head-outline": "true",
-      "data-contour-model": angles.yaw === 0 && angles.pitch === 0 && angles.roll === 0
-        ? contour.model
-        : `projected-${contour.model}`,
-      "data-contour-continuity": "Catmull-Rom",
-      "data-contour-bottom": N(contour.chinBottomY),
-    },
-    silhouetteGroup,
-  );
 
   const clipped = G("head-surface-planes", art, {
     "clip-path": `url(#${clipId})`,
@@ -284,8 +279,11 @@ function drawHeadBase(parent, head = {}, view = {}) {
     { fill: "#e6d7e0", opacity: "0.45", stroke: "none" },
     jawPlane,
   );
-  const temples = G("head-temples", clipped, {
+  const cheeks = G("head-cheeks", clipped, {
     "data-region": "temple and cheek side planes",
+  });
+  const temples = G("head-temples", cheeks, {
+    "data-region": "temple and cheek source contours",
   });
   for (const side of [-1, 1]) {
     const browSide = project(side * 75, 33);
@@ -317,6 +315,25 @@ function drawHeadBase(parent, head = {}, view = {}) {
       opacity: "0.055",
     },
     midface,
+  );
+
+  P(
+    sourcePath,
+    {
+      fill: "none",
+      stroke: "#382f3a",
+      "stroke-width": "1.7",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "data-head-outline": "true",
+      "data-contour-model":
+        angles.yaw === 0 && angles.pitch === 0 && angles.roll === 0
+          ? contour.model
+          : `projected-${contour.model}`,
+      "data-contour-continuity": "Catmull-Rom",
+      "data-contour-bottom": N(contour.chinBottomY),
+    },
+    silhouetteGroup,
   );
 
   // The source draws the near ear again in front once the head is turned far
