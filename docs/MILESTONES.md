@@ -306,3 +306,14 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 **Status:** review workflow implemented; milestone remains OPEN pending manual visual acceptance. Passing tests or marking worksheet fields does not establish visual correctness on its own.
 
 **M1.8 is postponed and blocked until M1.7.1 is artist-accepted.** No further rig complexity should be implemented before this exit gate is complete.
+
+
+## M0.9 contour refinement — AdjustableHead adaptation
+
+**Status:** Implemented; artist visual acceptance remains open.
+
+- Added a dedicated chin-shoulder station between jaw taper and chin.
+- Broadened and softened the lower chin arc while preserving independent jaw taper, chin width and roundness.
+- Kept one contour source for front SVG, projected outlines and surface-width queries.
+- Did not import the standalone AdjustableHead rig or change the schema.
+- Acceptance still requires front / three-quarter / profile review at varied head proportions and target-application inspection.
