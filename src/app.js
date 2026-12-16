@@ -1121,7 +1121,6 @@ function activate(view) {
   });
   if (view === "library") showLibrary();
   if (view === "review") renderReviewLab();
-  if (view === "body") renderBodyLab();
   render({ persistState: false });
 }
 
