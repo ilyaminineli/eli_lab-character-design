@@ -85,8 +85,7 @@ function makeFacePackage(def) {
     "- mouth.svg: mouth layer aligned in shared face coordinates.",
     "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled face without construction guides.",
-    "- geometry.json: derived face and body metrics plus validation.",
-    "- geometry.json: normalized dimensions and validation.", "",
+    "- geometry.json: derived face and body metrics plus validation.", "",
     "character.svg and body.svg share the expanded front-view character viewBox. Face feature SVGs share the face viewBox and retain the saved face.view orientation. Standalone component SVGs retain their source-local viewBoxes."
   ].join("\n");
   const view = metrics.view || def.face?.view || { yaw: 0, pitch: 0, roll: 0 };
