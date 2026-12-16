@@ -65,13 +65,11 @@ test("rig inspector state only accepts declared sockets", () => {
 
 test("attachment sockets are derived from body landmarks and stay finite", () => {
   const sockets = deriveAttachmentSockets({
-    headHeight: 1.5,
-    shoulderY: 2,
-    shoulderHalf: 0.8,
-    armEndY: 4,
-    waistY: 3.2,
-    pelvisBottomY: 4.1,
-    legCenterX: 0.3,
+    anchors: {
+      shoulderRight: { x: 0.8, y: 2 },
+      wristLeft: { x: -1.1, y: 4 },
+      hipRight: { x: 0.3, y: 4.1 },
+    },
   });
   assert.equal(sockets.shoulderRight.x, 0.8);
   assert.equal(sockets.wristLeft.y, 4);
