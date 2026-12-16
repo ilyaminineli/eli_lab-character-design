@@ -1112,6 +1112,12 @@ function renderHairLab() {
     if (input.type === "checkbox") input.checked = Boolean(value);
     else input.value = value;
   }
+  for (const [id, value] of [
+    ["hair-rear-length-value", hair.rearLength],
+    ["hair-side-length-value", hair.sideLength],
+    ["hair-crown-volume-value", hair.crownVolume],
+    ["hair-fringe-depth-value", hair.fringeDepth],
+  ]) setText(id, Number(value).toFixed(2));
   const definition = clone(faceDefinition);
   const preview = $("hair-preview");
   if (preview)
