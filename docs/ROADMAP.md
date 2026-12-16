@@ -178,9 +178,9 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 ### M2.1 — Attachment socket inspector
 
-- [ ] Derive socket positions from current body and pose landmarks.
-- [ ] Render optional labeled markers without changing production artwork.
-- [ ] Inspect head, torso, wrist and hip attachment placement.
+- [x] Derive socket positions from current body and pose landmarks.
+- [x] Render optional labeled markers without changing production artwork.
+- [ ] Artist review of head, torso, wrist and hip attachment placement.
 
 ### M2.2 — Hair construction
 
@@ -375,9 +375,9 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 ### M2.1 — Attachment socket inspector
 
-- [ ] Derive socket positions from current body and pose landmarks.
-- [ ] Render optional labeled markers without changing production artwork.
-- [ ] Inspect head, torso, wrist and hip attachment placement.
+- [x] Derive socket positions from current body and pose landmarks.
+- [x] Render optional labeled markers without changing production artwork.
+- [ ] Artist review of head, torso, wrist and hip attachment placement.
 
 ### M2.2 — Hair construction
 
