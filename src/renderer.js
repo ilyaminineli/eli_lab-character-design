@@ -1,6 +1,7 @@
 import { SPEC, deriveFace, deriveHeadContour, BROW_STYLES } from "./geometry.js";
 import {
   headSurfaceVisibility, projectFeatureMatrix, projectHeadOutline, projectHeadPoint3D,
+  sampleHeadHalfWidth,
   projectHeadSurfacePoint, resolveHeadView
 } from "./projection.js";
 
@@ -203,32 +204,17 @@ function drawHeadBase(parent, head = {}, view = {}) {
   return silhouette;
 }
 
-function drawGuide(parent, head = {}, layout = {}) {
+function drawGuide(parent, head = {}, layout = {}, view = {}) {
   const width = Number(head.width || SPEC.head.width);
   const height = Number(head.height || SPEC.head.height);
+  const scaleX = Number(head.scaleX || width / SPEC.head.width);
   const scaleY = Number(head.scaleY || height / SPEC.head.height);
-  const geometry = head.geometry || {};
   const guide = G("head-placement-guide", parent, {
-    opacity: ".86",
-    "data-guide": "construction"
+    opacity: ".86", "data-guide": "construction",
+    "data-view-yaw": resolveHeadView(view).yaw
   });
+  const front = isFrontView(view);
   const half = width / 2;
-  const craniumWidth = Number(geometry.craniumWidth ?? 1);
-  const craniumHeight = Number(geometry.craniumHeight ?? .65);
-  E("ellipse", {
-    cx: "0",
-    cy: N(height * craniumHeight * .50),
-    rx: N(half * craniumWidth),
-    ry: N(height * craniumHeight * .50),
-    fill: "none",
-    stroke: C.guide,
-    "stroke-width": ".008",
-    "stroke-dasharray": ".018 .014",
-    "data-guide-plane": "cranium"
-  }, guide);
-  P(`M 0 0 V ${N(height)}`, {
-    fill: "none", stroke: C.guide, "stroke-width": ".006", "stroke-dasharray": ".018 .014"
-  }, guide);
   const marks = {
     hairline: SPEC.landmarks.hairline * scaleY,
     brow: layout.browLine ?? (SPEC.landmarks.eye - .09) * scaleY,
@@ -237,11 +223,54 @@ function drawGuide(parent, head = {}, layout = {}) {
     mouth: layout.mouthLine ?? SPEC.landmarks.mouth * scaleY,
     chin: height
   };
+
+  if (front) {
+    const geometry = head.geometry || {};
+    const craniumWidth = Number(geometry.craniumWidth ?? 1);
+    const craniumHeight = Number(geometry.craniumHeight ?? .65);
+    E("ellipse", {
+      cx: "0", cy: N(height * craniumHeight * .50),
+      rx: N(half * craniumWidth), ry: N(height * craniumHeight * .50),
+      fill: "none", stroke: C.guide, "stroke-width": ".008",
+      "stroke-dasharray": ".018 .014", "data-guide-plane": "cranium"
+    }, guide);
+    P("M 0 0 V " + N(height), {
+      fill: "none", stroke: C.guide, "stroke-width": ".006",
+      "stroke-dasharray": ".018 .014"
+    }, guide);
+    for (const [name, yValue] of Object.entries(marks)) {
+      P("M " + N(-half * .52) + " " + N(yValue) + " H " + N(half * .52), {
+        fill: "none", stroke: C.guide, "stroke-width": ".006",
+        "stroke-dasharray": name === "eye" || name === "nose" || name === "mouth" ? ".022 .014" : ".010 .020",
+        "data-guide-landmark": name
+      }, guide);
+    }
+    return guide;
+  }
+
+  const contour = deriveHeadContour(head.geometry);
+  const centerline = [];
+  const top = contour.rightSegments[0].p0.y * scaleY;
+  const bottom = contour.chinBottomY * scaleY;
+  for (let index = 0; index <= 32; index += 1) {
+    const yValue = top + (bottom - top) * index / 32;
+    centerline.push(projectHeadSurfacePoint(0, yValue, head, view, { contour }));
+  }
+  P(PTS(centerline), {
+    fill: "none", stroke: C.guide, "stroke-width": ".006",
+    "stroke-dasharray": ".018 .014", "data-guide-plane": "projected-centreline"
+  }, guide);
+
   for (const [name, yValue] of Object.entries(marks)) {
-    P(`M ${N(-half * .52)} ${N(yValue)} H ${N(half * .52)}`, {
-      fill: "none",
-      stroke: C.guide,
-      "stroke-width": ".006",
+    const localY = yValue / scaleY;
+    const localHalfWidth = sampleHeadHalfWidth(contour, localY) * .52 * scaleX;
+    const line = [];
+    for (let index = 0; index <= 10; index += 1) {
+      const x = -localHalfWidth + localHalfWidth * 2 * index / 10;
+      line.push(projectHeadSurfacePoint(x, yValue, head, view, { contour }));
+    }
+    P(PTS(line), {
+      fill: "none", stroke: C.guide, "stroke-width": ".006",
       "stroke-dasharray": name === "eye" || name === "nose" || name === "mouth" ? ".022 .014" : ".010 .020",
       "data-guide-landmark": name
     }, guide);
