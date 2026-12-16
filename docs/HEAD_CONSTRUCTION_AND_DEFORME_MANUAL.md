@@ -4,7 +4,7 @@
 **Research synthesis:** 2026-12-16  
 **Scope:** Head volume, facial proportions, feature construction, shape language, style transfer, SVG geometry, and implementation requirements.
 
-This manual extends the existing M0.9–M1.1 system. It does not replace the current coordinate contract, geometry module, or source-owned AdjustableEye / AdjustableMouth instruments. It explains the drawing logic behind them and proposes a structured next layer of geometry and style controls.
+This manual extends the existing M0.9–M1.4 system. It does not replace the current coordinate contract, geometry module, or source-owned AdjustableEye / AdjustableMouth instruments. It explains the drawing logic behind them and proposes a structured next layer of geometry and style controls.
 
 ---
 
@@ -966,6 +966,73 @@ The following sources inform this synthesis. Tutorials are practical drawing ins
 ### Evidence limitations
 
 There is no single canonical Japanese anime/manga head proportion. Published tutorials vary in purpose and level of realism; chibi instruction is specifically about super-deformed characters. Gendered profile comparisons in tutorials are aesthetic conventions and should not be encoded as deterministic rules. The parameters and SVGs in this manual are implementation proposals, not claims that professional artists follow one numeric standard.
+
+---
+
+## 13. M1.4 implementation — shared surface projection
+
+**Status:** Implemented in the Character Design Studio code; visual acceptance remains open.
+
+The previous contour work established one continuous front-view silhouette. M1.4 extends that exact construction into a shared view-dependent surface. It does not draw a separate profile head or move each facial feature by hand.
+
+### 13.1 The chosen model: illustration-oriented 2.5D
+
+The system derives a front-to-back depth radius from the same horizontal half-width profile used by the head contour. The upper cranium keeps more volume; the lower facial wedge gradually becomes shallower toward the chin. A landmark begins in the canonical face coordinate system, is mapped onto this curved surface, is rotated, and is projected back into the shared normalized drawing space.
+
+This is not a full anatomical mesh or a photorealistic 3D skull. It is a controlled 2.5D construction surface designed to give anime/manga illustration features coherent foreshortening and occlusion.
+
+### 13.2 View parameters
+
+The saved definition adds `face.view`, separate from `face.head.geometry`:
+
+| Field | Default | Range | Function |
+|---|---:|---:|---|
+| `yaw` | 0° | −90° to 90° | Turn left/right; front at 0°, profile at ±90° |
+| `pitch` | 0° | −30° to 30° | Tilt up/down |
+| `roll` | 0° | −25° to 25° | Tilt laterally |
+
+A view change does not alter the skull width, jaw width, chin roundness, eye size, brow thickness, nose style or mouth shape. The view is a rendering orientation, not an identity edit.
+
+### 13.3 Shared projection sequence
+
+1. Derive the smooth head contour from the cranium, temple, cheek, jaw, jaw-taper and chin stations.
+2. Sample the right-side contour at each landmark height to obtain local half-width.
+3. Derive a depth radius for that vertical slice.
+4. Map each facial landmark onto the curved surface.
+5. Apply yaw, pitch and roll in the shared head coordinate frame.
+6. Project the landmark and local feature axes into the face coordinate frame.
+7. Build an outer SVG matrix for each feature. Preserve source-local artwork geometry.
+8. Evaluate surface visibility to hide far-side features that turn away.
+9. Generate the outer head contour from the same cross-sections and view transform.
+
+### 13.4 What changes with the view
+
+**Front (0° yaw):** the existing front contour and canonical placement remain the reference. The two eyes remain symmetric; the centreline and horizontal landmarks retain their original positions.
+
+**Three-quarter (approximately 25°–55°):** the centreline and landmark guides wrap around the volume. The far eye compresses horizontally, the nose gains a coherent overlap relationship with the far side, and the far ear becomes less visible. Both eyes are still derived from the same local face definition.
+
+**Profile (approximately 85°–90°):** the visible side of the head is dominated by the cranium's front-to-back depth, rather than by the narrow front-view width. One eye/ear remains visible while the opposite pair is occluded. A bridge-to-tip nose contour is exposed.
+
+### 13.5 Component preservation
+
+The original AdjustableEye and AdjustableMouth artwork remains source-owned. Face assembly changes only its outer projected feature frame. Standalone Eye Lab and Mouth Lab exports preserve their original source viewBoxes; aligned face-layer exports use the current saved orientation.
+
+This boundary matters: the head should turn as one system, but the original component instruments must not silently acquire new local geometry or different coordinate contracts.
+
+### 13.6 Gender-neutral construction guardrails
+
+- Do not infer a gender category from yaw, pitch, roll, visibility or foreshortening.
+- Do not change jaw, chin, brow, eye, nose, mouth or neck parameters when a view angle changes.
+- Do not create separate “male profile” and “female profile” render paths.
+- Keep all face features independently authored, including combinations that do not fit conventional masculine/feminine anime coding.
+- Treat surface depth as a view model, not as a proxy for gender or perceived sex.
+- Inspect profile readability across different jaw and chin geometries; do not overfit the projection to a single androgynous face.
+
+### 13.7 Current limitations and artist acceptance
+
+The surface is an authored 2.5D illustration approximation. It currently focuses on coherent front, three-quarter and profile presentation; it is not a general-purpose sculptable mesh, does not perform full perspective camera calibration, and does not model every anatomical plane or soft-tissue deformation. The nose's profile treatment is a purpose-built illustration contour.
+
+Automated tests confirm coordinate identity at zero angles, finite feature matrices, view-dependent far-side visibility and profile silhouette generation. They do not prove that every combination looks artistically convincing. Acceptance still requires visual review across broad, narrow, angular and soft heads, and inspection of exported SVG layers in the target illustration software.
 
 ---
 
