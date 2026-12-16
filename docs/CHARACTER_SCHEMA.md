@@ -13,7 +13,7 @@ The top-level `body` object is independent from `face`. The canonical face geome
 
 ```json
 {
-  "schemaVersion": "2.7.0",
+  "schemaVersion": "2.8.0",
   "id": "eli-character-example",
   "name": "Untitled character",
   "body": {
