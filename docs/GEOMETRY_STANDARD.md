@@ -1,7 +1,7 @@
 # Geometry Standard — Stylized Head, Face and Whole-Character Construction
 
-**Version:** 1.5.0  
-**Schema:** 2.9.0  
+**Version:** 1.6.0  
+**Schema:** 3.0.0  
 **Scope:** Independent front body construction / continuous head construction / shared 2.5D head surface / multi-angle face-feature projection / source-owned feature components
 
 ## 1. Coordinate frame
@@ -17,7 +17,7 @@ The assembled character uses normalized units (`u`). The origin is the head cent
 | Mouth line                |    Y = 1.25 u |
 | Chin                      |    Y = 1.50 u |
 | Eye component bounds      |  .30 × .145 u |
-| Eye centre-to-centre span |         .52 u |
+| Eye centre-to-centre span |         .44 u |
 | Mouth reference width     |         .34 u |
 
 These landmarks preserve the user's supplied reference sheet. They are not universal anime proportions or anatomical rules.
