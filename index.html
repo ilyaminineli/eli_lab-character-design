@@ -18,6 +18,7 @@
       <button class="nav active" data-view="construct">CONSTRUCT</button>
       <button class="nav" data-view="body">BODY LAB</button>
       <button class="nav" data-view="pose">POSE LAB</button>
+      <button class="nav" data-view="sequence">POSE REVIEW</button>
       <button class="nav" data-view="head">HEAD LAB</button>
       <button class="nav" data-view="layout">FACE LAYOUT</button>
       <button class="nav" data-view="eye">EYE LAB</button>
@@ -532,6 +533,81 @@
         </section>
       </div>
       <p class="body-limit">The support status is a two-dimensional front-view projection of graphic mass proxies against the selected foot interval. It is not a 3D centre-of-mass result, physical force model or dynamic gait solver. Walking is a static illustration study.</p>
+    </section>
+
+    <section class="view lab-view sequence-review" id="view-sequence">
+      <div class="lab-heading">
+        <div>
+          <p class="eyebrow">M1.7.1 / VISUAL + TEMPORAL ACCEPTANCE</p>
+          <h2>Pose sequence review<span>.</span></h2>
+          <p class="lede">Inspect one unchanged character through manually authored action configurations. This is a review instrument, not an animation engine.</p>
+        </div>
+        <div class="lab-heading-actions"><button class="quiet" id="sequence-review-print">PRINT ACCEPTANCE SHEET ↗</button></div>
+      </div>
+      <p class="sequence-intro">Every frame uses the current character definition and body proportions. The illustrated phases are authored drawing prompts, not measured motion-capture trajectories or universal movement prescriptions. Selecting a frame never changes the character's saved pose.</p>
+      <div class="sequence-toolbar">
+        <label>SEQUENCE STUDY
+          <select id="sequence-select">
+            <option value="reachReturn">Reach and return</option>
+            <option value="stepTransfer">Step and support transfer</option>
+          </select>
+        </label>
+        <label class="sequence-toggle"><input type="checkbox" id="sequence-silhouette"> SILHOUETTE ONLY</label>
+        <label class="sequence-toggle"><input type="checkbox" id="sequence-guides"> JOINT / SUPPORT GUIDES</label>
+        <span class="sequence-character" id="sequence-character-name">UNTITLED CHARACTER</span>
+      </div>
+      <div class="sequence-workspace" id="sequence-workspace">
+        <section class="sequence-strip-panel">
+          <header><b>01 / ACTION PHRASE</b><small>AUTHORED KEY CONFIGURATIONS / NOT ANIMATED</small></header>
+          <div class="sequence-frame-strip" id="sequence-frames" aria-label="Pose sequence frames"></div>
+          <footer><span id="sequence-strip-caption">SELECT A FRAME TO INSPECT</span><span>ONE BODY / MULTIPLE CONFIGURATIONS</span></footer>
+        </section>
+        <div class="sequence-focus-grid">
+          <section class="sequence-focus-panel">
+            <header><b>02 / SELECTED CONFIGURATION</b><small id="sequence-frame-counter">01 / 06</small></header>
+            <div class="sequence-active-preview" id="sequence-active-preview"></div>
+            <footer>
+              <span>ARM ORDER <b id="sequence-arm-order">—</b></span>
+              <span>LEG ORDER <b id="sequence-leg-order">—</b></span>
+              <span>SUPPORT <b id="sequence-support-state">—</b></span>
+            </footer>
+            <div class="sequence-phase-copy">
+              <b id="sequence-phase-title">NEUTRAL</b>
+              <p id="sequence-phase-description">Select a frame to inspect the configuration.</p>
+            </div>
+            <label class="sequence-scrub">FRAME POSITION
+              <input type="range" id="sequence-step" min="0" max="5" step="1" value="0">
+            </label>
+          </section>
+          <section class="sequence-criteria-panel">
+            <header><b>03 / VISUAL ACCEPTANCE CRITERIA</b><small>MANUAL REVIEW</small></header>
+            <div class="sequence-criteria">
+              <label>Silhouette and negative space<select data-sequence-check="silhouette"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+              <label>Joint attachment continuity<select data-sequence-check="attachments"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+              <label>Limb overlap and occlusion<select data-sequence-check="overlap"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+              <label>Gesture readability<select data-sequence-check="gesture"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+              <label>Support and contact readability<select data-sequence-check="support"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+              <label>Transition continuity across frames<select data-sequence-check="temporal"><option value="not-reviewed">NOT REVIEWED</option><option value="pass">PASS</option><option value="review">NEEDS REVIEW</option><option value="fail">FAIL</option></select></label>
+            </div>
+            <label class="sequence-notes-label">OBSERVATIONS / DEFECTS / REQUIRED CORRECTIONS
+              <textarea id="sequence-review-notes" rows="5" placeholder="Record specific frame numbers, joints, contour breaks, unexpected overlaps, changes in line of action or support ambiguity."></textarea>
+            </label>
+          </section>
+        </div>
+        <section class="sequence-signoff-panel">
+          <div class="sequence-signoff-copy">
+            <b>04 / TARGET-APPLICATION ACCEPTANCE</b>
+            <p>Automated geometry checks do not replace inspecting the sequence in the intended illustration application at thumbnail and working scale.</p>
+          </div>
+          <div class="sequence-signoff-controls">
+            <label><input type="checkbox" id="sequence-target-application"> Target-application SVG inspection completed</label>
+            <label><input type="checkbox" id="sequence-artist-signoff" disabled> Artist visual acceptance confirmed</label>
+            <span class="sequence-acceptance-status" id="sequence-acceptance-status" data-state="open">VISUAL ACCEPTANCE / NOT REVIEWED</span>
+            <button class="quiet" id="sequence-review-reset" type="button">CLEAR THIS CHARACTER'S REVIEW</button>
+          </div>
+        </section>
+      </div>
+      <p class="sequence-limit">Scope: front-view 2D illustration only. The sequence does not simulate depth, forces, floor contact, scapular motion, multi-segment spinal deformation, inverse kinematics or continuous gait. The step study is a manually authored drawing sequence, not a gait reconstruction.</p>
     </section>
 
     <section class="view lab-view review-page" id="view-review">

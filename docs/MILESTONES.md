@@ -263,3 +263,28 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Kept schema 2.9.0 and body/face/pose independence unchanged.
 
 **Remaining acceptance:** visual review in the target illustration application. Automated centre-line ordering is not a substitute for inspecting contour quality, especially in deliberately crossed or unusually overlapping custom poses.
+
+
+## M1.7.1 — Visual and Temporal Acceptance Workspace
+
+### Implemented
+- Added a dedicated Pose Review navigation view in the existing Character Design Studio.
+- Added two six-frame, manually authored front-projection studies: Reach and Return; Step and Support Transfer.
+- Each frame is derived from the current character definition and body proportions, then rendered by the existing whole-character renderer.
+- Added keyframe thumbnails, discrete frame scrubbing, selected-frame inspection, silhouette-only preview and optional joint/support guides.
+- Kept sequence configurations outside the character schema. Changing review frames does not write to the saved pose, body or face.
+- Added a six-part manual acceptance worksheet: silhouette and negative space; joint attachment; limb overlap and occlusion; gesture readability; support/contact readability; temporal continuity.
+- Added local per-character review records, target-application inspection confirmation, printable acceptance sheet and gated artist sign-off.
+- Automated tests validate all 12 authored configurations across four contrasting body-proportion studies and confirm finite derived geometry.
+
+### Acceptance still required
+- Inspect every configuration at thumbnail and working scale.
+- Compare start, intermediate and recovery silhouettes in sequence, not only as isolated cards.
+- Inspect joint attachment, occlusion and support/contact readability in the target illustration application.
+- Confirm the same body proportions remain coherent throughout both action studies.
+- Record observations and corrections; all six criteria must pass before the artist sign-off control becomes available.
+- Record artist sign-off only after target-application inspection.
+
+**Status:** review workflow implemented; milestone remains OPEN pending manual visual acceptance. Passing tests or marking worksheet fields does not establish visual correctness on its own.
+
+**M1.8 is postponed and blocked until M1.7.1 is artist-accepted.** No further rig complexity should be implemented before this exit gate is complete.

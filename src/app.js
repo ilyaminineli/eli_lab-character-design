@@ -8,6 +8,7 @@ import {
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
+import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
   renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
 } from "./renderer.js";
@@ -21,6 +22,9 @@ const $ = id => document.getElementById(id);
 const libraryKey = "eliLab.faceElements.library.v1";
 const sessionKey = "eliLab.faceElements.current.v1";
 let activeView = "construct";
+let activePoseSequence = "reachReturn";
+let activePoseSequenceIndex = 0;
+const poseReviewStoragePrefix = "eliLab.poseReview.m1.7.1.v1.";
 
 let eyeTrackEnabled = false;
 let eyeAutoEnabled = false;
@@ -246,6 +250,7 @@ function render(options = {}) {
   if (labs && activeView === "review") renderReviewLab();
   if (labs && activeView === "body") renderBodyLab();
   if (labs && activeView === "pose") renderPoseLab();
+  if (labs && activeView === "sequence") renderPoseSequenceReview();
   if (persistState) persist();
 }
 
@@ -968,6 +973,129 @@ function bindPoseLab(){
   $("pose-guides").onchange=()=>renderPoseLab();
 }
 
+function poseReviewStorageKey(){
+  return poseReviewStoragePrefix + String(faceDefinition.id || "untitled");
+}
+function defaultPoseReviewRecord(){
+  return {checks:{silhouette:"not-reviewed",attachments:"not-reviewed",overlap:"not-reviewed",gesture:"not-reviewed",support:"not-reviewed",temporal:"not-reviewed"},
+    targetApplicationChecked:false,artistSignoff:false,notes:""};
+}
+function readPoseReviewRecord(){
+  const defaults=defaultPoseReviewRecord();
+  try{
+    const stored=JSON.parse(localStorage.getItem(poseReviewStorageKey())||"null");
+    if(!stored||typeof stored!=="object")return defaults;
+    return {...defaults,...stored,checks:{...defaults.checks,...(stored.checks||{})}};
+  }catch{return defaults;}
+}
+function savePoseReviewRecord(record){
+  const next={...record,characterId:faceDefinition.id||"untitled",updatedAt:new Date().toISOString()};
+  try{localStorage.setItem(poseReviewStorageKey(),JSON.stringify(next));}catch{}
+  return next;
+}
+function poseReviewStatus(record){
+  const values=Object.values(record.checks);
+  if(values.includes("fail"))return {label:"REVISION REQUIRED",state:"fail"};
+  if(values.includes("review"))return {label:"REVIEW STILL OPEN",state:"review"};
+  if(!values.every(value=>value==="pass"))return {label:"VISUAL ACCEPTANCE / NOT REVIEWED",state:"open"};
+  if(!record.targetApplicationChecked)return {label:"TARGET-APPLICATION INSPECTION REQUIRED",state:"review"};
+  if(record.artistSignoff)return {label:"ARTIST VISUAL ACCEPTANCE CONFIRMED",state:"accepted"};
+  return {label:"READY FOR ARTIST SIGN-OFF",state:"ready"};
+}
+function renderPoseSequenceReview(){
+  const host=$("sequence-frames");
+  if(!host)return;
+  const sequence=POSE_SEQUENCES[activePoseSequence]||POSE_SEQUENCES.reachReturn;
+  activePoseSequence=sequence.id;
+  activePoseSequenceIndex=Math.max(0,Math.min(sequence.frames.length-1,activePoseSequenceIndex));
+  const selector=$("sequence-select");
+  if(selector)selector.value=activePoseSequence;
+  setText("sequence-character-name",(faceDefinition.name||"Untitled character").toUpperCase());
+  host.replaceChildren();
+  const silhouette=$("sequence-silhouette")?.checked||false;
+  const guides=$("sequence-guides")?.checked||false;
+  const workspace=$("sequence-workspace");
+  workspace?.classList.toggle("is-silhouette",silhouette);
+  for(let index=0;index<sequence.frames.length;index++){
+    const phase=sequence.frames[index];
+    const definition=clone(faceDefinition);
+    definition.pose=createPoseSequenceFrame(sequence.id,index);
+    definition.face.view={...VIEW_DEFAULTS};
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="sequence-frame"+(index===activePoseSequenceIndex?" active":"");
+    button.setAttribute("aria-pressed",String(index===activePoseSequenceIndex));
+    button.setAttribute("aria-label","Inspect frame "+(index+1)+": "+phase.title);
+    const preview=document.createElement("div");
+    preview.className="sequence-frame-preview";
+    preview.append(renderCharacter(definition,{poseGuides:guides}));
+    const title=document.createElement("b");
+    title.textContent=String(index+1).padStart(2,"0")+" / "+phase.title.toUpperCase();
+    const note=document.createElement("small");
+    note.textContent=phase.short;
+    button.append(preview,title,note);
+    button.onclick=()=>{activePoseSequenceIndex=index;renderPoseSequenceReview();};
+    host.append(button);
+  }
+  const phase=sequence.frames[activePoseSequenceIndex];
+  const definition=clone(faceDefinition);
+  definition.pose=createPoseSequenceFrame(sequence.id,activePoseSequenceIndex);
+  definition.face.view={...VIEW_DEFAULTS};
+  const posed=derivePose(definition.body,definition.pose,definition.face.head);
+  const activePreview=$("sequence-active-preview");
+  if(activePreview)activePreview.replaceChildren(renderCharacter(definition,{poseGuides:guides}));
+  setText("sequence-frame-counter",String(activePoseSequenceIndex+1).padStart(2,"0")+" / "+String(sequence.frames.length).padStart(2,"0"));
+  setText("sequence-phase-title",phase.title.toUpperCase());
+  setText("sequence-phase-description",phase.description);
+  setText("sequence-strip-caption",sequence.label.toUpperCase()+" / "+phase.title.toUpperCase());
+  const step=$("sequence-step");
+  if(step){step.max=sequence.frames.length-1;step.value=activePoseSequenceIndex;}
+  setText("sequence-arm-order",posed.validation.armsKeepSideOrder?"LEFT → RIGHT":"CROSSED");
+  setText("sequence-leg-order",posed.validation.legsKeepSideOrder?"LEFT → RIGHT":"CROSSED");
+  setText("sequence-support-state",posed.pose.supportFoot.toUpperCase());
+  const record=readPoseReviewRecord();
+  document.querySelectorAll("[data-sequence-check]").forEach(input=>{input.value=record.checks[input.dataset.sequenceCheck]||"not-reviewed";});
+  const target=$("sequence-target-application");
+  const signoff=$("sequence-artist-signoff");
+  const notes=$("sequence-review-notes");
+  if(target)target.checked=Boolean(record.targetApplicationChecked);
+  const allPass=Object.values(record.checks).every(value=>value==="pass");
+  if(signoff){signoff.disabled=!(allPass&&record.targetApplicationChecked);signoff.checked=Boolean(record.artistSignoff)&&!signoff.disabled;}
+  if(notes&&notes.value!==record.notes)notes.value=record.notes||"";
+  const status=poseReviewStatus(record),statusNode=$("sequence-acceptance-status");
+  if(statusNode){statusNode.textContent=status.label;statusNode.dataset.state=status.state;}
+}
+function bindPoseSequenceReview(){
+  $("sequence-select").onchange=event=>{activePoseSequence=event.target.value;activePoseSequenceIndex=0;renderPoseSequenceReview();};
+  $("sequence-step").oninput=event=>{activePoseSequenceIndex=Number(event.target.value);renderPoseSequenceReview();};
+  $("sequence-silhouette").onchange=()=>renderPoseSequenceReview();
+  $("sequence-guides").onchange=()=>renderPoseSequenceReview();
+  document.querySelectorAll("[data-sequence-check]").forEach(input=>{
+    input.onchange=()=>{
+      const record=readPoseReviewRecord();record.checks[input.dataset.sequenceCheck]=input.value;
+      if(input.value!=="pass")record.artistSignoff=false;
+      savePoseReviewRecord(record);renderPoseSequenceReview();
+    };
+  });
+  $("sequence-target-application").onchange=event=>{
+    const record=readPoseReviewRecord();record.targetApplicationChecked=event.target.checked;
+    if(!record.targetApplicationChecked)record.artistSignoff=false;
+    savePoseReviewRecord(record);renderPoseSequenceReview();
+  };
+  $("sequence-artist-signoff").onchange=event=>{
+    const record=readPoseReviewRecord();record.artistSignoff=event.target.checked;
+    savePoseReviewRecord(record);renderPoseSequenceReview();
+  };
+  $("sequence-review-notes").oninput=event=>{
+    const record=readPoseReviewRecord();record.notes=event.target.value;savePoseReviewRecord(record);
+  };
+  $("sequence-review-reset").onclick=()=>{
+    try{localStorage.removeItem(poseReviewStorageKey());}catch{}
+    renderPoseSequenceReview();
+  };
+  $("sequence-review-print").onclick=()=>window.print();
+}
+
 function renderReviewLab() {
   const host = $("review-matrix");
   if (!host) return;
@@ -1165,6 +1293,7 @@ function activate(view) {
   });
   if (view === "library") showLibrary();
   if (view === "review") renderReviewLab();
+  if (view === "sequence") renderPoseSequenceReview();
   render({ persistState: false });
 }
 
@@ -1295,6 +1424,7 @@ function init() {
   bindReviewLab();
   bindBodyLab();
   bindPoseLab();
+  bindPoseSequenceReview();
 
   document.querySelectorAll(".source-ref-image").forEach(image => {
     image.addEventListener("error", () => {

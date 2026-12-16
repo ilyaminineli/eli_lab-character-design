@@ -160,3 +160,20 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 ## Release principle
 
 A milestone is complete when its parameters are stored, rendering is deterministic, constraints validate, migration is tested and exports remain aligned. Code completion does not substitute for visual acceptance by the artist or validation in the target illustration application.
+
+
+## M1.7.1 — Visual and Temporal Acceptance (**review workspace implemented; artist sign-off pending**)
+
+- [x] Add a Pose Sequence Review workspace inside the existing Character Design Studio.
+- [x] Add two manually authored six-configuration studies: reach/return and step/support transfer.
+- [x] Render every configuration through the current whole-character renderer using the selected character's actual body proportions.
+- [x] Add keyframe selection, discrete frame scrubbing, silhouette-only display and construction guides.
+- [x] Keep sequence poses temporary; selecting a frame must not modify the saved character pose or schema.
+- [x] Add a manual worksheet for silhouette, joint attachment, overlap/occlusion, gesture, support/contact and temporal continuity.
+- [x] Store review records separately from character definitions and exports.
+- [x] Require all six criteria to pass and target-application inspection to be confirmed before artist sign-off can be recorded.
+- [ ] Inspect every frame at thumbnail and working scale.
+- [ ] Inspect body.svg and character.svg in the target illustration application.
+- [ ] Resolve visual defects, then record artist acceptance.
+
+**M1.8 gate:** postponed and blocked until M1.7.1 artist sign-off is recorded. No new rig controls, IK, depth model, dynamic gait or deformation system should be added before this gate closes.

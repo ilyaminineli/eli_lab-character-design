@@ -48,3 +48,8 @@ The package includes:
 Older face definitions are normalized with default body/head parameters and face-layout relationships. Existing source Eye/Mouth values and component coordinate systems remain importable. Schema 2.7.0 and earlier characters receive body defaults without rewriting saved face/head values.
 
 SVG files are editable vector interchange assets, not native PSD layers or Blender objects. The current body renderer is symmetric and front-reference only; articulated pose, body depth/projection, camera transforms, clothing and accessories remain separate future systems. Registration marks, detailed lash/corner geometry and independent left/right eye exports also remain future milestones.
+
+
+## 8. Pose-sequence review boundary
+
+The M1.7.1 Pose Sequence Review renders temporary, manually authored front-view configurations from the current character definition. These review configurations are not written into face.json, do not replace its saved pose object, and are not included in body.svg, character.svg or the ZIP package. Review notes and criterion statuses are stored separately in browser-local review data. The sequence review is an acceptance aid, not an animation export or timeline.

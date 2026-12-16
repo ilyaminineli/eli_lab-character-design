@@ -77,3 +77,34 @@ The centre-line order check is deliberately limited: it detects a side inversion
 - The existing body, face, pose schema, support diagnostic and export contracts remain unchanged.
 
 Visual inspection in the target illustration application is still required for final acceptance of contour quality, especially at thumbnail scale and with unusually overlapping or deliberately crossed custom poses.
+
+
+## M1.7.1 visual and temporal acceptance
+
+The Pose Sequence Review workspace is an inspection layer over the existing renderer. It supplies two manually authored front-projection studies:
+
+- **Reach and return:** neutral, preparation, initiation, target/hold, release and recovery.
+- **Step and support transfer:** stance, load/preparation, swing initiation, passing, foot placement and support transfer.
+
+Each frame uses the current character's body proportions and a cloned definition with a temporary pose. Scrubbing or selecting a frame does not modify the character's stored pose, body, face or schema. The configurations are drawing prompts authored for this review; they are not reconstructions of motion-capture participants, measured trajectories, or universal action phases.
+
+The review presents both a frame strip and a larger selected-frame preview. Silhouette-only and construction-guide modes help inspect contour, negative space, joints and support. Centre-line order and projected support are shown as geometry diagnostics only; neither is a visual acceptance verdict.
+
+### Manual acceptance record
+
+The worksheet records six independent criteria: silhouette/negative space, joint attachment, overlap/occlusion, gesture readability, support/contact readability, and continuity between configurations. Notes, statuses and target-application confirmation are stored locally in the browser under a separate M1.7.1 review key. They are not included in character JSON, SVG exports or the portable character package.
+
+Artist sign-off remains locked until all six criteria are marked Pass and target-application inspection is confirmed. A failed or unresolved criterion keeps the milestone open. Printing the acceptance sheet provides a review record; it does not modify the character definition.
+
+### M1.7.1 exit gate
+
+- [x] Pose Sequence Review exists in the current Studio.
+- [x] Two authored action studies expose temporal configurations through the existing renderer.
+- [x] All frames use the currently selected character and proportions without changing its saved pose.
+- [x] Scrubbing, sequence switching, silhouette-only display and construction guides are available.
+- [x] Manual visual criteria, defect notes and gated artist sign-off are available.
+- [ ] Artist inspects all frames at thumbnail and working scale.
+- [ ] Artist inspects the body and character SVG in the target illustration application.
+- [ ] All six criteria pass and artist sign-off is recorded.
+
+**M1.8 remains postponed.** Rig expansion may be reconsidered only after this visual and temporal acceptance gate is completed. Automated tests, centre-line diagnostics and a completed UI worksheet do not substitute for artist review.
