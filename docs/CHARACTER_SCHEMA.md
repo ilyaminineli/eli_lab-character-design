@@ -1,13 +1,13 @@
 # Character Definition Schema
 
-**Schema:** 2.7.0  
-**Implementation:** Character Design Studio 1.3.0
+**Schema:** 2.8.0  
+**Implementation:** Character Design Studio 1.4.0
 
 ## 1. Principles
 
-The character definition is the editable source of truth. Head geometry and face-layout relationships are stored as normalized values. Preview pixels, pointer coordinates, timers and animation-frame handles are not serialized.
+The character definition is the editable source of truth. Body geometry, head geometry and face-layout relationships are stored as normalized values. Preview pixels, pointer coordinates, timers, derived body landmarks and animation-frame handles are not serialized.
 
-The canonical geometry groups are `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of the authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
+The top-level `body` object is independent from `face`. The canonical face geometry groups remain `head`, `view`, `layout`, `eyes`, `brows`, `nose` and `mouth`. The view transform is independent of the authored head proportions. The Balanced profile is a moderate design starting point, not a gender classification or anatomical standard.
 
 ## 2. Example
 
@@ -16,6 +16,31 @@ The canonical geometry groups are `head`, `view`, `layout`, `eyes`, `brows`, `no
   "schemaVersion": "2.7.0",
   "id": "eli-character-example",
   "name": "Untitled character",
+  "body": {
+    "shoulderSpan": 1.36,
+    "shoulderSlope": 8,
+    "ribcageWidth": 1.10,
+    "ribcageHeight": 1.20,
+    "waistWidth": 0.80,
+    "waistPosition": 0.62,
+    "pelvisWidth": 1.04,
+    "pelvisHeight": 0.78,
+    "armSpread": 0.30,
+    "upperArmLength": 1.04,
+    "forearmLength": 0.98,
+    "upperArmWidth": 0.31,
+    "forearmWidth": 0.25,
+    "handWidth": 0.24,
+    "handLength": 0.36,
+    "legSpacing": 0.27,
+    "thighLength": 1.30,
+    "calfLength": 1.25,
+    "thighWidth": 0.46,
+    "calfWidth": 0.32,
+    "ankleWidth": 0.18,
+    "footWidth": 0.40,
+    "footHeight": 0.18
+  },
   "face": {
     "head": {
       "width": 1.1,
@@ -210,11 +235,46 @@ The layout's `browOffset` establishes the brow row relative to the eye line; `br
 
 The mouth tuple remains in AdjustableMouth component units and is mapped into face coordinates by the source scale factor. A future visual-mouth library must remain separate from this phoneme bank.
 
+
+### Body
+
+The top-level `body` object contains independent, normalized front-view construction parameters. Each value is clamped to the documented range during import. Missing body objects in older files receive the current default; existing face/head values are preserved.
+
+| Field | Default | Range | Meaning |
+|---|---:|---:|---|
+| shoulderSpan | 1.36 | 1.00–1.75 | Shoulder span × head width |
+| shoulderSlope | 8° | −4°–24° | Shoulder slope |
+| armSpread | .30 | .08–.62 | Arm reach × head width |
+| ribcageWidth | 1.10 | .78–1.48 | Ribcage width × head width |
+| ribcageHeight | 1.20 | .82–1.72 | Ribcage height × head height |
+| waistWidth | .80 | .52–1.28 | Waist width × head width |
+| waistPosition | .62 | .36–.84 | Waist position within thorax |
+| pelvisWidth | 1.04 | .70–1.42 | Pelvis width × head width |
+| pelvisHeight | .78 | .52–1.18 | Pelvis height × head height |
+| upperArmLength | 1.04 | .72–1.42 | Upper-arm length × head height |
+| forearmLength | .98 | .68–1.38 | Forearm length × head height |
+| upperArmWidth | .31 | .20–.50 | Upper-arm width × head width |
+| forearmWidth | .25 | .16–.42 | Forearm width × head width |
+| handWidth | .24 | .14–.38 | Hand width × head width |
+| handLength | .36 | .24–.54 | Hand length × head height |
+| legSpacing | .27 | .12–.46 | Leg centre spacing × head width |
+| thighLength | 1.30 | .92–1.72 | Thigh length × head height |
+| calfLength | 1.25 | .90–1.68 | Calf length × head height |
+| thighWidth | .46 | .30–.68 | Thigh width × head width |
+| calfWidth | .32 | .20–.48 | Calf width × head width |
+| ankleWidth | .18 | .12–.28 | Ankle width × head width |
+| footWidth | .40 | .28–.62 | Foot width × head width |
+| footHeight | .18 | .10–.28 | Foot height × head height |
+
+The model uses head-relative drawing units, not universal body norms. Body-only geometry is separate from clothing, hair/accessories, pose, camera and identity. Derived landmarks and validation values are runtime outputs, not serialized source fields.
+
+The current renderer only produces a symmetric front-reference body. Whole-character preview forces a cloned front head view for alignment; it does not mutate the stored face.view values. The face-only renderer remains unchanged unless includeBody is requested.
+
 ## 4. Compatibility
 
-Definitions from schema 2.6.0 and earlier normalize to schema 2.7.0 with a default front view (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing head geometry, feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
+Definitions from schema 2.7.0 and earlier normalize to schema 2.8.0 with a default body object; existing head/face geometry and view transforms are preserved (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing head geometry, feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
 
-New exports always use schema 2.7.0.
+New exports always use schema 2.8.0.
 
 
 ## 5. Visual review metadata
