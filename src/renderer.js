@@ -577,6 +577,89 @@ function drawEyeComponent(parent, eye, options = {}) {
   return artwork;
 }
 
+function drawHeadEyeComponent(parent, eye, options = {}) {
+  const {
+    transform = "",
+    elementId = "eye-component",
+    lidOpacity = 1,
+  } = options;
+  const artwork = G(elementId, parent, {
+    transform,
+    "data-element": elementId,
+    "data-source-instrument": "AdjustableHead",
+  });
+  const amount = Math.max(0, Math.min(100, Number(eye.opening ?? 72))) / 72;
+  const open = Math.max(0, Math.min(1, amount));
+  const rotated = G("eye-rotation", artwork, {
+    transform: `rotate(${Number(eye.tilt || 0) * open} 0 0)`,
+  });
+  if (open > 0.025) {
+    const aperture = G("eye-aperture", rotated, {
+      transform: `scale(1 ${open})`,
+    });
+    P(
+      "M-24 1 -19-2 16-3 23 0 17 11 -17 11Z",
+      {
+        fill: "#fcf8f8",
+        stroke: "#4b424d",
+        "stroke-width": "1.05",
+        "stroke-linejoin": "round",
+      },
+      aperture,
+    );
+    const gaze = G("eye-gaze", aperture, {
+      transform: `translate(${Number(eye.x || 0) / 10} ${Number(eye.y || 0) / 10})`,
+    });
+    const iris = G("eye-iris", gaze, {
+      transform: `scale(${Math.max(0.35, Math.min(1.5, Number(eye.pupil || 52) / 52))})`,
+    });
+    P(
+      "M-11-2H10L8 10H-8Z",
+      {
+        fill: eye.color || "#aaa0b0",
+        stroke: "#726779",
+        "stroke-width": ".65",
+        "stroke-linejoin": "round",
+      },
+      iris,
+    );
+    P(
+      "M-3-2H3V5Q0 8-3 5Z",
+      { fill: "#29242f" },
+      iris,
+    );
+    P(
+      "M-26 2 -19-3 17-4 25 0 16-1 -19 0Z",
+      {
+        fill: "#28242f",
+        opacity: Math.max(0.7, Math.min(1, Number(lidOpacity ?? 1))),
+      },
+      aperture,
+    );
+    P(
+      "M-14 11Q0 13 14 11",
+      {
+        fill: "none",
+        stroke: "#645969",
+        "stroke-width": ".85",
+      },
+      aperture,
+    );
+  } else {
+    P(
+      "M-22 0Q0 3 22 0",
+      {
+        fill: "none",
+        stroke: "#28242f",
+        "stroke-width": "2",
+        "stroke-linecap": "round",
+      },
+      rotated,
+    );
+  }
+  return artwork;
+}
+
 function drawEyes(parent, face) {
   const view = face.view || {};
   const head = face.head;
@@ -585,8 +668,8 @@ function drawEyes(parent, face) {
     "data-element": "eyes",
     "data-view-yaw": resolveHeadView(view).yaw,
   });
-  const scaleX = face.eyes.width / 526;
-  const scaleY = face.eyes.height / 175;
+  const scaleX = face.eyes.width / 52;
+  const scaleY = face.eyes.height / 16;
   face.eyes.centers.forEach((center, index) => {
     const left = index === 0;
     const eye = {
@@ -605,16 +688,16 @@ function drawEyes(parent, face) {
         N(left ? -scaleX : scaleX) +
         " " +
         N(scaleY) +
-        ") translate(-512 -255)"
+        ")"
       : projectFeatureMatrix(center.x, center.y, head, view, {
           unitScaleX: scaleX,
           unitScaleY: scaleY,
-          sourceCenterX: 512,
-          sourceCenterY: 255,
+          sourceCenterX: 0,
+          sourceCenterY: 0,
           mirrorX: left ? -1 : 1,
           contour,
         }).matrix;
-    drawEyeComponent(group, eye, {
+    drawHeadEyeComponent(group, eye, {
       transform,
       elementId: left ? "eye-left" : "eye-right",
       lidOpacity: face.eyes.lidWeight ?? 0.48,
