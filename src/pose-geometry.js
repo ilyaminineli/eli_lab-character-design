@@ -267,6 +267,20 @@ export function derivePose(bodyInput, poseInput = POSE_DEFAULTS, head = {}) {
     headHeight = Number(head.height) || body.headHeight;
   const neckBottom =
     headHeight * (1 + Number(head.geometry?.neckLength ?? 0.16));
+  const anchors = {
+    headTop: upperPoint({ x: 0, y: 0.02 }),
+    forehead: upperPoint({ x: 0, y: 0.34 }),
+    earLeft: upperPoint({ x: -headWidth * 0.465, y: 0.78 }),
+    earRight: upperPoint({ x: headWidth * 0.465, y: 0.78 }),
+    neck: upperPoint({ x: 0, y: neckBottom }),
+    shoulderLeft: arms.left.shoulder,
+    shoulderRight: arms.right.shoulder,
+    wristLeft: arms.left.wrist,
+    wristRight: arms.right.wrist,
+    waist: upperPoint({ x: 0, y: body.waistY }),
+    hipLeft: legs.left.hip,
+    hipRight: legs.right.hip,
+  };
   const framePoints = [
     { x: -body.shoulderHalf * 1.15, y: body.shoulderY },
     { x: body.shoulderHalf * 1.15, y: body.shoulderY },
@@ -311,6 +325,7 @@ export function derivePose(bodyInput, poseInput = POSE_DEFAULTS, head = {}) {
     ...points.flatMap((p) => [p.x, p.y]),
     centerOfMass.x,
     centerOfMass.y,
+    ...Object.values(anchors).flatMap((point) => [point.x, point.y]),
     minimumArmCenterSeparation,
     minimumLegCenterSeparation,
     pose.torsoLean,
@@ -322,6 +337,7 @@ export function derivePose(bodyInput, poseInput = POSE_DEFAULTS, head = {}) {
     pose,
     arms,
     legs,
+    anchors,
     transform,
     centerOfMass,
     supportBounds,
