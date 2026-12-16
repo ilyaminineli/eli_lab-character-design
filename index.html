@@ -13,9 +13,10 @@
 
 <body>
   <header class="topbar">
-    <a class="wordmark" href="./"><b>ELI</b><span>LAB / FACE ELEMENT STUDIO</span></a>
+    <a class="wordmark" href="./"><b>ELI</b><span>LAB / CHARACTER DESIGN STUDIO</span></a>
     <nav aria-label="Main navigation">
       <button class="nav active" data-view="construct">CONSTRUCT</button>
+      <button class="nav" data-view="body">BODY LAB</button>
       <button class="nav" data-view="head">HEAD LAB</button>
       <button class="nav" data-view="layout">FACE LAYOUT</button>
       <button class="nav" data-view="eye">EYE LAB</button>
@@ -35,7 +36,7 @@
         <h1>Character <em>construction</em></h1>
         <p class="lede">A parametric head and coordinated face layout, with independent source-faithful eye and mouth components.</p>
       </div>
-      <div class="revision">SPECIFICATION<strong>v1.3.0</strong>SCHEMA · 2.7.0 / VISUAL REVIEW</div>
+      <div class="revision">SPECIFICATION<strong>v1.4.0</strong>SCHEMA · 2.8.0 / BODY ARCHITECTURE</div>
     </section>
 
     <section class="view active" id="view-construct">
@@ -55,6 +56,7 @@
                 <option value="custom">Custom / Manual</option>
               </select></label>
             <button class="link-action" data-open-lab="head">↗ OPEN HEAD LAB</button>
+            <button class="link-action" data-open-lab="body">↗ OPEN BODY LAB</button>
             <button class="link-action" data-open-lab="layout">↗ OPEN FACE LAYOUT</button>
           </section>
           <section class="control">
@@ -190,11 +192,13 @@
           <p>Export source-faithful component geometry as transparent SVG layers or a portable face package.</p>
           <button class="export primary" id="package">01　Export face package <b>↗</b></button>
           <button class="export" id="svg">02　Assembled face SVG <b>↗</b></button>
+          <button class="export" id="character-svg">03　Full character SVG <b>↗</b></button>
           <button class="export" id="png">03　Face preview PNG <b>↗</b></button>
           <button class="export" id="json">04　Face JSON <b>↗</b></button>
           <div class="rule"></div>
           <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
-          <button class="element-export" data-export-element="head"><span>00 / Head base</span><b>↓ SVG</b></button>
+          <button class="element-export" data-export-element="body"><span>00 / Body silhouette</span><b>↓ SVG</b></button>
+          <button class="element-export" data-export-element="head"><span>01 / Head base</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="eyes"><span>01 / Paired eyes</span><b>↓ SVG</b></button>
           <button class="element-export" data-export-element="brows"><span>02 / Paired brows</span><b>↓ SVG</b></button>
           <button class="element-export" id="export-single-eye"><span>01B / Single eye</span><b>↓ SVG</b></button>
@@ -474,7 +478,38 @@
     </section>
 
 
-    <section class="view lab-view review-page" id="view-review">
+    
+    <section class="view lab-view body-lab" id="view-body">
+      <div class="lab-heading">
+        <div>
+          <p class="eyebrow">STUDY / WHOLE-CHARACTER CONSTRUCTION / BODY ARCHITECTURE</p>
+          <h2>Body silhouette<span>.</span></h2>
+          <p class="lede">Build the connected figure from independent shoulder, thorax, waist, pelvis and limb dimensions.</p>
+        </div>
+        <div class="lab-heading-actions"><button class="quiet" id="body-reset">↺ RESET BODY</button></div>
+      </div>
+      <p class="body-intro">Measurements are relative drawing units: widths use head-width multiples; vertical segments use head-height multiples. These are construction references, not human proportions or identity categories.</p>
+      <div class="body-lab-grid">
+        <section class="body-controls-panel">
+          <header><b>01 / INDEPENDENT BODY PARAMETERS</b><small>HEAD-RELATIVE</small></header>
+          <div id="body-controls" class="body-controls"></div>
+        </section>
+        <section class="body-preview-panel">
+          <header><b>02 / CONNECTED CHARACTER</b><small>FRONT REFERENCE / NO GARMENT</small></header>
+          <div class="body-preview-stage" id="character-body-preview"></div>
+          <footer>
+            <span>DERIVED FIGURE HEIGHT <b id="body-height-readout">—</b></span>
+            <span class="body-validation" id="body-validation">BODY CONSTRUCTION / PASS</span>
+          </footer>
+          <label class="body-guide-toggle"><input type="checkbox" id="body-guides"> Show construction landmarks</label>
+          <header class="body-subhead"><b>03 / FLAT SILHOUETTE TEST</b><small>HEAD + BODY / FLAT VALUE</small></header>
+          <div class="body-silhouette-stage" id="character-silhouette-preview"></div>
+        </section>
+      </div>
+      <p class="body-limit">Current scope: a symmetric, neutral front-reference body construction. Pose, balance shifts, camera projection, garment volume, hair and accessories are separate systems and are not included in this body geometry. The same body should remain unchanged when those layers are introduced.</p>
+    </section>
+
+<section class="view lab-view review-page" id="view-review">
       <div class="lab-heading"><div>
         <p class="eyebrow">STUDY / VISUAL LANGUAGE / CROSS-CONTEXT CHECK</p>
         <h2>Visual reading<span>.</span></h2>
@@ -544,7 +579,7 @@
         </article>
       </div>
       <div class="docs">
-        <a href="docs/VISUAL_READING_REVIEW.md">00 / Visual reading review ↗</a><a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face
+        <a href="docs/BODY_ARCHITECTURE.md">00 / Body architecture ↗</a><a href="docs/VISUAL_READING_REVIEW.md">01 / Visual reading review ↗</a><a href="docs/PHILOSOPHY.md">01 / Design philosophy ↗</a><a href="docs/FACE_ELEMENT_STANDARD.md">02 / Face
           element standard ↗</a>
         <a href="docs/CHARACTER_SCHEMA.md">03 / Face data schema ↗</a><a href="docs/EXPORT_PIPELINE.md">04 / Export
           pipeline ↗</a><a href="docs/ROADMAP.md">05 / Roadmap ↗</a><a href="docs/STYLE_GUIDE.md">06 / Stylization guide ↗</a><a href="docs/JAPANESE_STYLIZATION_RESEARCH.md">07 / Japanese stylization research ↗</a><a href="docs/MILESTONES.md">08 / Milestones ↗</a><a href="docs/HEAD_CONSTRUCTION_AND_DEFORME_MANUAL.md">09 / Head construction &amp; デフォルメ manual ↗</a>
