@@ -516,16 +516,15 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const half = SPEC.head.width / 2;
   const height = SPEC.head.height;
   const topY = height * 0.014;
-  const foreheadY = height * 0.18;
-  const foreheadX = half * foreheadWidth * 0.48;
+  const craniumX = half * craniumWidth;
+  const craniumY = height * craniumHeight;
   const cheekY = height * Math.max(0.72, cheekboneHeight);
   const jawY = height * Math.max(0.88, Math.min(0.94, cheekboneHeight + 0.10));
   const taperY = jawY + (height - jawY) * 0.55;
   const midJawWidth = jawWidth + (chinWidth - jawWidth) * jawTaper;
 
   const stations = [
-    { name: "forehead", x: foreheadX, y: foreheadY },
-    { name: "cranium", x: half * craniumWidth, y: height * craniumHeight },
+    { name: "cranium", x: craniumX, y: craniumY },
     { name: "temple", x: half * templeWidth, y: height * 0.68 },
     { name: "cheek", x: half * cheekboneWidth, y: cheekY },
     { name: "jaw", x: half * jawWidth, y: jawY },
@@ -533,17 +532,18 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     { name: "chin", x: half * chinWidth, y: height }
   ].sort((a, b) => a.y - b.y);
 
-  // The cheek and temple stations are intentionally allowed to form a subtle
-  // lateral cheek apex. PCHIP tangents flatten at each local extremum instead
-  // of making the contour reverse abruptly between control handles.
+  // The cheek and temple stations may form a subtle cheek apex. PCHIP
+  // tangents flatten at local extrema instead of allowing control handles to
+  // reverse Y or produce the small hooks visible in the previous contour.
   const slopes = contourSlopes(stations);
+  if (stations[0].x >= stations[1].x) slopes[0] = 0;
   const upperSegments = contourHermiteSegments(stations, slopes);
-  const upperDy = foreheadY - topY;
+  const upperDy = stations[0].y - topY;
   const cap = {
     p0: { x: 0, y: topY },
-    p1: { x: foreheadX * 0.28, y: topY },
-    p2: { x: foreheadX - slopes[0] * upperDy / 3, y: foreheadY - upperDy / 3 },
-    p3: { x: foreheadX, y: foreheadY }
+    p1: { x: half * foreheadWidth * 0.42, y: topY },
+    p2: { x: craniumX - slopes[0] * upperDy / 3, y: craniumY - upperDy / 3 },
+    p3: { x: craniumX, y: craniumY }
   };
 
   const chinDrop = 0.012 + chinRoundness * 0.020;
