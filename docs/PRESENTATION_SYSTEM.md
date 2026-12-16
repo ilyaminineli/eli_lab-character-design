@@ -13,7 +13,7 @@ Presentation geometry is separate from the source body and face definition. The 
 
 ## Attachment sockets
 
-`ATTACHMENT_SOCKETS` defines the stable key set. `deriveAttachmentSockets()` derives body-connected positions from current body metrics, while fixed cranial anchors remain in the head coordinate frame. The current scaffold is a front-reference 2D placement convention, not a depth-aware bone rig. Socket keys form a compatibility contract; positions may be refined without renaming them.
+`ATTACHMENT_SOCKETS` defines the stable key set. `derivePose()` now returns an `anchors` map built from the same transformed landmarks used by the articulated figure. `deriveAttachmentSockets()` consumes those anchors so shoulders, wrists, waist and hips follow the current pose, while cranial anchors follow the shared head/trunk transform. The Pose Lab can display these markers and a selected-socket coordinate readout. This remains a front-reference 2D placement convention, not a depth-aware bone rig. Socket keys form a compatibility contract; positions may be refined without renaming them.
 
 ## Constraints
 
@@ -22,6 +22,7 @@ Presentation geometry is separate from the source body and face definition. The 
 - User-authored SVG path payloads are bounded and must be sanitized before DOM insertion in a later rendering milestone.
 - Layer collections have conservative item limits.
 - No accessory can modify body or face source fields.
+- Socket guides are inspection-only SVG output and are disabled in normal previews and production exports.
 - Hair layers are ordered by semantic kind: back, side, top, fringe. Runtime ordering is defined by the renderer, not array order alone.
 
 ## Next implementation gates
