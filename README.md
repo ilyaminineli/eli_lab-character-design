@@ -56,7 +56,7 @@ Face layout no longer stores nose and mouth positions as unrelated absolute valu
 | Eye line → nose | 0.25 u | Nose placement relative to the eye line |
 | Nose → mouth | 0.25 u | Mouth placement relative to the nose |
 
-The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .69 u with a rounded .29 u chin. The assembled face uses a softer upper-lid opacity (.48), adjustable in Construct; the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
+The default Balanced face uses 0.30 × 0.145 u eye component bounds, a 0.52 u centre span, a small centered nose point and the source Rest mouth pose. Its lower-face width is .75 u with a broad rounded .32 u chin; temple and cheek widths are .90 u and .91 u respectively. The assembled face uses a softer upper-lid opacity (.48), adjustable in Construct; the standalone AdjustableEye editor retains the original rendering. Eye component size, eye spacing and eye-span relationship remain separate values. Changing the head width proportionally shifts the paired eyes without scaling the original AdjustableEye component paths.
 
 The system clamps layout parameters to declared ranges and reduces vertical spacing when a shorter head would otherwise push the mouth below the chin. Validation checks bilateral eye symmetry, eye containment, mouth containment and top-to-bottom landmark order.
 
