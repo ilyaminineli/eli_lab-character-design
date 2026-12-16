@@ -41,9 +41,9 @@ const close = (actual, expected, tolerance = 1e-9) =>
     `expected ${actual} to be within ${tolerance} of ${expected}`,
   );
 
-test("schema 3.0 stores independent body and pose layers with the AdjustableHead face layout", () => {
-  assert.equal(DEFAULT.schemaVersion, "3.0.0");
-  assert.equal(SPEC.version, "1.6.0");
+test("schema 3.1 stores independent body, pose and presentation layers with the AdjustableHead face layout", () => {
+  assert.equal(DEFAULT.schemaVersion, "3.1.0");
+  assert.equal(SPEC.version, "1.7.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), [
     "brows",
     "eyes",
@@ -834,4 +834,61 @@ test("body region controls remain independent rather than selecting a bundled bo
   assert.notEqual(authored.shoulderHalf, base.shoulderHalf);
   assert.notEqual(authored.waistHalf, base.waistHalf);
   assert.notEqual(authored.figureHeightHeads, base.figureHeightHeads);
+});
+
+
+test("schema 3.1 defaults presentation and rig state without adding artwork", () => {
+  assert.deepEqual(DEFAULT.rig, { version: 1, showSockets: false, hiddenSockets: [] });
+  assert.deepEqual(DEFAULT.presentation, {
+    hair: { style: "none", color: "#34313a", accent: "#6b5665", visible: true, layers: [] },
+    accessories: [],
+    clothing: [],
+  });
+});
+
+test("schema 3.0 characters migrate to 3.1 with empty presentation data", () => {
+  const legacy = normalize({
+    schemaVersion: "3.0.0",
+    id: "legacy-character",
+    name: "Legacy",
+    body: { shoulderSpan: 1.52 },
+    pose: { torsoLean: 4, supportFoot: "left" },
+    face: { head: { width: 1.14, height: 1.53 }, view: { yaw: 24, pitch: 3, roll: -2 } },
+  });
+  assert.equal(legacy.schemaVersion, "3.1.0");
+  assert.equal(legacy.id, "legacy-character");
+  assert.equal(legacy.body.shoulderSpan, 1.52);
+  assert.equal(legacy.pose.torsoLean, 4);
+  assert.equal(legacy.pose.supportFoot, "left");
+  assert.deepEqual(legacy.face.view, { yaw: 24, pitch: 3, roll: -2 });
+  assert.deepEqual(legacy.presentation.accessories, []);
+  assert.deepEqual(legacy.presentation.clothing, []);
+  assert.equal(legacy.presentation.hair.style, "none");
+  assert.equal(legacy.rig.showSockets, false);
+});
+
+test("presentation records survive normalization and JSON round-trip independently", () => {
+  const source = {
+    hair: { style: "bob", color: "#112233", layers: [{ id: "fringe-a", kind: "fringe", path: "M0 0L1 1" }] },
+    accessories: [{
+      id: "glasses-main", type: "glasses", socket: "forehead",
+      x: 0.12, y: -0.04, rotation: 8, scaleX: 1.2, scaleY: 0.9, color: "#334455",
+    }],
+    clothing: [{
+      id: "outercoat", type: "outerwear", name: "Coat",
+      color: "#445566", layer: 4, geometry: { silhouette: "long" },
+    }],
+  };
+  const character = normalize({
+    presentation: source,
+    rig: { showSockets: true, hiddenSockets: ["earRight"] },
+  });
+  const roundTrip = normalize(JSON.parse(JSON.stringify(character)));
+  assert.deepEqual(roundTrip.presentation, character.presentation);
+  assert.deepEqual(roundTrip.rig, character.rig);
+  assert.equal(roundTrip.presentation.hair.layers[0].id, "fringe-a");
+  assert.equal(roundTrip.presentation.accessories[0].socket, "forehead");
+  assert.equal(roundTrip.presentation.clothing[0].id, "outercoat");
+  assert.equal(roundTrip.body.shoulderSpan, DEFAULT.body.shoulderSpan);
+  assert.equal(roundTrip.face.head.geometry.chinWidth, DEFAULT.face.head.geometry.chinWidth);
 });
