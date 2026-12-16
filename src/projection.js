@@ -56,23 +56,32 @@ export function sampleHeadHalfWidth(contour, y) {
  * The upper cranium retains volume; the lower face becomes a shallower wedge.
  * Values describe the front-to-back radius as a ratio of the local half-width.
  */
-export function sampleHeadDepthRadius(contour, y) {
-  const halfWidth = sampleHeadHalfWidth(contour, y);
-  const t = clamp(y / SPEC.head.height, 0, 1.04);
-  let depthRatio;
-  if (t < 0.5) {
-    depthRatio = 0.88 + (t / 0.5) * 0.02;
-  } else if (t < 0.78) {
-    const amount = (t - 0.5) / 0.28;
-    depthRatio = 0.9 + (0.78 - 0.9) * amount;
-  } else if (t < 0.94) {
-    const amount = (t - 0.78) / 0.16;
-    depthRatio = 0.78 + (0.66 - 0.78) * amount;
-  } else {
-    const amount = (t - 0.94) / 0.1;
-    depthRatio = 0.66 + (0.53 - 0.66) * amount;
+function sampleContourChannel(contour, segmentsKey, y) {
+  const segments = contour?.[segmentsKey] || [];
+  if (!segments.length) return 0;
+  const firstY = segments[0].p0.y;
+  const lastY = segments[segments.length - 1].p3.y;
+  const target = clamp(Number(y) || firstY, firstY, lastY);
+  for (const segment of segments) {
+    if (target >= segment.p0.y - 1e-8 && target <= segment.p3.y + 1e-8) {
+      return cubicPoint(segment, parameterAtY(segment, target)).x;
+    }
   }
-  return Math.max(0.001, halfWidth * depthRatio);
+  return 0;
+}
+
+/** AdjustableHead stores depth and centre offset on the same vertical rings
+ * that define the visible silhouette. Keep projection tied to those rings. */
+export function sampleHeadDepthRadius(contour, y) {
+  if (contour?.depthSegments?.length) {
+    return Math.max(0.001, sampleContourChannel(contour, "depthSegments", y));
+  }
+  const halfWidth = sampleHeadHalfWidth(contour, y);
+  return Math.max(0.001, halfWidth * 0.82);
+}
+
+export function sampleHeadCenterOffset(contour, y) {
+  return sampleContourChannel(contour, "centerSegments", y);
 }
 
 export function rotateHeadPoint(point, view = {}) {
@@ -114,7 +123,7 @@ function sampleLocalSurfacePoint(localX, localY, contour, depthOffset = 0) {
   return {
     x: localX,
     y: localY,
-    z: surfaceZ + depthOffset,
+    z: surfaceZ - sampleHeadCenterOffset(contour, localY) + depthOffset,
     surfaceU: u,
     surfaceZ,
   };
@@ -268,6 +277,35 @@ export function projectHeadOutline(
   ) {
     return null;
   }
+
+  if (contour?.rings?.length) {
+    // Port the source AdjustableHead ring projection: each ring has a
+    // horizontal half-width, depth radius and view-dependent depth centre.
+    // Pitch and roll remain supported by the studio's existing transform.
+    const yaw = angles.yaw * DEG;
+    const projectedView = { yaw: 0, pitch: angles.pitch, roll: angles.roll };
+    const right = [];
+    const left = [];
+    for (const ring of contour.rings) {
+      const radius = Math.hypot(
+        ring.width * Math.cos(yaw),
+        ring.depth * Math.sin(yaw),
+      );
+      const center = ring.center * Math.sin(yaw);
+      const r = projectHeadPoint3D(
+        { x: center + radius, y: ring.y, z: 0 },
+        projectedView,
+      );
+      const l = projectHeadPoint3D(
+        { x: center - radius, y: ring.y, z: 0 },
+        projectedView,
+      );
+      right.push({ x: r.x, y: r.y });
+      left.push({ x: l.x, y: l.y });
+    }
+    return smoothClosedPath([...right, ...left.slice(1, -1).reverse()]);
+  }
+
   const top = contour.rightSegments[0].p0.y;
   const bottom = contour.chinBottomY;
   const sampleCount = 72;
