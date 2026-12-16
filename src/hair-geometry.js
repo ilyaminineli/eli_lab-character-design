@@ -175,6 +175,9 @@ export function deriveHairGeometry(head = {}, hairInput = {}, view = {}) {
     sideRightEnd,
     ...tails.map((tail) => tail.endY + 8),
   );
+  const minYSource = hair.style === "bun"
+    ? points.crown.y - 76 - hair.crownVolume * 30
+    : points.crown.y - 24 - hair.crownVolume * 44;
   return {
     hair,
     layers: {
@@ -185,6 +188,9 @@ export function deriveHairGeometry(head = {}, hairInput = {}, view = {}) {
       bun,
       fringe: fringePath,
     },
-    bounds: { maxY: Math.max(0, (maxYSource - SOURCE_TOP) * SOURCE_SCALE) },
+    bounds: {
+      minY: (minYSource - SOURCE_TOP) * SOURCE_SCALE,
+      maxY: Math.max(0, (maxYSource - SOURCE_TOP) * SOURCE_SCALE),
+    },
   };
 }
