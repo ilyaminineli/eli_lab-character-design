@@ -228,7 +228,7 @@ export const MOUTH_SHAPES = Object.fromEntries([
 export const DEFAULT = {
   schemaVersion: SPEC.schemaVersion,
   id: "eli-face-" + Date.now().toString(36),
-  name: "Untitled face",
+  name: "Untitled character",
   body: { ...BODY_DEFAULTS },
   face: {
     head: { width: 1.10, height: 1.50, jawStyle: "neutral", geometry: { ...HEAD_SHAPE_DEFAULTS } },
