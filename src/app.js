@@ -240,6 +240,7 @@ function render(options = {}) {
   if (labs && activeView === "layout") renderLayoutLab();
   if (labs && activeView === "eye") renderEyeLab();
   if (labs && activeView === "mouth") renderMouthLab();
+  if (labs && activeView === "review") renderReviewLab();
   if (persistState) persist();
 }
 
