@@ -557,7 +557,8 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const chinRight = {
     p0: { x: chinX, y: height },
     p1: { x: chinX + lastSlope * chinHandleY, y: height + chinHandleY },
-    p2: { x: chinX * 0.34, y: chinBottomY },
+    // Roundness changes the width of the lower chin arc without changing the jaw or other facial cues.
+    p2: { x: chinX * (0.15 + chinRoundness * 0.30), y: chinBottomY },
     p3: { x: 0, y: chinBottomY }
   };
 
