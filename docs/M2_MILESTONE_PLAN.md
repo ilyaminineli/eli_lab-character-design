@@ -27,10 +27,13 @@ M1.7.1 remains open until every authored pose-review frame is inspected at thumb
 
 ## M2.2 — Hair construction
 
-- Separate rear mass, side locks, crown/top mass and fringe.
-- Define a scalp-relative attachment frame.
-- Add several editable construction presets, then freeform geometry.
-- Preserve line, fill and optional highlight as independent layer properties.
+- [x] Define editable `none`, `short`, `bob`, `long`, `twin-tails`, `bun` and `custom` starting presets.
+- [x] Render rear mass behind the head, with side locks, crown and fringe as separate foreground SVG layers.
+- [x] Derive the hair silhouette from AdjustableHead construction rings and reuse its source coordinate frame, head scaling and view projection.
+- [x] Add Hair Lab controls for preset, fringe type, rear/side length, crown volume, fringe depth, palette and visibility.
+- [x] Include hair in assembled character rendering and add an aligned standalone `hair.svg` export/package layer.
+- [ ] Artist review across narrow/wide heads and front/three-quarter/profile views; refine offsets without changing head geometry.
+- [ ] Add freeform point editing and sanitized custom-path import in a later construction stage.
 
 ## M2.3 — Accessory laboratory
 
