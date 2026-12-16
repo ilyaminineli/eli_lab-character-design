@@ -165,10 +165,38 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 **Current limit:** this is a front-view overlap convention and centre-line order check. It does not solve all thick-contour intersections, infer depth for custom crossings, or provide 3D occlusion.
 
-## M2 — Additional presentation geometry
+## M2 — Rig, Hair, Accessories & Clothing
 
-- [ ] Add hair, detailed ears, accessories and marks as separate geometry families.
-- [ ] Add hairstyle, detailed ears, accessories, marks and other presentation layers as separate geometry families.
+### M2.0 — Presentation schema foundation (**implemented in 1.7.0 / schema 3.1.0**)
+
+- [x] Add independent hair, accessory and clothing records.
+- [x] Add rig-inspector state and stable attachment socket identifiers.
+- [x] Integrate normalized presentation data into character definitions.
+- [x] Migrate schema 3.0 files without changing existing appearance or geometry.
+- [x] Verify JSON round trips and clamped accessory values.
+- [ ] Artist visual review remains separate from automated schema acceptance.
+
+### M2.1 — Attachment socket inspector
+
+- [ ] Derive socket positions from current body and pose landmarks.
+- [ ] Render optional labeled markers without changing production artwork.
+- [ ] Inspect head, torso, wrist and hip attachment placement.
+
+### M2.2 — Hair construction
+
+- [ ] Build independent rear mass, side locks, top mass and fringe layers.
+
+### M2.3 — Accessory laboratory
+
+- [ ] Build glasses, earrings, headwear, neckwear and handheld props with stable socket attachment.
+
+### M2.4 — Clothing construction
+
+- [ ] Build independent garment silhouettes and occlusion groups.
+
+### M2.5 — Assembly & interchange
+
+- [ ] Export aligned production layers and verify deterministic package round trips.
 
 ## Release principle
 
@@ -334,10 +362,38 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 **Current limit:** this is a front-view overlap convention and centre-line order check. It does not solve all thick-contour intersections, infer depth for custom crossings, or provide 3D occlusion.
 
-## M2 — Additional presentation geometry
+## M2 — Rig, Hair, Accessories & Clothing
 
-- [ ] Add hair, detailed ears, accessories and marks as separate geometry families.
-- [ ] Add hairstyle, detailed ears, accessories, marks and other presentation layers as separate geometry families.
+### M2.0 — Presentation schema foundation (**implemented in 1.7.0 / schema 3.1.0**)
+
+- [x] Add independent hair, accessory and clothing records.
+- [x] Add rig-inspector state and stable attachment socket identifiers.
+- [x] Integrate normalized presentation data into character definitions.
+- [x] Migrate schema 3.0 files without changing existing appearance or geometry.
+- [x] Verify JSON round trips and clamped accessory values.
+- [ ] Artist visual review remains separate from automated schema acceptance.
+
+### M2.1 — Attachment socket inspector
+
+- [ ] Derive socket positions from current body and pose landmarks.
+- [ ] Render optional labeled markers without changing production artwork.
+- [ ] Inspect head, torso, wrist and hip attachment placement.
+
+### M2.2 — Hair construction
+
+- [ ] Build independent rear mass, side locks, top mass and fringe layers.
+
+### M2.3 — Accessory laboratory
+
+- [ ] Build glasses, earrings, headwear, neckwear and handheld props with stable socket attachment.
+
+### M2.4 — Clothing construction
+
+- [ ] Build independent garment silhouettes and occlusion groups.
+
+### M2.5 — Assembly & interchange
+
+- [ ] Export aligned production layers and verify deterministic package round trips.
 
 ## Release principle
 
