@@ -100,3 +100,12 @@ Do not imitate a three-quarter view by arbitrarily shifting one eye. A turned he
 - Do not overcorrect a masculine-looking face by adding every stereotypically feminine cue.
 - Do not change AdjustableEye/Mouth source paths to solve face-level styling.
 - Judge the whole silhouette and feature arrangement, not isolated sliders.
+
+
+## 9. Visual review and interpretation limits
+
+Review a design through front, both three-quarter angles, both profiles, silhouette-only and assembled-face views. Repeat at different display sizes and inspect grayscale to check whether value structure carries the image independently from hue.
+
+Record intended visual qualities separately from the reading the design actually produces. Identify which observable cues dominate (head silhouette, eye aperture, brow direction, feature spacing, line weight and so on). Do not write inferred identity as a visual result. A viewer's reading can inform design legibility, but it is not evidence of the character's self-definition.
+
+The current tool only renders head and face components. Body silhouette, clothing, gesture, pose, accessories, props, voice and narrative framing must be reviewed in the wider character artwork.
