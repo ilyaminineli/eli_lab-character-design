@@ -25,7 +25,7 @@ import {
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
-import { ATTACHMENT_SOCKETS, deriveAttachmentSockets } from "./presentation.js";
+import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, createHairPreset, normalizeHair } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
   renderFace,
@@ -45,6 +45,7 @@ import {
   mouthSvgExport,
   mouthComponentSvgExport,
   characterSvgExport,
+  hairSvgExport,
 } from "./export.js";
 
 let faceDefinition = clone();
@@ -329,6 +330,7 @@ function render(options = {}) {
   if (labs && activeView === "mouth") renderMouthLab();
   if (labs && activeView === "review") renderReviewLab();
   if (labs && activeView === "body") renderBodyLab();
+  if (labs && activeView === "hair") renderHairLab();
   if (labs && activeView === "pose") renderPoseLab();
   if (labs && activeView === "sequence") renderPoseSequenceReview();
   if (persistState) persist();
@@ -1090,6 +1092,73 @@ function bindBodyLab() {
   };
 }
 
+
+function renderHairLab() {
+  const hair = faceDefinition.presentation.hair;
+  const values = {
+    "hair-preset": hair.style,
+    "hair-fringe": hair.fringe,
+    "hair-rear-length": hair.rearLength,
+    "hair-side-length": hair.sideLength,
+    "hair-crown-volume": hair.crownVolume,
+    "hair-fringe-depth": hair.fringeDepth,
+    "hair-color": hair.color,
+    "hair-accent": hair.accent,
+    "hair-visible": hair.visible,
+  };
+  for (const [id, value] of Object.entries(values)) {
+    const input = $(id);
+    if (!input) continue;
+    if (input.type === "checkbox") input.checked = Boolean(value);
+    else input.value = value;
+  }
+  const definition = clone(faceDefinition);
+  const preview = $("hair-preview");
+  if (preview)
+    preview.replaceChildren(renderFace(definition, { guide: false }));
+  setText(
+    "hair-summary",
+    hair.style.toUpperCase() + " / " + hair.fringe.toUpperCase() + " FRINGE",
+  );
+}
+
+function bindHairLab() {
+  const update = (changes) => {
+    faceDefinition.presentation.hair = normalizeHair({
+      ...faceDefinition.presentation.hair,
+      ...changes,
+    });
+    render();
+  };
+  $("hair-preset").onchange = (event) => {
+    const current = faceDefinition.presentation.hair;
+    faceDefinition.presentation.hair = createHairPreset(event.target.value, {
+      color: current.color,
+      accent: current.accent,
+      visible: current.visible,
+    });
+    render();
+  };
+  $("hair-fringe").onchange = (event) => update({ fringe: event.target.value });
+  for (const [id, key] of [
+    ["hair-rear-length", "rearLength"],
+    ["hair-side-length", "sideLength"],
+    ["hair-crown-volume", "crownVolume"],
+    ["hair-fringe-depth", "fringeDepth"],
+  ]) {
+    const input = $(id);
+    if (input) input.oninput = () => update({ [key]: Number(input.value) });
+  }
+  $("hair-color").oninput = (event) => update({ color: event.target.value });
+  $("hair-accent").oninput = (event) => update({ accent: event.target.value });
+  $("hair-visible").onchange = (event) => update({ visible: event.target.checked });
+  $("hair-reset").onclick = () => {
+    faceDefinition.presentation.hair = createHairPreset("none");
+    render();
+  };
+  $("hair-export").onclick = () => hairSvgExport(faceDefinition);
+}
+
 function renderPoseLab() {
   const host = $("pose-controls");
   const groups = [
@@ -1847,6 +1916,7 @@ function init() {
   bindMouthLab();
   bindReviewLab();
   bindBodyLab();
+  bindHairLab();
   bindPoseLab();
   bindPoseSequenceReview();
 
