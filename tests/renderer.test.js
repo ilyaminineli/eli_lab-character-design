@@ -5,7 +5,7 @@ import {
   MOUTH_DEFAULT_CONTROLS, normalize, makeMouthShape, deriveHeadContour
 } from "../src/geometry.js";
 import {
-  renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
+  renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
 } from "../src/renderer.js";
 
 class FakeSvgElement {
@@ -377,4 +377,42 @@ test("face-level eye tilt reaches the assembled eye component transform", () => 
   const canonical = renderFaceElement(DEFAULT, "eyes");
   assert.equal(find(canonical, node => node.attrs?.id === "eye-rotation").attrs.transform,
     "rotate(0 512 255)");
+});
+
+
+test("whole-character renderer connects body beneath head in one expanded coordinate frame", () => {
+  const character = normalize({ name: "Body test" });
+  const svg = renderCharacter(character);
+  const nodes = all(svg);
+  const body = find(svg, node => node.attrs?.id === "character-body");
+  const torso = find(svg, node => node.attrs?.id === "body-torso");
+  const head = find(svg, node => node.attrs?.id === "head-base");
+  const feet = find(svg, node => node.attrs?.id === "foot-left");
+  assert.equal(svg.attrs["data-character-preview"], "true");
+  assert.ok(Number(svg.attrs["data-figure-height-heads"]) > 5.5);
+  assert.ok(body && torso && head && feet);
+  assert.ok(nodes.indexOf(body) < nodes.indexOf(head), "body is painted beneath the head");
+  const faceOnly = renderFace(character);
+  assert.equal(find(faceOnly, node => node.attrs?.id === "character-body"), undefined);
+});
+
+test("body silhouette layer exports without head or face marks", () => {
+  const svg = renderFaceElement(normalize(), "body");
+  const nodes = all(svg);
+  assert.ok(nodes.some(node => node.attrs?.id === "character-body"));
+  assert.ok(nodes.some(node => node.attrs?.id === "body-torso"));
+  assert.ok(nodes.some(node => node.attrs?.id === "arm-left"));
+  assert.ok(nodes.some(node => node.attrs?.id === "leg-right"));
+  assert.ok(!nodes.some(node => node.attrs?.id === "head-base"));
+  assert.ok(!nodes.some(node => node.attrs?.id === "eyes"));
+  assert.ok(!nodes.some(node => node.attrs?.id === "nose"));
+});
+
+test("whole-character front projection does not mutate a stored turned head view", () => {
+  const character = normalize({ face: { view: { yaw: 45, pitch: 5, roll: -2 } } });
+  const svg = renderCharacter(character);
+  assert.equal(svg.attrs["data-head-yaw"], "0");
+  assert.equal(svg.attrs["data-head-pitch"], "0");
+  assert.equal(svg.attrs["data-head-roll"], "0");
+  assert.deepEqual(character.face.view, { yaw: 45, pitch: 5, roll: -2 });
 });
