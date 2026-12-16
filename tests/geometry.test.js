@@ -295,6 +295,15 @@ test("schema 2.4 untouched Standard head migrates to balanced defaults without r
   );
 });
 
+test("schema 2.9 untouched assembled-eye lash weight migrates to AdjustableHead source appearance", () => {
+  const migrated = normalize({
+    schemaVersion: "2.9.0",
+    face: { eyes: { lidWeight: 0.48 } },
+  });
+  assert.equal(migrated.schemaVersion, "3.0.0");
+  assert.equal(migrated.face.eyes.lidWeight, 1);
+});
+
 test("schema 2.5 faces migrate to default brows and soft face-eye presentation", () => {
   const old = normalize({
     schemaVersion: "2.5.0",
@@ -587,7 +596,7 @@ test("face derivation places the eye pair symmetrically in normalized face units
   assert.equal(face.validation.featuresInsideGuide, true);
   close(face.eyes.width, 0.3);
   close(face.eyes.height, 0.145);
-  close(face.eyes.lidWeight, 0.48);
+  close(face.eyes.lidWeight, 1.0);
   assert.equal(face.eyes.presentation, "soft");
   assert.equal(face.brows.style, "soft");
   close(face.brows.centers[0].y, 0.66);
