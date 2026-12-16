@@ -1108,3 +1108,13 @@ The first contour adaptation adds a dedicated lower-jaw / chin-shoulder station 
 The same derived contour is consumed by the frontal SVG outline, projected outline, surface-width sampling, feature visibility and construction guides. This avoids a separate "soft" silhouette that would disagree with three-quarter views or attached features.
 
 Visual acceptance is still open. Inspect front, both three-quarter directions and profile across narrow, broad, short and tall heads. The rounded terminal arc should read as a soft anime contour—not a spherical ball chin, an abrupt shelf, or an automatic feminine-coded jaw.
+
+## 13.9 — Source HeadRig visual and SVG integration
+
+The later integration is a direct renderer port of the `HeadRig` component in [AdjustableHead](https://github.com/ilyaminineli/AdjustableHead), not a second editor or a static image import. The source React component constructs SVG path geometry from eight rings in a 320 × 357 viewBox. The studio now derives the same ring outline and feeds it to the front renderer and its existing ring-aware 2.5D projection.
+
+The port includes the source radial gradient, clipped midface/jaw/temple planes, underjaw/neck mass, ears, prototype eyes, point/bridge nose treatment and resting-mouth marks. The HeadRig default appearance is used for assembled characters. AdjustableEye and AdjustableMouth remain independent editors and retain their own source paths, viewBoxes and export contracts.
+
+The reference sheet's 0.44 u eye centre span is now the schema 3.0 default. Untouched schema 2.x layouts using the previous 0.52 u default migrate to 0.44 u; customized layouts remain unchanged. The previous default upper-lid weight migrates to the source's full-weight lash shape. Neither migration changes body or pose data.
+
+This is still an illustration-oriented SVG surface, not a sculptable 3D head. Final acceptance requires the artist to inspect the generated face and full-character SVGs from front, three-quarter and profile views at both working and thumbnail scales, and to verify layer editability in the target illustration application.
