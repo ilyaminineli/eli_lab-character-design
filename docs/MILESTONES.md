@@ -1,7 +1,7 @@
-# Milestone Acceptance Record — Character Design Studio 1.5
+# Milestone Acceptance Record — Character Design Studio 1.6
 
-**Current schema:** 2.9.0  
-**Current implementation:** 1.5.0
+**Current schema:** 3.0.0  
+**Current implementation:** 1.6.0
 
 This document records the implementation boundary and acceptance criteria for the character-construction stages. Roadmap completion means code, geometry and automated validation exist; it does not mean the visual result has been artist-approved.
 
@@ -308,7 +308,7 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 **M1.8 is postponed and blocked until M1.7.1 is artist-accepted.** No further rig complexity should be implemented before this exit gate is complete.
 
 
-## M0.9 contour refinement — AdjustableHead adaptation
+## M1.4 / M1.5 — AdjustableHead visual SVG integration
 
 **Status:** Implemented; artist visual acceptance remains open.
 
@@ -317,3 +317,4 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Kept one contour source for front SVG, projected outlines and surface-width queries.
 - Did not import the standalone AdjustableHead rig or change the schema.
 - Acceptance still requires front / three-quarter / profile review at varied head proportions and target-application inspection.
+\n\n## M1.4 / M1.5 — AdjustableHead visual SVG integration\n\n**Status:** Implemented; artist visual acceptance remains open.\n\n- Ported the source ring-derived Catmull–Rom outline and shared multi-angle projection into the existing renderer.\n- Ported the source radial gradient, clipped midface/jaw/temple planes, underjaw mass, organic ears and source linework.\n- Ported the source prototype eye geometry and default nose/rest-mouth marks into assembled character rendering.\n- Preserved the standalone AdjustableEye and AdjustableMouth component editors and their original SVG coordinate contracts.\n- Kept the character definition independent from preview SVG output; schema 3.0 changes only the default layout and assembled-eye presentation baselines.\n- Automated tests validate SVG structure, source-layer presence, face projection and unchanged body/pose rendering.\n\n**Still required:** artist review of front, three-quarter and profile exports at working and thumbnail scales, followed by inspection in the target illustration application.\n
