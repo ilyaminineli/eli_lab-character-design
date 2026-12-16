@@ -93,7 +93,7 @@ function makeFacePackage(def) {
   const bodyMetrics = deriveBody(def.body, metrics.head);
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
-    ["geometry.json", encoder.encode(JSON.stringify({ face: metrics, body: bodyMetrics }, null, 2))],
+    ["geometry.json", encoder.encode(JSON.stringify({ ...metrics, body: bodyMetrics }, null, 2))],
     ["character.svg", encoder.encode(serialize(renderCharacter(def)))],
     ["body.svg", encoder.encode(serialize(renderFaceElement(def, "body")))],
     ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
