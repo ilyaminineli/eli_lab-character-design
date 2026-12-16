@@ -4,7 +4,11 @@ import {DEFAULT,SPEC,normalize} from "../src/geometry.js";
 import {BODY_DEFAULTS,deriveBody} from "../src/body-geometry.js";
 import {POSE_DEFAULTS,POSE_PRESETS,createPosePreset,normalizePose,derivePose} from "../src/pose-geometry.js";
 import {renderCharacter,renderFaceElement} from "../src/renderer.js";
-class FakeSvgElement{constructor(tag){this.tag=tag;this.attrs={};this.children=[];}setAttribute(k,v){this.attrs[k]=String(v);}appendChild(n){this.children.push(n);return n;}}
+class FakeSvgElement{
+ constructor(tag){this.tag=tag;this.attrs={};this.children=[];this.parent=null;}
+ setAttribute(k,v){this.attrs[k]=String(v);}
+ appendChild(n){n.parent=this;this.children.push(n);return n;}
+}
 globalThis.document={createElementNS(_ns,tag){return new FakeSvgElement(tag);}};
 const all=n=>[n,...(n.children||[]).flatMap(all)],find=(r,id)=>all(r).find(n=>n.attrs?.id===id);
 test("schema 2.9 adds a root-level pose independent of body and face",()=>{
@@ -29,10 +33,43 @@ test("torso orientation is shared by head without mutating source view or pose",
  const c=normalize({pose:{...createPosePreset("asymmetric"),torsoLean:11,ribcageTilt:-3,pelvisTilt:8},face:{view:{yaw:37,pitch:4,roll:-2}}}),body=structuredClone(c.body),pose=structuredClone(c.pose),svg=renderCharacter(c),upper=find(svg,"body-upper"),head=find(svg,"character-head");
  assert.ok(upper&&head);assert.equal(upper.attrs.transform,head.attrs.transform);assert.match(upper.attrs.transform,/rotate\(8/);assert.deepEqual(c.body,body);assert.deepEqual(c.pose,pose);assert.deepEqual(c.face.view,{yaw:37,pitch:4,roll:-2});
 });
-test("posed SVG exposes semantic segments, joints and projected support",()=>{
+test("posed SVG exposes semantic segments, joint attachments, and projected support",()=>{
  const svg=renderCharacter(normalize({pose:createPosePreset("expressive")}));
- for(const id of ["character-body","body-lower","body-upper","body-torso","arm-upper-left","arm-forearm-right","hand-shape-left","leg-upper-right","leg-lower-left","foot-shape-right","projected-center-of-mass"])assert.ok(find(svg,id),id);
- assert.ok(["inside","outside"].includes(find(svg,"character-body").attrs["data-projected-support"]));
+ for(const id of ["character-body","body-lower","body-upper","body-torso","arm-upper-left","arm-forearm-right","hand-shape-left","leg-upper-right","leg-lower-left","foot-shape-right","projected-center-of-mass","joint-patch-shoulder-left","joint-patch-elbow-left","joint-patch-wrist-right","joint-patch-knee-right","joint-patch-ankle-left"])assert.ok(find(svg,id),id);
+ const body=find(svg,"character-body");assert.ok(["inside","outside"].includes(body.attrs["data-projected-support"]));
+ assert.equal(body.attrs["data-arm-order"],"left-to-right");assert.equal(body.attrs["data-leg-order"],"left-to-right");
+});
+test("support-foot selection controls paired-leg draw order without changing coordinates",()=>{
+ const left=renderCharacter(normalize({pose:createPosePreset("walking")}));
+ assert.equal(find(left,"leg-left").attrs["data-depth-order"],"back");assert.equal(find(left,"leg-right").attrs["data-depth-order"],"front");
+ const rightPose={...createPosePreset("standing"),supportFoot:"right"};
+ const right=renderCharacter(normalize({pose:rightPose}));
+ assert.equal(find(right,"leg-right").attrs["data-depth-order"],"back");assert.equal(find(right,"leg-left").attrs["data-depth-order"],"front");
+});
+test("all four arrangements preserve limb side order across varied body proportions",()=>{
+ const studies=[
+  ["narrow-long",{shoulderSpan:1,armSpread:.08,upperArmLength:1.42,forearmLength:1.38,legSpacing:.12,thighLength:1.72,calfLength:1.68,thighWidth:.30,calfWidth:.20}],
+  ["wide-short",{shoulderSpan:1.75,armSpread:.62,upperArmLength:.72,forearmLength:.68,legSpacing:.46,thighLength:.92,calfLength:.90,thighWidth:.68,calfWidth:.48}],
+  ["wide-long",{shoulderSpan:1.75,armSpread:.08,upperArmLength:1.42,forearmLength:1.38,legSpacing:.12,thighLength:1.72,calfLength:1.68,thighWidth:.68,calfWidth:.48}],
+  ["narrow-short",{shoulderSpan:1,armSpread:.62,upperArmLength:.72,forearmLength:.68,legSpacing:.46,thighLength:.92,calfLength:.90,thighWidth:.30,calfWidth:.20}]
+ ];
+ for(const [study,changes] of studies){
+  const body={...BODY_DEFAULTS,...changes};
+  for(const preset of Object.keys(POSE_PRESETS)){
+   const posed=derivePose(body,createPosePreset(preset),{width:1,height:1.65});
+   assert.equal(posed.validation.armsKeepSideOrder,true,study+" / "+preset+" arms");
+   assert.equal(posed.validation.legsKeepSideOrder,true,study+" / "+preset+" legs");
+   assert.ok(posed.validation.minimumArmCenterSeparation>0,study+" / "+preset+" arm clearance");
+   assert.ok(posed.validation.minimumLegCenterSeparation>0,study+" / "+preset+" leg clearance");
+   assert.equal(posed.validation.poseFinite,true,study+" / "+preset+" finite geometry");
+  }
+ }
+});
+test("custom crossings remain artist-controlled and are reported rather than auto-corrected",()=>{
+ const pose=normalizePose({preset:"custom",joints:{left:{shoulder:-150,hip:-75},right:{shoulder:150,hip:75}}});
+ const posed=derivePose(BODY_DEFAULTS,pose,{width:1.1,height:1.5});
+ assert.equal(posed.pose.joints.left.shoulder,-150);assert.equal(posed.pose.joints.right.shoulder,150);
+ assert.equal(posed.validation.armsKeepSideOrder,false);assert.equal(posed.validation.legsKeepSideOrder,false);
 });
 test("body-only layer retains articulation and excludes the head",()=>{
  const svg=renderFaceElement(normalize({pose:createPosePreset("walking")}),"body");assert.ok(find(svg,"body-upper")&&find(svg,"arm-upper-left")&&find(svg,"leg-lower-right"));assert.equal(find(svg,"character-head"),undefined);

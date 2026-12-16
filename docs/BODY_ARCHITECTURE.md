@@ -142,3 +142,12 @@ Code completion does not constitute visual acceptance. The model's shape languag
 Body geometry remains the source of segment lengths and widths. The independent top-level `pose` object supplies torso lean, ribcage/pelvis tilt and joint rotations. The posed renderer derives elbow, wrist, knee, ankle and foot endpoints from those controls. Body Lab previews the current pose; Pose Lab changes only the pose object.
 
 The support readout is a front-view horizontal projection of graphic mass proxies. It does not establish physical balance or replace later depth-aware construction.
+
+
+## M1.7.1 — Pose attachment and overlap order
+
+The articulated renderer now keeps each foot inside its corresponding leg layer and each hand inside its corresponding arm layer. Both legs remain behind the torso. When one support foot is selected, that support leg is drawn behind the swing leg; with Both or None, a stable front-view convention is used. Arms retain a deterministic left-back/right-front order because this 2D model has no authored depth channel.
+
+Small fill-only patches mask doubled end-cap strokes at shoulders, elbows, wrists, knees and ankles. They do not add a separate mechanical-joint style or change the stored body dimensions.
+
+The renderer also exposes front-projected left/right centre-line ordering and minimum separation as SVG metadata. This catches side inversion in the paired limb paths; it does not prove that all thick silhouette contours are collision-free or infer 3D depth. An artist may still author deliberate crossings.

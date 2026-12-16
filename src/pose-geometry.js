@@ -13,11 +13,11 @@ export const POSE_DEFAULTS=Object.freeze({preset:"standing",torsoLean:0,ribcageT
 export const POSE_PRESETS=Object.freeze({
  standing:{label:"Standing",torsoLean:0,ribcageTilt:0,pelvisTilt:0,supportFoot:"both",joints:{left:zero(),right:zero()}},
  asymmetric:{label:"Asymmetric",torsoLean:-3,ribcageTilt:-4,pelvisTilt:5,supportFoot:"both",
-  joints:{left:{shoulder:-16,elbow:30,hip:-7,knee:12,ankle:-5},right:{shoulder:21,elbow:-22,hip:10,knee:-18,ankle:8}}},
+  joints:{left:{shoulder:-10,elbow:30,hip:3,knee:0,ankle:-5},right:{shoulder:8,elbow:-22,hip:3,knee:0,ankle:8}}},
  walking:{label:"Walking study",torsoLean:4,ribcageTilt:2,pelvisTilt:-3,supportFoot:"left",
-  joints:{left:{shoulder:-20,elbow:25,hip:-16,knee:8,ankle:-5},right:{shoulder:20,elbow:-18,hip:25,knee:-48,ankle:24}}},
+  joints:{left:{shoulder:-8,elbow:25,hip:-6,knee:0,ankle:-5},right:{shoulder:6,elbow:-18,hip:-8,knee:-4,ankle:24}}},
  expressive:{label:"Expressive",torsoLean:-6,ribcageTilt:5,pelvisTilt:2,supportFoot:"both",
-  joints:{left:{shoulder:122,elbow:28,hip:-6,knee:7,ankle:-4},right:{shoulder:-112,elbow:-32,hip:8,knee:-9,ankle:5}}}
+  joints:{left:{shoulder:122,elbow:28,hip:0,knee:0,ankle:0},right:{shoulder:-112,elbow:-32,hip:-2,knee:-2,ankle:0}}}
 });
 const LIMITS=Object.fromEntries(POSE_FIELDS.map(f=>[f.key,[f.min,f.max]]));
 const clamp=(v,min,max)=>{const n=Number(v);return Math.max(min,Math.min(max,Number.isFinite(n)?n:0));};
@@ -95,9 +95,14 @@ export function derivePose(bodyInput,poseInput=POSE_DEFAULTS,head={}){
  body.bounds={minX:Math.min(body.bounds.minX,...points.map(p=>p.x-margin)),maxX:Math.max(body.bounds.maxX,...points.map(p=>p.x+margin)),
   minY:Math.min(body.bounds.minY,...points.map(p=>p.y-margin)),maxY:Math.max(body.bounds.maxY,...points.map(p=>p.y+margin))};
  body.figureHeightHeads=body.bounds.maxY/h;
- const finite=[...points.flatMap(p=>[p.x,p.y]),centerOfMass.x,centerOfMass.y,pose.torsoLean,pose.ribcageTilt,pose.pelvisTilt];
+ const minimumHorizontalOrder=(left,right,keys)=>Math.min(...keys.map(key=>right[key].x-left[key].x));
+ const minimumArmCenterSeparation=minimumHorizontalOrder(arms.left,arms.right,["shoulder","elbow","wrist","handTip"]);
+ const minimumLegCenterSeparation=minimumHorizontalOrder(legs.left,legs.right,["hip","knee","ankle","toe"]);
+ const finite=[...points.flatMap(p=>[p.x,p.y]),centerOfMass.x,centerOfMass.y,minimumArmCenterSeparation,minimumLegCenterSeparation,pose.torsoLean,pose.ribcageTilt,pose.pelvisTilt];
  return{body,pose,arms,legs,transform,centerOfMass,supportBounds,validation:{
   ...body.validation,poseFinite:finite.every(Number.isFinite),centerOfMassFinite:Number.isFinite(centerOfMass.x)&&Number.isFinite(centerOfMass.y),
+  minimumArmCenterSeparation,minimumLegCenterSeparation,
+  armsKeepSideOrder:minimumArmCenterSeparation>0,legsKeepSideOrder:minimumLegCenterSeparation>0,
   projectedSupport,supportAssigned:pose.supportFoot!=="none"
  }};
 }

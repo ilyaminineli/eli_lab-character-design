@@ -249,3 +249,17 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Test four arrangements against varied independent body dimensions.
 - Review gesture readability and walking as an illustration study, not gait simulation.
 - Inspect SVG segment editability and layer order in the target illustration application.
+
+
+## M1.7.1 — Gesture Continuity & Joint Attachment Review
+
+- Rechecked all four M1.7 arrangements across four contrasting body-proportion combinations: narrow/long, wide/short, wide/long and narrow/short.
+- Corrected the preset joint values that caused left/right arms or legs to reverse their projected centre-line order under narrow spacing and long-limb proportions.
+- Added subtle fill-only joint attachment patches at shoulders, elbows, wrists, knees and ankles. They hide doubled endpoint strokes without introducing outlined mechanical joints.
+- Grouped each hand with its arm and each foot with its leg so limb depth ordering remains coherent.
+- Used the selected support side to place the support leg behind the swing leg; retained a stable left-back/right-front fallback when both or neither foot is selected.
+- Added front-projected centre-line separation diagnostics to derived pose validation and SVG metadata. Deliberate custom crossings are preserved and reported, not automatically corrected.
+- Added automated coverage for four arrangements × four contrasting body studies, attachment-layer presence, support-dependent leg ordering and custom crossing reporting.
+- Kept schema 2.9.0 and body/face/pose independence unchanged.
+
+**Remaining acceptance:** visual review in the target illustration application. Automated centre-line ordering is not a substitute for inspecting contour quality, especially in deliberately crossed or unusually overlapping custom poses.

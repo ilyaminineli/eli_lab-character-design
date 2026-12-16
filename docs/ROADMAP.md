@@ -132,11 +132,25 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [x] Add a front-view projected centre/support-interval diagnostic with explicit limitations.
 - [x] Migrate pre-2.9 definitions to Standing without rewriting body or face values.
 - [ ] Artist acceptance of joint attachments, segment overlap, silhouette continuity and gesture readability.
-- [ ] Review all four arrangements with varied body proportions.
+- [x] Exercise all four arrangements across four contrasting body-proportion studies (M1.7.1 front-view review).
 - [ ] Validate editable segment layers in the target illustration application.
 - [ ] Add depth-aware support contacts, 3D body projection and inverse kinematics only as later systems.
 
 **Current limit:** M1.7 is a static front-view 2D articulation layer. Its support diagnostic uses graphic mass proxies and a horizontal support interval; it is not a physical centre-of-mass solver or dynamic gait model.
+
+## M1.7.1 — Gesture Continuity & Joint Attachment Review (**implemented in 1.5.0 / schema 2.9.0**)
+
+- [x] Review Standing, Asymmetric, Walking Study and Expressive against narrow/long, wide/short, wide/long and narrow/short body proportions.
+- [x] Correct preset joint angles that inverted paired arm or leg centre-line order.
+- [x] Add fill-only shoulder, elbow, wrist, knee and ankle attachment patches to mask doubled segment end-cap strokes.
+- [x] Keep hands within their arm layers and feet within their corresponding leg layers.
+- [x] Draw the selected support leg behind the swing leg, with a stable front-view fallback for Both/None.
+- [x] Expose front-projected left/right centre-line order and minimum separation as SVG metadata.
+- [x] Preserve custom crossings; report them rather than rewriting artist-authored joint values.
+- [ ] Artist visual acceptance in the target illustration application, including thumbnail-scale silhouette review.
+
+**Current limit:** this is a front-view overlap convention and centre-line order check. It does not solve all thick-contour intersections, infer depth for custom crossings, or provide 3D occlusion.
+
 
 ## M2 — Additional presentation geometry
 

@@ -49,3 +49,31 @@ Body proportions, pose, clothing, hair/accessories, camera and identity remain d
 - Artist review confirms silhouette continuity, gesture readability and useful parameter ranges.
 
 Automated checks do not replace visual review in the target illustration application.
+
+
+## M1.7.1 — Gesture Continuity & Joint Attachment Review
+
+**Status:** implementation review complete; target-application visual acceptance remains open.  
+**Version boundary:** no schema change; the work remains on Character Design Studio 1.5.0 / schema 2.9.0.
+
+The four existing arrangements were checked against contrasting independent body proportions: narrow/long limbs, wide/short limbs, wide/long limbs, and narrow/short limbs. The tests use the same front-view derivation as production rendering; they do not replace an artist's visual review.
+
+### Findings and corrections
+
+- The original Asymmetric and Walking Study joint angles could pull the left/right arm and leg centre-lines through one another when limb lengths were long and shoulder/leg spacing was narrow. Expressive also brought the knees too close in the narrow/long study.
+- The four presets now retain their distinct upper-body gestures while keeping paired limb centre-lines in their expected left/right order across the proportion studies. Custom joint angles remain untouched; an intentional crossing is reported, not clamped away.
+- Shoulder, elbow, wrist, knee and ankle attachments now receive small fill-only overlap patches. They mask doubled segment end-cap strokes without adding outlined ball joints or changing segment widths.
+- The leg renderer keeps the two segments and foot inside one side-specific layer. The selected support leg is drawn behind the swing leg; when support is Both or None, a stable front-view left-back/right-front convention is used. Arms keep a deterministic left-back/right-front order, and each hand stays inside its own arm layer.
+- SVG metadata exposes the minimum horizontal centre-line separation and whether paired arms/legs preserve left-to-right order.
+
+The centre-line order check is deliberately limited: it detects a side inversion in the front projection, not every possible overlap between thick limb silhouettes. Intentional overlaps remain artist-controlled. The draw order is a stable 2D convention, not inferred depth or a 3D near/far solution.
+
+### Acceptance
+
+- All four presets retain finite geometry and left/right centre-line order across all four proportion studies.
+- Support-foot changes reverse the paired-leg draw order without changing pose coordinates.
+- Shoulder, elbow, wrist, knee and ankle attachment patches are present in assembled and body-only SVG output.
+- Custom crossing poses remain available and are identified by data-arm-order="crossed" and/or data-leg-order="crossed".
+- The existing body, face, pose schema, support diagnostic and export contracts remain unchanged.
+
+Visual inspection in the target illustration application is still required for final acceptance of contour quality, especially at thumbnail scale and with unusually overlapping or deliberately crossed custom poses.
