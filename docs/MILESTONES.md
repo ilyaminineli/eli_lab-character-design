@@ -1,7 +1,7 @@
 # Milestone Acceptance Record — Character Design Studio 1.2
 
 **Current schema:** 2.7.0  
-**Current implementation:** 1.2.0
+**Current implementation:** 1.3.0
 
 This document records the implementation boundary and acceptance criteria for the character-construction stages. Roadmap completion means code, geometry and automated validation exist; it does not mean the visual result has been artist-approved.
 
@@ -146,3 +146,32 @@ Do not mark artist review or target-application import validation complete based
 - Inspect aligned layers in the target illustration application; confirm the current turn can be continued in external illustration workflows.
 
 The current surface is an illustration-oriented 2.5D projection model, not a full anatomical head mesh. Its purpose is coherent view-dependent construction while preserving independent, gender-neutral design controls.
+
+
+## Visual Reading & Presentation Review (1.3.0)
+
+**Status:** Implemented as an inspection layer; artist acceptance remains open.
+
+### Implemented
+- Added a five-view comparison: front, left/right three-quarter and left/right profile, all derived from the same character definition.
+- Added head-only and assembled-face comparison to distinguish silhouette from feature arrangement.
+- Added non-destructive grayscale inspection.
+- Added an ephemeral review worksheet separating intended visual qualities, observed visual reading, dominant cues and what cannot be inferred from appearance.
+- Added a face-level eye-tilt control alongside independent eye width, height, spacing and lid-weight controls.
+- Kept review notes out of character JSON and package exports.
+- Kept identity outside face geometry and preserved the standalone AdjustableEye source instrument.
+
+### Acceptance checks
+- Review view switching does not mutate saved face.view or head/feature geometry.
+- All five comparison cells render one character definition with view-only yaw changes.
+- Grayscale changes preview presentation only; export data and source palettes remain unchanged.
+- Eye tilt is clamped to −18°–18° and applies to the assembled face layer.
+- Review worksheet values do not appear in JSON exports or saved character definitions.
+
+### Still requires artist acceptance
+- Review each head profile at small, medium and large drawing scales.
+- Compare silhouette and face-only readings with actual character references.
+- Conduct a full-character review including body silhouette, clothing, pose, gesture, props and narrative context.
+- Test interpretation across intended cultural and media contexts without treating readings as identity evidence.
+
+This layer applies THE UNFIXED distinction between self-definition, presentation, social reading, narrative framing and context. It does not turn those dimensions into appearance presets.
