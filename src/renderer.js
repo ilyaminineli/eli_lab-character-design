@@ -1614,6 +1614,36 @@ export function renderCharacter(character, options = {}) {
   });
 }
 
+export function renderHairElement(character) {
+  const face = deriveFace(character.face || DEFAULT.face);
+  const hairGeometry = deriveHairGeometry(
+    face.head,
+    character.presentation?.hair,
+    face.view,
+  );
+  const scaleY = Number(
+    face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height,
+  );
+  const bottom = Math.max(
+    headBottom(face.head),
+    hairGeometry.bounds.maxY * scaleY,
+  );
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: [-0.85, -0.15, 1.7, bottom + 0.3].join(" "),
+    role: "img",
+    "aria-label": "ELI LAB independent hair construction",
+    "data-hair-preview": "true",
+    "data-hair-style": hairGeometry.hair.style,
+  });
+  if (hairGeometry.hair.visible && hairGeometry.hair.style !== "none") {
+    drawHairBack(svg, face.head, hairGeometry);
+    drawHairFront(svg, face.head, hairGeometry);
+    drawHairFringe(svg, face.head, hairGeometry);
+  }
+  return svg;
+}
+
 export function renderStandaloneHead(character, options = {}) {
   const face = deriveFace(character.face || character);
   const svg = E("svg", {
