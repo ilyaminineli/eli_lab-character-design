@@ -1,4 +1,4 @@
-import { SPEC, deriveFace, BROW_STYLES } from "./geometry.js";
+import { SPEC, deriveFace, deriveHeadContour, BROW_STYLES } from "./geometry.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const C = {
@@ -51,27 +51,14 @@ function drawHeadBase(parent, head = {}) {
   const neckWidth = Number(shape.neckWidth ?? .27);
   const neckLength = Number(shape.neckLength ?? .18);
 
-  const jawControl = cheekboneWidth + (jawWidth - cheekboneWidth) * jawTaper;
-  const chinControl = chinWidth + (jawWidth - chinWidth) * (.15 + chinRoundness * .20);
-  const chinLift = chinRoundness * .004;
-  const chinDrop = chinRoundness * .010;
-
-  // A single smooth, mirrored contour. The cranium turns into the cheek and
-  // jaw gradually; ears never create notches in the face outline.
-  const outline = [
-    `M 0 ${y(.014)}`,
-    `C ${x(foreheadWidth * .42)} ${y(.002)} ${x(craniumWidth * .90)} ${y(.020)} ${x(craniumWidth)} ${y(craniumHeight)}`,
-    `C ${x(craniumWidth * .99)} ${y(craniumHeight + .09)} ${x(templeWidth * 1.01)} ${y(.67)} ${x(templeWidth)} ${y(.72)}`,
-    `C ${x(templeWidth * .99)} ${y(.76)} ${x(cheekboneWidth)} ${y(cheekboneHeight - .025)} ${x(cheekboneWidth)} ${y(cheekboneHeight)}`,
-    `C ${x(cheekboneWidth * .99)} ${y(cheekboneHeight + .075)} ${x(jawControl)} ${y(.92)} ${x(jawWidth)} ${y(.96)}`,
-    `C ${x(jawWidth * .98)} ${y(.985)} ${x(chinControl)} ${y(1 - chinLift)} ${x(chinWidth)} ${y(1)}`,
-    `Q 0 ${y(1 + chinDrop)} -${x(chinWidth)} ${y(1)}`,
-    `C -${x(chinControl)} ${y(1 - chinLift)} -${x(jawWidth * .98)} ${y(.985)} -${x(jawWidth)} ${y(.96)}`,
-    `C -${x(jawControl)} ${y(.92)} -${x(cheekboneWidth * .99)} ${y(cheekboneHeight + .075)} -${x(cheekboneWidth)} ${y(cheekboneHeight)}`,
-    `C -${x(cheekboneWidth)} ${y(cheekboneHeight - .025)} -${x(templeWidth * .99)} ${y(.76)} -${x(templeWidth)} ${y(.72)}`,
-    `C -${x(templeWidth * 1.01)} ${y(.67)} -${x(craniumWidth * .99)} ${y(craniumHeight + .09)} -${x(craniumWidth)} ${y(craniumHeight)}`,
-    `C -${x(craniumWidth * .90)} ${y(.020)} -${x(foreheadWidth * .42)} ${y(.002)} 0 ${y(.014)} Z`
-  ].join(" ");
+  // The contour is derived from shape-preserving cubic stations. This keeps
+  // the cranium, temple, cheek, jaw and chin in one continuous curve without
+  // reversing control-point order or introducing small contour hooks.
+  const contour = deriveHeadContour(shape);
+  const firstPoint = contour.segments[0].p0;
+  const outline = `M ${N(firstPoint.x)} ${N(firstPoint.y)} ${contour.segments.map(segment =>
+    `C ${N(segment.p1.x)} ${N(segment.p1.y)} ${N(segment.p2.x)} ${N(segment.p2.y)} ${N(segment.p3.x)} ${N(segment.p3.y)}`
+  ).join(" ")} Z`;
 
   const group = G("head-base", parent, {
     transform: `scale(${N(scaleX)} ${N(scaleY)})`,
@@ -80,7 +67,9 @@ function drawHeadBase(parent, head = {}) {
     "data-jaw-style": head.jawStyle || "neutral",
     "data-cranium-width": craniumWidth,
     "data-jaw-width": jawWidth,
-    "data-chin-width": chinWidth
+    "data-chin-width": chinWidth,
+    "data-contour-model": contour.model,
+    "data-contour-continuity": "C1"
   });
 
   // The neck attaches beneath the chin and flares only slightly at its base.
@@ -117,7 +106,7 @@ function drawHeadBase(parent, head = {}) {
     "stroke-linecap": "round",
     "stroke-linejoin": "round",
     "data-head-outline": "true",
-    "data-contour-bottom": N(h * (1 + chinDrop))
+    "data-contour-bottom": N(contour.chinBottomY)
   }, silhouetteGroup);
 
   const defs = E("defs", {}, group);
