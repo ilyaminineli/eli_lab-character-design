@@ -111,6 +111,21 @@ test("head contour uses ordered shape-preserving cubic stations with C1 joins", 
   assert.ok(contour.chinBottomY > SPEC.head.height);
 });
 
+test("chin roundness independently reshapes the lower chin arc", () => {
+  const round = deriveHeadContour({ ...HEAD_SHAPE_DEFAULTS, chinRoundness: .90 });
+  const narrow = deriveHeadContour({ ...HEAD_SHAPE_DEFAULTS, chinRoundness: .10 });
+  const roundHandle = round.segments.find(segment =>
+    Math.abs(segment.p0.x - SPEC.head.width * HEAD_SHAPE_DEFAULTS.chinWidth / 2) < 1e-9 &&
+    Math.abs(segment.p0.y - SPEC.head.height) < 1e-9
+  ).p2.x;
+  const narrowHandle = narrow.segments.find(segment =>
+    Math.abs(segment.p0.x - SPEC.head.width * HEAD_SHAPE_DEFAULTS.chinWidth / 2) < 1e-9 &&
+    Math.abs(segment.p0.y - SPEC.head.height) < 1e-9
+  ).p2.x;
+  assert.ok(roundHandle > narrowHandle);
+  assert.ok(round.chinBottomY > narrow.chinBottomY);
+});
+
 test("head contour remains finite and ordered at geometry extremes", () => {
   const contour = deriveHeadContour({
     craniumWidth: 1.06, craniumHeight: .58, foreheadWidth: 1.02,
