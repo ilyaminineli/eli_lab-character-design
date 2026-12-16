@@ -18,6 +18,7 @@ import {
   renderStandaloneMouth,
   renderStandaloneHead,
   renderHairElement,
+  renderAccessoryElement,
 } from "../src/renderer.js";
 
 class FakeSvgElement {
@@ -701,4 +702,97 @@ test("hair can be hidden from the assembled character and exported as its own al
     Number(hairSvg.attrs.viewBox.split(" ")[3]) >
     Number(shortSvg.attrs.viewBox.split(" ")[3]),
   );
+});
+
+
+test("accessories render as separate stable-ID groups attached to their declared sockets", () => {
+  const character = normalize({
+    presentation: {
+      accessories: [
+        {
+          id: "main-glasses",
+          type: "glasses",
+          name: "Round glasses",
+          socket: "forehead",
+          x: 0.02,
+          y: 0.42,
+          geometry: { variant: "round" },
+          color: "#123456",
+          detailColor: "#abcdef",
+        },
+        {
+          id: "left-earring",
+          type: "earring",
+          socket: "earLeft",
+          geometry: { variant: "hoop" },
+        },
+        {
+          id: "right-hand-phone",
+          type: "handheld",
+          socket: "wristRight",
+          geometry: { variant: "phone" },
+        },
+      ],
+    },
+  });
+  const signature = JSON.stringify(character);
+  const svg = renderCharacter(character);
+  const glasses = find(svg, (node) => node.attrs?.id === "accessory-main-glasses");
+  const earring = find(svg, (node) => node.attrs?.id === "accessory-left-earring");
+  const phone = find(svg, (node) => node.attrs?.id === "accessory-right-hand-phone");
+  assert.ok(glasses && earring && phone);
+  assert.equal(glasses.attrs["data-attachment-socket"], "forehead");
+  assert.equal(glasses.attrs["data-accessory-variant"], "round");
+  assert.equal(earring.attrs["data-attachment-socket"], "earLeft");
+  assert.equal(phone.attrs["data-accessory-type"], "handheld");
+  assert.ok(glasses.attrs.transform.includes("translate("));
+  assert.ok(find(glasses, (node) => node.tag === "ellipse"));
+  assert.ok(find(phone, (node) => node.tag === "rect"));
+  assert.equal(JSON.stringify(character), signature);
+});
+
+test("hidden accessory records are omitted while other independent instances remain", () => {
+  const character = normalize({
+    presentation: {
+      accessories: [
+        { id: "visible-ear", type: "earring", socket: "earRight", visible: true },
+        { id: "hidden-ear", type: "earring", socket: "earLeft", visible: false },
+      ],
+    },
+  });
+  const svg = renderCharacter(character);
+  assert.ok(find(svg, (node) => node.attrs?.id === "accessory-visible-ear"));
+  assert.equal(find(svg, (node) => node.attrs?.id === "accessory-hidden-ear"), undefined);
+});
+
+test("head-only preview includes head-scope accessories but omits body-scope props", () => {
+  const character = normalize({
+    presentation: {
+      accessories: [
+        { id: "head-hat", type: "headwear", socket: "headTop" },
+        { id: "wrist-prop", type: "handheld", socket: "wristRight" },
+      ],
+    },
+  });
+  const face = renderFace(character, { guide: false });
+  assert.ok(find(face, (node) => node.attrs?.id === "accessory-head-hat"));
+  assert.equal(find(face, (node) => node.attrs?.id === "accessory-wrist-prop"), undefined);
+});
+
+test("accessory SVG output contains only the requested item and shares character viewBox", () => {
+  const character = normalize({
+    presentation: {
+      hair: { style: "long" },
+      accessories: [
+        { id: "item-one", type: "headwear", socket: "headTop" },
+        { id: "item-two", type: "earring", socket: "earRight" },
+      ],
+    },
+  });
+  const assembled = renderCharacter(character);
+  const standalone = renderAccessoryElement(character, "item-two");
+  assert.equal(standalone.attrs["data-accessory-id"], "item-two");
+  assert.equal(standalone.attrs.viewBox, assembled.attrs.viewBox);
+  assert.ok(find(standalone, (node) => node.attrs?.id === "accessory-item-two"));
+  assert.equal(find(standalone, (node) => node.attrs?.id === "accessory-item-one"), undefined);
 });
