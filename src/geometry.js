@@ -1159,6 +1159,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   };
   const shape = { ...HEAD_SHAPE_DEFAULTS, ...(input || {}) };
   const craniumWidth = clamp(shape.craniumWidth, 0.88, 1.06, HEAD_SHAPE_DEFAULTS.craniumWidth);
+  const craniumHeight = clamp(shape.craniumHeight, 0.36, 0.58, HEAD_SHAPE_DEFAULTS.craniumHeight);
   const foreheadWidth = clamp(shape.foreheadWidth, 0.8, 1.02, HEAD_SHAPE_DEFAULTS.foreheadWidth);
   const templeWidth = clamp(shape.templeWidth, 0.72, 0.98, HEAD_SHAPE_DEFAULTS.templeWidth);
   const cheekboneWidth = clamp(shape.cheekboneWidth, 0.82, 1.04, HEAD_SHAPE_DEFAULTS.cheekboneWidth);
@@ -1181,14 +1182,32 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     (chinWidth / 0.32) *
     (0.82 + jawTaper * 0.35) *
     (0.9 + chinRoundness * 0.15);
+  // Region-height controls deform the same source rings rather than creating
+  // a second outline model. The defaults are calibrated to the original
+  // AdjustableHead ring positions (temple 0.75u, cheek 0.996u, jaw 1.165u).
+  const templeY = clamp(
+    0.75 + (craniumHeight - 0.49) * 0.9,
+    0.63,
+    0.84,
+  );
+  const cheekY = clamp(
+    0.996 + (cheekboneHeight - 0.78) * 0.5,
+    templeY + 0.08,
+    1.06,
+  );
+  const jawY = clamp(
+    1.165 + (cheekboneHeight - 0.78) * 0.4,
+    cheekY + 0.09,
+    1.28,
+  );
 
   const rings = [
     { name: "crown", y: y(31), width: 0, depth: 0, center: -12 * unit },
     { name: "cranial-cap", y: y(55), width: 57 * (craniumWidth / 0.97) * unit, depth: 57 * unit, center: -13 * unit },
     { name: "forehead", y: y(103), width: 0.55 * sourceUnit * (foreheadWidth / 0.94) * unit, depth: 85 * unit, center: -11 * unit },
-    { name: "temple", y: y(155), width: 87 * (templeWidth / 0.9) * unit, depth: 83 * unit, center: -6 * unit },
-    { name: "cheekbone", y: y(196), width: 78 * (cheekboneWidth / 0.91) * unit, depth: 71 * unit, center: 1 * unit },
-    { name: "jaw-angle", y: y(224), width: jawStation * unit, depth: 48 * unit, center: 15 * unit },
+    { name: "temple", y: templeY, width: 87 * (templeWidth / 0.9) * unit, depth: 83 * unit, center: -6 * unit },
+    { name: "cheekbone", y: cheekY, width: 78 * (cheekboneWidth / 0.91) * unit, depth: 71 * unit, center: 1 * unit },
+    { name: "jaw-angle", y: jawY, width: jawStation * unit, depth: 48 * unit, center: 15 * unit },
     { name: "chin-shoulder", y: y(263 - (chinRoundness - 0.68) * 5), width: chinStation * unit, depth: 20 * unit, center: 42 * unit },
     { name: "chin-bottom", y: y(279), width: 0, depth: 0, center: 51 * unit },
   ].map((ring) => ({
