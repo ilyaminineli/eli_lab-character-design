@@ -10,6 +10,7 @@ import {
   derivePose,
 } from "../src/pose-geometry.js";
 import { renderCharacter, renderFaceElement } from "../src/renderer.js";
+import { ATTACHMENT_SOCKETS, deriveAttachmentSockets } from "../src/presentation.js";
 class FakeSvgElement {
   constructor(tag) {
     this.tag = tag;
@@ -289,4 +290,21 @@ test("body-only layer retains articulation and excludes the head", () => {
       find(svg, "leg-lower-right"),
   );
   assert.equal(find(svg, "character-head"), undefined);
+});
+
+
+test("pose derivation exposes attachment anchors that follow articulated landmarks", () => {
+  const standing = derivePose(DEFAULT.body, DEFAULT.pose, DEFAULT.face.head);
+  const asymPose = createPosePreset("asymmetric");
+  const asymmetric = derivePose(DEFAULT.body, asymPose, DEFAULT.face.head);
+  const standingSockets = deriveAttachmentSockets(standing);
+  const asymmetricSockets = deriveAttachmentSockets(asymmetric);
+
+  assert.deepEqual(Object.keys(standingSockets).sort(), Object.keys(ATTACHMENT_SOCKETS).sort());
+  for (const socket of Object.values(standingSockets)) {
+    assert.ok(Number.isFinite(socket.x) && Number.isFinite(socket.y));
+  }
+  assert.notDeepEqual(standingSockets.wristRight, asymmetricSockets.wristRight);
+  assert.notDeepEqual(standingSockets.shoulderRight, asymmetricSockets.shoulderRight);
+  assert.notDeepEqual(standingSockets.waist, asymmetricSockets.waist);
 });
