@@ -2983,3 +2983,26 @@ footer {
   justify-self: start;
   margin-top: 2px
 }
+
+
+.head-view-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 3px 0 7px
+}
+
+.head-view-presets button {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: 9px var(--mono);
+  letter-spacing: .04em
+}
+
+.head-view-presets button.active {
+  border-color: var(--accent);
+  background: #f3e6e1;
+  color: var(--accent)
+}
