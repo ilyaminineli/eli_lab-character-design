@@ -1,4 +1,8 @@
 import { SPEC, deriveFace, deriveHeadContour, BROW_STYLES } from "./geometry.js";
+import {
+  headSurfaceVisibility, projectFeatureMatrix, projectHeadOutline, projectHeadPoint3D,
+  projectHeadSurfacePoint, resolveHeadView
+} from "./projection.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const C = {
@@ -21,6 +25,14 @@ const P = (d, attrs, parent) => E("path", { d, ...attrs }, parent);
 const N = value => Number(value).toFixed(4);
 let componentId = 0;
 
+const isFrontView = view => {
+  const angles = resolveHeadView(view);
+  return Math.abs(angles.yaw) < .001 && Math.abs(angles.pitch) < .001 && Math.abs(angles.roll) < .001;
+};
+const PTS = points => points.map((point, index) =>
+  (index ? "L " : "M ") + N(point.x) + " " + N(point.y)
+).join(" ");
+
 function headBottom(head = {}) {
   const heightScale = Number(head.scaleY || Number(head.height || SPEC.head.height) / SPEC.head.height);
   const neckLength = Number(head.geometry?.neckLength ?? .18);
@@ -28,11 +40,11 @@ function headBottom(head = {}) {
   return neckBottom + .08;
 }
 
-function drawHeadBase(parent, head = {}) {
+function drawHeadBase(parent, head = {}, view = {}) {
   const width = Number(head.width || SPEC.head.width);
   const height = Number(head.height || SPEC.head.height);
-  const scaleX = width / SPEC.head.width;
-  const scaleY = height / SPEC.head.height;
+  const scaleX = Number(head.scaleX || width / SPEC.head.width);
+  const scaleY = Number(head.scaleY || height / SPEC.head.height);
   const shape = head.geometry || {};
   const half = SPEC.head.width / 2;
   const h = SPEC.head.height;
@@ -46,61 +58,83 @@ function drawHeadBase(parent, head = {}) {
   const chinRoundness = Number(shape.chinRoundness ?? .76);
   const neckWidth = Number(shape.neckWidth ?? .27);
   const neckLength = Number(shape.neckLength ?? .18);
-
-  // The contour is derived from shape-preserving cubic stations. This keeps
-  // the cranium, temple, cheek, jaw and chin in one continuous curve without
-  // reversing control-point order or introducing small contour hooks.
+  const angles = resolveHeadView(view);
+  const front = isFrontView(angles);
+  const localHead = { ...head, scaleX: 1, scaleY: 1 };
   const contour = deriveHeadContour(shape);
   const firstPoint = contour.segments[0].p0;
-  const outline = `M ${N(firstPoint.x)} ${N(firstPoint.y)} ${contour.segments.map(segment =>
-    `C ${N(segment.p1.x)} ${N(segment.p1.y)} ${N(segment.p2.x)} ${N(segment.p2.y)} ${N(segment.p3.x)} ${N(segment.p3.y)}`
-  ).join(" ")} Z`;
+  const frontOutline = "M " + N(firstPoint.x) + " " + N(firstPoint.y) + " " + contour.segments.map(segment =>
+    "C " + N(segment.p1.x) + " " + N(segment.p1.y) + " " + N(segment.p2.x) + " " + N(segment.p2.y) + " " + N(segment.p3.x) + " " + N(segment.p3.y)
+  ).join(" ") + " Z";
+  const outline = front ? frontOutline : projectHeadOutline(localHead, angles, contour);
 
   const group = G("head-base", parent, {
-    transform: `scale(${N(scaleX)} ${N(scaleY)})`,
+    transform: "scale(" + N(scaleX) + " " + N(scaleY) + ")",
     "data-head-width": width,
     "data-head-height": height,
     "data-jaw-style": head.jawStyle || "neutral",
     "data-cranium-width": craniumWidth,
     "data-jaw-width": jawWidth,
     "data-chin-width": chinWidth,
+    "data-head-view-yaw": angles.yaw,
+    "data-head-view-pitch": angles.pitch,
+    "data-head-view-roll": angles.roll,
+    "data-surface-model": "ellipsoid-wedge"
   });
 
-  // The neck attaches beneath the chin and flares only slightly at its base.
+  // The neck remains connected to the head while narrowing in profile.
   const neckTop = h * .92;
   const neckBottom = h * (1 + neckLength);
   const neckHalfTop = half * neckWidth * .49;
   const neckHalfBottom = neckHalfTop * 1.05;
-  const neck = G("head-neck", group, { "data-region": "neck" });
-  P(`M ${N(-neckHalfTop)} ${N(neckTop)} C ${N(-neckHalfTop * .96)} ${N(neckTop + .12)} ${N(-neckHalfBottom)} ${N(neckBottom - .06)} ${N(-neckHalfBottom)} ${N(neckBottom)} Q 0 ${N(neckBottom + h * .025)} ${N(neckHalfBottom)} ${N(neckBottom)} C ${N(neckHalfBottom)} ${N(neckBottom - .06)} ${N(neckHalfTop * .96)} ${N(neckTop + .12)} ${N(neckHalfTop)} ${N(neckTop)} Z`, {
-    fill: C.skinShade,
-    stroke: C.inkSoft,
-    "stroke-width": ".006",
-    "stroke-linejoin": "round"
+  const neckCenter = projectHeadPoint3D({ x: 0, y: neckTop, z: .025 }, angles);
+  const yawRadians = angles.yaw * Math.PI / 180;
+  const neckCompression = Math.hypot(Math.cos(yawRadians), .68 * Math.sin(yawRadians));
+  const neck = G("head-neck", group, {
+    "data-region": "neck",
+    transform: "translate(" + N(neckCenter.x) + " " + N(neckCenter.y) + ") rotate(" + N(angles.roll) + ") scale(" + N(neckCompression) + " 1) translate(0 " + N(-neckTop) + ")"
+  });
+  P("M " + N(-neckHalfTop) + " " + N(neckTop) +
+    " C " + N(-neckHalfTop * .96) + " " + N(neckTop + .12) + " " + N(-neckHalfBottom) + " " + N(neckBottom - .06) + " " + N(-neckHalfBottom) + " " + N(neckBottom) +
+    " Q 0 " + N(neckBottom + h * .025) + " " + N(neckHalfBottom) + " " + N(neckBottom) +
+    " C " + N(neckHalfBottom) + " " + N(neckBottom - .06) + " " + N(neckHalfTop * .96) + " " + N(neckTop + .12) + " " + N(neckHalfTop) + " " + N(neckTop) + " Z", {
+    fill: C.skinShade, stroke: C.inkSoft, "stroke-width": ".006", "stroke-linejoin": "round"
   }, neck);
 
-  // Ears sit behind the contour and are only partially exposed.
+  // Ears are attached to the lateral head surface. Surface visibility culls
+  // the far ear naturally as the head approaches profile.
   const earY = h * .75;
-  const earX = half * templeWidth + .006;
-  const ears = G("head-ears", group, { "data-region": "ears" });
-  E("ellipse", {
-    cx: N(-earX), cy: N(earY), rx: ".036", ry: ".072",
-    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".006"
-  }, ears);
-  E("ellipse", {
-    cx: N(earX), cy: N(earY), rx: ".036", ry: ".072",
-    fill: C.skin, stroke: C.inkSoft, "stroke-width": ".006"
-  }, ears);
+  const earX = half * templeWidth * .98;
+  const ears = G("head-ears", group, { "data-region": "surface-attached ears" });
+  for (const side of [-1, 1]) {
+    const x = side * earX;
+    const visible = headSurfaceVisibility(x, earY, localHead, angles, { contour }) > .015;
+    const frame = projectFeatureMatrix(x, earY, localHead, angles, {
+      unitScaleX: .036, unitScaleY: .072, contour
+    });
+    const ear = G(side < 0 ? "ear-left" : "ear-right", ears, {
+      transform: frame.matrix, opacity: visible ? 1 : 0, "data-visible": String(visible)
+    });
+    E("ellipse", {
+      cx: "0", cy: "0", rx: "1", ry: "1",
+      fill: C.skin, stroke: C.inkSoft, "stroke-width": ".10"
+    }, ear);
+    if (visible) {
+      P("M -.28 -.32 Q .12 -.08 -.12 .35", {
+        fill: "none", stroke: C.detail, "stroke-width": ".07",
+        "stroke-linecap": "round", opacity: ".45"
+      }, ear);
+    }
+  }
 
-  const silhouetteGroup = G("head-silhouette", group, { "data-region": "continuous symmetric outer contour" });
+  const silhouetteGroup = G("head-silhouette", group, {
+    "data-region": "continuous projected head contour"
+  });
   const silhouette = P(outline, {
-    fill: C.skin,
-    stroke: C.ink,
-    "stroke-width": ".007",
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
+    fill: C.skin, stroke: C.ink, "stroke-width": ".007",
+    "stroke-linecap": "round", "stroke-linejoin": "round",
     "data-head-outline": "true",
-    "data-contour-model": contour.model,
+    "data-contour-model": front ? contour.model : "projected-" + contour.model,
     "data-contour-continuity": "C1",
     "data-contour-bottom": N(contour.chinBottomY)
   }, silhouetteGroup);
@@ -111,46 +145,59 @@ function drawHeadBase(parent, head = {}) {
   P(outline, {}, clip);
 
   const cranium = G("head-cranium", group, {
-    "data-region": "upper cranial mass",
-    "clip-path": `url(#${clipId})`
+    "data-region": "upper cranial mass", "clip-path": "url(#" + clipId + ")",
+    opacity: front ? 1 : .035
   });
   E("ellipse", {
-    cx: "0",
-    cy: N(h * craniumHeight * .49),
-    rx: N(half * craniumWidth * .98),
-    ry: N(h * craniumHeight * .49),
-    fill: "#fffaf3",
-    opacity: ".055"
+    cx: "0", cy: N(h * craniumHeight * .49),
+    rx: N(half * craniumWidth * .98), ry: N(h * craniumHeight * .49),
+    fill: "#fffaf3", opacity: ".055"
   }, cranium);
 
-  const temples = G("head-temples", group, { "data-region": "temple transition" });
-  P(`M -${N(half * craniumWidth * .93)} ${y(.42)} Q -${N(half * templeWidth)} ${y(.59)} -${N(half * templeWidth * .98)} ${y(.70)}`, {
+  // These subtle front-plane marks are suppressed while turned; unprojected
+  // strokes would otherwise read as flat stickers on the new surface.
+  const detailOpacity = front ? .10 : 0;
+  const temples = G("head-temples", group, {
+    "data-region": "temple transition", opacity: detailOpacity
+  });
+  P("M -" + N(half * craniumWidth * .93) + " " + y(.42) +
+    " Q -" + N(half * templeWidth) + " " + y(.59) + " -" + N(half * templeWidth * .98) + " " + y(.70), {
     fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".10"
   }, temples);
-  P(`M ${N(half * craniumWidth * .93)} ${y(.42)} Q ${N(half * templeWidth)} ${y(.59)} ${N(half * templeWidth * .98)} ${y(.70)}`, {
+  P("M " + N(half * craniumWidth * .93) + " " + y(.42) +
+    " Q " + N(half * templeWidth) + " " + y(.59) + " " + N(half * templeWidth * .98) + " " + y(.70), {
     fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".10"
   }, temples);
 
-  const cheeks = G("head-cheeks", group, { "data-region": "cheek transition" });
-  P(`M -${N(half * templeWidth * .98)} ${y(.74)} Q -${N(half * cheekboneWidth * .96)} ${y(.81)} -${N(half * jawWidth * .96)} ${y(.91)}`, {
+  const cheeks = G("head-cheeks", group, {
+    "data-region": "cheek transition", opacity: detailOpacity
+  });
+  P("M -" + N(half * templeWidth * .98) + " " + y(.74) +
+    " Q -" + N(half * cheekboneWidth * .96) + " " + y(.81) + " -" + N(half * jawWidth * .96) + " " + y(.91), {
     fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".12"
   }, cheeks);
-  P(`M ${N(half * templeWidth * .98)} ${y(.74)} Q ${N(half * cheekboneWidth * .96)} ${y(.81)} ${N(half * jawWidth * .96)} ${y(.91)}`, {
+  P("M " + N(half * templeWidth * .98) + " " + y(.74) +
+    " Q " + N(half * cheekboneWidth * .96) + " " + y(.81) + " " + N(half * jawWidth * .96) + " " + y(.91), {
     fill: "none", stroke: C.detail, "stroke-width": ".003", opacity: ".12"
   }, cheeks);
 
   const mandible = G("head-mandible", group, {
-    "data-region": "lower-face plane",
-    "clip-path": `url(#${clipId})`,
-    opacity: ".07"
+    "data-region": "lower-face plane", "clip-path": "url(#" + clipId + ")",
+    opacity: front ? .07 : 0
   });
-  P(`M -${N(half * cheekboneWidth * .90)} ${y(.82)} Q 0 ${y(.92)} ${N(half * cheekboneWidth * .90)} ${y(.82)} L ${N(half * cheekboneWidth * .90)} ${y(1.02)} L -${N(half * cheekboneWidth * .90)} ${y(1.02)} Z`, {
+  P("M -" + N(half * cheekboneWidth * .90) + " " + y(.82) +
+    " Q 0 " + y(.92) + " " + N(half * cheekboneWidth * .90) + " " + y(.82) +
+    " L " + N(half * cheekboneWidth * .90) + " " + y(1.02) +
+    " L -" + N(half * cheekboneWidth * .90) + " " + y(1.02) + " Z", {
     fill: C.skinShade, stroke: "none"
   }, mandible);
 
-  const chin = G("head-chin", group, { "data-region": "chin plane" });
+  const chin = G("head-chin", group, {
+    "data-region": "chin plane", opacity: front ? 1 : 0
+  });
   const chinMark = .035 + chinRoundness * .018;
-  P(`M -${N(half * chinWidth * .40)} ${y(1 - chinMark)} Q 0 ${y(1.005 - chinRoundness * .015)} ${N(half * chinWidth * .40)} ${y(1 - chinMark)}`, {
+  P("M -" + N(half * chinWidth * .40) + " " + y(1 - chinMark) +
+    " Q 0 " + y(1.005 - chinRoundness * .015) + " " + N(half * chinWidth * .40) + " " + y(1 - chinMark), {
     fill: "none", stroke: C.detail, "stroke-width": ".0025", opacity: ".08", "stroke-linecap": "round"
   }, chin);
   return silhouette;
