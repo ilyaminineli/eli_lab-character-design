@@ -64,8 +64,6 @@ function drawHeadBase(parent, head = {}) {
     "data-cranium-width": craniumWidth,
     "data-jaw-width": jawWidth,
     "data-chin-width": chinWidth,
-    "data-contour-model": contour.model,
-    "data-contour-continuity": "C1"
   });
 
   // The neck attaches beneath the chin and flares only slightly at its base.
@@ -102,6 +100,8 @@ function drawHeadBase(parent, head = {}) {
     "stroke-linecap": "round",
     "stroke-linejoin": "round",
     "data-head-outline": "true",
+    "data-contour-model": contour.model,
+    "data-contour-continuity": "C1",
     "data-contour-bottom": N(contour.chinBottomY)
   }, silhouetteGroup);
 
