@@ -897,12 +897,13 @@ This is a suggested refinement of the current roadmap, not a replacement of exis
 - add identity-anchor preservation tests;
 - add soft/angular mixed examples and chibi transformation fixture.
 
-### M1.4 — Multi-angle Head Projection
-- add yaw/pitch/roll;
-- construct curved facial surface;
-- implement far-eye compression and centreline wrapping;
-- derive ears, jaw and nose from the same view transform;
-- add front/three-quarter/profile visual fixture suite.
+### M1.4 — Multi-angle Head Projection (implemented in 1.2.0)
+- [x] add yaw/pitch/roll as a view-only transform;
+- [x] construct the shared 2.5D ellipsoid/wedge facial surface;
+- [x] implement far-eye/ear visibility, foreshortening and centreline wrapping;
+- [x] derive the outer head contour, nose treatment and feature frames from the same view transform;
+- [x] add front/three-quarter/profile projection and renderer fixtures;
+- [ ] artist review across different head geometries and validation in the target illustration application.
 
 ### M1.5 — Layer and Registration Tooling
 - align feature layers across views;
