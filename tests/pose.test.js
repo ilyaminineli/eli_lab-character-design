@@ -27,7 +27,7 @@ test("articulation changes joint endpoints without changing body dimensions",()=
 });
 test("torso orientation is shared by head without mutating source view or pose",()=>{
  const c=normalize({pose:{...createPosePreset("asymmetric"),torsoLean:11,ribcageTilt:-3,pelvisTilt:8},face:{view:{yaw:37,pitch:4,roll:-2}}}),body=structuredClone(c.body),pose=structuredClone(c.pose),svg=renderCharacter(c),upper=find(svg,"body-upper"),head=find(svg,"character-head");
- assert.ok(upper&&head);assert.equal(upper.attrs.transform,head.attrs.transform);assert.match(upper.attrs.transform,/rotate\\(8/);assert.deepEqual(c.body,body);assert.deepEqual(c.pose,pose);assert.deepEqual(c.face.view,{yaw:37,pitch:4,roll:-2});
+ assert.ok(upper&&head);assert.equal(upper.attrs.transform,head.attrs.transform);assert.match(upper.attrs.transform,/rotate\(8/);assert.deepEqual(c.body,body);assert.deepEqual(c.pose,pose);assert.deepEqual(c.face.view,{yaw:37,pitch:4,roll:-2});
 });
 test("posed SVG exposes semantic segments, joints and projected support",()=>{
  const svg=renderCharacter(normalize({pose:createPosePreset("expressive")}));
