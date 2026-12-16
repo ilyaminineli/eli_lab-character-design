@@ -1,6 +1,6 @@
 # ELI LAB — Character Design Studio
 
-A measured, stylized character-construction system. The head is built from independent structural parameters and a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
+A measured, stylized character-construction system. Whole-character proportions, head geometry and face layout are independent parameter groups. The head is built from a continuous projected surface; eyes, brows, nose and mouth follow shared face-layout relationships and a saved yaw/pitch/roll view transform. The original AdjustableEye and AdjustableMouth component editors remain separate source-owned instruments.
 
 **Current version:** 1.4.0  
 **Schema:** 2.8.0  
