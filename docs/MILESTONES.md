@@ -378,3 +378,27 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Check side-lock/ear overlap and fringe placement at working and thumbnail scales.
 - Review front, three-quarter and profile exports; refine hair projection and silhouette offsets without changing AdjustableHead geometry.
 - Freeform path editing and sanitized custom SVG import remain future work.
+
+
+## M2.3 — Accessory Laboratory
+
+**Status:** Implemented in Character Design Studio 1.9.0; artist visual acceptance remains open.
+
+### Implemented
+- Added an Accessory Lab with multi-item inventory, add/remove, item selection and live whole-character preview.
+- Added glasses, earrings, headwear, neckwear and handheld-prop families.
+- Added variants: rectangular/round glasses, drop/hoop earrings, cap/beanie headwear, tie/scarf neckwear and wand/phone/book props.
+- Added socket reassignment, local X/Y offsets, rotation, independent X/Y scale, visibility, palette and accessory-to-accessory draw order.
+- Added stable item IDs and normalized family-specific variants.
+- Rendered each item through the existing attachment socket system; accessory records do not modify body, pose, head or face geometry.
+- Added individual aligned SVG export and `accessories/` package layers.
+- Added tests for all accessory families, variants, normalization, safe primitive generation, multi-instance rendering, visibility, head-only scope and export viewBox alignment.
+
+### Still requires artist review
+- Inspect glasses alignment with eye position and three-quarter head projection.
+- Check earrings against ear outline and side-lock overlaps.
+- Review headwear crown silhouette and neckwear alignment.
+- Check handheld prop scale and orientation against posed wrists.
+- Refine source-controlled primitives to match the intended line weight and drawing style before adding freeform paths.
+
+**Rendering boundary:** current accessories are rendered above the assembled character. Their `layer` parameter orders items relative to each other; it is not yet a full depth/occlusion system between body, hair, head and accessory layers.
