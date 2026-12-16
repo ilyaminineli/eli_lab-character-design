@@ -1,6 +1,6 @@
 # ELI LAB — Character Design Studio
 
-ELI LAB Character Design Studio 1.7.0 / schema 3.1.0. The current face preview and head-contour controls are deliberately frozen while the project moves into presentation systems.
+ELI LAB Character Design Studio 1.8.0 / schema 3.1.0. The current face preview and head-contour controls are deliberately frozen while the project moves into presentation systems.
 
 The M2.0 presentation schema is integrated into the character definition: independent hair, accessory, clothing and rig-inspector records with legacy migration and JSON round-trip tests. This is data integration only; hair, accessory and garment rendering are separate future milestones.
 
