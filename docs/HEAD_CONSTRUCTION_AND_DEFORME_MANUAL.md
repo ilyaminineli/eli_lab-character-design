@@ -1039,6 +1039,8 @@ Automated tests confirm coordinate identity at zero angles, finite feature matri
 
 ## Final recommendation
 
-The next substantive quality improvement is **not another face preset**. It is a surface-aware head model with a smooth, inspectable contour and a view transform shared by every feature. After that, implement stylization as separate exaggeration and omission axes while preserving identity anchors.
+The surface-aware head construction described in this manual is now implemented as M1.4: the continuous contour, its derived 2.5D depth profile, and the view transform are shared by the head, eyes, brows, nose, mouth and ears. The implementation remains an illustration-oriented projection model rather than a full anatomical mesh.
+
+The next quality gate is **artist review across diverse head geometries and target-application layer validation**, not another gendered preset. After that, continue with visual nose/mouth construction and coordinated expressions while preserving independent feature controls, identity anchors, and the separation between stylization exaggeration and omission.
 
 This keeps the program useful as a construction instrument rather than turning it into a preset picker.
