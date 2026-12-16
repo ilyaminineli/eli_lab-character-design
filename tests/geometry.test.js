@@ -464,3 +464,13 @@ test("nose construction styles remain unchanged by component integration", () =>
     assert.equal(result.nose.style, style);
   }
 });
+
+test("face eye tilt is independently bounded in the character schema", () => {
+  const base = normalize();
+  assert.equal(base.face.eyes.tilt, 0);
+  const authored = normalize({ face: { eyes: { tilt: 7.5, presentation: "open" } } });
+  assert.equal(authored.face.eyes.tilt, 7.5);
+  assert.equal(deriveFace(authored.face).eyes.tilt, 7.5);
+  assert.equal(normalize({ face: { eyes: { tilt: 90 } } }).face.eyes.tilt, 18);
+  assert.equal(normalize({ face: { eyes: { tilt: -90 } } }).face.eyes.tilt, -18);
+});
