@@ -1667,6 +1667,52 @@ export function renderCharacter(character, options = {}) {
   });
 }
 
+export function renderAccessoryElement(character, accessoryId) {
+  const face = deriveFace(character.face || DEFAULT.face);
+  const posed = derivePose(character.body, character.pose, face.head);
+  const body = posed.body;
+  const hairGeometry = deriveHairGeometry(
+    face.head,
+    character.presentation?.hair,
+    face.view,
+  );
+  const scaleY = Number(
+    face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height,
+  );
+  const minX = Math.min(SPEC.canvas.x, body.bounds.minX);
+  const maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, body.bounds.maxX);
+  const top = Math.min(
+    SPEC.canvas.y,
+    body.bounds.minY,
+    hairGeometry.bounds.minY ? hairGeometry.bounds.minY * scaleY : 0,
+  );
+  const bottom = Math.max(
+    SPEC.canvas.y + SPEC.canvas.height,
+    headBottom(face.head),
+    body.bounds.maxY,
+    hairGeometry.bounds.maxY ? hairGeometry.bounds.maxY * scaleY : 0,
+  );
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: [minX, top, maxX - minX, bottom - top].join(" "),
+    role: "img",
+    "aria-label": "ELI LAB accessory layer " + accessoryId,
+    "data-accessory-preview": "true",
+    "data-accessory-id": accessoryId,
+  });
+  const accessory = character.presentation?.accessories?.find(
+    (item) => item.id === accessoryId,
+  );
+  if (accessory)
+    drawAccessoryItems(
+      svg,
+      { ...character, presentation: { accessories: [accessory] } },
+      posed,
+      { includeBody: true },
+    );
+  return svg;
+}
+
 export function renderHairElement(character) {
   const face = deriveFace(character.face || DEFAULT.face);
   const hairGeometry = deriveHairGeometry(
