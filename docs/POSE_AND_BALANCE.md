@@ -108,3 +108,8 @@ Artist sign-off remains locked until all six criteria are marked Pass and target
 - [ ] All six criteria pass and artist sign-off is recorded.
 
 **M1.8 remains postponed.** Rig expansion may be reconsidered only after this visual and temporal acceptance gate is completed. Automated tests, centre-line diagnostics and a completed UI worksheet do not substitute for artist review.
+
+
+### Review-record invalidation
+
+A saved visual acceptance record is associated with the character ID and a signature of its current body and face definition. Changing body, head or face geometry makes the previous record stale; it is ignored and must be completed again. The saved pose is excluded from this signature because the sequence review renders its own temporary key configurations.

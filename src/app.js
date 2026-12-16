@@ -976,6 +976,9 @@ function bindPoseLab(){
 function poseReviewStorageKey(){
   return poseReviewStoragePrefix + String(faceDefinition.id || "untitled");
 }
+function poseReviewDefinitionSignature(){
+  return JSON.stringify({body:faceDefinition.body,face:faceDefinition.face});
+}
 function defaultPoseReviewRecord(){
   return {checks:{silhouette:"not-reviewed",attachments:"not-reviewed",overlap:"not-reviewed",gesture:"not-reviewed",support:"not-reviewed",temporal:"not-reviewed"},
     targetApplicationChecked:false,artistSignoff:false,notes:""};
@@ -985,11 +988,12 @@ function readPoseReviewRecord(){
   try{
     const stored=JSON.parse(localStorage.getItem(poseReviewStorageKey())||"null");
     if(!stored||typeof stored!=="object")return defaults;
+    if(stored.definitionSignature!==poseReviewDefinitionSignature())return defaults;
     return {...defaults,...stored,checks:{...defaults.checks,...(stored.checks||{})}};
   }catch{return defaults;}
 }
 function savePoseReviewRecord(record){
-  const next={...record,characterId:faceDefinition.id||"untitled",updatedAt:new Date().toISOString()};
+  const next={...record,characterId:faceDefinition.id||"untitled",definitionSignature:poseReviewDefinitionSignature(),updatedAt:new Date().toISOString()};
   try{localStorage.setItem(poseReviewStorageKey(),JSON.stringify(next));}catch{}
   return next;
 }

@@ -3,6 +3,17 @@ import assert from "node:assert/strict";
 import {BODY_DEFAULTS} from "../src/body-geometry.js";
 import {derivePose} from "../src/pose-geometry.js";
 import {POSE_SEQUENCES,createPoseSequenceFrame} from "../src/pose-sequences.js";
+import {normalize} from "../src/geometry.js";
+import {renderCharacter} from "../src/renderer.js";
+
+class FakeSvgElement {
+ constructor(tag){this.tag=tag;this.attrs={};this.children=[];}
+ setAttribute(key,value){this.attrs[key]=String(value);}
+ appendChild(node){this.children.push(node);return node;}
+}
+globalThis.document={createElementNS(_namespace,tag){return new FakeSvgElement(tag);}};
+const all=node=>[node,...(node.children||[]).flatMap(all)];
+const find=(root,id)=>all(root).find(node=>node.attrs?.id===id);
 
 test("M1.7.1 includes two manually authored six-configuration action studies",()=>{
  assert.deepEqual(Object.keys(POSE_SEQUENCES),["reachReturn","stepTransfer"]);
@@ -46,4 +57,21 @@ test("sequence frame selection rejects unknown sequences and invalid indices",()
  assert.throws(()=>createPoseSequenceFrame("unknown",0),/Unknown pose sequence/);
  assert.throws(()=>createPoseSequenceFrame("reachReturn",-1),/out of range/);
  assert.throws(()=>createPoseSequenceFrame("reachReturn",6),/out of range/);
+});
+
+
+test("all authored sequence frames render complete characters without mutating the source definition",()=>{
+ const source=normalize(),before=structuredClone(source);
+ for(const [sequenceId,sequence] of Object.entries(POSE_SEQUENCES)){
+  for(let index=0;index<sequence.frames.length;index++){
+   const definition=structuredClone(source);
+   definition.pose=createPoseSequenceFrame(sequenceId,index);
+   const svg=renderCharacter(definition);
+   assert.ok(find(svg,"character-body"),sequenceId+" / "+index+" body");
+   assert.ok(find(svg,"body-torso-silhouette"),sequenceId+" / "+index+" torso");
+   assert.ok(find(svg,"character-head"),sequenceId+" / "+index+" head");
+   assert.equal(svg.attrs["data-pose-preset"],"custom");
+  }
+ }
+ assert.deepEqual(source,before);
 });
