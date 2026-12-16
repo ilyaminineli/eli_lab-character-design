@@ -1,7 +1,7 @@
 # Character Layer Export Pipeline
 
-**Version:** 1.5.0  
-**Schema:** 2.9.0
+**Version:** 1.6.0  
+**Schema:** 3.0.0
 
 ## 1. Source of truth
 
@@ -16,8 +16,8 @@ Both share the expanded front-view character viewBox. The whole-character render
 
 ## 3. Aligned face layers
 
-- `head.svg` — head silhouette and regional head groups;
-- `eyes.svg` — paired source AdjustableEye components;
+- `head.svg` — AdjustableHead ring-derived silhouette, radial face fill, clipped planes, underjaw, organic ears and regional groups;
+- `eyes.svg` — paired AdjustableHead-style prototype eye shapes, aligned to the shared face surface;
 - `brows.svg` — independent paired eyebrow geometry;
 - `nose.svg` — selected nose construction;
 - `mouth.svg` — source AdjustableMouth mouth layer.
@@ -29,7 +29,7 @@ All five layers share the same face viewBox and origin. The optional constructio
 - `eye.svg` — one AdjustableEye component, source viewBox `0 0 1024 512`;
 - `mouth-component.svg` — one AdjustableMouth component, source viewBox `-155 -92 310 184`.
 
-Standalone exports preserve source component-local coordinates. They are not the same as aligned face layers.
+Standalone exports preserve source component-local coordinates. The source HeadRig appearance is emitted as SVG path geometry by its React component rather than stored as a separate static SVG file; its assembled SVG shapes are ported into the studio renderer. The standalone AdjustableEye and AdjustableMouth tools remain independent and source-faithful.
 
 ## 5. Preview
 
@@ -39,7 +39,7 @@ Standalone exports preserve source component-local coordinates. They are not the
 
 The package includes:
 
-- `face.json` — schema 2.8.0 character definition with independent top-level body parameters;
+- `face.json` — schema 3.0.0 character definition with independent top-level body and pose parameters;
 - `geometry.json` — derived face and body dimensions, landmarks and validation;
 - `character.svg`, `body.svg`, `head.svg`, `eyes.svg`, `brows.svg`, `eye.svg`, `nose.svg`, `mouth.svg`, `mouth-component.svg`;
 - `face-preview.svg`, `README.md`, `MANIFEST.txt`.
