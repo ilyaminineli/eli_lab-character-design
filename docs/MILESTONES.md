@@ -319,3 +319,26 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Automated tests validate SVG structure, source-layer presence, face projection and unchanged body/pose rendering.
 
 **Still required:** artist review of front, three-quarter and profile exports at working and thumbnail scales, followed by inspection in the target illustration application.
+
+
+## M2.0 — Presentation schema foundation
+
+**Status:** Integrated in 1.7.0 / schema 3.1.0; rendering intentionally not started.
+
+### Implemented
+- Added top-level `presentation` records for hair, accessories and clothing.
+- Added top-level `rig` inspector state with stable socket visibility settings.
+- Integrated normalization and compatibility defaults into the character definition.
+- Preserved the existing body, pose and face objects during 3.0.0 → 3.1.0 migration.
+- Kept user-authored SVG path strings as bounded data; no direct DOM insertion is performed.
+- Added schema migration and JSON round-trip coverage.
+
+### Acceptance boundary
+- Presentation data survives normalize → JSON export/import → normalize.
+- Schema 3.0 characters load with empty hair, accessory and clothing collections.
+- Existing body, pose, head and face data remain unchanged by migration.
+- The rig object remains an inspector-state container; it does not introduce new deformation or IK behavior.
+
+### Still required
+- M2.1 runtime socket positions must derive from current pose output, including torso and limb articulation.
+- Artist review of socket placement and draw order before accessories are rendered.
