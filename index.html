@@ -189,12 +189,12 @@
 
         <aside class="panel export">
           <div class="panel-head">02 / EXPORT <small>ASSETS</small></div>
-          <p>Export source-faithful component geometry as transparent SVG layers or a portable face package.</p>
+          <p>Export the editable character definition, full-character SVG, body silhouette, aligned face layers and source-faithful component assets.</p>
           <button class="export primary" id="package">01　Export face package <b>↗</b></button>
           <button class="export" id="svg">02　Assembled face SVG <b>↗</b></button>
           <button class="export" id="character-svg">03　Full character SVG <b>↗</b></button>
-          <button class="export" id="png">03　Face preview PNG <b>↗</b></button>
-          <button class="export" id="json">04　Face JSON <b>↗</b></button>
+          <button class="export" id="png">04　Face preview PNG <b>↗</b></button>
+          <button class="export" id="json">05　Character JSON <b>↗</b></button>
           <div class="rule"></div>
           <div class="panel-head">03 / INDIVIDUAL ELEMENTS <small>TRANSPARENT SVG</small></div>
           <button class="element-export" data-export-element="body"><span>00 / Body silhouette</span><b>↓ SVG</b></button>
@@ -579,7 +579,7 @@
         </article>
         <article><small>SYS / 05</small>
           <h3>Portable elements</h3>
-          <p>The head base and face elements share one normalized coordinate frame. JSON stores editable geometry and SVG provides independent layer interchange.</p><b>HEAD → FEATURES → ASSEMBLY</b>
+          <p>The head base and face elements share one normalized coordinate frame. JSON stores editable geometry and SVG provides independent layer interchange.</p><b>BODY → HEAD → FEATURES → ASSEMBLY</b>
         </article>
       </div>
       <div class="docs">
@@ -607,7 +607,7 @@
 
     window.addEventListener("error", event => {
       const source = event.filename || "";
-      if (source && !/\/src\/(?:app|geometry|renderer|projection|export)\.js(?:$|\?)/.test(source)) return;
+      if (source && !/\/src\/(?:app|geometry|renderer|projection|export|body-geometry|body-renderer)\.js(?:$|\?)/.test(source)) return;
       report(event.message || "Editor module failed to load", source + (event.lineno ? ":" + event.lineno : ""));
     });
 
