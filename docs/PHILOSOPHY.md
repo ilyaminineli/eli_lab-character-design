@@ -70,3 +70,16 @@ The character system may define visible presentation, but it must not claim to d
 - **Context:** culture, era, genre, medium, scene and audience knowledge.
 
 The Visual Reading workspace critiques visible presentation and social reading. It does not classify the character. Its notes remain outside the reusable face definition so a visual guess cannot silently become an identity attribute.
+
+
+## 11. Whole-character construction
+
+The body is a connected structure, not a preset category. Its authored dimensions remain independent across shoulder girdle, thorax, waist, pelvis, limbs and hands/feet. A character may combine any of these proportions; one region must not silently determine another.
+
+Use body dimensions to describe the individual figure and its intended drawing language. Do not infer identity from shoulder span, waist-to-pelvis relationship, limb mass, posture or height. Do not make "neutral" an average of two supposed body templates.
+
+The body model is not clothing. Garment volume, cut, padding, drape and layering belong to independent presentation geometry. The same body should support different clothing silhouettes without rewriting the body definition.
+
+Pose and acting are also separate. Stance, joint articulation, weight shift, support foot, centre of mass and gesture should change the figure's spatial arrangement without silently changing its underlying proportions. Camera projection and framing remain separate again.
+
+The current Body Lab implements a front-reference body construction only. It is a structural base, not a complete rig, anatomy simulator or certification of a neutral visual reading.
