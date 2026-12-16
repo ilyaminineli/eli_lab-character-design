@@ -1,4 +1,4 @@
-# Milestone Acceptance Record — Character Design Studio 1.0
+# Milestone Acceptance Record — Character Design Studio 1.2
 
 **Current schema:** 2.7.0  
 **Current implementation:** 1.2.0
