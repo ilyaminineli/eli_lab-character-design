@@ -1129,7 +1129,6 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   };
   const shape = { ...HEAD_SHAPE_DEFAULTS, ...(input || {}) };
   const craniumWidth = clamp(shape.craniumWidth, 0.88, 1.06, HEAD_SHAPE_DEFAULTS.craniumWidth);
-  const craniumHeight = clamp(shape.craniumHeight, 0.36, 0.58, HEAD_SHAPE_DEFAULTS.craniumHeight);
   const foreheadWidth = clamp(shape.foreheadWidth, 0.8, 1.02, HEAD_SHAPE_DEFAULTS.foreheadWidth);
   const templeWidth = clamp(shape.templeWidth, 0.72, 0.98, HEAD_SHAPE_DEFAULTS.templeWidth);
   const cheekboneWidth = clamp(shape.cheekboneWidth, 0.82, 1.04, HEAD_SHAPE_DEFAULTS.cheekboneWidth);
@@ -1139,75 +1138,83 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const chinWidth = clamp(shape.chinWidth, 0.2, 0.44, HEAD_SHAPE_DEFAULTS.chinWidth);
   const chinRoundness = clamp(shape.chinRoundness, 0.1, 0.9, HEAD_SHAPE_DEFAULTS.chinRoundness);
 
-  const half = SPEC.head.width / 2;
-  const height = SPEC.head.height;
-  const topY = height * 0.014;
-  const craniumX = half * craniumWidth;
-  const craniumY = height * craniumHeight;
-  const cheekY = height * Math.max(0.72, cheekboneHeight);
-  const jawY = height * Math.max(0.88, Math.min(0.94, cheekboneHeight + 0.1));
-  const taperY = jawY + (height - jawY) * 0.48;
-  const chinY = height * 0.985;
-  const midJawWidth = jawWidth + (chinWidth - jawWidth) * jawTaper;
-  // A dedicated lower-face station spreads the cheek-to-chin transition over
-  // more vertical distance. It avoids the long straight convergence that
-  // makes the default anime contour read as a pointed wedge.
-  const lowerJawWidth = midJawWidth + (chinWidth - midJawWidth) * (0.58 + chinRoundness * 0.12);
-  const chinSupportWidth = chinWidth * (0.42 + chinRoundness * 0.22);
+  // Directly adapt AdjustableHead/src/App.tsx construction rings. The source
+  // instrument uses 248 vertical units for a 1.50 u head, so X and Y share
+  // the same scale and the reference's 1.10 × 1.50 u proportions are retained.
+  const sourceUnit = 248 / 1.5;
+  const sourceTop = 31;
+  const unit = 1 / sourceUnit;
+  const y = (sourceY) => (sourceY - sourceTop) * unit;
+  const jaw = 10 + ((jawWidth - 0.6) / 0.28) * 80;
+  const jawStation = (49 + jaw * 0.22) * (jawWidth / 0.75);
+  const chinStation = (17 + jaw * 0.11) *
+    (chinWidth / 0.32) *
+    (0.82 + jawTaper * 0.35) *
+    (0.9 + chinRoundness * 0.15);
 
-  const stations = [
-    { name: "cranium", x: craniumX, y: craniumY },
-    { name: "temple", x: half * templeWidth, y: height * 0.68 },
-    { name: "cheek", x: half * cheekboneWidth, y: cheekY },
-    { name: "jaw", x: half * jawWidth, y: jawY },
-    { name: "jaw-taper", x: half * midJawWidth, y: taperY },
-    { name: "chin-shoulder", x: half * lowerJawWidth, y: chinY },
-  ].sort((a, b) => a.y - b.y);
+  const rings = [
+    { name: "crown", y: y(31), width: 0, depth: 0, center: -12 * unit },
+    { name: "cranial-cap", y: y(55), width: 57 * (craniumWidth / 0.97) * unit, depth: 57 * unit, center: -13 * unit },
+    { name: "forehead", y: y(103), width: 0.55 * sourceUnit * (foreheadWidth / 0.94) * unit, depth: 85 * unit, center: -11 * unit },
+    { name: "temple", y: y(155), width: 87 * (templeWidth / 0.9) * unit, depth: 83 * unit, center: -6 * unit },
+    { name: "cheekbone", y: y(196), width: 78 * (cheekboneWidth / 0.91) * unit, depth: 71 * unit, center: 1 * unit },
+    { name: "jaw-angle", y: y(224), width: jawStation * unit, depth: 48 * unit, center: 15 * unit },
+    { name: "chin-shoulder", y: y(263 - (chinRoundness - 0.68) * 5), width: chinStation * unit, depth: 20 * unit, center: 42 * unit },
+    { name: "chin-bottom", y: y(279), width: 0, depth: 0, center: 51 * unit },
+  ].map((ring) => ({
+    ...ring,
+    x: ring.width,
+  }));
 
-  const slopes = contourSlopes(stations);
-  if (stations[0].x >= stations[1].x) slopes[0] = 0;
-  const upperSegments = contourHermiteSegments(stations, slopes);
-  const upperDy = stations[0].y - topY;
-  const cap = {
-    p0: { x: 0, y: topY },
-    p1: { x: half * foreheadWidth * 0.42, y: topY },
-    p2: { x: craniumX - (slopes[0] * upperDy) / 3, y: craniumY - upperDy / 3 },
-    p3: { x: craniumX, y: craniumY },
-  };
-
-  // Rounded anime chin: the lower arc is a broad quadratic-like cubic whose
-  // curvature responds continuously to chinRoundness. Its endpoint is shared
-  // at the centreline, so front and projected views use exactly one contour.
-  const chinBottomY = height * (1 + 0.006 + chinRoundness * 0.014);
-  const chinX = half * chinSupportWidth;
-  const shoulderX = half * lowerJawWidth;
-  const arcDepth = chinBottomY - chinY;
-  const lastSlope = slopes[slopes.length - 1];
-  const chinHandleY = Math.max(0.0005, Math.min(arcDepth * 0.42, 0.012));
-  const chinRight = {
-    p0: { x: shoulderX, y: chinY },
-    // Match the outgoing handle to the PCHIP slope at the chin-shoulder
-    // station so the jaw transition remains tangent-continuous.
-    p1: { x: shoulderX + lastSlope * chinHandleY, y: chinY + chinHandleY },
-    p2: { x: chinX * (0.25 + chinRoundness * 0.1), y: chinBottomY },
-    p3: { x: 0, y: chinBottomY },
-  };
-
-  const segments = [
-    cap,
-    ...upperSegments,
-    chinRight,
-    mirrorReverseContourSegment(chinRight),
-    ...upperSegments.slice().reverse().map(mirrorReverseContourSegment),
-    mirrorReverseContourSegment(cap),
+  const edgePoints = [
+    { x: rings[0].center * 0, y: rings[0].y },
+    ...rings.slice(1, -1).map((ring) => ({ x: ring.width, y: ring.y })),
+    { x: 0, y: rings[rings.length - 1].y },
+    ...rings.slice(1, -1).reverse().map((ring) => ({ x: -ring.width, y: ring.y })),
   ];
+  const count = edgePoints.length;
+  const segments = edgePoints.map((point, index) => {
+    const previous = edgePoints[(index - 1 + count) % count];
+    const next = edgePoints[(index + 1) % count];
+    const after = edgePoints[(index + 2) % count];
+    return {
+      p0: { ...point },
+      p1: {
+        x: point.x + (next.x - previous.x) / 6,
+        y: point.y + (next.y - previous.y) / 6,
+      },
+      p2: {
+        x: next.x - (after.x - point.x) / 6,
+        y: next.y - (after.y - point.y) / 6,
+      },
+      p3: { ...next },
+    };
+  });
+
+  const makeChannelSegments = (field) => {
+    const values = rings.map((ring) => ({ x: ring[field], y: ring.y }));
+    return values.slice(0, -1).map((point, index) => {
+      const previous = values[Math.max(0, index - 1)];
+      const next = values[index + 1];
+      const after = values[Math.min(values.length - 1, index + 2)];
+      return {
+        p0: { ...point },
+        p1: { x: point.x + (next.x - previous.x) / 6, y: point.y + (next.y - previous.y) / 6 },
+        p2: { x: next.x - (after.x - point.x) / 6, y: next.y - (after.y - point.y) / 6 },
+        p3: { ...next },
+      };
+    });
+  };
 
   return {
-    stations,
+    stations: rings.map(({ name, width, y }) => ({ name, x: width, y })),
+    rings,
     segments,
-    rightSegments: [cap, ...upperSegments, chinRight],
-    chinBottomY,
-    model: "shape-preserving-cubic-rounded-chin",
+    rightSegments: segments.slice(0, rings.length - 1),
+    depthSegments: makeChannelSegments("depth"),
+    centerSegments: makeChannelSegments("center"),
+    chinBottomY: rings[rings.length - 1].y,
+    model: "adjustable-head-catmull-rom-rings",
   };
 }
 export function deriveFace(face = DEFAULT.face, options = {}) {
