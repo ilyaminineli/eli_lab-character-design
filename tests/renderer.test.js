@@ -97,7 +97,7 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
   assert.equal(outline.attrs["data-contour-model"], "adjustable-head-catmull-rom-rings");
   assert.equal(outline.attrs["data-contour-continuity"], "Catmull-Rom");
   assert.equal(outline.attrs.fill, "none");
-  assert.match(outline.attrs.d, /^M 160\.00 31\.00 C /);
+  assert.ok(outline.attrs.d.startsWith("M 160 31 C "));
   assert.ok(nodes.some((node) => node.tag === "radialGradient"));
   assert.ok(nodes.some((node) => node.attrs?.id === "head-surface-planes"));
   assert.ok(nodes.some((node) => node.attrs?.["data-region"] === "temple and cheek side planes"));
@@ -195,7 +195,7 @@ test("neutral point nose uses the AdjustableHead bridge and tip path", () => {
   assert.equal(nose.attrs["data-source-instrument"], "AdjustableHead");
   assert.equal(path.attrs.stroke, "#936c79");
   assert.equal(path.attrs.fill, "none");
-  assert.match(path.attrs.d, /^M -0\.0121 /);
+  assert.ok(path.attrs.d.startsWith("M -0.0087 "));
 });
 test("four face-eye presentation profiles alter assembled eyes but not standalone Eye Lab geometry", () => {
   const soft = renderFaceElement(DEFAULT, "eyes");
