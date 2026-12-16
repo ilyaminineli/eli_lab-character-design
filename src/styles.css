@@ -3904,3 +3904,64 @@ footer {
     filter: none;
   }
 }
+
+
+/* M2.1 — posed attachment socket inspection (non-exported guide layer). */
+.rig-socket-inspector {
+  margin: 0 14px 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+}
+.rig-socket-inspector > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.rig-socket-inspector > header b {
+  color: var(--ink);
+  font: 600 9px var(--mono);
+  letter-spacing: 0.07em;
+}
+.rig-socket-inspector > header small {
+  color: var(--muted);
+  font: 8px var(--mono);
+}
+.rig-socket-select {
+  display: grid;
+  gap: 6px;
+  padding: 0 12px 10px;
+  color: var(--muted);
+  font: 9px var(--mono);
+}
+.rig-socket-select select {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  background: var(--surface, var(--panel));
+  color: var(--ink);
+  padding: 0 9px;
+  font: 10px var(--mono);
+}
+.rig-socket-inspector output {
+  display: block;
+  margin: 0 12px 12px;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--panel);
+  font: 9px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.rig-socket-inspector .body-guide-toggle {
+  padding: 9px 12px;
+}
+@media (max-width: 620px) {
+  .rig-socket-inspector > header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
