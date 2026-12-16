@@ -534,7 +534,7 @@
 
     window.addEventListener("error", event => {
       const source = event.filename || "";
-      if (source && !/\/src\/(?:app|geometry|renderer|export)\.js(?:$|\?)/.test(source)) return;
+      if (source && !/\/src\/(?:app|geometry|renderer|projection|export)\.js(?:$|\?)/.test(source)) return;
       report(event.message || "Editor module failed to load", source + (event.lineno ? ":" + event.lineno : ""));
     });
 
