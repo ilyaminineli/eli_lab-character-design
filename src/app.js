@@ -6,12 +6,13 @@ import {
   HEAD_SHAPE_DEFAULTS, HEAD_SHAPE_FIELDS, FACE_LAYOUT_DEFAULTS, FACE_LAYOUT_FIELDS,
   BROW_STYLES, BROW_DEFAULTS, EYE_PRESENTATION_STYLES, VIEW_DEFAULTS, VIEW_FIELDS
 } from "./geometry.js";
+import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import {
-  renderFace, renderFaceElement, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
+  renderFace, renderFaceElement, renderCharacter, renderStandaloneEye, renderStandaloneMouth, renderStandaloneHead
 } from "./renderer.js";
 import {
   jsonExport, svgExport, pngExport, packageExport, elementSvgExport,
-  eyeSvgExport, mouthSvgExport, mouthComponentSvgExport
+  eyeSvgExport, mouthSvgExport, mouthComponentSvgExport, characterSvgExport
 } from "./export.js";
 
 let faceDefinition = clone();
@@ -242,6 +243,7 @@ function render(options = {}) {
   if (labs && activeView === "eye") renderEyeLab();
   if (labs && activeView === "mouth") renderMouthLab();
   if (labs && activeView === "review") renderReviewLab();
+  if (labs && activeView === "body") renderBodyLab();
   if (persistState) persist();
 }
 
@@ -855,6 +857,73 @@ function importFile(event) {
 }
 
 
+
+function renderBodyLab() {
+  const host = $("body-controls");
+  if (host && host.dataset.initialized !== "true") {
+    for (const group of BODY_FIELDS) {
+      const section = document.createElement("section");
+      section.className = "body-control-group";
+      const heading = document.createElement("h3");
+      heading.textContent = group.group;
+      section.append(heading);
+      for (const field of group.fields) {
+        const label = document.createElement("label");
+        label.className = "source-range";
+        const title = document.createElement("span");
+        title.textContent = field.label;
+        const output = document.createElement("output");
+        output.id = "body-" + field.key + "-out";
+        const input = document.createElement("input");
+        input.type = "range";
+        input.id = "body-" + field.key;
+        input.min = field.min;
+        input.max = field.max;
+        input.step = field.step;
+        input.dataset.bodyField = field.key;
+        label.append(title, output, input);
+        section.append(label);
+        input.oninput = () => {
+          faceDefinition.body[field.key] = Number(input.value);
+          render();
+        };
+      }
+      host.append(section);
+    }
+    host.dataset.initialized = "true";
+  }
+  for (const group of BODY_FIELDS) for (const field of group.fields) {
+    const input = $("body-" + field.key);
+    const value = Number(faceDefinition.body[field.key] ?? BODY_DEFAULTS[field.key]);
+    if (input) input.value = value;
+    const output = $("body-" + field.key + "-out");
+    if (output) output.textContent = value.toFixed(2) + " " + field.unit;
+  }
+  const definition = clone(faceDefinition);
+  definition.face.view = { ...VIEW_DEFAULTS };
+  const preview = $("character-body-preview");
+  if (preview) preview.replaceChildren(renderCharacter(definition, { bodyGuides: $("body-guides")?.checked }));
+  const silhouette = $("character-silhouette-preview");
+  if (silhouette) silhouette.replaceChildren(renderCharacter(definition));
+  const metrics = deriveBody(definition.body, definition.face.head);
+  setText("body-height-readout", metrics.figureHeightHeads.toFixed(2) + " HEAD HEIGHTS");
+  const valid = metrics.validation;
+  const pass = valid.dimensionsFinite && valid.lowerBodyFitsFrame && valid.armsReachPastTorso && valid.leftRightSymmetric;
+  const status = $("body-validation");
+  if (status) {
+    status.textContent = pass ? "BODY CONSTRUCTION / PASS" : "BODY CONSTRUCTION / REVIEW";
+    status.dataset.state = pass ? "pass" : "review";
+  }
+}
+
+function bindBodyLab() {
+  $("body-guides").onchange = () => renderBodyLab();
+  $("body-reset").onclick = () => {
+    faceDefinition.body = { ...BODY_DEFAULTS };
+    render();
+  };
+}
+
 function renderReviewLab() {
   const host = $("review-matrix");
   if (!host) return;
@@ -1052,6 +1121,7 @@ function activate(view) {
   });
   if (view === "library") showLibrary();
   if (view === "review") renderReviewLab();
+  if (view === "body") renderBodyLab();
   render({ persistState: false });
 }
 
@@ -1143,6 +1213,7 @@ function bind() {
   $("export-single-eye").onclick = () => eyeSvgExport(faceDefinition);
   $("package").onclick = () => packageExport(faceDefinition);
   $("svg").onclick = () => svgExport(faceDefinition);
+  $("character-svg").onclick = () => characterSvgExport(faceDefinition);
   $("png").onclick = () => pngExport(faceDefinition);
   $("json").onclick = () => jsonExport(faceDefinition);
   document.querySelectorAll("[data-export-element]").forEach(button => {
@@ -1179,6 +1250,7 @@ function init() {
   bindEyeLab();
   bindMouthLab();
   bindReviewLab();
+  bindBodyLab();
 
   document.querySelectorAll(".source-ref-image").forEach(image => {
     image.addEventListener("error", () => {
