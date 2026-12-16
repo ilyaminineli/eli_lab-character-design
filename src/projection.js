@@ -80,8 +80,8 @@ export function rotateHeadPoint(point, view = {}) {
   const roll = angles.roll * DEG;
 
   // Y is positive down and Z is positive toward the viewer.
-  const yawX = point.x * Math.cos(yaw) + point.z * Math.sin(yaw);
-  const yawZ = -point.x * Math.sin(yaw) + point.z * Math.cos(yaw);
+  const yawX = point.x * Math.cos(yaw) - point.z * Math.sin(yaw);
+  const yawZ = point.x * Math.sin(yaw) + point.z * Math.cos(yaw);
   const pitchY = point.y * Math.cos(pitch) - yawZ * Math.sin(pitch);
   const pitchZ = point.y * Math.sin(pitch) + yawZ * Math.cos(pitch);
   return {
@@ -97,8 +97,17 @@ export function projectHeadPoint3D(point, view = {}, headScale = {}) {
   return {
     x: rotated.x * Number(headScale.x ?? 1),
     y: rotated.y * Number(headScale.y ?? 1),
-    z: rotated.z
+    z: rotated.z * Number(headScale.x ?? 1)
   };
+}
+
+/** Map a 2D front-view landmark onto the curved ellipsoid/wedge head surface. */
+function sampleLocalSurfacePoint(localX, localY, contour, depthOffset = 0) {
+  const halfWidth = Math.max(.001, sampleHeadHalfWidth(contour, localY));
+  const depthRadius = sampleHeadDepthRadius(contour, localY);
+  const u = clamp(localX / halfWidth, -.999, .999);
+  const surfaceZ = depthRadius * Math.sqrt(Math.max(0, 1 - u * u));
+  return { x: localX, y: localY, z: surfaceZ + depthOffset, surfaceU: u, surfaceZ };
 }
 
 /** Map a 2D front-view landmark onto the curved ellipsoid/wedge head surface. */
@@ -108,38 +117,48 @@ export function projectHeadSurfacePoint(x, y, head, view = {}, options = {}) {
   const localX = Number(x) / scaleX;
   const localY = Number(y) / scaleY;
   const contour = options.contour || deriveHeadContour(head.geometry);
-  const halfWidth = Math.max(.001, sampleHeadHalfWidth(contour, localY));
-  const depthRadius = sampleHeadDepthRadius(contour, localY);
-  const u = clamp(localX / halfWidth, -.999, .999);
-  const surfaceZ = depthRadius * Math.sqrt(Math.max(0, 1 - u * u));
-  const point = projectHeadPoint3D({
-    x: localX,
-    y: localY,
-    z: surfaceZ + Number(options.depthOffset || 0)
-  }, view, { x: scaleX, y: scaleY });
-  return { ...point, localX, localY, surfaceU: u, surfaceZ };
+  const sampled = sampleLocalSurfacePoint(localX, localY, contour, Number(options.depthOffset || 0));
+  const point = projectHeadPoint3D(sampled, view, { x: scaleX, y: scaleY });
+  return { ...point, localX, localY, surfaceU: sampled.surfaceU, surfaceZ: sampled.surfaceZ };
 }
 
-/** Dot product of the local surface normal and the viewing direction. */
+/** Estimate the transformed surface normal and compare it with the front camera. */
 export function headSurfaceVisibility(x, y, head, view = {}, options = {}) {
   const scaleX = Number(head.scaleX ?? 1);
   const scaleY = Number(head.scaleY ?? 1);
   const localX = Number(x) / scaleX;
   const localY = Number(y) / scaleY;
   const contour = options.contour || deriveHeadContour(head.geometry);
-  const halfWidth = Math.max(.001, sampleHeadHalfWidth(contour, localY));
-  const depthRadius = sampleHeadDepthRadius(contour, localY);
-  const u = clamp(localX / halfWidth, -.999, .999);
-  const zNorm = Math.sqrt(Math.max(0, 1 - u * u));
-  const normalX = u / halfWidth;
-  const normalZ = zNorm / depthRadius;
-  const yaw = resolveHeadView(view).yaw * DEG;
-  const pitch = resolveHeadView(view).pitch * DEG;
-  const cameraX = Math.sin(yaw) * Math.cos(pitch);
-  const cameraY = -Math.sin(pitch);
-  const cameraZ = Math.cos(yaw) * Math.cos(pitch);
-  const normalLength = Math.hypot(normalX, normalZ) || 1;
-  return (normalX * cameraX + normalZ * cameraZ + cameraY * 0) / normalLength;
+  const stepX = Math.max(.0015, sampleHeadHalfWidth(contour, localY) * .004);
+  const stepY = .0015;
+  const sample = (dx, dy) => projectHeadPoint3D(
+    sampleLocalSurfacePoint(localX + dx, localY + dy, contour),
+    view,
+    { x: scaleX, y: scaleY }
+  );
+
+  const left = sample(-stepX, 0);
+  const right = sample(stepX, 0);
+  const top = sample(0, -stepY);
+  const bottom = sample(0, stepY);
+  const tangentX = {
+    x: right.x - left.x,
+    y: right.y - left.y,
+    z: right.z - left.z
+  };
+  const tangentY = {
+    x: bottom.x - top.x,
+    y: bottom.y - top.y,
+    z: bottom.z - top.z
+  };
+  const normal = {
+    x: tangentX.y * tangentY.z - tangentX.z * tangentY.y,
+    y: tangentX.z * tangentY.x - tangentX.x * tangentY.z,
+    z: tangentX.x * tangentY.y - tangentX.y * tangentY.x
+  };
+  const length = Math.hypot(normal.x, normal.y, normal.z) || 1;
+  // The transformed camera looks along +Z; a positive dot is front-facing.
+  return normal.z / length;
 }
 
 /**
@@ -218,8 +237,8 @@ export function projectHeadOutline(head, view = {}, contour = deriveHeadContour(
     if (projectedRadius < .0005) continue;
     const surfaceX = halfWidth * halfWidth * Math.cos(yaw) / projectedRadius;
     const surfaceZ = depthRadius * depthRadius * Math.sin(yaw) / projectedRadius;
-    const right = projectHeadPoint3D({ x: surfaceX, y, z: surfaceZ }, angles);
-    const left = projectHeadPoint3D({ x: -surfaceX, y, z: -surfaceZ }, angles);
+    const right = projectHeadPoint3D({ x: surfaceX, y, z: -surfaceZ }, angles);
+    const left = projectHeadPoint3D({ x: -surfaceX, y, z: surfaceZ }, angles);
     pointsRight.push({ x: right.x, y: right.y });
     pointsLeft.push({ x: left.x, y: left.y });
   }
