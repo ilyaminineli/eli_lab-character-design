@@ -272,7 +272,7 @@ The current renderer only produces a symmetric front-reference body. Whole-chara
 
 ## 4. Compatibility
 
-Definitions from schema 2.7.0 and earlier normalize to schema 2.8.0 with a default body object; existing head/face geometry and view transforms are preserved (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing head geometry, feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
+Definitions from schema 2.7.0 and earlier normalize to schema 2.8.0 with a default body object. Existing head/face geometry and any saved `face.view` angles are preserved; definitions without a view retain the default front orientation (`yaw: 0`, `pitch: 0`, `roll: 0`). Existing feature definitions and source component tuples remain importable. The untouched previous Balanced baseline migrates to the current smooth baseline; individually customized regional geometry is preserved.
 
 New exports always use schema 2.8.0.
 
