@@ -216,19 +216,12 @@ test("chin roundness independently reshapes the lower chin arc", () => {
     ...HEAD_SHAPE_DEFAULTS,
     chinRoundness: 0.1,
   });
-  const roundHandle = round.segments.find(
-    (segment) =>
-      Math.abs(
-        segment.p0.x - (SPEC.head.width * HEAD_SHAPE_DEFAULTS.chinWidth) / 2,
-      ) < 1e-9 && Math.abs(segment.p0.y - SPEC.head.height) < 1e-9,
-  ).p2.x;
-  const narrowHandle = narrow.segments.find(
-    (segment) =>
-      Math.abs(
-        segment.p0.x - (SPEC.head.width * HEAD_SHAPE_DEFAULTS.chinWidth) / 2,
-      ) < 1e-9 && Math.abs(segment.p0.y - SPEC.head.height) < 1e-9,
-  ).p2.x;
+  const roundShoulder = round.stations.find((station) => station.name === "chin-shoulder");
+  const narrowShoulder = narrow.stations.find((station) => station.name === "chin-shoulder");
+  const roundHandle = round.rightSegments.at(-1).p2.x;
+  const narrowHandle = narrow.rightSegments.at(-1).p2.x;
   assert.ok(roundHandle > narrowHandle);
+  assert.ok(roundShoulder.x < narrowShoulder.x);
   assert.ok(round.chinBottomY > narrow.chinBottomY);
 });
 
