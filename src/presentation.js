@@ -131,6 +131,15 @@ export function normalizeHair(input = {}) {
   };
 }
 
+export const ACCESSORY_VARIANTS = Object.freeze({
+  glasses: ["rectangular", "round"],
+  earring: ["drop", "hoop"],
+  headwear: ["cap", "beanie"],
+  neckwear: ["tie", "scarf"],
+  handheld: ["wand", "phone", "book"],
+  custom: ["simple"],
+});
+
 export function normalizePresentation(input = {}) {
   const source = input && typeof input === "object" ? input : {};
   const accessories = Array.isArray(source.accessories)
@@ -162,10 +171,22 @@ export function normalizePresentation(input = {}) {
           layer: clamp(item?.layer, -100, 100, 0),
           color: safeColor(item?.color, "#34313a"),
           detailColor: safeColor(item?.detailColor, "#b18a58"),
-          geometry:
-            item?.geometry && typeof item.geometry === "object"
+          geometry: {
+            ...(item?.geometry && typeof item.geometry === "object"
               ? structuredClone(item.geometry)
-              : {},
+              : {}),
+            variant: ACCESSORY_VARIANTS[
+              ["glasses", "earring", "headwear", "neckwear", "handheld", "custom"].includes(item?.type)
+                ? item.type
+                : "custom"
+            ].includes(item?.geometry?.variant)
+              ? item.geometry.variant
+              : ACCESSORY_VARIANTS[
+                  ["glasses", "earring", "headwear", "neckwear", "handheld", "custom"].includes(item?.type)
+                    ? item.type
+                    : "custom"
+                ][0],
+          },
         };
       })
     : [];
@@ -196,65 +217,58 @@ export function normalizePresentation(input = {}) {
   return { hair: normalizeHair(source.hair), accessories, clothing };
 }
 
+let accessorySequence = 0;
 export function createAccessory(type = "glasses", overrides = {}) {
   const defaults = {
     glasses: {
       name: "Glasses",
-      socket: "headTop",
+      socket: "forehead",
       x: 0,
-      y: 0.73,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
+      y: 0.43,
+      geometry: { variant: "rectangular" },
     },
     earring: {
       name: "Earring",
       socket: "earRight",
       x: 0,
-      y: 0,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
+      y: 0.02,
+      geometry: { variant: "drop" },
     },
     headwear: {
       name: "Headwear",
       socket: "headTop",
       x: 0,
-      y: 0,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
+      y: -0.02,
+      geometry: { variant: "cap" },
     },
     neckwear: {
       name: "Neckwear",
       socket: "neck",
       x: 0,
-      y: 0,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
+      y: -0.02,
+      geometry: { variant: "tie" },
     },
     handheld: {
       name: "Handheld prop",
       socket: "wristRight",
-      x: 0,
-      y: 0,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
+      x: 0.08,
+      y: -0.06,
+      geometry: { variant: "wand" },
     },
   };
   const base = defaults[type] || {
     name: "Custom accessory",
     socket: "headTop",
+    geometry: { variant: "simple" },
   };
   return normalizePresentation({
     accessories: [
       {
-        id: `accessory-${Date.now().toString(36)}`,
+        id: `accessory-${Date.now().toString(36)}-${(++accessorySequence).toString(36)}`,
         type,
         ...base,
         ...overrides,
+        geometry: { ...base.geometry, ...(overrides.geometry || {}) },
       },
     ],
   }).accessories[0];
