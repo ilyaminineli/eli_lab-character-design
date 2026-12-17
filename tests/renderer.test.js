@@ -116,6 +116,30 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
+test("Figma HeadRig nose path is used only in the Head Playground renderer mode", () => {
+  const playground = renderFace(DEFAULT, {
+    guide: false,
+    headPlaygroundNose: true,
+    headPlaygroundGuides: true,
+  });
+  const nose = find(playground, (node) => node.attrs?.id === "nose");
+  assert.ok(nose);
+  assert.equal(nose.attrs["data-source-instrument"], "Figma HeadRig");
+  const nosePath = find(nose, (node) => node.tag === "path");
+  assert.equal(nosePath.attrs.stroke, "#936c79");
+  assert.ok(nosePath.attrs.d.includes("Q"));
+  assert.equal(
+    all(playground).filter((node) => node.attrs?.id === "nose").length,
+    1,
+  );
+
+  const standard = renderFace(DEFAULT, { guide: false });
+  assert.equal(
+    find(standard, (node) => node.attrs?.["data-source-instrument"] === "Figma HeadRig"),
+    undefined,
+  );
+});
+
 test("Figma HeadRig guides render as source-local paths inside the head clip", () => {
   const svg = renderFace(DEFAULT, {
     guide: false,
