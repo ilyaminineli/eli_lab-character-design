@@ -19,6 +19,7 @@ import {
   renderStandaloneHead,
   renderHairElement,
   renderAccessoryElement,
+  renderClothingElement,
 } from "../src/renderer.js";
 
 class FakeSvgElement {
@@ -795,4 +796,80 @@ test("accessory SVG output contains only the requested item and shares character
   assert.equal(standalone.attrs.viewBox, assembled.attrs.viewBox);
   assert.ok(find(standalone, (node) => node.attrs?.id === "accessory-item-two"));
   assert.equal(find(standalone, (node) => node.attrs?.id === "accessory-item-one"), undefined);
+});
+
+
+test("garment rendering uses deterministic back-to-front occlusion stages", () => {
+  const character = normalize({
+    presentation: {
+      clothing: [
+        { id: "coat", type: "outerwear", geometry: { variant: "coat" }, layer: 1 },
+        { id: "shirt", type: "top", geometry: { variant: "shirt" }, layer: 2 },
+        { id: "trousers", type: "bottom", geometry: { variant: "trousers" }, layer: 3 },
+        { id: "boots", type: "footwear", geometry: { variant: "boots" }, layer: 4 },
+      ],
+    },
+  });
+  const bodyBefore = JSON.stringify(character.body);
+  const headBefore = JSON.stringify(character.face.head);
+  const svg = renderCharacter(character);
+  const nodes = all(svg);
+  const indexOf = (id) => nodes.findIndex((node) => node.attrs?.id === id);
+  assert.ok(indexOf("clothing-back") >= 0);
+  assert.ok(indexOf("clothing-back") < indexOf("character-body"));
+  assert.ok(indexOf("clothing-lower") > indexOf("character-body"));
+  assert.ok(indexOf("clothing-torso") > indexOf("clothing-lower"));
+  assert.ok(indexOf("clothing-sleeves") > indexOf("clothing-torso"));
+  assert.ok(indexOf("clothing-footwear") > indexOf("clothing-sleeves"));
+  assert.ok(indexOf("clothing-front") > indexOf("clothing-footwear"));
+  assert.ok(indexOf("head-base") > indexOf("clothing-front"));
+  assert.equal(JSON.stringify(character.body), bodyBefore);
+  assert.equal(JSON.stringify(character.face.head), headBefore);
+});
+
+test("garment visibility, occlusion toggles and body-only preview remain independent", () => {
+  const character = normalize({
+    presentation: {
+      clothing: [
+        { id: "visible-top", type: "top", visible: true },
+        { id: "hidden-bottom", type: "bottom", visible: false },
+        {
+          id: "backless-coat",
+          type: "outerwear",
+          occlusion: { back: false, sleeves: false, front: false },
+        },
+      ],
+    },
+  });
+  const assembled = renderCharacter(character);
+  assert.ok(find(assembled, (node) => node.attrs?.id === "garment-visible-top-torso"));
+  assert.equal(find(assembled, (node) => node.attrs?.id === "garment-hidden-bottom-lower"), undefined);
+  assert.equal(find(assembled, (node) => node.attrs?.id === "garment-backless-coat-back"), undefined);
+  assert.equal(find(assembled, (node) => node.attrs?.id === "garment-backless-coat-sleeves"), undefined);
+  assert.equal(find(assembled, (node) => node.attrs?.id === "garment-backless-coat-front"), undefined);
+
+  const bare = renderCharacter(character, { clothing: false });
+  assert.equal(find(bare, (node) => node.attrs?.id === "clothing-torso"), undefined);
+  assert.ok(find(bare, (node) => node.attrs?.id === "character-body"));
+});
+
+test("garment-only SVG is aligned with the assembled character and can isolate one garment", () => {
+  const character = normalize({
+    presentation: {
+      clothing: [
+        { id: "top-a", type: "top" },
+        { id: "bottom-b", type: "bottom" },
+      ],
+    },
+  });
+  const assembled = renderCharacter(character);
+  const allGarments = renderClothingElement(character);
+  const single = renderClothingElement(character, "bottom-b");
+  assert.equal(allGarments.attrs["data-clothing-preview"], "true");
+  assert.equal(allGarments.attrs.viewBox, assembled.attrs.viewBox);
+  assert.equal(single.attrs.viewBox, assembled.attrs.viewBox);
+  assert.ok(find(allGarments, (node) => node.attrs?.id === "garment-top-a-torso"));
+  assert.ok(find(allGarments, (node) => node.attrs?.id === "garment-bottom-b-lower"));
+  assert.equal(find(single, (node) => node.attrs?.id === "garment-top-a-torso"), undefined);
+  assert.ok(find(single, (node) => node.attrs?.id === "garment-bottom-b-lower"));
 });
