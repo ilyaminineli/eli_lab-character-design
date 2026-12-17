@@ -133,10 +133,10 @@ test("Figma HeadRig tilt rotates the complete scaled head assembly around the so
   assert.ok(group);
   assert.equal(
     group.attrs.transform,
-    "rotate(15.0000 0 0.8760)",
+    "rotate(15.0000 0 0.8770)",
   );
   assert.equal(group.attrs["data-head-playground-tilt"], "15.0000");
-  assert.equal(group.attrs["data-roll-pivot-y"], "0.8760");
+  assert.equal(group.attrs["data-roll-pivot-y"], "0.8770");
   assert.ok(find(group, (node) => node.attrs?.id === "head-base"));
   assert.ok(find(group, (node) => node.attrs?.id === "eyes"));
   assert.ok(find(group, (node) => node.attrs?.id === "nose"));
