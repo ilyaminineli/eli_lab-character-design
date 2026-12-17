@@ -462,7 +462,6 @@ function renderHeadPlayground() {
         applyHeadPlaygroundGeometry(faceDefinition, {
           ...currentHeadPlaygroundGeometry(),
           turn: preset.turn,
-          tilt: 0,
         });
         render();
       };
@@ -577,9 +576,6 @@ function renderHeadPlayground() {
           height: (preset.height / 1.5) * 100,
           jaw: preset.jaw,
         });
-        faceDefinition.face.view.yaw = 0;
-        faceDefinition.face.view.pitch = 0;
-        faceDefinition.face.view.roll = 0;
         render();
       };
       variantsHost.append(button);
@@ -604,9 +600,13 @@ function stopHeadPlaygroundMotion(restore = true) {
     headPlaygroundMotionFrame = 0;
   }
   headPlaygroundPlaying = false;
-  if (restore && headPlaygroundMotionBase) {
-    faceDefinition.face.view.yaw = headPlaygroundMotionBase.turn;
-    faceDefinition.face.view.roll = headPlaygroundMotionBase.tilt;
+  if (headPlaygroundMotionBase) {
+    if (restore) {
+      faceDefinition.face.view.yaw = headPlaygroundMotionBase.turn;
+      faceDefinition.face.view.roll = headPlaygroundMotionBase.tilt;
+    }
+    // Blinking is a render-time motion channel in Figma HeadRig. Never leave
+    // a transient blink value stored in the persistent character definition.
     faceDefinition.face.eyes.opening = headPlaygroundMotionBase.opening;
   }
   headPlaygroundMotionBase = null;
