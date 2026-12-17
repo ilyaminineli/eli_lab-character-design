@@ -5022,3 +5022,35 @@ footer {
     min-height: 108px;
   }
 }
+
+
+.head-playground-preview-status {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+.head-playground-preset-index {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--accent);
+  font: 11px var(--mono);
+}
+.head-playground-preview-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.head-playground-preview-copy b {
+  font-size: 11px;
+  font-weight: 800;
+}
+.head-playground-preview-copy small {
+  color: var(--muted);
+  font-size: 10px;
+}
