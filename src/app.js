@@ -402,7 +402,8 @@ function renderHeadPlayground() {
   if (preview) {
     preview.replaceChildren(
       renderFace(faceDefinition, {
-        guide: headPlaygroundGuides,
+        guide: false,
+        headPlaygroundGuides,
         planes: headPlaygroundPlanes,
       }),
     );
@@ -559,7 +560,7 @@ function renderHeadPlayground() {
       number.textContent = String(index + 1).padStart(2, "0");
       const thumbnail = document.createElement("span");
       thumbnail.className = "head-playground-variant-preview";
-      thumbnail.append(renderStandaloneHead(cardFace, { guides: true }));
+      thumbnail.append(renderStandaloneHead(cardFace, { headPlaygroundGuides: true }));
       const copy = document.createElement("span");
       copy.className = "head-playground-variant-copy";
       const title = document.createElement("b");
