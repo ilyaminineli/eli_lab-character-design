@@ -601,10 +601,8 @@ function stopHeadPlaygroundMotion(restore = true) {
   }
   headPlaygroundPlaying = false;
   if (headPlaygroundMotionBase) {
-    if (restore) {
-      faceDefinition.face.view.yaw = headPlaygroundMotionBase.turn;
-      faceDefinition.face.view.roll = headPlaygroundMotionBase.tilt;
-    }
+    faceDefinition.face.view.yaw = headPlaygroundMotionBase.turn;
+    faceDefinition.face.view.roll = headPlaygroundMotionBase.tilt;
     // Blinking is a render-time motion channel in Figma HeadRig. Never leave
     // a transient blink value stored in the persistent character definition.
     faceDefinition.face.eyes.opening = headPlaygroundMotionBase.opening;
