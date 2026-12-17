@@ -26,7 +26,7 @@ import {
   VIEW_FIELDS,
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
-import { HEAD_PLAYGROUND_CONTROLS, HEAD_PLAYGROUND_VIEWS, readHeadPlaygroundGeometry, applyHeadPlaygroundGeometry } from "./head-playground.js";
+import { HEAD_PLAYGROUND_CONTROLS, HEAD_PLAYGROUND_VIEWS, HEAD_PLAYGROUND_ROLL_PIVOT_Y, readHeadPlaygroundGeometry, applyHeadPlaygroundGeometry } from "./head-playground.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
 import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, CLOTHING_VARIANTS, createAccessory, createGarment, normalizePresentation, normalizeHair, createHairPreset } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
@@ -405,6 +405,7 @@ function renderHeadPlayground() {
         guide: false,
         headPlaygroundGuides,
         headPlaygroundNose: true,
+        rollPivotY: HEAD_PLAYGROUND_ROLL_PIVOT_Y,
         planes: headPlaygroundPlanes,
       }),
     );
@@ -573,7 +574,7 @@ function renderHeadPlayground() {
       number.textContent = String(index + 1).padStart(2, "0");
       const thumbnail = document.createElement("span");
       thumbnail.className = "head-playground-variant-preview";
-      thumbnail.append(renderStandaloneHead(cardFace, { headPlaygroundGuides: true }));
+      thumbnail.append(renderStandaloneHead(cardFace, { headPlaygroundGuides: true, rollPivotY: HEAD_PLAYGROUND_ROLL_PIVOT_Y }));
       const copy = document.createElement("span");
       copy.className = "head-playground-variant-copy";
       const title = document.createElement("b");
