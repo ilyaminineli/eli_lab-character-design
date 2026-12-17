@@ -1462,6 +1462,9 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
       yaw: Number(face.view?.yaw ?? VIEW_DEFAULTS.yaw),
       pitch: Number(face.view?.pitch ?? VIEW_DEFAULTS.pitch),
       roll: Number(face.view?.roll ?? VIEW_DEFAULTS.roll),
+      ...(options.rollPivotY !== undefined
+        ? { rollPivotY: Number(options.rollPivotY) }
+        : {}),
     },
     layout: {
       browLine: browLine * headScaleY,
