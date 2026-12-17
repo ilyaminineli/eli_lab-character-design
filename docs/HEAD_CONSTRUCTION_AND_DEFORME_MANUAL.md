@@ -1148,12 +1148,14 @@ All values write into the same `face.head` and `face.view` definition used by He
 ### Render modes and interactions
 
 - **Planes** switches the head, temporal, midface, jaw and underjaw/neck regions to the M1.4 reference palette.
-- **Guides** toggles the existing construction guide layer.
+- **Guides** draws the three source HeadRig guide paths inside the clipped head surface: the centre construction line, eye arc, and hairline / nose / mouth registration marks. It does not layer the older Head Lab placement guide over them.
 - **Views** provides the source instrument's left three-quarter, front and right three-quarter quick stops. The six-view technical review remains available in Visual Review: front, both three-quarter views, both profiles and back.
-- **Play motion** animates turn and tilt and uses the existing eye component for blinking. It respects `prefers-reduced-motion`; playback is not persisted into the character definition.
+- **Play motion** animates turn and tilt and uses the existing eye component for blinking. It respects `prefers-reduced-motion`; the transient blink amount is restored on every stop and is never left in the saved character definition.
 - **Reset** restores the neutral 1.10 × 1.50 u / jaw-50 head without changing unrelated face, body, hair, accessory or clothing data.
 
-The HeadRig eye/mouth render slots are connected to the studio's real AdjustableEye and AdjustableMouth renderers. The prototype's placeholder eye and mouth paths are not substituted for the production components.
+The Figma bridge-to-tip nose path is used in Playground only. The HeadRig tilt pivot is preserved at source coordinate `(160, 176)`, represented as `(176 − 31) / (248 / 1.5)` in normalized units. This pivot is supplied at render time and does not expand the persisted face schema.
+
+The HeadRig eye/mouth render slots are connected to the studio's real AdjustableEye and AdjustableMouth renderers. The ten eye expression states remain in Eye Lab; the prototype's placeholder eye and mouth paths are not substituted for the production components.
 
 ### Reference asset boundary
 
