@@ -48,10 +48,15 @@ M1.7.1 remains open until every authored pose-review frame is inspected at thumb
 
 ## M2.4 — Clothing construction
 
-- Start with upper garment, lower garment, dress/one-piece, outerwear and footwear.
-- Keep garment volume and body dimensions independent.
-- Define draw-order/occlusion groups rather than encoding garment shape into the body renderer.
-- Provide garment-only and body-only previews for silhouette comparison.
+- [x] Add upper garments (`tee`, `shirt`, `sweater`), lower garments (`trousers`, `shorts`, `skirt`), one-piece (`dress`, `jumpsuit`), outerwear (`coat`, `jacket`) and footwear (`shoes`, `boots`).
+- [x] Derive garment geometry from existing body dimensions and articulated pose landmarks without mutating body/pose/head source data.
+- [x] Keep torso/back/front construction in the torso-local transform and lower/sleeve/footwear geometry on pose-derived world landmarks.
+- [x] Add six explicit occlusion groups: back, lower, torso, sleeves, footwear and front, with deterministic back-to-front rendering and per-garment order.
+- [x] Add multi-garment inventory, stable IDs, type-constrained variants, attachment reference, local transform, visibility, palette and occlusion controls.
+- [x] Provide assembled-character, no-garment body and garment-only preview modes.
+- [x] Export each garment as a transparent SVG aligned to the character viewBox and include it under `garments/` in the character package.
+- [ ] Artist review of garment silhouettes, body fit, sleeve/hem overlap and leg/foot alignment at working and thumbnail scale.
+- [ ] True depth-aware interleaving with individual body/limb parts and freeform garment drawing remain future refinement.
 
 ## M2.5 — Assembly & interchange
 
