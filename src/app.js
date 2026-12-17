@@ -383,6 +383,262 @@ function renderLayoutLab() {
   }
 }
 
+
+function currentHeadPlaygroundGeometry() {
+  return readHeadPlaygroundGeometry(faceDefinition);
+}
+
+function renderHeadPlayground() {
+  const preview = $("head-playground-preview");
+  if (preview) {
+    preview.replaceChildren(
+      renderFace(faceDefinition, {
+        guide: headPlaygroundGuides,
+        planes: headPlaygroundPlanes,
+      }),
+    );
+  }
+
+  const geometry = currentHeadPlaygroundGeometry();
+  const dimensions = $("head-playground-dimensions");
+  if (dimensions) {
+    dimensions.textContent =
+      faceDefinition.face.head.width.toFixed(2) +
+      " × " +
+      faceDefinition.face.head.height.toFixed(2) +
+      " u";
+  }
+  const currentView = $("head-playground-current-view");
+  if (currentView) {
+    const turn = Number(faceDefinition.face.view.yaw || 0);
+    currentView.textContent =
+      Math.abs(turn) < 0.5
+        ? "Front view"
+        : Math.abs(turn) >= 85
+          ? "Profile " + (turn < 0 ? "left" : "right")
+          : "Three-quarter " + (turn < 0 ? "left" : "right");
+  }
+
+  const guideButton = $("head-playground-guides");
+  const planeButton = $("head-playground-planes");
+  const motionButton = $("head-playground-motion");
+  if (guideButton) {
+    guideButton.setAttribute("aria-pressed", String(headPlaygroundGuides));
+    guideButton.classList.toggle("active", headPlaygroundGuides);
+  }
+  if (planeButton) {
+    planeButton.setAttribute("aria-pressed", String(headPlaygroundPlanes));
+    planeButton.classList.toggle("active", headPlaygroundPlanes);
+  }
+  if (motionButton) {
+    motionButton.textContent = headPlaygroundPlaying ? "STOP MOTION" : "PLAY MOTION";
+    motionButton.setAttribute("aria-pressed", String(headPlaygroundPlaying));
+    motionButton.disabled = reducedMotion;
+    motionButton.title = reducedMotion ? "Motion disabled by system preference" : "";
+  }
+
+  const viewHost = $("head-playground-views");
+  if (viewHost && viewHost.dataset.initialized !== "true") {
+    for (const preset of HEAD_PLAYGROUND_VIEWS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "head-playground-view";
+      button.dataset.headPlaygroundView = preset.id;
+      button.textContent = preset.label.toUpperCase();
+      button.onclick = () => {
+        if (headPlaygroundPlaying) stopHeadPlaygroundMotion(false);
+        applyHeadPlaygroundGeometry(faceDefinition, {
+          ...currentHeadPlaygroundGeometry(),
+          turn: preset.turn,
+          tilt: 0,
+        });
+        render();
+      };
+      viewHost.append(button);
+    }
+    viewHost.dataset.initialized = "true";
+  }
+  if (viewHost) {
+    viewHost.querySelectorAll("[data-head-playground-view]").forEach((button) => {
+      const preset = HEAD_PLAYGROUND_VIEWS.find(
+        (item) => item.id === button.dataset.headPlaygroundView,
+      );
+      const selected =
+        preset &&
+        Math.abs(Number(faceDefinition.face.view.yaw || 0) - preset.turn) < 0.5 &&
+        Math.abs(Number(faceDefinition.face.view.roll || 0)) < 0.5;
+      button.classList.toggle("active", Boolean(selected));
+      button.setAttribute("aria-pressed", String(Boolean(selected)));
+    });
+  }
+
+  const controlsHost = $("head-playground-controls");
+  if (controlsHost && controlsHost.dataset.initialized !== "true") {
+    for (const field of HEAD_PLAYGROUND_CONTROLS) {
+      const label = document.createElement("label");
+      label.className = "head-playground-range";
+      const heading = document.createElement("span");
+      heading.className = "head-playground-range-heading";
+      const name = document.createElement("b");
+      name.textContent = field.label;
+      const output = document.createElement("output");
+      output.id = "head-playground-" + field.key + "-value";
+      heading.append(name, output);
+      const input = document.createElement("input");
+      input.type = "range";
+      input.min = field.min;
+      input.max = field.max;
+      input.step = 1;
+      input.dataset.headPlaygroundControl = field.key;
+      input.setAttribute("aria-label", field.label);
+      input.oninput = () => {
+        const next = currentHeadPlaygroundGeometry();
+        next[field.key] = Number(input.value);
+        applyHeadPlaygroundGeometry(faceDefinition, next);
+        render();
+      };
+      label.append(heading, input);
+      controlsHost.append(label);
+    }
+    controlsHost.dataset.initialized = "true";
+  }
+  if (controlsHost) {
+    for (const field of HEAD_PLAYGROUND_CONTROLS) {
+      const input = controlsHost.querySelector(
+        '[data-head-playground-control="' + field.key + '"]',
+      );
+      const value = geometry[field.key];
+      if (input && document.activeElement !== input) input.value = value;
+      setText(
+        "head-playground-" + field.key + "-value",
+        value + field.unit,
+      );
+    }
+  }
+
+  const variantsHost = $("head-playground-presets");
+  if (variantsHost && variantsHost.dataset.rendered !== JSON.stringify(geometry)) {
+    variantsHost.replaceChildren();
+    const selectedPreset = HEAD_SCALE_PRESETS.find((preset) => {
+      const jawWidth = 0.6 + ((preset.jaw - 10) / 80) * 0.3;
+      return (
+        Math.abs(preset.width - faceDefinition.face.head.width) < 0.006 &&
+        Math.abs(preset.height - faceDefinition.face.head.height) < 0.006 &&
+        Math.abs(jawWidth - faceDefinition.face.head.geometry.jawWidth) < 0.006
+      );
+    });
+    HEAD_SCALE_PRESETS.forEach((preset, index) => {
+      const cardFace = clone(faceDefinition);
+      applyHeadPlaygroundGeometry(cardFace, {
+        width: (preset.width / 1.1) * 100,
+        height: (preset.height / 1.5) * 100,
+        jaw: preset.jaw,
+        turn: 0,
+        tilt: 0,
+      });
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "head-playground-variant" +
+        (selectedPreset === preset ? " active" : "");
+      button.setAttribute("aria-pressed", String(selectedPreset === preset));
+      const number = document.createElement("small");
+      number.className = "head-playground-variant-number";
+      number.textContent = String(index + 1).padStart(2, "0");
+      const thumbnail = document.createElement("span");
+      thumbnail.className = "head-playground-variant-preview";
+      thumbnail.append(renderStandaloneHead(cardFace, { guides: true }));
+      const copy = document.createElement("span");
+      copy.className = "head-playground-variant-copy";
+      const title = document.createElement("b");
+      title.textContent = preset.label;
+      const note = document.createElement("small");
+      note.textContent = preset.note;
+      copy.append(title, note);
+      button.append(number, thumbnail, copy);
+      button.onclick = () => {
+        if (headPlaygroundPlaying) stopHeadPlaygroundMotion(false);
+        applyHeadPlaygroundGeometry(faceDefinition, {
+          ...currentHeadPlaygroundGeometry(),
+          width: (preset.width / 1.1) * 100,
+          height: (preset.height / 1.5) * 100,
+          jaw: preset.jaw,
+        });
+        faceDefinition.face.view.yaw = 0;
+        faceDefinition.face.view.pitch = 0;
+        faceDefinition.face.view.roll = 0;
+        render();
+      };
+      variantsHost.append(button);
+    });
+    variantsHost.dataset.rendered = JSON.stringify(geometry);
+  }
+
+  const reference = $("head-playground-reference");
+  const referenceToggle = $("head-playground-reference-toggle");
+  if (reference && referenceToggle) {
+    reference.hidden = !headPlaygroundReferenceVisible;
+    referenceToggle.setAttribute(
+      "aria-expanded",
+      String(headPlaygroundReferenceVisible),
+    );
+  }
+}
+
+function stopHeadPlaygroundMotion(restore = true) {
+  if (headPlaygroundMotionFrame) {
+    cancelAnimationFrame(headPlaygroundMotionFrame);
+    headPlaygroundMotionFrame = 0;
+  }
+  headPlaygroundPlaying = false;
+  if (restore && headPlaygroundMotionBase) {
+    faceDefinition.face.view.yaw = headPlaygroundMotionBase.turn;
+    faceDefinition.face.view.roll = headPlaygroundMotionBase.tilt;
+    faceDefinition.face.eyes.opening = headPlaygroundMotionBase.opening;
+  }
+  headPlaygroundMotionBase = null;
+  if (activeView === "head-playground") render({ persistState: false });
+}
+
+function startHeadPlaygroundMotion() {
+  if (reducedMotion || headPlaygroundPlaying) return;
+  const current = currentHeadPlaygroundGeometry();
+  headPlaygroundMotionBase = {
+    turn: current.turn,
+    tilt: current.tilt,
+    opening: Number(faceDefinition.face.eyes.opening ?? 72),
+  };
+  headPlaygroundPlaying = true;
+  headPlaygroundMotionStart = performance.now();
+  headPlaygroundLastFrame = -1;
+
+  const tick = (now) => {
+    if (!headPlaygroundPlaying || !headPlaygroundMotionBase) return;
+    const elapsed = (now - headPlaygroundMotionStart) / 1000;
+    const frame = Math.floor(elapsed * 24);
+    if (frame !== headPlaygroundLastFrame) {
+      headPlaygroundLastFrame = frame;
+      const base = headPlaygroundMotionBase;
+      const wave = Math.sin(elapsed * 1.5);
+      const amplitude = Math.min(38, 55 - Math.abs(base.turn));
+      const blink = Math.max(
+        0,
+        1 - Math.abs((elapsed % 3.8) - 2) / 0.105,
+      );
+      applyHeadPlaygroundGeometry(faceDefinition, {
+        ...currentHeadPlaygroundGeometry(),
+        turn: base.turn + amplitude * wave,
+        tilt: Math.max(-15, Math.min(15, base.tilt + 4 * wave)),
+      });
+      faceDefinition.face.eyes.opening = base.opening * (1 - blink);
+      render({ persistState: false });
+    }
+    headPlaygroundMotionFrame = requestAnimationFrame(tick);
+  };
+  headPlaygroundMotionFrame = requestAnimationFrame(tick);
+  renderHeadPlayground();
+}
+
 function renderHeadLab() {
   const head = faceDefinition.face.head;
   const preview = $("head-lab-preview");
