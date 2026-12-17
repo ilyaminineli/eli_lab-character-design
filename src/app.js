@@ -446,6 +446,7 @@ function renderHeadPlayground() {
   }
 
   const guideButton = $("head-playground-guides");
+  const stageGrid = document.querySelector(".head-playground-stage-grid");
   const planeButton = $("head-playground-planes");
   const planeLegend = $("head-playground-plane-legend");
   const motionButton = $("head-playground-motion");
@@ -453,6 +454,7 @@ function renderHeadPlayground() {
     guideButton.setAttribute("aria-pressed", String(headPlaygroundGuides));
     guideButton.classList.toggle("active", headPlaygroundGuides);
   }
+  if (stageGrid) stageGrid.hidden = !headPlaygroundGuides;
   if (planeButton) {
     planeButton.setAttribute("aria-pressed", String(headPlaygroundPlanes));
     planeButton.classList.toggle("active", headPlaygroundPlanes);
