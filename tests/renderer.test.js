@@ -10,6 +10,7 @@ import {
   makeMouthShape,
   deriveHeadContour,
 } from "../src/geometry.js";
+import { HEAD_PLAYGROUND_ROLL_PIVOT_Y } from "../src/head-playground.js";
 import {
   renderFace,
   renderFaceElement,
@@ -116,6 +117,38 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
+test("Figma HeadRig tilt rotates the complete scaled head assembly around the source pivot", () => {
+  const tilted = normalize({ face: { view: { roll: 15 } } });
+  const playground = renderFace(tilted, {
+    guide: false,
+    headPlaygroundGuides: true,
+    headPlaygroundNose: true,
+    headPlaygroundTilt: true,
+    rollPivotY: HEAD_PLAYGROUND_ROLL_PIVOT_Y,
+  });
+  const group = find(
+    playground,
+    (node) => node.attrs?.id === "head-playground-tilt",
+  );
+  assert.ok(group);
+  assert.equal(
+    group.attrs.transform,
+    "rotate(15.0000 0 0.8760)",
+  );
+  assert.equal(group.attrs["data-head-playground-tilt"], "15.0000");
+  assert.equal(group.attrs["data-roll-pivot-y"], "0.8760");
+  assert.ok(find(group, (node) => node.attrs?.id === "head-base"));
+  assert.ok(find(group, (node) => node.attrs?.id === "eyes"));
+  assert.ok(find(group, (node) => node.attrs?.id === "nose"));
+
+  const standard = renderFace(tilted, { guide: false });
+  assert.equal(
+    find(standard, (node) => node.attrs?.id === "head-playground-tilt"),
+    undefined,
+  );
+  assert.equal(standard.attrs["data-head-roll"], "15");
+});
+
 test("Figma HeadRig nose path is used only in the Head Playground renderer mode", () => {
   const playground = renderFace(DEFAULT, {
     guide: false,
