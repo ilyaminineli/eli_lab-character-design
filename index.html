@@ -26,6 +26,7 @@
         <button class="nav" data-view="pose">POSE LAB</button>
         <button class="nav" data-view="sequence">POSE REVIEW</button>
         <button class="nav" data-view="head">HEAD LAB</button>
+        <button class="nav" data-view="head-playground">HEAD PLAYGROUND</button>
         <button class="nav" data-view="layout">FACE LAYOUT</button>
         <button class="nav" data-view="eye">EYE LAB</button>
         <button class="nav" data-view="mouth">MOUTH LAB</button>
@@ -542,6 +543,78 @@
             <span>4 CONSTRUCTION TYPES</span>
           </div>
           <div id="head-jaw-presets" class="head-jaw-presets"></div>
+        </section>
+      </section>
+
+      <section class="view lab-view head-playground-view" id="view-head-playground">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">STUDY 03 / CHARACTER SYSTEMS / M1.4</p>
+            <h2>Head playground<span>.</span></h2>
+            <p class="lede">An adjustable anime head base for the existing ELI LAB eye, nose and mouth systems.</p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" type="button" id="head-playground-reference-toggle" aria-expanded="false" aria-controls="head-playground-reference">↗ DESIGN REFERENCE</button>
+            <button class="quiet" type="button" id="head-playground-reset">↺ RESET HEAD</button>
+          </div>
+        </div>
+
+        <div class="head-playground-grid">
+          <section class="head-playground-preview">
+            <header class="head-playground-panel-head">
+              <b>01 / LIVE PREVIEW</b>
+              <div class="head-playground-toggles">
+                <button type="button" id="head-playground-planes" aria-pressed="false">PLANES</button>
+                <button type="button" id="head-playground-guides" aria-pressed="true">GUIDES</button>
+              </div>
+            </header>
+            <div class="head-playground-stage">
+              <div class="head-playground-stage-grid" aria-hidden="true"></div>
+              <span class="head-playground-axis head-playground-axis-y" aria-hidden="true">Y</span>
+              <span class="head-playground-axis head-playground-axis-x" aria-hidden="true">X</span>
+              <div id="head-playground-preview" role="img" aria-label="Live editable head construction with facial components"></div>
+            </div>
+            <div class="head-playground-preview-footer">
+              <div class="head-playground-preview-status">
+                <b id="head-playground-dimensions">1.10 × 1.50 u</b>
+                <small id="head-playground-current-view">Front view</small>
+              </div>
+              <div class="head-playground-views" id="head-playground-views" role="group" aria-label="Head view presets"></div>
+              <button class="head-playground-motion" type="button" id="head-playground-motion" aria-pressed="false">PLAY MOTION</button>
+            </div>
+            <ul class="head-playground-plane-legend" id="head-playground-plane-legend" aria-label="Head plane legend">
+              <li><i class="plane-cranium"></i>Cranium</li>
+              <li><i class="plane-temple"></i>Temple</li>
+              <li><i class="plane-midface"></i>Midface</li>
+              <li><i class="plane-jaw"></i>Jaw</li>
+              <li><i class="plane-underjaw"></i>Underjaw</li>
+            </ul>
+          </section>
+
+          <section class="head-playground-geometry">
+            <header class="head-playground-panel-head">
+              <b>02 / GEOMETRY</b>
+              <small>LIVE PARAMETERS</small>
+            </header>
+            <div id="head-playground-controls" class="head-playground-controls"></div>
+            <footer>
+              <span>UNPOSED HEAD · W × H</span>
+              <b id="head-playground-size-readout">1.10 × 1.50 u</b>
+            </footer>
+          </section>
+        </div>
+
+        <section class="head-playground-variants-section">
+          <div class="source-section-head">
+            <h2>03 / HEAD BASE VARIANTS</h2>
+            <span>04 PROPORTIONS</span>
+          </div>
+          <div class="head-playground-variants" id="head-playground-presets"></div>
+        </section>
+
+        <section class="head-playground-reference-section" id="head-playground-reference" hidden>
+          <header><b>M1.4 / HEAD BASE / CONSTRUCTION REFERENCE</b><small>VECTOR PLATE</small></header>
+          <img class="head-playground-reference-image" src="assets/head-base-m1.4-reference.svg" width="1536" height="1024" alt="ELI LAB M1.4 technical reference for continuous head construction, head planes, six key views, eye components and head proportion variants" />
         </section>
       </section>
 
