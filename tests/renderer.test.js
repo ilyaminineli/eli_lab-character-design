@@ -116,6 +116,30 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
+test("Figma HeadRig guides render as source-local paths inside the head clip", () => {
+  const svg = renderFace(DEFAULT, {
+    guide: false,
+    headPlaygroundGuides: true,
+    planes: false,
+  });
+  const group = find(
+    svg,
+    (node) => node.attrs?.id === "head-playground-guides",
+  );
+  assert.ok(group);
+  const paths = all(group).filter((node) => node.tag === "path");
+  assert.equal(paths.length, 3);
+  assert.ok(paths.every((node) => node.attrs.fill === "none"));
+  assert.ok(
+    paths.some((node) => node.attrs.stroke === "#947e9a"),
+    "centerline",
+  );
+  assert.ok(
+    !all(svg).some((node) => node.attrs?.id === "head-placement-guide"),
+    "the older placement guide is not layered over the HeadRig guides",
+  );
+});
+
 test("Figma HeadRig planes mode exports all five source region colors", () => {
   const planes = renderFace(DEFAULT, { guide: false, planes: true });
   const fills = all(planes)
