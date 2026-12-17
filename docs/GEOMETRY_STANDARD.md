@@ -194,3 +194,11 @@ The renderer ports the source radial skin gradient, clipped midface and jaw regi
 The original `AdjustableEye` and `AdjustableMouth` editors remain separate and source-faithful. Their local coordinate systems are not replaced by the HeadRig prototype shapes. The assembled character renderer uses the HeadRig prototype by default while retaining face-level positioning and expression controls.
 
 The ring geometry remains an illustration-oriented 2.5D surface. It is not a full 3D mesh. Artist acceptance and import inspection in the target illustration application remain open.
+
+## 11. M1.4 reference plate — complete view range and construction scales
+
+The construction plate's front / three-quarter / profile / back sequence is represented by six named yaw stops: 0°, −45°, −90°, 180°, +45° and +90°. Yaw wraps over a full revolution and is stored within −180°…+180°. Pitch and roll remain independently bounded at ±30° and ±25°.
+
+The head proportion catalogue provides 0.99 × 1.50 u (−10% width), 1.10 × 1.50 u (balanced), 1.21 × 1.50 u (+10% width), and 1.10 × 1.35 u (short / compact). The canonical measurement table remains 1.10 × 1.50 u; scale presets do not alter the underlying contour parameters.
+
+At 180° the same contour and neck are projected as a rear view, with both ears exposed and the front-only cranial/midface, jaw and cheek overlays hidden. The view model remains a 2.5D illustration surface and should be artist-reviewed across all six angles; automated projection tests are not a substitute for visual acceptance.
