@@ -327,6 +327,25 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
     opacity: "0",
     "data-source-plane": "integrated-with-jaw-plane",
   });
+  if (options.headPlaygroundNose) {
+    const headRigNose = G("nose", clipped, {
+      "data-element": "nose",
+      "data-source-instrument": "Figma HeadRig",
+    });
+    const nosePath =
+      `M ${project(-2, 75)} ${y(0.85)} Q ${project(-1, 76)} ${y(0.94)} ${project(0, 86)} ${y(0.98)} Q ${project(1, 86)} ${y(1)} ${project(6, 78)} ${y(1) + 1}`;
+    P(
+      nosePath,
+      {
+        fill: "none",
+        stroke: "#936c79",
+        "stroke-width": "1.15",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      headRigNose,
+    );
+  }
   if (options.headPlaygroundGuides) {
     const constructionGuides = G("head-playground-guides", clipped, {
       "data-region": "Figma M1.4 head construction guides",
@@ -1735,7 +1754,8 @@ export function renderFace(character, options = {}) {
     drawGuide(faceRoot, face.head, face.layout, face.view);
   if (!options.only || options.only === "brows") drawBrows(faceRoot, face);
   if (!options.only || options.only === "eyes") drawEyes(faceRoot, face);
-  if (!options.only || options.only === "nose") drawNose(faceRoot, face);
+  if ((!options.only || options.only === "nose") && !options.headPlaygroundNose)
+    drawNose(faceRoot, face);
   if (!options.only || options.only === "mouth") {
     const unitScale = face.mouth.unitScale,
       contour = deriveHeadContour(face.head.geometry);
