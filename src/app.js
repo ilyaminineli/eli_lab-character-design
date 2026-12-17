@@ -410,12 +410,12 @@ function renderHeadPlayground() {
 
   const geometry = currentHeadPlaygroundGeometry();
   const dimensions = $("head-playground-dimensions");
-  if (dimensions) {
-    dimensions.textContent =
-      faceDefinition.face.head.width.toFixed(2) +
-      " × " +
-      faceDefinition.face.head.height.toFixed(2) +
-      " u";
+  const sizeReadout = $("head-playground-size-readout");
+  if (dimensions || sizeReadout) {
+    const sizeText = faceDefinition.face.head.width.toFixed(2) +
+      " × " + faceDefinition.face.head.height.toFixed(2) + " u";
+    if (dimensions) dimensions.textContent = sizeText;
+    if (sizeReadout) sizeReadout.textContent = sizeText;
   }
   const currentView = $("head-playground-current-view");
   if (currentView) {
@@ -526,7 +526,8 @@ function renderHeadPlayground() {
   }
 
   const variantsHost = $("head-playground-presets");
-  if (variantsHost && variantsHost.dataset.rendered !== JSON.stringify(geometry)) {
+  const variantKey = JSON.stringify({ width: geometry.width, height: geometry.height, jaw: geometry.jaw });
+  if (variantsHost && variantsHost.dataset.rendered !== variantKey) {
     variantsHost.replaceChildren();
     const selectedPreset = HEAD_SCALE_PRESETS.find((preset) => {
       const jawWidth = 0.6 + ((preset.jaw - 10) / 80) * 0.3;
@@ -580,7 +581,7 @@ function renderHeadPlayground() {
       };
       variantsHost.append(button);
     });
-    variantsHost.dataset.rendered = JSON.stringify(geometry);
+    variantsHost.dataset.rendered = variantKey;
   }
 
   const reference = $("head-playground-reference");
@@ -629,7 +630,7 @@ function startHeadPlaygroundMotion() {
       headPlaygroundLastFrame = frame;
       const base = headPlaygroundMotionBase;
       const wave = Math.sin(elapsed * 1.5);
-      const amplitude = Math.min(38, 55 - Math.abs(base.turn));
+      const amplitude = Math.max(0, Math.min(38, 55 - Math.abs(base.turn)));
       const blink = Math.max(
         0,
         1 - Math.abs((elapsed % 3.8) - 2) / 0.105,
@@ -2402,6 +2403,39 @@ function bindLayoutLab() {
   };
 }
 
+
+function bindHeadPlayground() {
+  $("head-playground-guides").onclick = () => {
+    headPlaygroundGuides = !headPlaygroundGuides;
+    render({ persistState: false });
+  };
+  $("head-playground-planes").onclick = () => {
+    headPlaygroundPlanes = !headPlaygroundPlanes;
+    const legend = $("head-playground-plane-legend");
+    if (legend) legend.hidden = !headPlaygroundPlanes;
+    render({ persistState: false });
+  };
+  $("head-playground-motion").onclick = () => {
+    if (headPlaygroundPlaying) stopHeadPlaygroundMotion(true);
+    else startHeadPlaygroundMotion();
+  };
+  $("head-playground-reset").onclick = () => {
+    if (headPlaygroundPlaying) stopHeadPlaygroundMotion(false);
+    faceDefinition.face.head.width = 1.1;
+    faceDefinition.face.head.height = 1.5;
+    faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS };
+    faceDefinition.face.head.jawStyle = "neutral";
+    faceDefinition.face.view = { ...VIEW_DEFAULTS };
+    headPlaygroundGuides = true;
+    headPlaygroundPlanes = false;
+    render();
+  };
+  $("head-playground-reference-toggle").onclick = () => {
+    headPlaygroundReferenceVisible = !headPlaygroundReferenceVisible;
+    render({ persistState: false });
+  };
+}
+
 function bindHeadLab() {
   const width = $("head-width");
   if (width)
@@ -2578,6 +2612,7 @@ function init() {
   syncControls();
   bind();
   bindHeadLab();
+  bindHeadPlayground();
   bindLayoutLab();
   bindEyeLab();
   bindMouthLab();
