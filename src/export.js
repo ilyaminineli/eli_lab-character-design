@@ -6,6 +6,7 @@ import {
   renderCharacter,
   renderHairElement,
   renderAccessoryElement,
+  renderClothingElement,
   renderStandaloneEye,
   renderStandaloneMouth,
 } from "./renderer.js";
@@ -44,6 +45,14 @@ export function svgExport(def) {
       type: "image/svg+xml;charset=utf-8",
     }),
     safeName(def.name) + ".face-preview.svg",
+  );
+}
+export function garmentSvgExport(def, garmentId) {
+  download(
+    new Blob([serialize(renderClothingElement(def, garmentId))], {
+      type: "image/svg+xml;charset=utf-8",
+    }),
+    safeName(def.name) + "." + safeName(garmentId) + ".garment.svg",
   );
 }
 export function accessorySvgExport(def, accessoryId) {
@@ -246,7 +255,7 @@ function makeFacePackage(def) {
     "ELI LAB CHARACTER CONSTRUCTION PACKAGE",
     "Schema: " + def.schemaVersion,
     "Name: " + def.name,
-    "Assets: character / body / hair / accessories/*.svg / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview",
+    "Assets: character / body / hair / accessories/*.svg / garments/*.svg / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview",
     "Unit: " + SPEC.unit,
     "Body and character SVG view: front reference",
     "Face-layer view: yaw " +
@@ -260,6 +269,11 @@ function makeFacePackage(def) {
     "Generated: " + new Date().toISOString(),
   ].join("\n");
   const bodyMetrics = deriveBody(def.body, metrics.head);
+  const garmentEntries = (def.presentation?.clothing || [])
+    .map((item) => [
+      "garments/" + safeName(item.id) + ".svg",
+      encoder.encode(serialize(renderClothingElement(def, item.id))),
+    ]);
   const accessoryEntries = (def.presentation?.accessories || [])
     .map((item) => [
       "accessories/" + safeName(item.id) + ".svg",
@@ -276,6 +290,7 @@ function makeFacePackage(def) {
     ["character.svg", encoder.encode(serialize(renderCharacter(def)))],
     ["hair.svg", encoder.encode(serialize(renderHairElement(def)))],
     ...accessoryEntries,
+    ...garmentEntries,
     ["body.svg", encoder.encode(serialize(renderFaceElement(def, "body")))],
     ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
     ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows")))],
