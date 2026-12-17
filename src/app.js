@@ -404,6 +404,7 @@ function renderHeadPlayground() {
       renderFace(faceDefinition, {
         guide: false,
         headPlaygroundGuides,
+        headPlaygroundNose: true,
         planes: headPlaygroundPlanes,
       }),
     );
