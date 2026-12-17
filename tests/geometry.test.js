@@ -195,7 +195,7 @@ test("untouched 1.1 balanced heads migrate to the broader mixed construction bas
 
 test("head contour uses AdjustableHead's shared Catmull-Rom construction rings", () => {
   const contour = deriveHeadContour();
-  assert.equal(contour.model, "adjustable-head-catmull-rom-rings");
+  assert.equal(contour.model, "figma-headrig-catmull-rom-rings");
   assert.equal(contour.rings.length, 8);
   assert.deepEqual(
     contour.rings.map((ring) => ring.name),

@@ -297,20 +297,21 @@ test("all four jaw profiles render distinct AdjustableHead ring outlines", () =>
   }
   assert.equal(paths.size, 4);
 });
-test("assembled face uses AdjustableHead eye paths while standalone AdjustableEye stays source-faithful", () => {
+test("assembled HeadRig eye slots use production AdjustableEye artwork", () => {
   const faceSvg = renderFace(DEFAULT, { guide: false });
-  const faceLash = find(
+  const faceEye = find(
     faceSvg,
-    (node) => node.tag === "path" && node.attrs?.fill === "#28242f",
+    (node) => node.attrs?.["data-source-instrument"] === "AdjustableEye",
   );
-  assert.ok(faceLash);
-  assert.equal(faceLash.attrs.opacity, "1");
-  assert.equal(
+  assert.ok(faceEye);
+  assert.equal(faceEye.attrs.id, "eye-left");
+  assert.ok(
     find(
-      faceSvg,
-      (node) => node.attrs?.["data-source-instrument"] === "AdjustableHead",
-    ).attrs["data-source-instrument"],
-    "AdjustableHead",
+      faceEye,
+      (node) =>
+        node.tag === "path" &&
+        String(node.attrs?.fill || "").startsWith("url(#eli-eye-lid-tone-"),
+    ),
   );
   const standalone = renderStandaloneEye(DEFAULT);
   const sourceLid = find(
@@ -422,7 +423,7 @@ test("head contour is composed from independent cranium cheek jaw and chin param
   assert.equal(group.attrs["data-chin-width"], "0.36");
 });
 
-test("three-quarter rendering projects AdjustableHead outline and source features through one surface", () => {
+test("three-quarter rendering projects Figma HeadRig outline and feature slots through one surface", () => {
   const face = normalize({ face: { view: { yaw: 45, pitch: 4, roll: -2 } } });
   const svg = renderFace(face, { guide: true });
   const nodes = all(svg);
@@ -436,10 +437,10 @@ test("three-quarter rendering projects AdjustableHead outline and source feature
   const nose = find(svg, (node) => node.attrs?.id === "nose-artwork");
   const mouth = find(svg, (node) => node.attrs?.id === "mouth-shape");
   assert.equal(svg.attrs["data-head-yaw"], "45");
-  assert.equal(head.attrs["data-surface-model"], "adjustable-head-rings");
+  assert.equal(head.attrs["data-surface-model"], "figma-headrig-eight-ring-surface");
   assert.equal(
     outline.attrs["data-contour-model"],
-    "projected-adjustable-head-catmull-rom-rings",
+    "projected-figma-headrig-catmull-rom-rings",
   );
   assert.match(leftEye.attrs.transform, /^matrix\(/);
   assert.match(rightEye.attrs.transform, /^matrix\(/);
@@ -470,7 +471,7 @@ test("profile view culls far-side facial components and retains the near-side ey
     find(svg, (node) => node.attrs?.["data-head-outline"] === "true").attrs[
       "data-contour-model"
     ],
-    "projected-adjustable-head-catmull-rom-rings",
+    "projected-figma-headrig-catmull-rom-rings",
   );
 });
 
@@ -634,7 +635,12 @@ test("all source phonemes and expression geometries render without substitution"
 
 test("feature-level render overrides flow through to the source components", () => {
   const closedEye = renderFaceElement(DEFAULT, "eyes", { eyeOpening: 0 });
-  assert.ok(all(closedEye).some((node) => node.attrs?.d === "M-22 0Q0 3 22 0"));
+  assert.ok(
+    all(closedEye).some(
+      (node) => node.tag === "path" && /^M 249 /.test(String(node.attrs?.d || "")),
+    ),
+    "closed AdjustableEye uses its source upper-lash line",
+  );
   const mouth = renderFaceElement(DEFAULT, "mouth", {
     mouthShape: [70, 5, 0.97, 0, 18, 26, 0, 0],
   });
@@ -658,13 +664,13 @@ test("face-level eye tilt reaches the assembled eye component transform", () => 
   assert.equal(
     find(assembled, (node) => node.attrs?.id === "eye-rotation").attrs
       .transform,
-    "rotate(8 0 0)",
+    "rotate(8 512 255)",
   );
   const canonical = renderFaceElement(DEFAULT, "eyes");
   assert.equal(
     find(canonical, (node) => node.attrs?.id === "eye-rotation").attrs
       .transform,
-    "rotate(0 0 0)",
+    "rotate(0 512 255)",
   );
 });
 

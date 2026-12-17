@@ -762,6 +762,7 @@ function drawEyes(parent, face) {
   const eyeScaleY =
     ((16 * sourceUnit) / 175) *
     (face.eyes.height / SPEC.face.eye.height);
+  const eyeScale = (value) => Number(value).toFixed(7);
   face.eyes.centers.forEach((center, index) => {
     const left = index === 0;
     const eye = {
@@ -777,9 +778,9 @@ function drawEyes(parent, face) {
         " " +
         N(center.y) +
         ") scale(" +
-        N(left ? -eyeScaleX : eyeScaleX) +
+        eyeScale(left ? -eyeScaleX : eyeScaleX) +
         " " +
-        N(eyeScaleY) +
+        eyeScale(eyeScaleY) +
         ") translate(-512 -259.5)"
       : projectFeatureMatrix(center.x, center.y, head, view, {
           unitScaleX: eyeScaleX,
