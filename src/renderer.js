@@ -1428,7 +1428,9 @@ function drawClothingStage(parent, garments, stage, posed) {
       "data-garment-layer": item.layer,
     });
     const localSpace = ["back", "torso", "front"].includes(stage);
-    const anchor = geometry.anchors[item.anchor] || geometry.anchors.torso;
+    const anchor = localSpace
+      ? (geometry.anchors.local?.[item.anchor] || geometry.anchors.local?.torso)
+      : (geometry.anchors[item.anchor] || geometry.anchors.torso);
     const coordinateGroup = G("garment-" + item.id + "-coordinates", group, {
       transform: localSpace
         ? posed.transform
@@ -1436,7 +1438,7 @@ function drawClothingStage(parent, garments, stage, posed) {
     });
     const transformGroup = localSpace
       ? G("garment-" + item.id + "-transform", coordinateGroup, {
-          transform: garmentTransform(item, geometry.anchors[item.anchor] || geometry.anchors.torso),
+          transform: garmentTransform(item, anchor),
         })
       : coordinateGroup;
     geometry.layers[stage].forEach((part, index) => {
@@ -1745,13 +1747,26 @@ export function renderClothingElement(character, garmentId = null) {
   const face = deriveFace(frontCharacter.face);
   const posed = derivePose(frontCharacter.body, frontCharacter.pose, face.head);
   const body = posed.body;
+  const hairGeometry = deriveHairGeometry(
+    face.head,
+    frontCharacter.presentation?.hair,
+    face.view,
+  );
+  const scaleY = Number(
+    face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height,
+  );
   const minX = Math.min(SPEC.canvas.x, body.bounds.minX);
   const maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, body.bounds.maxX);
-  const top = Math.min(SPEC.canvas.y, body.bounds.minY);
+  const top = Math.min(
+    SPEC.canvas.y,
+    body.bounds.minY,
+    hairGeometry.bounds.minY ? hairGeometry.bounds.minY * scaleY : 0,
+  );
   const bottom = Math.max(
     SPEC.canvas.y + SPEC.canvas.height,
     headBottom(face.head),
     body.bounds.maxY,
+    hairGeometry.bounds.maxY ? hairGeometry.bounds.maxY * scaleY : 0,
   );
   const svg = E("svg", {
     xmlns: NS,
