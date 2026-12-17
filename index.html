@@ -22,6 +22,7 @@
         <button class="nav" data-view="body">BODY LAB</button>
         <button class="nav" data-view="hair">HAIR LAB</button>
         <button class="nav" data-view="accessories">ACCESSORY LAB</button>
+        <button class="nav" data-view="clothing">CLOTHING LAB</button>
         <button class="nav" data-view="pose">POSE LAB</button>
         <button class="nav" data-view="sequence">POSE REVIEW</button>
         <button class="nav" data-view="head">HEAD LAB</button>
@@ -1284,6 +1285,159 @@
           earrings, cap/beanie headwear, tie/scarf neckwear and wand/phone/book
           handheld props. These are editable starting primitives; custom
           freeform accessory drawing is reserved for a later geometry stage.
+        </p>
+      </section>
+
+      <section class="view lab-view clothing-lab" id="view-clothing">
+        <div class="lab-heading">
+          <div>
+            <p class="eyebrow">M2.4 / PRESENTATION GEOMETRY / INDEPENDENT GARMENT CONSTRUCTION</p>
+            <h2>Clothing construction<span>.</span></h2>
+            <p class="lede">
+              Construct upper garments, lower garments, one-piece outfits,
+              outerwear and footwear as independent layers around the existing
+              articulated body.
+            </p>
+          </div>
+          <div class="lab-heading-actions">
+            <button class="quiet" id="clothing-export">EXPORT SELECTED SVG</button>
+            <button class="quiet" id="clothing-remove">REMOVE GARMENT</button>
+          </div>
+        </div>
+        <p class="body-intro">
+          Garments use the current body and pose landmarks as construction
+          references. They never rewrite body dimensions, joint positions or
+          the underlying body silhouette.
+        </p>
+        <div class="clothing-lab-grid">
+          <section class="clothing-controls-panel">
+            <header>
+              <b>01 / GARMENT INVENTORY</b>
+              <small>INDEPENDENT LAYERS</small>
+            </header>
+            <div class="clothing-add-row">
+              <select id="clothing-new-type">
+                <option value="top">Upper garment</option>
+                <option value="bottom">Lower garment</option>
+                <option value="one-piece">One-piece outfit</option>
+                <option value="outerwear">Outerwear</option>
+                <option value="footwear">Footwear</option>
+              </select>
+              <button class="primary" id="clothing-add">+ ADD</button>
+            </div>
+            <div class="clothing-list" id="clothing-list"></div>
+
+            <div class="clothing-control-section">
+              <h3>02 / GARMENT DEFINITION</h3>
+              <label class="clothing-field">
+                Garment name
+                <input type="text" id="clothing-name" maxlength="80" />
+              </label>
+              <label class="clothing-field">
+                Construction variant
+                <select id="clothing-variant"></select>
+              </label>
+              <label class="clothing-field">
+                Attachment reference
+                <select id="clothing-anchor">
+                  <option value="torso">Torso / shoulders</option>
+                  <option value="waist">Waist</option>
+                  <option value="hips">Hip line</option>
+                  <option value="feet">Foot line</option>
+                </select>
+              </label>
+              <label class="body-guide-toggle">
+                <input type="checkbox" id="clothing-visible" checked />
+                Visible in assembled character
+              </label>
+            </div>
+
+            <div class="clothing-control-section">
+              <h3>03 / GARMENT TRANSFORM</h3>
+              <label class="clothing-range">
+                <span>Horizontal offset</span>
+                <input type="range" id="clothing-x" min="-1.5" max="1.5" step="0.01" />
+              </label>
+              <label class="clothing-range">
+                <span>Vertical offset</span>
+                <input type="range" id="clothing-y" min="-1.5" max="1.5" step="0.01" />
+              </label>
+              <label class="clothing-range">
+                <span>Rotation</span>
+                <input type="range" id="clothing-rotation" min="-90" max="90" step="1" />
+              </label>
+              <label class="clothing-range">
+                <span>Scale X</span>
+                <input type="range" id="clothing-scale-x" min="0.5" max="2.5" step="0.01" />
+              </label>
+              <label class="clothing-range">
+                <span>Scale Y</span>
+                <input type="range" id="clothing-scale-y" min="0.5" max="2.5" step="0.01" />
+              </label>
+              <label class="clothing-range">
+                <span>Garment order</span>
+                <input type="range" id="clothing-layer" min="-100" max="100" step="1" />
+              </label>
+            </div>
+
+            <div class="clothing-control-section">
+              <h3>04 / OCCLUSION GROUPS</h3>
+              <p class="clothing-help">
+                Toggle which construction layers this garment contributes to.
+                Renderer order remains deterministic.
+              </p>
+              <div class="clothing-occlusion-grid">
+                <label><input type="checkbox" data-clothing-occlusion="back" /> Back</label>
+                <label><input type="checkbox" data-clothing-occlusion="lower" /> Lower body</label>
+                <label><input type="checkbox" data-clothing-occlusion="torso" /> Torso</label>
+                <label><input type="checkbox" data-clothing-occlusion="sleeves" /> Sleeves</label>
+                <label><input type="checkbox" data-clothing-occlusion="footwear" /> Footwear</label>
+                <label><input type="checkbox" data-clothing-occlusion="front" /> Front details</label>
+              </div>
+            </div>
+
+            <div class="clothing-control-section clothing-palette">
+              <h3>05 / GARMENT PALETTE</h3>
+              <label class="clothing-color-field">
+                <span>Main colour</span>
+                <input type="color" id="clothing-color" value="#d8d2c9" />
+              </label>
+              <label class="clothing-color-field">
+                <span>Detail colour</span>
+                <input type="color" id="clothing-detail-color" value="#8e8981" />
+              </label>
+            </div>
+          </section>
+
+          <section class="clothing-preview-panel">
+            <header>
+              <b>06 / GARMENT ASSEMBLY</b>
+              <small>BODY-RELATIVE / POSE-AWARE</small>
+            </header>
+            <div class="clothing-preview-toolbar">
+              <label>
+                Preview composition
+                <select id="clothing-preview-mode">
+                  <option value="assembled">Assembled character</option>
+                  <option value="body">Body only / no garments</option>
+                  <option value="garments">Garments only / transparent layers</option>
+                </select>
+              </label>
+              <span>BODY SOURCE REMAINS UNCHANGED</span>
+            </div>
+            <div class="clothing-preview-stage" id="clothing-preview"></div>
+            <footer>
+              <span>SELECTED GARMENT <b id="clothing-summary">NO GARMENTS SELECTED</b></span>
+              <span>BACK · LOWER · TORSO · SLEEVES · FOOTWEAR · FRONT</span>
+            </footer>
+          </section>
+        </div>
+        <p class="body-limit">
+          Construction families: tee, shirt, sweater; trousers, shorts, skirt;
+          dress, jumpsuit; coat, jacket; shoes and boots. The six occlusion
+          groups are rendered in a fixed back-to-front sequence. Full
+          depth-aware interleaving with individual limb segments remains a
+          later rig/rendering milestone.
         </p>
       </section>
 
