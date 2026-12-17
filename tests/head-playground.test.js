@@ -1,16 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT, clone, HEAD_SCALE_PRESETS, SPEC } from "../src/geometry.js";
+import { rotateHeadPoint } from "../src/projection.js";
 import {
   HEAD_PLAYGROUND_CONTROLS,
   HEAD_PLAYGROUND_NEUTRAL,
   HEAD_PLAYGROUND_VIEWS,
+  HEAD_PLAYGROUND_ROLL_PIVOT_Y,
   readHeadPlaygroundGeometry,
   applyHeadPlaygroundGeometry,
 } from "../src/head-playground.js";
 
 const close = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} ≈ ${expected}`);
+
+test("Head Playground tilt pivots at the original Figma HeadRig centre", () => {
+  close(HEAD_PLAYGROUND_ROLL_PIVOT_Y, (176 - 31) / (248 / 1.5));
+  const pivot = {
+    x: 0,
+    y: HEAD_PLAYGROUND_ROLL_PIVOT_Y,
+    z: 0,
+  };
+  const rotated = rotateHeadPoint(pivot, {
+    yaw: 0,
+    pitch: 0,
+    roll: 15,
+    rollPivotY: HEAD_PLAYGROUND_ROLL_PIVOT_Y,
+  });
+  close(rotated.x, pivot.x);
+  close(rotated.y, pivot.y);
+  close(rotated.z, pivot.z);
+  const defaultPivot = rotateHeadPoint(
+    { x: 0, y: 0.75, z: 0 },
+    { yaw: 0, pitch: 0, roll: 15 },
+  );
+  close(defaultPivot.x, 0);
+  close(defaultPivot.y, 0.75);
+});
 
 test("Head Playground neutral geometry maps the canonical saved head without drift", () => {
   const character = clone(DEFAULT);
