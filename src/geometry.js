@@ -184,7 +184,7 @@ export const VIEW_FIELDS = [
   {
     key: "yaw",
     label: "Yaw · left / right turn",
-    min: -90,
+    min: -180,
     max: 180,
     step: 1,
     unit: "°",
