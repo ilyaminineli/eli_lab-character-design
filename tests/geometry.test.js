@@ -5,6 +5,8 @@ import {
   SPEC,
   HEAD_JAW_STYLES,
   HEAD_WIDTH_VARIANTS,
+  HEAD_SCALE_PRESETS,
+  HEAD_VIEWS,
   HEAD_SHAPE_DEFAULTS,
   HEAD_SHAPE_FIELDS,
   deriveHeadContour,
@@ -96,6 +98,26 @@ test("head width variants and jaw profile options match the character-system she
       ["−10%", 0.99],
       ["Standard", 1.1],
       ["+10%", 1.21],
+    ],
+  );
+  assert.deepEqual(
+    HEAD_SCALE_PRESETS.map((item) => [item.id, item.width, item.height]),
+    [
+      ["narrow", 0.99, 1.5],
+      ["balanced", 1.1, 1.5],
+      ["wide", 1.21, 1.5],
+      ["short-compact", 1.1, 1.35],
+    ],
+  );
+  assert.deepEqual(
+    HEAD_VIEWS.map((item) => [item.id, item.yaw]),
+    [
+      ["front", 0],
+      ["three-quarter-left", -45],
+      ["profile-left", -90],
+      ["back", 180],
+      ["three-quarter-right", 45],
+      ["profile-right", 90],
     ],
   );
   assert.deepEqual(Object.keys(HEAD_JAW_STYLES), [
