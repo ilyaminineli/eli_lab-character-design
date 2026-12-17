@@ -320,8 +320,8 @@ export const HEAD_WIDTH_VARIANTS = [
   { id: "wide", label: "+10%", width: 1.21 },
 ];
 
-// M1.4 construction plate: the neutral head remains 1.10 × 1.50 u.
-// The small silhouette variants are proportional scale presets, not anatomy types.
+// M1.4 Figma HeadRig proportions. These compound presets vary width,
+// height and jaw together; they are construction variants, not anatomy types.
 export const HEAD_SCALE_PRESETS = Object.freeze([
   { id: "narrow-long", label: "Narrow / long", note: "Tapered jaw · taller cranium", width: 1.1 * 0.89, height: 1.5 * 1.08, jaw: 24 },
   { id: "balanced", label: "Balanced", note: "Neutral front-view base", width: 1.1, height: 1.5, jaw: 50 },
