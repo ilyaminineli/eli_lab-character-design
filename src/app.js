@@ -410,23 +410,36 @@ function renderHeadPlayground() {
   }
 
   const geometry = currentHeadPlaygroundGeometry();
-  const dimensions = $("head-playground-dimensions");
   const sizeReadout = $("head-playground-size-readout");
-  if (dimensions || sizeReadout) {
-    const sizeText = faceDefinition.face.head.width.toFixed(2) +
-      " × " + faceDefinition.face.head.height.toFixed(2) + " u";
-    if (dimensions) dimensions.textContent = sizeText;
-    if (sizeReadout) sizeReadout.textContent = sizeText;
+  if (sizeReadout) {
+    sizeReadout.textContent =
+      faceDefinition.face.head.width.toFixed(2) +
+      " × " +
+      faceDefinition.face.head.height.toFixed(2) +
+      " u";
   }
+  const selectedPresetIndex = HEAD_SCALE_PRESETS.findIndex((preset) =>
+    geometry.width === Math.round((preset.width / 1.1) * 100) &&
+    geometry.height === Math.round((preset.height / 1.5) * 100) &&
+    geometry.jaw === preset.jaw
+  );
+  setText(
+    "head-playground-preset-index",
+    String(selectedPresetIndex >= 0 ? selectedPresetIndex + 1 : 0).padStart(2, "0"),
+  );
+  setText(
+    "head-playground-preset-label",
+    selectedPresetIndex >= 0 ? HEAD_SCALE_PRESETS[selectedPresetIndex].label : "Custom",
+  );
   const currentView = $("head-playground-current-view");
   if (currentView) {
     const turn = Number(faceDefinition.face.view.yaw || 0);
     currentView.textContent =
-      Math.abs(turn) < 0.5
+      Math.abs(turn) < 4
         ? "Front view"
-        : Math.abs(turn) >= 85
-          ? "Profile " + (turn < 0 ? "left" : "right")
-          : "Three-quarter " + (turn < 0 ? "left" : "right");
+        : Math.abs(turn) >= 35
+          ? "Three-quarter " + (turn < 0 ? "left" : "right")
+          : "Turn " + (turn < 0 ? "left" : "right");
   }
 
   const guideButton = $("head-playground-guides");
