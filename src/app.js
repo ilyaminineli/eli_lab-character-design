@@ -422,6 +422,32 @@ function renderHeadLab() {
     }
   }
 
+  const scaleHost = $("head-scale-presets");
+  if (scaleHost) {
+    scaleHost.replaceChildren();
+    for (const preset of HEAD_SCALE_PRESETS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      const selected =
+        Math.abs(Number(head.width) - preset.width) < 0.005 &&
+        Math.abs(Number(head.height) - preset.height) < 0.005;
+      button.className = selected ? "active" : "";
+      button.setAttribute("aria-pressed", String(selected));
+      const label = document.createElement("b");
+      label.textContent = preset.label.toUpperCase();
+      const value = document.createElement("small");
+      value.textContent =
+        preset.width.toFixed(2) + " × " + preset.height.toFixed(2) + " u";
+      button.append(label, value);
+      button.onclick = () => {
+        faceDefinition.face.head.width = preset.width;
+        faceDefinition.face.head.height = preset.height;
+        render();
+      };
+      scaleHost.append(button);
+    }
+  }
+
   const shapeHost = $("head-shape-controls");
   if (shapeHost && shapeHost.dataset.initialized !== "true") {
     for (const group of HEAD_SHAPE_FIELDS) {
