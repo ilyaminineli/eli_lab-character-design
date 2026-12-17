@@ -205,6 +205,9 @@ test("rear head view keeps both ears, hides front facial planes and exports the 
   assert.equal(cranium.attrs.opacity, "0");
   assert.equal(mandible.attrs.opacity, "0");
   assert.equal(cheeks.attrs.opacity, "0");
+  assert.equal(all(cranium).filter((node) => node.tag === "path").length, 0);
+  assert.equal(all(mandible).filter((node) => node.tag === "path").length, 0);
+  assert.equal(all(cheeks).filter((node) => node.tag === "path").length, 0);
   assert.ok(outline.attrs.d.startsWith("M "));
   assert.ok(nodes.some((node) => node.attrs?.id === "head-neck"));
 });
