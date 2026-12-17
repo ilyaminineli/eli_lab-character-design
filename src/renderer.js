@@ -245,6 +245,8 @@ function drawHeadBase(parent, head = {}, view = {}) {
     return ear;
   };
   const isRearView = Math.abs(angles.yaw) >= 150;
+  // Back-view contour remains the same continuous surface. Feature visibility
+  // still follows the surface normal, rather than edited feature coordinates.
   for (const side of [-1, 1]) {
     const x = side * 89 * sourceScale;
     const profileSide =
