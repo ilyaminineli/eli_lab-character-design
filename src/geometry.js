@@ -127,7 +127,7 @@ export const HEAD_SHAPE_FIELDS = [
         key: "jawWidth",
         label: "Lower-face width",
         min: 0.6,
-        max: 0.88,
+        max: 0.9,
         step: 0.01,
       },
       {
@@ -1231,7 +1231,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const jawWidth = clamp(
     shape.jawWidth,
     0.6,
-    0.88,
+    0.9,
     HEAD_SHAPE_DEFAULTS.jawWidth,
   );
   const jawTaper = clamp(
@@ -1260,7 +1260,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const sourceTop = 31;
   const unit = 1 / sourceUnit;
   const y = (sourceY) => (sourceY - sourceTop) * unit;
-  const jaw = 10 + ((jawWidth - 0.6) / 0.28) * 80;
+  const jaw = 10 + ((jawWidth - 0.6) / 0.3) * 80;
   const jawStation = 49 + jaw * 0.22;
   const chinStation =
     (17 + jaw * 0.11) *
