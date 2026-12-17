@@ -13,6 +13,8 @@ import {
   makeMouthShape,
   HEAD_JAW_STYLES,
   HEAD_WIDTH_VARIANTS,
+  HEAD_SCALE_PRESETS,
+  HEAD_VIEWS,
   HEAD_SHAPE_DEFAULTS,
   HEAD_SHAPE_FIELDS,
   FACE_LAYOUT_DEFAULTS,
@@ -473,13 +475,11 @@ function renderHeadLab() {
     section.append(heading);
     const presetHost = document.createElement("div");
     presetHost.className = "head-view-presets";
-    const viewPresets = [
-      { id: "front", label: "FRONT", yaw: 0 },
-      { id: "three-quarter-left", label: "¾ LEFT", yaw: -45 },
-      { id: "three-quarter-right", label: "¾ RIGHT", yaw: 45 },
-      { id: "profile-left", label: "PROFILE L", yaw: -90 },
-      { id: "profile-right", label: "PROFILE R", yaw: 90 },
-    ];
+    const viewPresets = HEAD_VIEWS.map((view) => ({
+      id: view.id,
+      label: view.label.toUpperCase(),
+      yaw: view.yaw,
+    }));
     for (const preset of viewPresets) {
       const button = document.createElement("button");
       button.type = "button";
@@ -532,13 +532,9 @@ function renderHeadLab() {
     if (input) input.value = value;
     setText("head-view-" + field.key + "-out", value.toFixed(0) + "°");
   }
-  const presetYaw = {
-    front: 0,
-    "three-quarter-left": -45,
-    "three-quarter-right": 45,
-    "profile-left": -90,
-    "profile-right": 90,
-  };
+  const presetYaw = Object.fromEntries(
+    HEAD_VIEWS.map((view) => [view.id, view.yaw]),
+  );
   const selectedPreset =
     faceDefinition.face.view.pitch === 0 && faceDefinition.face.view.roll === 0
       ? Object.entries(presetYaw).find(
@@ -1937,13 +1933,10 @@ function bindPoseSequenceReview() {
 function renderReviewLab() {
   const host = $("review-matrix");
   if (!host) return;
-  const views = [
-    { label: "FRONT", yaw: 0 },
-    { label: "¾ LEFT", yaw: -45 },
-    { label: "¾ RIGHT", yaw: 45 },
-    { label: "PROFILE L", yaw: -90 },
-    { label: "PROFILE R", yaw: 90 },
-  ];
+  const views = HEAD_VIEWS.map((view) => ({
+    label: view.label.toUpperCase(),
+    yaw: view.yaw,
+  }));
   host.replaceChildren();
   for (const view of views) {
     const definition = clone(faceDefinition);
