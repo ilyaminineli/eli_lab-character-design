@@ -255,10 +255,16 @@ export function deriveClothingGeometry(garment = {}, posed) {
   const hipsAnchor = mid(posed.legs.left.hip, posed.legs.right.hip);
   const feetAnchor = mid(posed.legs.left.ankle, posed.legs.right.ankle);
   const anchors = {
-    torso: torsoAnchor,
-    waist: { x: 0, y: b.waistY },
+    torso: posed.anchors?.neck || torsoAnchor,
+    waist: posed.anchors?.waist || { x: 0, y: b.waistY },
     hips: hipsAnchor,
     feet: feetAnchor,
+    local: {
+      torso: torsoAnchor,
+      waist: { x: 0, y: b.waistY },
+      hips: { x: 0, y: b.pelvisBottomY },
+      feet: { x: 0, y: b.pelvisBottomY },
+    },
   };
 
   if (type === "top" || type === "custom") {
