@@ -327,6 +327,52 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
     opacity: "0",
     "data-source-plane": "integrated-with-jaw-plane",
   });
+  if (options.headPlaygroundGuides) {
+    const constructionGuides = G("head-playground-guides", clipped, {
+      "data-region": "Figma M1.4 head construction guides",
+      "data-guide-system": "HeadRig",
+    });
+    P(
+      sourceCatmullRomPath(
+        [
+          [project(0, -12), 31],
+          [project(0, 54), y(0.25)],
+          [pivotX, y(0.75)],
+          [midfaceX, y(1)],
+          [lipX, y(1.25)],
+          [chinX, y(1.5)],
+        ],
+        false,
+      ),
+      {
+        fill: "none",
+        stroke: "#947e9a",
+        "stroke-width": "0.9",
+        "stroke-dasharray": "3 4",
+      },
+      constructionGuides,
+    );
+    P(
+      `M -106 ${y(0.75) - 8} Q ${pivotX} ${y(0.75) + 8} 106 ${y(0.75) - 8}`,
+      {
+        fill: "none",
+        stroke: "#a05d61",
+        "stroke-width": "0.9",
+        "stroke-dasharray": "3 4",
+      },
+      constructionGuides,
+    );
+    P(
+      `M -106 ${y(0.25) - 10} Q ${project(0, 54)} ${y(0.25) + 10} 106 ${y(0.25) - 10} M ${midfaceX - 8} ${y(1)} h 16 M ${lipX - 9} ${y(1.25)} h 18`,
+      {
+        fill: "none",
+        stroke: "#a58da4",
+        "stroke-width": "0.9",
+        "stroke-dasharray": "3 4",
+      },
+      constructionGuides,
+    );
+  }
   // A faint cranial highlight preserves the source's soft spherical read.
   if (!isRearView && !planes) {
     E(
@@ -1685,7 +1731,7 @@ export function renderFace(character, options = {}) {
     drawHeadBase(faceRoot, face.head, face.view, options);
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairFront(faceRoot, face.head, hairGeometry);
-  if (!options.only && options.guide !== false)
+  if (!options.only && options.guide !== false && !options.headPlaygroundGuides)
     drawGuide(faceRoot, face.head, face.layout, face.view);
   if (!options.only || options.only === "brows") drawBrows(faceRoot, face);
   if (!options.only || options.only === "eyes") drawEyes(faceRoot, face);
