@@ -1644,6 +1644,7 @@ export function renderFace(character, options = {}) {
     eyeOpening: options.eyeOpening,
     eyeX: options.eyeX,
     eyeY: options.eyeY,
+    rollPivotY: options.rollPivotY,
   });
   const posed = includeBody
       ? derivePose(character.body, character.pose, face.head)
@@ -1955,7 +1956,9 @@ export function renderHairElement(character) {
 }
 
 export function renderStandaloneHead(character, options = {}) {
-  const face = deriveFace(character.face || character);
+  const face = deriveFace(character.face || character, {
+    rollPivotY: options.rollPivotY,
+  });
   const svg = E("svg", {
     xmlns: NS,
     viewBox: (() => {
