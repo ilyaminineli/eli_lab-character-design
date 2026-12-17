@@ -76,6 +76,14 @@ let blinkTimer = null;
 let reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
+let headPlaygroundGuides = true;
+let headPlaygroundPlanes = false;
+let headPlaygroundReferenceVisible = false;
+let headPlaygroundPlaying = false;
+let headPlaygroundMotionFrame = 0;
+let headPlaygroundMotionStart = 0;
+let headPlaygroundLastFrame = -1;
+let headPlaygroundMotionBase = null;
 
 let mouthPlaying = false;
 let mouthPlayTimer = null;
@@ -334,6 +342,7 @@ function render(options = {}) {
   const labs = options.labs !== false;
   renderFaceStage();
   if (labs && activeView === "head") renderHeadLab();
+  if (labs && activeView === "head-playground") renderHeadPlayground();
   if (labs && activeView === "layout") renderLayoutLab();
   if (labs && activeView === "eye") renderEyeLab();
   if (labs && activeView === "mouth") renderMouthLab();
@@ -2420,6 +2429,7 @@ function bindHeadLab() {
 }
 
 function activate(view) {
+  if (activeView === "head-playground" && view !== "head-playground" && headPlaygroundPlaying) stopHeadPlaygroundMotion(true);
   if (activeView === "mouth" && view !== "mouth") stopMouthLoop();
   if (activeView === "eye" && view !== "eye") stopEyeActivities();
   activeView = view;
