@@ -133,8 +133,18 @@ test("pitch and roll alter projected coordinates without changing head geometry"
   assert.ok(Math.abs(front.x - tilted.x) > 0.005);
   assert.ok(Math.abs(front.y - tilted.y) > 0.005);
   assert.deepEqual(resolveHeadView({ yaw: 140, pitch: -80, roll: 40 }), {
-    yaw: 90,
+    yaw: 140,
     pitch: -30,
     roll: 25,
+  });
+  assert.deepEqual(resolveHeadView({ yaw: 540 }), {
+    yaw: 180,
+    pitch: 0,
+    roll: 0,
+  });
+  assert.deepEqual(resolveHeadView({ yaw: -540 }), {
+    yaw: -180,
+    pitch: 0,
+    roll: 0,
   });
 });
