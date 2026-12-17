@@ -25,7 +25,7 @@ import {
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
-import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, CLOTHING_VARIANTS, createAccessory, createGarment, normalizePresentation, normalizeHair, normalizeGarment, createHairPreset } from "./presentation.js";
+import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, CLOTHING_VARIANTS, createAccessory, createGarment, normalizePresentation, normalizeHair, createHairPreset } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
   renderFace,
