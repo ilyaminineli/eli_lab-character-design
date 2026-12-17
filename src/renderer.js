@@ -1640,12 +1640,19 @@ function drawAttachmentSocketGuides(parent, posed, selectedSocket, hiddenSockets
 
 export function renderFace(character, options = {}) {
   const includeBody = options.includeBody === true || options.only === "body";
-  const face = deriveFace(character.face || DEFAULT.face, {
+  const baseFace = deriveFace(character.face || DEFAULT.face, {
     eyeOpening: options.eyeOpening,
     eyeX: options.eyeX,
     eyeY: options.eyeY,
-    rollPivotY: options.rollPivotY,
   });
+  const playgroundTilt = options.headPlaygroundTilt
+    ? Number(baseFace.view.roll || 0)
+    : 0;
+  // Figma HeadRig rotates the complete scaled illustration as one 2D group.
+  // Keep the common 2.5D roll path untouched for every other studio view.
+  const face = options.headPlaygroundTilt
+    ? { ...baseFace, view: { ...baseFace.view, roll: 0 } }
+    : baseFace;
   const posed = includeBody
       ? derivePose(character.body, character.pose, face.head)
       : null,
@@ -1723,7 +1730,7 @@ export function renderFace(character, options = {}) {
       : {}),
     "data-head-yaw": face.view.yaw,
     "data-head-pitch": face.view.pitch,
-    "data-head-roll": face.view.roll,
+    "data-head-roll": options.headPlaygroundTilt ? playgroundTilt : face.view.roll,
   });
   const root = G("face-artwork", svg);
   const clothing = includeBody
@@ -1739,12 +1746,19 @@ export function renderFace(character, options = {}) {
     for (const stage of ["lower", "torso", "sleeves", "footwear", "front"])
       drawClothingStage(root, clothing, stage, posed);
   }
-  const faceRoot = includeBody
+  const unrotatedFaceRoot = includeBody
     ? G("character-head", root, {
         transform: posed.transform,
         "data-head-follows-torso": "true",
       })
     : root;
+  const faceRoot = options.headPlaygroundTilt
+    ? G("head-playground-tilt", unrotatedFaceRoot, {
+        transform: `rotate(${N(playgroundTilt)} 0 ${N(options.rollPivotY ?? 0.876008064516129)})`,
+        "data-head-playground-tilt": N(playgroundTilt),
+        "data-roll-pivot-y": N(options.rollPivotY ?? 0.876008064516129),
+      })
+    : unrotatedFaceRoot;
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairBack(faceRoot, face.head, hairGeometry);
   if (!options.only || options.only === "head")
@@ -1789,7 +1803,12 @@ export function renderFace(character, options = {}) {
   }
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairFringe(faceRoot, face.head, hairGeometry);
-  drawAccessoryItems(root, character, attachmentPose, { includeBody });
+  drawAccessoryItems(
+    options.headPlaygroundTilt ? faceRoot : root,
+    character,
+    attachmentPose,
+    { includeBody },
+  );
   if (includeBody && options.socketGuides) {
     drawAttachmentSocketGuides(
       root,
@@ -1956,9 +1975,7 @@ export function renderHairElement(character) {
 }
 
 export function renderStandaloneHead(character, options = {}) {
-  const face = deriveFace(character.face || character, {
-    rollPivotY: options.rollPivotY,
-  });
+  const face = deriveFace(character.face || character);
   const svg = E("svg", {
     xmlns: NS,
     viewBox: (() => {
