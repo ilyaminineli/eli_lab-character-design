@@ -188,6 +188,28 @@ test("standalone head renderer preserves the selected profile and all five landm
   );
 });
 
+test("rear head view keeps both ears, hides front facial planes and exports the shared contour", () => {
+  const rear = normalize({ face: { view: { yaw: 180 } } });
+  const svg = renderFaceElement(rear, "head");
+  const nodes = all(svg);
+  const head = find(svg, (node) => node.attrs?.id === "head-base");
+  const leftEar = find(svg, (node) => node.attrs?.id === "ear-left");
+  const rightEar = find(svg, (node) => node.attrs?.id === "ear-right");
+  const cranium = find(svg, (node) => node.attrs?.id === "head-cranium");
+  const mandible = find(svg, (node) => node.attrs?.id === "head-mandible");
+  const cheeks = find(svg, (node) => node.attrs?.id === "head-cheeks");
+  const outline = find(svg, (node) => node.attrs?.["data-head-outline"] === "true");
+  assert.equal(head.attrs["data-head-view-yaw"], "180");
+  assert.equal(leftEar.attrs["data-visible"], "true");
+  assert.equal(rightEar.attrs["data-visible"], "true");
+  assert.equal(cranium.attrs.opacity, "0");
+  assert.equal(mandible.attrs.opacity, "0");
+  assert.equal(cheeks.attrs.opacity, "0");
+  assert.ok(outline.attrs.d.startsWith("M "));
+  assert.ok(nodes.some((node) => node.attrs?.id === "head-neck"));
+});
+
+
 test("all four jaw profiles render distinct AdjustableHead ring outlines", () => {
   const paths = new Set();
   for (const jawStyle of ["angular", "neutral", "soft", "narrow"]) {
