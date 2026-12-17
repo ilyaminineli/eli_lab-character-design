@@ -140,6 +140,134 @@ export const ACCESSORY_VARIANTS = Object.freeze({
   custom: ["simple"],
 });
 
+export const CLOTHING_VARIANTS = Object.freeze({
+  top: ["tee", "shirt", "sweater"],
+  bottom: ["trousers", "shorts", "skirt"],
+  "one-piece": ["dress", "jumpsuit"],
+  dress: ["dress"],
+  outerwear: ["coat", "jacket"],
+  footwear: ["shoes", "boots"],
+  custom: ["simple"],
+});
+
+const GARMENT_DEFAULTS = Object.freeze({
+  top: {
+    name: "Top",
+    anchor: "torso",
+    color: "#d8d2c9",
+    detailColor: "#8e8981",
+    geometry: { variant: "tee" },
+    occlusion: { back: false, lower: false, torso: true, sleeves: true, footwear: false, front: true },
+  },
+  bottom: {
+    name: "Bottom",
+    anchor: "waist",
+    color: "#aaa8a3",
+    detailColor: "#77736e",
+    geometry: { variant: "trousers" },
+    occlusion: { back: false, lower: true, torso: false, sleeves: false, footwear: false, front: true },
+  },
+  "one-piece": {
+    name: "One-piece",
+    anchor: "torso",
+    color: "#c8bcb2",
+    detailColor: "#8e8981",
+    geometry: { variant: "dress" },
+    occlusion: { back: false, lower: true, torso: true, sleeves: true, footwear: false, front: true },
+  },
+  dress: {
+    name: "Dress",
+    anchor: "torso",
+    color: "#c8bcb2",
+    detailColor: "#8e8981",
+    geometry: { variant: "dress" },
+    occlusion: { back: false, lower: true, torso: true, sleeves: false, footwear: false, front: true },
+  },
+  outerwear: {
+    name: "Outerwear",
+    anchor: "torso",
+    color: "#9e9b95",
+    detailColor: "#6b5665",
+    geometry: { variant: "coat" },
+    occlusion: { back: true, lower: false, torso: true, sleeves: true, footwear: false, front: true },
+  },
+  footwear: {
+    name: "Footwear",
+    anchor: "feet",
+    color: "#504b48",
+    detailColor: "#b18a58",
+    geometry: { variant: "shoes" },
+    occlusion: { back: false, lower: false, torso: false, sleeves: false, footwear: true, front: true },
+  },
+  custom: {
+    name: "Custom garment",
+    anchor: "torso",
+    color: "#b9b2aa",
+    detailColor: "#8e8981",
+    geometry: { variant: "simple" },
+    occlusion: { back: false, lower: false, torso: true, sleeves: false, footwear: false, front: true },
+  },
+});
+
+const garmentTypes = Object.keys(CLOTHING_VARIANTS);
+const garmentAnchors = ["torso", "waist", "hips", "feet"];
+const garmentOcclusionKeys = ["back", "lower", "torso", "sleeves", "footwear", "front"];
+
+export function normalizeGarment(input = {}, index = 0) {
+  const source = input && typeof input === "object" ? input : {};
+  const rawType = source.type === "dress" ? "dress" : source.type;
+  const type = garmentTypes.includes(rawType) ? rawType : "custom";
+  const defaults = GARMENT_DEFAULTS[type];
+  const variants = CLOTHING_VARIANTS[type];
+  const geometry = source.geometry && typeof source.geometry === "object"
+    ? structuredClone(source.geometry)
+    : {};
+  geometry.variant = variants.includes(geometry.variant)
+    ? geometry.variant
+    : defaults.geometry.variant;
+  const incomingOcclusion = source.occlusion && typeof source.occlusion === "object"
+    ? source.occlusion
+    : {};
+  return {
+    id: safeId(source.id, `garment-${index + 1}`),
+    type,
+    name: String(source.name || defaults.name).slice(0, 80),
+    anchor: garmentAnchors.includes(source.anchor) ? source.anchor : defaults.anchor,
+    visible: source.visible !== false,
+    layer: clamp(source.layer, -100, 100, 0),
+    offsetX: clamp(source.offsetX, -1.5, 1.5, 0),
+    offsetY: clamp(source.offsetY, -1.5, 1.5, 0),
+    rotation: clamp(source.rotation, -90, 90, 0),
+    scaleX: clamp(source.scaleX, 0.5, 2.5, 1),
+    scaleY: clamp(source.scaleY, 0.5, 2.5, 1),
+    color: safeColor(source.color, defaults.color),
+    detailColor: safeColor(source.detailColor, defaults.detailColor),
+    occlusion: Object.fromEntries(
+      garmentOcclusionKeys.map((key) => [
+        key,
+        typeof incomingOcclusion[key] === "boolean"
+          ? incomingOcclusion[key]
+          : defaults.occlusion[key],
+      ]),
+    ),
+    geometry,
+  };
+}
+
+let garmentSequence = 0;
+export function createGarment(type = "top", overrides = {}) {
+  const key = Object.hasOwn(GARMENT_DEFAULTS, type) ? type : "custom";
+  const defaults = GARMENT_DEFAULTS[key];
+  return normalizeGarment({
+    id: `garment-${Date.now().toString(36)}-${(++garmentSequence).toString(36)}`,
+    type: key,
+    ...defaults,
+    ...overrides,
+    occlusion: { ...defaults.occlusion, ...(overrides.occlusion || {}) },
+    geometry: { ...defaults.geometry, ...(overrides.geometry || {}) },
+  });
+}
+
 export function normalizePresentation(input = {}) {
   const source = input && typeof input === "object" ? input : {};
   const accessories = Array.isArray(source.accessories)
@@ -191,28 +319,7 @@ export function normalizePresentation(input = {}) {
       })
     : [];
   const clothing = Array.isArray(source.clothing)
-    ? source.clothing.slice(0, 48).map((item, index) => ({
-        id: safeId(item?.id, `garment-${index + 1}`),
-        type: [
-          "top",
-          "bottom",
-          "dress",
-          "outerwear",
-          "footwear",
-          "custom",
-        ].includes(item?.type)
-          ? item.type
-          : "custom",
-        name: String(item?.name || `Garment ${index + 1}`).slice(0, 80),
-        visible: item?.visible !== false,
-        layer: clamp(item?.layer, -100, 100, 0),
-        color: safeColor(item?.color, "#6b5665"),
-        detailColor: safeColor(item?.detailColor, "#cbb8cb"),
-        geometry:
-          item?.geometry && typeof item.geometry === "object"
-            ? structuredClone(item.geometry)
-            : {},
-      }))
+    ? source.clothing.slice(0, 48).map((item, index) => normalizeGarment(item, index))
     : [];
   return { hair: normalizeHair(source.hair), accessories, clothing };
 }
