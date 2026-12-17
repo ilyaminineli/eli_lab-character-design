@@ -1768,9 +1768,9 @@ export function renderFace(character, options = {}) {
     : root;
   const faceRoot = options.headPlaygroundTilt
     ? G("head-playground-tilt", unrotatedFaceRoot, {
-        transform: `rotate(${N(playgroundTilt)} 0 ${N(options.rollPivotY ?? 0.876008064516129)})`,
+        transform: `rotate(${N(playgroundTilt)} 0 ${N(options.rollPivotY ?? 0.877016129032258)})`,
         "data-head-playground-tilt": N(playgroundTilt),
-        "data-roll-pivot-y": N(options.rollPivotY ?? 0.876008064516129),
+        "data-roll-pivot-y": N(options.rollPivotY ?? 0.877016129032258),
       })
     : unrotatedFaceRoot;
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
