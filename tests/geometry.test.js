@@ -101,12 +101,12 @@ test("head width variants and jaw profile options match the character-system she
     ],
   );
   assert.deepEqual(
-    HEAD_SCALE_PRESETS.map((item) => [item.id, item.width, item.height]),
+    HEAD_SCALE_PRESETS.map((item) => [item.id, item.width, item.height, item.jaw]),
     [
-      ["narrow", 0.99, 1.5],
-      ["balanced", 1.1, 1.5],
-      ["wide", 1.21, 1.5],
-      ["short-compact", 1.1, 1.35],
+      ["narrow-long", 1.1 * 0.89, 1.5 * 1.08, 24],
+      ["balanced", 1.1, 1.5, 50],
+      ["wide", 1.1 * 1.13, 1.5 * 0.97, 76],
+      ["short-compact", 1.1 * 1.07, 1.5 * 0.88, 61],
     ],
   );
   assert.deepEqual(
@@ -438,11 +438,11 @@ test("invalid imported brow numbers fall back to the documented defaults", () =>
 test("head width is constrained to the three documented ratio limits", () => {
   assert.equal(
     normalize({ face: { head: { width: 0.5 } } }).face.head.width,
-    0.99,
+    0.902,
   );
   assert.equal(
     normalize({ face: { head: { width: 2.0 } } }).face.head.width,
-    1.21,
+    1.298,
   );
   assert.equal(
     normalize({ face: { head: { jawStyle: "unlisted" } } }).face.head.jawStyle,
