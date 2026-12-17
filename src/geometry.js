@@ -315,10 +315,36 @@ export const HEAD_JAW_STYLES = Object.freeze({
 });
 
 export const HEAD_WIDTH_VARIANTS = [
-  { id: "narrow", label: "−10%", width: 1.0 },
+  { id: "narrow", label: "−10%", width: 0.99 },
   { id: "standard", label: "Standard", width: 1.1 },
-  { id: "wide", label: "+10%", width: 1.2 },
+  { id: "wide", label: "+10%", width: 1.21 },
 ];
+
+// M1.4 construction plate: the neutral head remains 1.10 × 1.50 u.
+// The small silhouette variants are proportional scale presets, not anatomy types.
+export const HEAD_SCALE_PRESETS = Object.freeze([
+  { id: "narrow", label: "Narrow", width: 0.99, height: 1.5 },
+  { id: "balanced", label: "Balanced", width: 1.1, height: 1.5 },
+  { id: "wide", label: "Wide", width: 1.21, height: 1.5 },
+  { id: "short-compact", label: "Short / compact", width: 1.1, height: 1.35 },
+]);
+
+export const HEAD_VIEWS = Object.freeze([
+  { id: "front", label: "Front", yaw: 0 },
+  { id: "three-quarter-left", label: "Three-quarter (L)", yaw: -45 },
+  { id: "profile-left", label: "Profile (L)", yaw: -90 },
+  { id: "back", label: "Back", yaw: 180 },
+  { id: "three-quarter-right", label: "Three-quarter (R)", yaw: 45 },
+  { id: "profile-right", label: "Profile (R)", yaw: 90 },
+]);
+
+export const HEAD_CONSTRUCTION_PLANES = Object.freeze([
+  { id: "cranium", label: "Cranium", from: 0, to: 0.5 },
+  { id: "temporal", label: "Temporal", from: 0.5, to: 0.75 },
+  { id: "midface", label: "Midface", from: 0.75, to: 1.0 },
+  { id: "jaw", label: "Jaw / mandible", from: 1.0, to: 1.34 },
+  { id: "underjaw-neck", label: "Underjaw / neck", from: 1.34, to: 1.5 },
+]);
 
 export const EYE_PRESENTATION_STYLES = Object.freeze({
   soft: { label: "A / Soft", width: 1.0, height: 1.0, tilt: 0 },
