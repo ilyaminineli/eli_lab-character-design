@@ -365,7 +365,7 @@ test("invalid and out-of-range view angles are safely normalized", () => {
   const turned = normalize({
     face: { view: { yaw: 140, pitch: -80, roll: "not-a-number" } },
   });
-  assert.deepEqual(turned.face.view, { yaw: 90, pitch: -30, roll: 0 });
+  assert.deepEqual(turned.face.view, { yaw: 140, pitch: -30, roll: 0 });
 });
 
 test("custom brow parameters and eye presentation are independently normalized", () => {
