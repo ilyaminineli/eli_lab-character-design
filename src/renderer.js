@@ -118,7 +118,8 @@ function adjustableHeadSourceOutline(contour, angles, sourceScale) {
   return sourceCatmullRomPath(points, true);
 }
 
-function drawHeadBase(parent, head = {}, view = {}) {
+function drawHeadBase(parent, head = {}, view = {}, options = {}) {
+  const planes = Boolean(options.planes);
   const width = Number(head.width || SPEC.head.width);
   const height = Number(head.height || SPEC.head.height);
   const scaleX = Number(head.scaleX || width / SPEC.head.width);
@@ -194,12 +195,12 @@ function drawHeadBase(parent, head = {}, view = {}) {
   });
   P(
     `M ${neckLeft - 7} ${neckY(219)} C ${neckLeft + 1} ${neckY(266)} ${neckLeft + 10} ${neckY(302)} ${neckLeft - 27} ${neckY(325)} Q ${neckCenter} ${neckY(341)} ${neckRight + 27} ${neckY(325)} C ${neckRight - 10} ${neckY(302)} ${neckRight - 1} ${neckY(266)} ${neckRight + 7} ${neckY(219)} Z`,
-    { fill: "#eee5e9", stroke: "none" },
+    { fill: planes ? "#c6c8df" : "#eee5e9", stroke: "none" },
     neck,
   );
   P(
     `M ${neckLeft - 4} ${neckY(234)} Q ${neckCenter} ${neckY(256)} ${neckRight + 4} ${neckY(234)} L ${neckRight - 3} ${neckY(283)} Q ${chinX * 0.5 + neckCenter * 0.5} ${neckY(299 - Math.abs(sin) * 10)} ${neckLeft + 3} ${neckY(283)} Z`,
-    { fill: "#bcaec0", stroke: "none" },
+    { fill: planes ? "#a9abc9" : "#bcaec0", stroke: "none" },
     neck,
   );
   P(
@@ -225,7 +226,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
     P(
       "M-6 6 C6-13 21-11 21 6 C21 21 9 40-4 39 Q-10 24-6 6 Z",
       {
-        fill: "#ebdfe5",
+        fill: planes ? "#ede0d7" : "#ebdfe5",
         stroke: "#382f3a",
         "stroke-width": "1.55",
         "stroke-linejoin": "round",
@@ -275,7 +276,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "clip-path": `url(#${clipId})`,
     "data-region": "source head planes",
   });
-  P(sourcePath, { fill: `url(#${paintId})`, stroke: "none" }, clipped);
+  P(sourcePath, { fill: planes ? "#e6dcef" : `url(#${paintId})`, stroke: "none" }, clipped);
   const rearOpacity = isRearView ? "0" : "1";
   const midface = G("head-cranium", clipped, {
     "data-region": "cranium and midface surface",
@@ -284,7 +285,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
   if (!isRearView) {
     P(
       `M-112 143 Q${pivotX} 163 112 143 V208 Q${midfaceX} 239-112 208 Z`,
-      { fill: "#f1e3e7", opacity: "0.44", stroke: "none" },
+      { fill: planes ? "#f3e4d4" : "#f1e3e7", opacity: planes ? "1" : "0.44", stroke: "none" },
       midface,
     );
   }
@@ -295,7 +296,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
   if (!isRearView) {
     P(
       `M-112 208 Q${midfaceX} 239 112 208 V300 H-112 Z`,
-      { fill: "#e6d7e0", opacity: "0.45", stroke: "none" },
+      { fill: planes ? "#f1dce3" : "#e6d7e0", opacity: planes ? "1" : "0.45", stroke: "none" },
       jawPlane,
     );
   }
@@ -313,8 +314,8 @@ function drawHeadBase(parent, head = {}, view = {}) {
       P(
         `M${side * 114} 99 Q${browSide} 108 ${browSide} 142 Q${browSide} 172 ${cheekSide} 199 Q${cheekSide} 215 ${lipX + side * 34} 248 L${side * 120} 260 Z`,
         {
-          fill: "#cbb8cb",
-          opacity: 0.19 + Math.max(0, -side * sin) * 0.31,
+          fill: planes ? "#dae5df" : "#cbb8cb",
+          opacity: planes ? 1 : 0.19 + Math.max(0, -side * sin) * 0.31,
           stroke: "none",
         },
         temples,
@@ -327,7 +328,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "data-source-plane": "integrated-with-jaw-plane",
   });
   // A faint cranial highlight preserves the source's soft spherical read.
-  if (!isRearView) {
+  if (!isRearView && !planes) {
     E(
       "ellipse",
       {
@@ -1681,7 +1682,7 @@ export function renderFace(character, options = {}) {
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairBack(faceRoot, face.head, hairGeometry);
   if (!options.only || options.only === "head")
-    drawHeadBase(faceRoot, face.head, face.view);
+    drawHeadBase(faceRoot, face.head, face.view, options);
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairFront(faceRoot, face.head, hairGeometry);
   if (!options.only && options.guide !== false)
@@ -1899,7 +1900,7 @@ export function renderStandaloneHead(character, options = {}) {
     "aria-label": "ELI LAB geometric head base",
     "data-head-preview": "true",
   });
-  drawHeadBase(svg, face.head, face.view);
+  drawHeadBase(svg, face.head, face.view, options);
   if (options.guides) drawGuide(svg, face.head, face.layout, face.view);
   return svg;
 }
