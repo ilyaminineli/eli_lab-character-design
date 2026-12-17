@@ -430,6 +430,7 @@ function renderHeadPlayground() {
 
   const guideButton = $("head-playground-guides");
   const planeButton = $("head-playground-planes");
+  const planeLegend = $("head-playground-plane-legend");
   const motionButton = $("head-playground-motion");
   if (guideButton) {
     guideButton.setAttribute("aria-pressed", String(headPlaygroundGuides));
@@ -439,6 +440,7 @@ function renderHeadPlayground() {
     planeButton.setAttribute("aria-pressed", String(headPlaygroundPlanes));
     planeButton.classList.toggle("active", headPlaygroundPlanes);
   }
+  if (planeLegend) planeLegend.hidden = !headPlaygroundPlanes;
   if (motionButton) {
     motionButton.textContent = headPlaygroundPlaying ? "STOP MOTION" : "PLAY MOTION";
     motionButton.setAttribute("aria-pressed", String(headPlaygroundPlaying));
@@ -2655,6 +2657,7 @@ function init() {
   );
   motionPreference.addEventListener("change", (event) => {
     reducedMotion = event.matches;
+    if (reducedMotion && headPlaygroundPlaying) stopHeadPlaygroundMotion(true);
     syncAutoBlink();
     if (reducedMotion && mouthMorphFrame) {
       cancelAnimationFrame(mouthMorphFrame);
