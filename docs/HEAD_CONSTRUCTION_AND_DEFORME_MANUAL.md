@@ -1118,14 +1118,45 @@ The reference sheet's 0.44 u eye centre span is now the schema 3.0 default. Unto
 
 This is still an illustration-oriented SVG surface, not a sculptable 3D head. Final acceptance requires the artist to inspect the generated face and full-character SVGs from front, three-quarter and profile views at both working and thumbnail scales, and to verify layer editability in the target illustration application.
 
-## 13.10 — M1.4 construction plate: proportion presets and six-view review
+## 13.10 — M1.4 Figma Head Playground port
 
-The updated construction plate is used as a specification for the existing studio geometry, not as a replacement renderer or a bitmap placed over the canvas.
+The updated Figma Make head instrument is integrated as a native **Head Playground** view in Character Design Studio. It uses the existing character definition, SVG renderer, shared head surface, and source-owned eye/mouth components. It does not ship a parallel React app or a second character model.
 
-The canonical head remains **1.10 × 1.50 u**. The studio exposes proportional width presets at **0.99 u (−10%)**, **1.10 u (balanced)** and **1.21 u (+10%)**. The proportion laboratory also provides a compact-height option at **1.10 × 1.35 u**. These are geometric scale choices; they do not couple to jaw profile, face features, body shape or presentation.
+### Source geometry and controls
 
-The review sequence is now explicit and symmetric: **front (0°)**, **left three-quarter (−45°)**, **left profile (−90°)**, **back (180°)**, **right three-quarter (+45°)** and **right profile (+90°)**. Yaw is periodic and stored over the full **−180°…+180°** range. Pitch and roll retain their existing limits.
+The head remains a continuous eight-station construction surface in the 320 × 357 source frame, normalized against a **1.10 × 1.50 u** neutral head. The source jaw dial maps to the same jaw and chin support rings; head width and height scale the assembled head independently.
 
-The back view uses the same projected contour, neck connection and ear construction. Both ears remain visible; front-facing cranial/midface, jaw and cheek plane overlays are suppressed so the rear view is not mistaken for a turned frontal face. Facial feature layers naturally turn away from the camera through the shared surface-visibility model.
+| Control | Source range | Saved mapping |
+| --- | ---: | --- |
+| Head width | 82–118% | 1.10 u × percentage |
+| Head height | 84–114% | 1.50 u × percentage |
+| Jaw fullness | 10–90% | Existing jaw-width geometry channel |
+| Head turn | −55°–55° | `face.view.yaw` |
+| Head tilt | −15°–15° | `face.view.roll` |
 
-**Verification boundary:** automated regression covers yaw wrapping, persisted full-range orientation, head-scale limits and rear-view layer visibility. This does not replace artist review of the six rendered views or exported SVGs at working and thumbnail scales.
+The original four presets are preserved as actual compound proportions rather than width-only labels:
+
+| Preset | Width × height | Jaw |
+| --- | ---: | ---: |
+| Narrow / long | 0.979 × 1.620 u | 24 |
+| Balanced | 1.100 × 1.500 u | 50 |
+| Wide | 1.243 × 1.455 u | 76 |
+| Short / compact | 1.177 × 1.320 u | 61 |
+
+All values write into the same `face.head` and `face.view` definition used by Head Lab, Visual Review, whole-character rendering, and SVG exports.
+
+### Render modes and interactions
+
+- **Planes** switches the head, temporal, midface, jaw and underjaw/neck regions to the M1.4 reference palette.
+- **Guides** toggles the existing construction guide layer.
+- **Views** provides the source instrument's left three-quarter, front and right three-quarter quick stops. The six-view technical review remains available in Visual Review: front, both three-quarter views, both profiles and back.
+- **Play motion** animates turn and tilt and uses the existing eye component for blinking. It respects `prefers-reduced-motion`; playback is not persisted into the character definition.
+- **Reset** restores the neutral 1.10 × 1.50 u / jaw-50 head without changing unrelated face, body, hair, accessory or clothing data.
+
+The HeadRig eye/mouth render slots are connected to the studio's real AdjustableEye and AdjustableMouth renderers. The prototype's placeholder eye and mouth paths are not substituted for the production components.
+
+### Reference asset boundary
+
+The supplied ZIP contained the inline `HeadRig` JSX and one raster reference plate; it did not contain separate exported SVG files or independently editable Figma vector layers. The inline HeadRig paths are ported through the existing SVG renderer. `assets/head-base-m1.4-reference.svg` is a local editable vector reconstruction of the construction plate, rather than a claim that missing Figma SVG exports were recovered.
+
+**Verification boundary:** geometry mapping, four presets, plane palette, SVG export and motion/reduced-motion behavior are covered by code-level checks. The six views and the actual eye/mouth combinations still require artist review at working and thumbnail sizes.
