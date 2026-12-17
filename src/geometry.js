@@ -185,7 +185,7 @@ export const VIEW_FIELDS = [
     key: "yaw",
     label: "Yaw · left / right turn",
     min: -90,
-    max: 90,
+    max: 180,
     step: 1,
     unit: "°",
   },
@@ -944,7 +944,7 @@ export function normalize(input = {}) {
     );
   };
   const view = {
-    yaw: finiteClamp(oldView.yaw, VIEW_DEFAULTS.yaw, -90, 90),
+    yaw: finiteClamp(oldView.yaw, VIEW_DEFAULTS.yaw, -180, 180),
     pitch: finiteClamp(oldView.pitch, VIEW_DEFAULTS.pitch, -30, 30),
     roll: finiteClamp(oldView.roll, VIEW_DEFAULTS.roll, -25, 25),
   };
@@ -994,9 +994,9 @@ export function normalize(input = {}) {
   const face = {
     head: {
       width: Math.max(
-        1.0,
+        0.99,
         Math.min(
-          1.2,
+          1.21,
           Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width,
         ),
       ),
@@ -1402,9 +1402,9 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
   const headWidthValue = Number(headDefinition.width ?? SPEC.head.width);
   const headHeightValue = Number(headDefinition.height ?? SPEC.head.height);
   const headWidth = Math.max(
-    1.0,
+    0.99,
     Math.min(
-      1.2,
+      1.21,
       Number.isFinite(headWidthValue) ? headWidthValue : SPEC.head.width,
     ),
   );
