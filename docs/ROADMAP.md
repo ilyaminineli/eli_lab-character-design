@@ -200,9 +200,15 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [ ] Artist review of alignment, style, overlap and prop orientation.
 - [ ] Add freeform path editing and depth-aware occlusion after primitive acceptance.
 
-### M2.4 — Clothing construction
+### M2.4 — Clothing construction (**implemented in 1.10.0; artist fit review open**)
 
-- [ ] Build independent garment silhouettes and occlusion groups.
+- [x] Add upper/lower/one-piece/outerwear/footwear construction families and typed variants.
+- [x] Derive garment silhouettes from unchanged body metrics and current pose landmarks.
+- [x] Add six deterministic occlusion stages: back, lower, torso, sleeves, footwear and front.
+- [x] Add multi-item Clothing Lab, local transforms, attachment references, palettes, visibility and occlusion toggles.
+- [x] Add assembled, body-only and garment-only previews plus aligned individual SVG/package layers.
+- [ ] Artist review of silhouette, joint fit, hem overlap and target-application rendering.
+- [ ] Depth-aware body/garment interleaving and freeform garment paths remain future refinements.
 
 ### M2.5 — Assembly & interchange
 
@@ -407,9 +413,15 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [ ] Artist review of alignment, style, overlap and prop orientation.
 - [ ] Add freeform path editing and depth-aware occlusion after primitive acceptance.
 
-### M2.4 — Clothing construction
+### M2.4 — Clothing construction (**implemented in 1.10.0; artist fit review open**)
 
-- [ ] Build independent garment silhouettes and occlusion groups.
+- [x] Add upper/lower/one-piece/outerwear/footwear construction families and typed variants.
+- [x] Derive garment silhouettes from unchanged body metrics and current pose landmarks.
+- [x] Add six deterministic occlusion stages: back, lower, torso, sleeves, footwear and front.
+- [x] Add multi-item Clothing Lab, local transforms, attachment references, palettes, visibility and occlusion toggles.
+- [x] Add assembled, body-only and garment-only previews plus aligned individual SVG/package layers.
+- [ ] Artist review of silhouette, joint fit, hem overlap and target-application rendering.
+- [ ] Depth-aware body/garment interleaving and freeform garment paths remain future refinements.
 
 ### M2.5 — Assembly & interchange
 
