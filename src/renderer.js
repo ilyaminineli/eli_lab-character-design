@@ -327,25 +327,6 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
     opacity: "0",
     "data-source-plane": "integrated-with-jaw-plane",
   });
-  if (options.headPlaygroundNose) {
-    const headRigNose = G("nose", clipped, {
-      "data-element": "nose",
-      "data-source-instrument": "Figma HeadRig",
-    });
-    const nosePath =
-      `M ${project(-2, 75)} ${y(0.85)} Q ${project(-1, 76)} ${y(0.94)} ${project(0, 86)} ${y(0.98)} Q ${project(1, 86)} ${y(1)} ${project(6, 78)} ${y(1) + 1}`;
-    P(
-      nosePath,
-      {
-        fill: "none",
-        stroke: "#936c79",
-        "stroke-width": "1.15",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-      },
-      headRigNose,
-    );
-  }
   if (options.headPlaygroundGuides) {
     const constructionGuides = G("head-playground-guides", clipped, {
       "data-region": "Figma M1.4 head construction guides",
@@ -1010,6 +991,39 @@ function drawAdjustableHeadNose(parent, nose, head, view, contour) {
       "stroke-linejoin": "round",
     },
     group,
+  );
+  return group;
+}
+
+function drawHeadPlaygroundNose(parent, face) {
+  const head = face.head;
+  const yaw = resolveHeadView(face.view).yaw * (Math.PI / 180);
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  const project = (x, z) => x * cos + z * sin;
+  const y = (value) => 31 + value * (248 / 1.5);
+  const sourceScale = 1 / (248 / 1.5);
+  const group = G("nose", parent, {
+    "data-element": "nose",
+    "data-view-yaw": resolveHeadView(face.view).yaw,
+    "data-source-instrument": "Figma HeadRig",
+    transform: `scale(${N(head.scaleX)} ${N(head.scaleY)})`,
+  });
+  const source = G("head-rig-nose-source", group, {
+    transform: `translate(${N(-160 * sourceScale)} ${N(-31 * sourceScale)}) scale(${N(sourceScale)})`,
+  });
+  const path =
+    `M ${project(-2, 75)} ${y(0.85)} Q ${project(-1, 76)} ${y(0.94)} ${project(0, 86)} ${y(0.98)} Q ${project(1, 86)} ${y(1)} ${project(6, 78)} ${y(1) + 1}`;
+  P(
+    path,
+    {
+      fill: "none",
+      stroke: "#936c79",
+      "stroke-width": "1.15",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    source,
   );
   return group;
 }
@@ -1769,8 +1783,10 @@ export function renderFace(character, options = {}) {
     drawGuide(faceRoot, face.head, face.layout, face.view);
   if (!options.only || options.only === "brows") drawBrows(faceRoot, face);
   if (!options.only || options.only === "eyes") drawEyes(faceRoot, face);
-  if ((!options.only || options.only === "nose") && !options.headPlaygroundNose)
-    drawNose(faceRoot, face);
+  if (!options.only || options.only === "nose") {
+    if (options.headPlaygroundNose) drawHeadPlaygroundNose(faceRoot, face);
+    else drawNose(faceRoot, face);
+  }
   if (!options.only || options.only === "mouth") {
     const unitScale = face.mouth.unitScale,
       contour = deriveHeadContour(face.head.geometry);
