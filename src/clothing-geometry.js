@@ -270,8 +270,7 @@ export function deriveClothingGeometry(garment = {}, posed) {
   if (type === "top" || type === "custom") {
     const panel = torsoPanel(b, type, variant);
     layers.torso.push(shape(panel.d, "top-panel", color));
-    if (garment.occlusion?.sleeves !== false)
-      layers.sleeves.push(...sleeveParts(posed, b, variant, color));
+    layers.sleeves.push(...sleeveParts(posed, b, variant, color));
     if (variant === "shirt") {
       layers.front.push(line(
         "M 0 " + n(panel.shoulderY + 0.05) + " L 0 " + n(panel.hemY - 0.04),
@@ -312,8 +311,7 @@ export function deriveClothingGeometry(garment = {}, posed) {
     layers.torso.push(shape(panel.d, "one-piece-bodice", color));
     if (variant === "jumpsuit") {
       layers.lower.push(...trouserParts(posed, color, detail, false));
-      if (garment.occlusion?.sleeves !== false)
-        layers.sleeves.push(...sleeveParts(posed, b, variant, color));
+      layers.sleeves.push(...sleeveParts(posed, b, variant, color));
     } else {
       const skirt = skirtPanel(garment, posed, "skirt", true);
       layers.lower.push(shape(skirt.path, "dress-skirt", color));
@@ -339,8 +337,7 @@ export function deriveClothingGeometry(garment = {}, posed) {
     ].join(" ");
     layers.back.push(shape(backPath, "outerwear-back", color, "#252423", 0.012));
     layers.torso.push(shape(panel.d, "outerwear-front", color, "#252423", 0.011));
-    if (garment.occlusion?.sleeves !== false)
-      layers.sleeves.push(...sleeveParts(posed, b, variant, color));
+    layers.sleeves.push(...sleeveParts(posed, b, variant, color));
     layers.front.push(line(
       "M " + n(-0.06) + " " + n(panel.shoulderY + 0.04) +
       " L " + n(-0.19) + " " + n(panel.hemY),
