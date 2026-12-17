@@ -10,6 +10,7 @@ import { drawBody } from "./body-renderer.js";
 import { deriveAttachmentSockets, accessoryTransform } from "./presentation.js";
 import { deriveAccessoryArtwork } from "./accessory-geometry.js";
 import { deriveHairGeometry } from "./hair-geometry.js";
+import { deriveClothingGeometry, garmentTransform } from "./clothing-geometry.js";
 import {
   headSurfaceVisibility,
   projectFeatureMatrix,
@@ -1406,6 +1407,64 @@ function drawHairFringe(parent, head, geometry) {
   return art;
 }
 
+function drawClothingStage(parent, garments, stage, posed) {
+  const visible = garments
+    .filter(({ item, geometry }) =>
+      item.visible !== false &&
+      item.occlusion?.[stage] !== false &&
+      geometry.layers[stage]?.length,
+    )
+    .sort((a, b) => Number(a.item.layer || 0) - Number(b.item.layer || 0));
+  if (!visible.length) return null;
+  const stageGroup = G("clothing-" + stage, parent, {
+    "data-clothing-occlusion": stage,
+  });
+  for (const { item, geometry } of visible) {
+    const group = G("garment-" + item.id + "-" + stage, stageGroup, {
+      "data-garment-id": item.id,
+      "data-garment-type": geometry.type,
+      "data-garment-variant": geometry.variant,
+      "data-garment-anchor": item.anchor,
+      "data-garment-layer": item.layer,
+    });
+    const localSpace = ["back", "torso", "front"].includes(stage);
+    const anchor = geometry.anchors[item.anchor] || geometry.anchors.torso;
+    const coordinateGroup = G("garment-" + item.id + "-coordinates", group, {
+      transform: localSpace
+        ? posed.transform
+        : garmentTransform(item, anchor),
+    });
+    const transformGroup = localSpace
+      ? G("garment-" + item.id + "-transform", coordinateGroup, {
+          transform: garmentTransform(item, geometry.anchors[item.anchor] || geometry.anchors.torso),
+        })
+      : coordinateGroup;
+    geometry.layers[stage].forEach((part, index) => {
+      P(part.d, {
+        id: "garment-part-" + item.id + "-" + part.part + "-" + index,
+        fill: part.fill,
+        stroke: part.stroke,
+        "stroke-width": part.strokeWidth,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "data-garment-part": part.part,
+      }, transformGroup);
+    });
+  }
+  return stageGroup;
+}
+
+function deriveVisibleClothing(character, posed, options = {}) {
+  if (options.clothing === false || !Array.isArray(character.presentation?.clothing))
+    return [];
+  return character.presentation.clothing
+    .filter((item) => item.visible !== false)
+    .map((item) => ({
+      item,
+      geometry: deriveClothingGeometry(item, posed),
+    }));
+}
+
 function drawAccessoryItems(parent, character, poseOutput, options = {}) {
   const accessories = Array.isArray(character.presentation?.accessories)
     ? character.presentation.accessories
@@ -1580,11 +1639,19 @@ export function renderFace(character, options = {}) {
     "data-head-roll": face.view.roll,
   });
   const root = G("face-artwork", svg);
+  const clothing = includeBody
+    ? deriveVisibleClothing(character, posed, options)
+    : [];
+  if (includeBody) drawClothingStage(root, clothing, "back", posed);
   if (includeBody)
     drawBody(root, posed, {
       guides: Boolean(options.bodyGuides || options.poseGuides),
     });
   if (options.only === "body") return svg;
+  if (includeBody) {
+    for (const stage of ["lower", "torso", "sleeves", "footwear", "front"])
+      drawClothingStage(root, clothing, stage, posed);
+  }
   const faceRoot = includeBody
     ? G("character-head", root, {
         transform: posed.transform,
@@ -1665,6 +1732,42 @@ export function renderCharacter(character, options = {}) {
     includeBody: true,
     guide: options.guide ?? false,
   });
+}
+
+export function renderClothingElement(character, garmentId = null) {
+  const frontCharacter = {
+    ...character,
+    face: {
+      ...(character.face || DEFAULT.face),
+      view: { yaw: 0, pitch: 0, roll: 0 },
+    },
+  };
+  const face = deriveFace(frontCharacter.face);
+  const posed = derivePose(frontCharacter.body, frontCharacter.pose, face.head);
+  const body = posed.body;
+  const minX = Math.min(SPEC.canvas.x, body.bounds.minX);
+  const maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, body.bounds.maxX);
+  const top = Math.min(SPEC.canvas.y, body.bounds.minY);
+  const bottom = Math.max(
+    SPEC.canvas.y + SPEC.canvas.height,
+    headBottom(face.head),
+    body.bounds.maxY,
+  );
+  const svg = E("svg", {
+    xmlns: NS,
+    viewBox: [minX, top, maxX - minX, bottom - top].join(" "),
+    role: "img",
+    "aria-label": "ELI LAB independent garment layers",
+    "data-clothing-preview": "true",
+    "data-garment-id": garmentId || "all",
+  });
+  const items = (frontCharacter.presentation?.clothing || [])
+    .filter((item) => !garmentId || item.id === garmentId)
+    .filter((item) => item.visible !== false)
+    .map((item) => ({ item, geometry: deriveClothingGeometry(item, posed) }));
+  for (const stage of ["back", "lower", "torso", "sleeves", "footwear", "front"])
+    drawClothingStage(svg, items, stage, posed);
+  return svg;
 }
 
 export function renderAccessoryElement(character, accessoryId) {
