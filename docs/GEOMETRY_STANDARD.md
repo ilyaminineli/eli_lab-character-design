@@ -195,10 +195,21 @@ The original `AdjustableEye` and `AdjustableMouth` editors remain separate and s
 
 The ring geometry remains an illustration-oriented 2.5D surface. It is not a full 3D mesh. Artist acceptance and import inspection in the target illustration application remain open.
 
-## 11. M1.4 reference plate — complete view range and construction scales
+## 11. M1.4 Figma Head Playground integration
 
-The construction plate's front / three-quarter / profile / back sequence is represented by six named yaw stops: 0°, −45°, −90°, 180°, +45° and +90°. Yaw wraps over a full revolution and is stored within −180°…+180°. Pitch and roll remain independently bounded at ±30° and ±25°.
+The Figma HeadRig is now a native view over the studio's existing normalized face model. Its width/height/jaw channels map to `face.head.width`, `face.head.height` and `face.head.geometry.jawWidth`; turn and tilt map to `face.view.yaw` and `face.view.roll`. No duplicate saved model is introduced.
 
-The head proportion catalogue provides 0.99 × 1.50 u (−10% width), 1.10 × 1.50 u (balanced), 1.21 × 1.50 u (+10% width), and 1.10 × 1.35 u (short / compact). The canonical measurement table remains 1.10 × 1.50 u; scale presets do not alter the underlying contour parameters.
+The original control ranges are width 82–118%, height 84–114%, jaw fullness 10–90%, turn −55°–55° and tilt −15°–15°. The four compound presets are:
 
-At 180° the same contour and neck are projected as a rear view, with both ears exposed and the front-only cranial/midface, jaw and cheek overlays hidden. The view model remains a 2.5D illustration surface and should be artist-reviewed across all six angles; automated projection tests are not a substitute for visual acceptance.
+| Variant | Width × height | Jaw |
+| --- | ---: | ---: |
+| Narrow / long | 0.979 × 1.620 u | 24 |
+| Balanced | 1.100 × 1.500 u | 50 |
+| Wide | 1.243 × 1.455 u | 76 |
+| Short / compact | 1.177 × 1.320 u | 61 |
+
+The Figma quick-view row uses −45°, 0° and +45°. The expanded technical review remains six-view: front (0°), left three-quarter (−45°), left profile (−90°), back (180°), right three-quarter (+45°), and right profile (+90°). Yaw remains periodic over the full revolution; the Head Playground slider intentionally exposes only the original ±55° interactive range.
+
+Planes mode applies the M1.4 palette to the shared SVG regions: cranium `#e6dcef`, temporal `#dae5df`, midface `#f3e4d4`, jaw `#f1dce3`, and underjaw/neck `#c6c8df`. The guides toggle reuses the studio's existing guide renderer. Motion playback animates the shared view state and eye openness, while respecting reduced-motion preferences.
+
+The source ZIP included inline SVG path construction in `HeadRig`, but no separate SVG export files. Those paths are represented by the shared renderer; `assets/head-base-m1.4-reference.svg` is an editable vector reconstruction of the supplied technical plate. It is not a recovered original Figma layer tree.
