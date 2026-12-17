@@ -16,3 +16,14 @@ See `docs/M2_MILESTONE_PLAN.md` and `docs/PRESENTATION_SYSTEM.md` for the system
 ## Important boundary
 
 This is a foundation module, not yet integrated into the production character normalizer, renderer, UI or exports. M1.7.1 artist acceptance remains an explicit entry gate for any rig deformation, IK or depth-aware work.
+
+## M1.4 Head Playground
+
+The Figma HeadRig is integrated as a native studio view and edits the same saved character definition as Construct, Head Lab and Visual Review.
+
+- `src/head-playground.js` — maps the five Figma controls and four compound proportion presets into the shared head/view schema.
+- `src/renderer.js` — draws the shared continuous head, actual ELI LAB eye/mouth components, construction guides and the M1.4 region-plane palette.
+- `assets/head-base-m1.4-reference.svg` — editable vector reconstruction of the supplied M1.4 reference plate.
+- `tests/head-playground.test.js`, `tests/head-reference.test.js` — geometry round-trip, preset and reference asset tests.
+
+Use **HEAD PLAYGROUND** for the Figma control surface, **HEAD LAB** for detailed construction parameters, and **VISUAL REVIEW** for the six-view matrix.
