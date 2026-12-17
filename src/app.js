@@ -26,6 +26,7 @@ import {
   VIEW_FIELDS,
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
+import { HEAD_PLAYGROUND_CONTROLS, HEAD_PLAYGROUND_VIEWS, readHeadPlaygroundGeometry, applyHeadPlaygroundGeometry } from "./head-playground.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
 import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, CLOTHING_VARIANTS, createAccessory, createGarment, normalizePresentation, normalizeHair, createHairPreset } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
@@ -428,9 +429,11 @@ function renderHeadLab() {
     for (const preset of HEAD_SCALE_PRESETS) {
       const button = document.createElement("button");
       button.type = "button";
+      const presetJawWidth = 0.6 + ((preset.jaw - 10) / 80) * 0.3;
       const selected =
         Math.abs(Number(head.width) - preset.width) < 0.005 &&
-        Math.abs(Number(head.height) - preset.height) < 0.005;
+        Math.abs(Number(head.height) - preset.height) < 0.005 &&
+        Math.abs(Number(head.geometry.jawWidth) - presetJawWidth) < 0.005;
       button.className = selected ? "active" : "";
       button.setAttribute("aria-pressed", String(selected));
       const label = document.createElement("b");
@@ -442,6 +445,8 @@ function renderHeadLab() {
       button.onclick = () => {
         faceDefinition.face.head.width = preset.width;
         faceDefinition.face.head.height = preset.height;
+        faceDefinition.face.head.geometry.jawWidth = presetJawWidth;
+        faceDefinition.face.head.jawStyle = "custom";
         render();
       };
       scaleHost.append(button);
