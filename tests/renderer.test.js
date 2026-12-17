@@ -116,6 +116,19 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
+test("Figma HeadRig planes mode exports all five source region colors", () => {
+  const planes = renderFace(DEFAULT, { guide: false, planes: true });
+  const fills = all(planes)
+    .filter((node) => node.tag === "path")
+    .map((node) => node.attrs.fill)
+    .filter(Boolean);
+  for (const fill of ["#e6dcef", "#dae5df", "#f3e4d4", "#f1dce3", "#c6c8df", "#a9abc9"]) {
+    assert.ok(fills.includes(fill), "missing Figma plane fill " + fill);
+  }
+  const normal = renderFace(DEFAULT, { guide: false });
+  assert.ok(all(normal).some((node) => node.tag === "radialGradient"));
+});
+
 test("AdjustableHead source neck respects independent neck width and length controls", () => {
   const baseline = renderFaceElement(DEFAULT, "head");
   const stretched = renderFaceElement(
