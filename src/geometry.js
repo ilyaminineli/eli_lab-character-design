@@ -323,10 +323,10 @@ export const HEAD_WIDTH_VARIANTS = [
 // M1.4 construction plate: the neutral head remains 1.10 × 1.50 u.
 // The small silhouette variants are proportional scale presets, not anatomy types.
 export const HEAD_SCALE_PRESETS = Object.freeze([
-  { id: "narrow", label: "Narrow", width: 0.99, height: 1.5 },
-  { id: "balanced", label: "Balanced", width: 1.1, height: 1.5 },
-  { id: "wide", label: "Wide", width: 1.21, height: 1.5 },
-  { id: "short-compact", label: "Short / compact", width: 1.1, height: 1.35 },
+  { id: "narrow-long", label: "Narrow / long", note: "Tapered jaw · taller cranium", width: 1.1 * 0.89, height: 1.5 * 1.08, jaw: 24 },
+  { id: "balanced", label: "Balanced", note: "Neutral front-view base", width: 1.1, height: 1.5, jaw: 50 },
+  { id: "wide", label: "Wide", note: "Fuller cheeks · wider jaw", width: 1.1 * 1.13, height: 1.5 * 0.97, jaw: 76 },
+  { id: "short-compact", label: "Short / compact", note: "Shorter face · softer chin", width: 1.1 * 1.07, height: 1.5 * 0.88, jaw: 61 },
 ]);
 
 export const HEAD_VIEWS = Object.freeze([
@@ -976,7 +976,7 @@ export function normalize(input = {}) {
     );
   }
   const safeHeadHeight = Number.isFinite(rawHeadHeight)
-    ? Math.max(1.35, Math.min(1.65, rawHeadHeight))
+    ? Math.max(1.26, Math.min(1.71, rawHeadHeight))
     : SPEC.head.height;
   layout.eyeLine = Math.min(layout.eyeLine, safeHeadHeight - 0.32);
   const availableFaceLength = Math.max(
@@ -994,16 +994,16 @@ export function normalize(input = {}) {
   const face = {
     head: {
       width: Math.max(
-        0.99,
+        0.902,
         Math.min(
-          1.21,
+          1.298,
           Number.isFinite(rawHeadWidth) ? rawHeadWidth : SPEC.head.width,
         ),
       ),
       height: Math.max(
-        1.35,
+        1.26,
         Math.min(
-          1.65,
+          1.71,
           Number.isFinite(rawHeadHeight) ? rawHeadHeight : SPEC.head.height,
         ),
       ),
@@ -1261,7 +1261,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const unit = 1 / sourceUnit;
   const y = (sourceY) => (sourceY - sourceTop) * unit;
   const jaw = 10 + ((jawWidth - 0.6) / 0.28) * 80;
-  const jawStation = (49 + jaw * 0.22) * (jawWidth / 0.75);
+  const jawStation = 49 + jaw * 0.22;
   const chinStation =
     (17 + jaw * 0.11) *
     (chinWidth / 0.32) *
@@ -1402,16 +1402,16 @@ export function deriveFace(face = DEFAULT.face, options = {}) {
   const headWidthValue = Number(headDefinition.width ?? SPEC.head.width);
   const headHeightValue = Number(headDefinition.height ?? SPEC.head.height);
   const headWidth = Math.max(
-    0.99,
+    0.902,
     Math.min(
-      1.21,
+      1.298,
       Number.isFinite(headWidthValue) ? headWidthValue : SPEC.head.width,
     ),
   );
   const headHeight = Math.max(
-    1.35,
+    1.26,
     Math.min(
-      1.65,
+      1.71,
       Number.isFinite(headHeightValue) ? headHeightValue : SPEC.head.height,
     ),
   );
