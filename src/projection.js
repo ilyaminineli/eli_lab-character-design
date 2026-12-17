@@ -97,10 +97,7 @@ export function rotateHeadPoint(point, view = {}) {
   // Y is positive down and Z is positive toward the viewer.
   const yawX = point.x * Math.cos(yaw) - point.z * Math.sin(yaw);
   const yawZ = point.x * Math.sin(yaw) + point.z * Math.cos(yaw);
-  const requestedPivot = Number(view.rollPivotY);
-  const pivotY = Number.isFinite(requestedPivot)
-    ? requestedPivot
-    : SPEC.head.height * 0.5;
+  const pivotY = SPEC.head.height * 0.5;
   const centeredY = point.y - pivotY;
   const pitchY = centeredY * Math.cos(pitch) - yawZ * Math.sin(pitch);
   const pitchZ = centeredY * Math.sin(pitch) + yawZ * Math.cos(pitch);
