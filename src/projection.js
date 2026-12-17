@@ -4,8 +4,12 @@ const DEG = Math.PI / 180;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export function resolveHeadView(view = {}) {
+  const rawYaw = Number(view.yaw) || 0;
+  // A complete turn is useful for the construction plate's rear view. Keep
+  // yaw periodic while pitch and roll retain their bounded illustration range.
+  const wrappedYaw = ((rawYaw + 180) % 360 + 360) % 360 - 180;
   return {
-    yaw: clamp(Number(view.yaw) || 0, -90, 90),
+    yaw: wrappedYaw === -180 && rawYaw > 0 ? 180 : wrappedYaw,
     pitch: clamp(Number(view.pitch) || 0, -30, 30),
     roll: clamp(Number(view.roll) || 0, -25, 25),
   };
