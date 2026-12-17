@@ -43,7 +43,7 @@ const close = (actual, expected, tolerance = 1e-9) =>
 
 test("schema 3.1 stores independent body, pose and presentation layers with the AdjustableHead face layout", () => {
   assert.equal(DEFAULT.schemaVersion, "3.1.0");
-  assert.equal(SPEC.version, "1.9.0");
+  assert.equal(SPEC.version, "1.10.0");
   assert.deepEqual(Object.keys(DEFAULT.face).sort(), [
     "brows",
     "eyes",
