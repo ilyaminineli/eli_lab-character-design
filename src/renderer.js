@@ -279,20 +279,24 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "data-region": "cranium and midface surface",
     opacity: rearOpacity,
   });
-  P(
-    `M-112 143 Q${pivotX} 163 112 143 V208 Q${midfaceX} 239-112 208 Z`,
-    { fill: "#f1e3e7", opacity: "0.44", stroke: "none" },
-    midface,
-  );
+  if (!isRearView) {
+    P(
+      `M-112 143 Q${pivotX} 163 112 143 V208 Q${midfaceX} 239-112 208 Z`,
+      { fill: "#f1e3e7", opacity: "0.44", stroke: "none" },
+      midface,
+    );
+  }
   const jawPlane = G("head-mandible", clipped, {
     "data-region": "jaw and underface plane",
     opacity: rearOpacity,
   });
-  P(
-    `M-112 208 Q${midfaceX} 239 112 208 V300 H-112 Z`,
-    { fill: "#e6d7e0", opacity: "0.45", stroke: "none" },
-    jawPlane,
-  );
+  if (!isRearView) {
+    P(
+      `M-112 208 Q${midfaceX} 239 112 208 V300 H-112 Z`,
+      { fill: "#e6d7e0", opacity: "0.45", stroke: "none" },
+      jawPlane,
+    );
+  }
   const cheeks = G("head-cheeks", clipped, {
     "data-region": "temple and cheek side planes",
     opacity: rearOpacity,
@@ -300,18 +304,20 @@ function drawHeadBase(parent, head = {}, view = {}) {
   const temples = G("head-temples", cheeks, {
     "data-region": "temple and cheek source contours",
   });
-  for (const side of [-1, 1]) {
-    const browSide = project(side * 75, 33);
-    const cheekSide = project(side * 70, 48);
-    P(
-      `M${side * 114} 99 Q${browSide} 108 ${browSide} 142 Q${browSide} 172 ${cheekSide} 199 Q${cheekSide} 215 ${lipX + side * 34} 248 L${side * 120} 260 Z`,
-      {
-        fill: "#cbb8cb",
-        opacity: 0.19 + Math.max(0, -side * sin) * 0.31,
-        stroke: "none",
-      },
-      temples,
-    );
+  if (!isRearView) {
+    for (const side of [-1, 1]) {
+      const browSide = project(side * 75, 33);
+      const cheekSide = project(side * 70, 48);
+      P(
+        `M${side * 114} 99 Q${browSide} 108 ${browSide} 142 Q${browSide} 172 ${cheekSide} 199 Q${cheekSide} 215 ${lipX + side * 34} 248 L${side * 120} 260 Z`,
+        {
+          fill: "#cbb8cb",
+          opacity: 0.19 + Math.max(0, -side * sin) * 0.31,
+          stroke: "none",
+        },
+        temples,
+      );
+    }
   }
   const chin = G("head-chin", clipped, {
     "data-region": "chin plane",
@@ -319,18 +325,20 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "data-source-plane": "integrated-with-jaw-plane",
   });
   // A faint cranial highlight preserves the source's soft spherical read.
-  E(
-    "ellipse",
-    {
-      cx: "0",
-      cy: "94",
-      rx: "92",
-      ry: "86",
-      fill: "#fffaf3",
-      opacity: "0.055",
-    },
-    midface,
-  );
+  if (!isRearView) {
+    E(
+      "ellipse",
+      {
+        cx: "0",
+        cy: "94",
+        rx: "92",
+        ry: "86",
+        fill: "#fffaf3",
+        opacity: "0.055",
+      },
+      midface,
+    );
+  }
 
   const silhouette = P(
     sourcePath,
