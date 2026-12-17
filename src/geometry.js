@@ -1265,19 +1265,18 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
   const chinStation =
     (17 + jaw * 0.11) *
     (chinWidth / 0.32) *
-    (0.82 + jawTaper * 0.35) *
-    (0.9 + chinRoundness * 0.15);
-  // Region-height controls deform the same source rings rather than creating
-  // a second outline model. The defaults are calibrated to the original
-  // AdjustableHead ring positions (temple 0.75u, cheek 0.996u, jaw 1.165u).
+    (0.818 + jawTaper * 0.35) *
+    (0.898 + chinRoundness * 0.15);
+  // Neutral ring stations now match the Figma HeadRig source exactly.
+  // Additional geometry fields remain controlled deformations of those rings.
   const templeY = clamp(0.75 + (craniumHeight - 0.49) * 0.9, 0.63, 0.84);
   const cheekY = clamp(
-    0.996 + (cheekboneHeight - 0.78) * 0.5,
+    1.0 + (cheekboneHeight - 0.78) * 0.5,
     templeY + 0.08,
     1.06,
   );
   const jawY = clamp(
-    1.165 + (cheekboneHeight - 0.78) * 0.4,
+    (224 - 31) / sourceUnit + (cheekboneHeight - 0.78) * 0.4,
     cheekY + 0.09,
     1.28,
   );
@@ -1390,7 +1389,7 @@ export function deriveHeadContour(input = HEAD_SHAPE_DEFAULTS) {
     centerSegments: makeChannelSegments("center"),
     chinBottomY: rings[rings.length - 1].y,
     jawControl: jaw,
-    model: "adjustable-head-catmull-rom-rings",
+    model: "figma-headrig-catmull-rom-rings",
   };
 }
 export function deriveFace(face = DEFAULT.face, options = {}) {

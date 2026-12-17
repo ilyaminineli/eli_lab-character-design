@@ -143,8 +143,8 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
     "data-head-view-yaw": angles.yaw,
     "data-head-view-pitch": angles.pitch,
     "data-head-view-roll": angles.roll,
-    "data-surface-model": "adjustable-head-rings",
-    "data-source-instrument": "AdjustableHead",
+    "data-surface-model": "figma-headrig-eight-ring-surface",
+    "data-source-instrument": "Figma HeadRig",
   });
   const art = G("adjustable-head-source", group, {
     transform: sourceTransform,
@@ -572,6 +572,7 @@ function drawEyeComponent(parent, eye, options = {}) {
   const artwork = G(elementId, parent, {
     transform,
     "data-element": elementId,
+    "data-source-instrument": "AdjustableEye",
   });
   const defs = E("defs", {}, artwork);
   const clipPath = E("clipPath", { id: clip }, defs);
@@ -753,8 +754,14 @@ function drawEyes(parent, face) {
     "data-element": "eyes",
     "data-view-yaw": resolveHeadView(view).yaw,
   });
-  const scaleX = face.eyes.width / 52;
-  const scaleY = face.eyes.height / 16;
+  const sourceUnit = 1 / (248 / 1.5);
+  // Fit the production AdjustableEye artwork into Figma's 52 × 16 feature slot.
+  const eyeScaleX =
+    ((52 * sourceUnit) / 588) *
+    (face.eyes.width / SPEC.face.eye.width);
+  const eyeScaleY =
+    ((16 * sourceUnit) / 175) *
+    (face.eyes.height / SPEC.face.eye.height);
   face.eyes.centers.forEach((center, index) => {
     const left = index === 0;
     const eye = {
@@ -770,19 +777,19 @@ function drawEyes(parent, face) {
         " " +
         N(center.y) +
         ") scale(" +
-        N(left ? -scaleX : scaleX) +
+        N(left ? -eyeScaleX : eyeScaleX) +
         " " +
-        N(scaleY) +
-        ")"
+        N(eyeScaleY) +
+        ") translate(-512 -259.5)"
       : projectFeatureMatrix(center.x, center.y, head, view, {
-          unitScaleX: scaleX,
-          unitScaleY: scaleY,
-          sourceCenterX: 0,
-          sourceCenterY: 0,
+          unitScaleX: eyeScaleX,
+          unitScaleY: eyeScaleY,
+          sourceCenterX: 512,
+          sourceCenterY: 259.5,
           mirrorX: left ? -1 : 1,
           contour,
         }).matrix;
-    drawHeadEyeComponent(group, eye, {
+    drawEyeComponent(group, eye, {
       transform,
       elementId: left ? "eye-left" : "eye-right",
       lidOpacity: face.eyes.lidWeight ?? 0.48,
@@ -1039,7 +1046,7 @@ function drawNose(parent, face) {
     "data-element": "nose",
     "data-view-yaw": angles.yaw,
   });
-  if (nose.style === "point") {
+  if (nose.style === "point" || nose.style === "line") {
     drawAdjustableHeadNose(group, nose, head, angles, contour);
     return group;
   }
@@ -1351,6 +1358,7 @@ function drawMouthComponent(parent, shape, options = {}) {
     transform,
     color: C.ink,
     "data-element": elementId,
+    "data-source-instrument": "AdjustableMouth",
   });
   const rotated = G("mouth-rotation", artwork, {
     transform: `rotate(${tilt})`,
@@ -1579,6 +1587,7 @@ function drawAccessoryItems(parent, character, poseOutput, options = {}) {
   for (const { item } of ordered) {
     const socket = sockets[item.socket];
     if (!socket) continue;
+    if (options.scope && socket.scope !== options.scope) continue;
     if (!options.includeBody && socket.scope === "body") continue;
     const artwork = deriveAccessoryArtwork(item);
     const group = G("accessory-" + item.id, parent, {
@@ -1659,14 +1668,12 @@ export function renderFace(character, options = {}) {
     eyeX: options.eyeX,
     eyeY: options.eyeY,
   });
-  const playgroundTilt = options.headPlaygroundTilt
-    ? Number(baseFace.view.roll || 0)
-    : 0;
-  // Figma HeadRig rotates the complete scaled illustration as one 2D group.
-  // Keep the common 2.5D roll path untouched for every other studio view.
-  const face = options.headPlaygroundTilt
-    ? { ...baseFace, view: { ...baseFace.view, roll: 0 } }
-    : baseFace;
+  const sourceHeadTilt = Number(baseFace.view.roll || 0);
+  // HeadRig roll belongs to one parent transform around the source pivot.
+  const face = {
+    ...baseFace,
+    view: { ...baseFace.view, roll: 0 },
+  };
   const posed = includeBody
       ? derivePose(character.body, character.pose, face.head)
       : null,
@@ -1744,7 +1751,7 @@ export function renderFace(character, options = {}) {
       : {}),
     "data-head-yaw": face.view.yaw,
     "data-head-pitch": face.view.pitch,
-    "data-head-roll": options.headPlaygroundTilt ? playgroundTilt : face.view.roll,
+    "data-head-roll": sourceHeadTilt,
   });
   const root = G("face-artwork", svg);
   const clothing = includeBody
@@ -1766,13 +1773,13 @@ export function renderFace(character, options = {}) {
         "data-head-follows-torso": "true",
       })
     : root;
-  const faceRoot = options.headPlaygroundTilt
-    ? G("head-playground-tilt", unrotatedFaceRoot, {
-        transform: `rotate(${N(playgroundTilt)} 0 ${N(options.rollPivotY ?? 0.877016129032258)})`,
-        "data-head-playground-tilt": N(playgroundTilt),
-        "data-roll-pivot-y": N(options.rollPivotY ?? 0.877016129032258),
-      })
-    : unrotatedFaceRoot;
+  const rollPivotY = options.rollPivotY ?? (176 - 31) / (248 / 1.5);
+  const faceRoot = G("head-rig-transform", unrotatedFaceRoot, {
+    transform: `rotate(${N(sourceHeadTilt)} 0 ${N(rollPivotY)})`,
+    "data-head-rig-tilt": N(sourceHeadTilt),
+    "data-roll-pivot-y": N(rollPivotY),
+    "data-source-transform": "Figma HeadRig parent roll around (160, 176)",
+  });
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairBack(faceRoot, face.head, hairGeometry);
   if (!options.only || options.only === "head")
@@ -1811,20 +1818,22 @@ export function renderFace(character, options = {}) {
           },
         ).matrix;
     const mouthGroup = G("mouth", faceRoot, { "data-element": "mouth" });
-    if (face.mouth.mode === "rest" && !options.mouthShape) {
-      drawAdjustableHeadMouth(mouthGroup, face, contour);
-    } else {
-      drawMouthComponent(mouthGroup, face.mouth.shape, { transform });
-    }
+    drawMouthComponent(mouthGroup, face.mouth.shape, {
+      transform,
+      elementId: "mouth-shape",
+    });
   }
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairFringe(faceRoot, face.head, hairGeometry);
-  drawAccessoryItems(
-    options.headPlaygroundTilt ? faceRoot : root,
-    character,
-    attachmentPose,
-    { includeBody },
-  );
+  // Keep body props in body space; head props follow the HeadRig transform.
+  drawAccessoryItems(root, character, attachmentPose, {
+    includeBody,
+    scope: "body",
+  });
+  drawAccessoryItems(faceRoot, character, attachmentPose, {
+    includeBody,
+    scope: "head",
+  });
   if (includeBody && options.socketGuides) {
     drawAttachmentSocketGuides(
       root,
@@ -2002,8 +2011,15 @@ export function renderStandaloneHead(character, options = {}) {
     "aria-label": "ELI LAB geometric head base",
     "data-head-preview": "true",
   });
-  drawHeadBase(svg, face.head, face.view, options);
-  if (options.guides) drawGuide(svg, face.head, face.layout, face.view);
+  const pivotY = (176 - 31) / (248 / 1.5);
+  const sourceView = { ...face.view, roll: 0 };
+  const rig = G("head-rig-transform", svg, {
+    transform: `rotate(${N(face.view.roll || 0)} 0 ${N(pivotY)})`,
+    "data-head-rig-tilt": N(face.view.roll || 0),
+    "data-roll-pivot-y": N(pivotY),
+  });
+  drawHeadBase(rig, face.head, sourceView, options);
+  if (options.guides) drawGuide(rig, face.head, face.layout, sourceView);
   return svg;
 }
 

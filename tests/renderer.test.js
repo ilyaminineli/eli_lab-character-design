@@ -97,10 +97,11 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     (node) => node.attrs?.["data-head-outline"] === "true",
   );
   assert.ok(outline, "head contour exists");
-  assert.equal(head.attrs["data-surface-model"], "adjustable-head-rings");
+  assert.equal(head.attrs["data-surface-model"], "figma-headrig-eight-ring-surface");
+  assert.equal(head.attrs["data-source-instrument"], "Figma HeadRig");
   assert.equal(
     outline.attrs["data-contour-model"],
-    "adjustable-head-catmull-rom-rings",
+    "figma-headrig-catmull-rom-rings",
   );
   assert.equal(outline.attrs["data-contour-continuity"], "Catmull-Rom");
   assert.equal(outline.attrs.fill, "none");
@@ -117,60 +118,35 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
-test("Figma HeadRig tilt rotates the complete scaled head assembly around the source pivot", () => {
+test("Figma HeadRig tilt is shared by face rendering and wraps all head feature layers", () => {
   const tilted = normalize({ face: { view: { roll: 15 } } });
-  const playground = renderFace(tilted, {
-    guide: false,
-    headPlaygroundGuides: true,
-    headPlaygroundNose: true,
-    headPlaygroundTilt: true,
-    rollPivotY: HEAD_PLAYGROUND_ROLL_PIVOT_Y,
-  });
-  const group = find(
-    playground,
-    (node) => node.attrs?.id === "head-playground-tilt",
-  );
+  const standard = renderFace(tilted, { guide: false });
+  const group = find(standard, (node) => node.attrs?.id === "head-rig-transform");
   assert.ok(group);
-  assert.equal(
-    group.attrs.transform,
-    "rotate(15.0000 0 0.8770)",
-  );
-  assert.equal(group.attrs["data-head-playground-tilt"], "15.0000");
+  assert.equal(group.attrs.transform, "rotate(15.0000 0 0.8770)");
+  assert.equal(group.attrs["data-head-rig-tilt"], "15.0000");
   assert.equal(group.attrs["data-roll-pivot-y"], "0.8770");
   assert.ok(find(group, (node) => node.attrs?.id === "head-base"));
   assert.ok(find(group, (node) => node.attrs?.id === "eyes"));
   assert.ok(find(group, (node) => node.attrs?.id === "nose"));
-
-  const standard = renderFace(tilted, { guide: false });
-  assert.equal(
-    find(standard, (node) => node.attrs?.id === "head-playground-tilt"),
-    undefined,
-  );
+  assert.ok(find(group, (node) => node.attrs?.id === "mouth-shape"));
   assert.equal(standard.attrs["data-head-roll"], "15");
+  const neutral = renderFace(DEFAULT, { guide: false });
+  assert.equal(
+    find(neutral, (node) => node.attrs?.id === "head-rig-transform").attrs.transform,
+    "rotate(0.0000 0 0.8770)",
+  );
 });
 
-test("Figma HeadRig nose path is used only in the Head Playground renderer mode", () => {
-  const playground = renderFace(DEFAULT, {
-    guide: false,
-    headPlaygroundNose: true,
-    headPlaygroundGuides: true,
-  });
-  const nose = find(playground, (node) => node.attrs?.id === "nose");
-  assert.ok(nose);
-  assert.equal(nose.attrs["data-source-instrument"], "Figma HeadRig");
-  const nosePath = find(nose, (node) => node.tag === "path");
-  assert.equal(nosePath.attrs.stroke, "#936c79");
-  assert.ok(nosePath.attrs.d.includes("Q"));
-  assert.equal(
-    all(playground).filter((node) => node.attrs?.id === "nose").length,
-    1,
-  );
-
-  const standard = renderFace(DEFAULT, { guide: false });
-  assert.equal(
-    find(standard, (node) => node.attrs?.["data-source-instrument"] === "Figma HeadRig"),
-    undefined,
-  );
+test("HeadRig bridge-to-tip nose is used by the standard line and point modes", () => {
+  for (const style of ["point", "line"]) {
+    const face = normalize({ face: { nose: { style } } });
+    const rendered = renderFace(face, { guide: false });
+    const nose = find(rendered, (node) => node.attrs?.id === "nose");
+    const artwork = find(nose, (node) => node.attrs?.["data-source-instrument"] === "AdjustableHead");
+    assert.ok(artwork, style + " uses the source bridge-to-tip path");
+    assert.ok(find(artwork, (node) => node.tag === "path").attrs.d.includes("Q"));
+  }
 });
 
 test("Figma HeadRig guides render as source-local paths inside the head clip", () => {

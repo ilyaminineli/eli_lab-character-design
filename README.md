@@ -27,3 +27,8 @@ The Figma HeadRig is integrated as a native studio view and edits the same saved
 - `tests/head-playground.test.js`, `tests/head-reference.test.js` — geometry round-trip, preset and reference asset tests.
 
 Use **HEAD PLAYGROUND** for the Figma control surface, **HEAD LAB** for detailed construction parameters, and **VISUAL REVIEW** for the six-view matrix.
+
+
+### Head System
+
+The Figma M1.4 HeadRig is the primary **HEAD SYSTEM** editor. The previous detailed contour controls remain under **ADVANCED HEAD**. The source eight-ring construction and parent tilt transform are shared by normal face rendering and head exports; AdjustableEye and AdjustableMouth render into the HeadRig feature slots.

@@ -1112,15 +1112,15 @@ Visual acceptance is still open. Inspect front, both three-quarter directions an
 
 The later integration is a direct renderer port of the `HeadRig` component in [AdjustableHead](https://github.com/ilyaminineli/AdjustableHead), not a second editor or a static image import. The source React component constructs SVG path geometry from eight rings in a 320 × 357 viewBox. The studio now derives the same ring outline and feeds it to the front renderer and its existing ring-aware 2.5D projection.
 
-The port includes the source radial gradient, clipped midface/jaw/temple planes, underjaw/neck mass, ears, prototype eyes, point/bridge nose treatment and resting-mouth marks. The HeadRig default appearance is used for assembled characters. AdjustableEye and AdjustableMouth remain independent editors and retain their own source paths, viewBoxes and export contracts.
+The port includes the source radial gradient, clipped midface/jaw/temple planes, underjaw/neck mass, ears and point/bridge nose treatment. The assembled HeadRig uses the production AdjustableEye and AdjustableMouth renderers in its feature slots; the prototype eye and resting-mouth marks are not used as character-render defaults. Both component editors retain their own source paths, viewBoxes and export contracts.
 
 The reference sheet's 0.44 u eye centre span is now the schema 3.0 default. Untouched schema 2.x layouts using the previous 0.52 u default migrate to 0.44 u; customized layouts remain unchanged. The previous default upper-lid weight migrates to the source's full-weight lash shape. Neither migration changes body or pose data.
 
 This is still an illustration-oriented SVG surface, not a sculptable 3D head. Final acceptance requires the artist to inspect the generated face and full-character SVGs from front, three-quarter and profile views at both working and thumbnail scales, and to verify layer editability in the target illustration application.
 
-## 13.10 — M1.4 Figma Head Playground port
+## 13.10 — M1.4 Figma Head System port
 
-The updated Figma Make head instrument is integrated as a native **Head Playground** view in Character Design Studio. It uses the existing character definition, SVG renderer, shared head surface, and source-owned eye/mouth components. It does not ship a parallel React app or a second character model.
+The updated Figma Make head instrument is integrated as the primary **Head System** view in Character Design Studio. The previous contour editor remains available as **Advanced Head**. The rig uses the existing character definition and SVG renderer; it does not ship a parallel React app or a second character model.
 
 ### Source geometry and controls
 
@@ -1153,12 +1153,23 @@ All values write into the same `face.head` and `face.view` definition used by He
 - **Play motion** animates turn and tilt and uses the existing eye component for blinking. It respects `prefers-reduced-motion`; the transient blink amount is restored on every stop and is never left in the saved character definition.
 - **Reset** restores the neutral 1.10 × 1.50 u / jaw-50 head without changing unrelated face, body, hair, accessory or clothing data.
 
-The Figma bridge-to-tip nose path is used in Playground only. The HeadRig tilt pivot is preserved at source coordinate `(160, 176)`, represented as `(176 − 31) / (248 / 1.5)` in normalized units. This pivot is supplied at render time and does not expand the persisted face schema.
+The bridge-to-tip nose treatment is the default for both `line` and `point` styles and remains editable through the existing scale and placement controls. The HeadRig tilt pivot is preserved at source coordinate `(160, 176)`, represented as `(176 − 31) / (248 / 1.5)` in normalized units. It is now the shared transform in face rendering, head-only exports and assembled head layers, rather than a Playground-only option. Head-scoped accessories follow this transform; body-scoped accessories remain in body space.
 
-The HeadRig eye/mouth render slots are connected to the studio's real AdjustableEye and AdjustableMouth renderers. The ten eye expression states remain in Eye Lab; the prototype's placeholder eye and mouth paths are not substituted for the production components.
+The 52 × 16 eye slot hosts the production AdjustableEye renderer, fitted to the source slot while preserving eye state, gaze, iris, lid and presentation controls. The 30 × 12 mouth slot hosts AdjustableMouth for both REST and articulated phoneme/expression shapes. The ten eye expression states remain in Eye Lab; the prototype placeholders are no longer used as the assembled character's default feature artwork.
 
 ### Reference asset boundary
 
 The supplied ZIP contained the inline `HeadRig` JSX and one raster reference plate; it did not contain separate exported SVG files or independently editable Figma vector layers. The inline HeadRig paths are ported through the existing SVG renderer. `assets/head-base-m1.4-reference.svg` is a local editable vector reconstruction of the construction plate, rather than a claim that missing Figma SVG exports were recovered.
 
-**Verification boundary:** geometry mapping, four presets, plane palette, SVG export and motion/reduced-motion behavior are covered by code-level checks. The six views and the actual eye/mouth combinations still require artist review at working and thumbnail sizes.
+**Verification boundary:** ring proportions, shared transform, feature-slot integration, four presets, plane palette, SVG export and motion/reduced-motion behaviour are covered by code-level checks. The six views and their appearance at working and thumbnail scales still require artist review.
+
+
+## 13.11 — Head System integration correction
+
+The Figma implementation is now the primary **HEAD SYSTEM** route, not a separate playground beside the legacy head editor. The previous detailed contour controls remain reachable through **ADVANCED HEAD** so existing authoring capabilities and saved geometry are retained.
+
+The neutral eight-ring profile is calibrated to the source HeadRig stations: crown (31), cranial cap (55), forehead (103), temple (0.75 u), cheekbone (1.00 u), jaw angle (224), chin plane (263), and chin bottom (1.50 u). Width and height scale the complete head assembly; jaw fullness changes the source jaw/chin stations. Additional cranium, cheek, chin and neck controls remain available in Advanced Head.
+
+The HeadRig roll pivot is now the shared transform in ordinary face and head rendering. The AdjustableEye artwork occupies the source eye slot, AdjustableMouth occupies the source mouth slot, and the bridge-to-tip nose is the default line/point treatment. Head-scoped accessories follow the head transform while body-scoped accessories remain attached to the body.
+
+This correction closes the gap between adding a HeadRig preview and making it the actual shared head system. Automated renderer tests remain distinct from final artist acceptance across different proportions and views.
