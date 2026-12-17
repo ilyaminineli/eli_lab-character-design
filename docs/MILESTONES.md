@@ -402,3 +402,27 @@ The implementation boundary follows THE UNFIXED distinction between body archite
 - Refine source-controlled primitives to match the intended line weight and drawing style before adding freeform paths.
 
 **Rendering boundary:** current accessories are rendered above the assembled character. Their `layer` parameter orders items relative to each other; it is not yet a full depth/occlusion system between body, hair, head and accessory layers.
+
+
+## M2.4 — Clothing Construction
+
+**Status:** Implemented in Character Design Studio 1.10.0; artist visual acceptance remains open.
+
+### Implemented
+- Added independent upper garment, lower garment, one-piece outfit, outerwear and footwear families.
+- Added variants: tee/shirt/sweater; trousers/shorts/skirt; dress/jumpsuit; coat/jacket; shoes/boots.
+- Derived garment shapes from existing body measurements and articulated pose landmarks without changing body, pose or head source data.
+- Added six rendering/occlusion groups in deterministic order: back, lower, torso, sleeves, footwear and front.
+- Added an editable garment inventory with type-constrained variants, semantic attachment reference, local transform, visibility, item order, palette and per-group occlusion switches.
+- Added assembled-character, no-garment body and garment-only preview modes.
+- Added individual aligned garment SVG export and `garments/` package output.
+- Added tests for construction families, variants, articulated pose response, body immutability, layer order, visibility, occlusion and viewBox alignment.
+
+### Still requires artist review
+- Inspect top and outerwear fit around the shoulder and neck construction.
+- Check sleeves against bent elbows and crossed-arm poses.
+- Review trousers and skirt hems across walking/asymmetric poses.
+- Check footwear against foot angle and toe direction.
+- Refine outlines, seam details, fabric silhouette and layer overlaps to match the intended character drawing style.
+
+**Rendering boundary:** occlusion is a deterministic 2D stage model. It is not yet depth-aware limb interleaving, per-segment clipping or cloth simulation.
