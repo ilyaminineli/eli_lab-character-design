@@ -473,7 +473,7 @@ function renderHeadPlayground() {
       button.dataset.headPlaygroundView = preset.id;
       button.textContent = preset.label.toUpperCase();
       button.onclick = () => {
-        if (headPlaygroundPlaying) stopHeadPlaygroundMotion(false);
+        if (headPlaygroundPlaying) stopHeadPlaygroundMotion();
         applyHeadPlaygroundGeometry(faceDefinition, {
           ...currentHeadPlaygroundGeometry(),
           turn: preset.turn,
@@ -584,7 +584,7 @@ function renderHeadPlayground() {
       copy.append(title, note);
       button.append(number, thumbnail, copy);
       button.onclick = () => {
-        if (headPlaygroundPlaying) stopHeadPlaygroundMotion(false);
+        if (headPlaygroundPlaying) stopHeadPlaygroundMotion();
         applyHeadPlaygroundGeometry(faceDefinition, {
           ...currentHeadPlaygroundGeometry(),
           width: (preset.width / 1.1) * 100,
@@ -609,7 +609,7 @@ function renderHeadPlayground() {
   }
 }
 
-function stopHeadPlaygroundMotion(restore = true) {
+function stopHeadPlaygroundMotion() {
   if (headPlaygroundMotionFrame) {
     cancelAnimationFrame(headPlaygroundMotionFrame);
     headPlaygroundMotionFrame = 0;
@@ -2432,11 +2432,11 @@ function bindHeadPlayground() {
     render({ persistState: false });
   };
   $("head-playground-motion").onclick = () => {
-    if (headPlaygroundPlaying) stopHeadPlaygroundMotion(true);
+    if (headPlaygroundPlaying) stopHeadPlaygroundMotion();
     else startHeadPlaygroundMotion();
   };
   $("head-playground-reset").onclick = () => {
-    if (headPlaygroundPlaying) stopHeadPlaygroundMotion(false);
+    if (headPlaygroundPlaying) stopHeadPlaygroundMotion();
     faceDefinition.face.head.width = 1.1;
     faceDefinition.face.head.height = 1.5;
     faceDefinition.face.head.geometry = { ...HEAD_SHAPE_DEFAULTS };
@@ -2479,7 +2479,7 @@ function bindHeadLab() {
 }
 
 function activate(view) {
-  if (activeView === "head-playground" && view !== "head-playground" && headPlaygroundPlaying) stopHeadPlaygroundMotion(true);
+  if (activeView === "head-playground" && view !== "head-playground" && headPlaygroundPlaying) stopHeadPlaygroundMotion();
   if (activeView === "mouth" && view !== "mouth") stopMouthLoop();
   if (activeView === "eye" && view !== "eye") stopEyeActivities();
   activeView = view;
@@ -2671,7 +2671,7 @@ function init() {
   );
   motionPreference.addEventListener("change", (event) => {
     reducedMotion = event.matches;
-    if (reducedMotion && headPlaygroundPlaying) stopHeadPlaygroundMotion(true);
+    if (reducedMotion && headPlaygroundPlaying) stopHeadPlaygroundMotion();
     syncAutoBlink();
     if (reducedMotion && mouthMorphFrame) {
       cancelAnimationFrame(mouthMorphFrame);
