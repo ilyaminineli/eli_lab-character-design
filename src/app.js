@@ -25,7 +25,7 @@ import {
 } from "./geometry.js";
 import { BODY_DEFAULTS, BODY_FIELDS, deriveBody } from "./body-geometry.js";
 import { createPosePreset, derivePose } from "./pose-geometry.js";
-import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, createAccessory, normalizePresentation, createHairPreset, normalizeHair } from "./presentation.js";
+import { ATTACHMENT_SOCKETS, deriveAttachmentSockets, ACCESSORY_VARIANTS, CLOTHING_VARIANTS, createAccessory, createGarment, normalizePresentation, normalizeHair, normalizeGarment, createHairPreset } from "./presentation.js";
 import { POSE_SEQUENCES, createPoseSequenceFrame } from "./pose-sequences.js";
 import {
   renderFace,
@@ -35,6 +35,7 @@ import {
   renderStandaloneMouth,
   renderStandaloneHead,
   renderAccessoryElement,
+  renderClothingElement,
 } from "./renderer.js";
 import {
   jsonExport,
@@ -48,6 +49,7 @@ import {
   characterSvgExport,
   hairSvgExport,
   accessorySvgExport,
+  garmentSvgExport,
 } from "./export.js";
 
 let faceDefinition = clone();
@@ -59,6 +61,7 @@ let activePoseSequence = "reachReturn";
 let activePoseSequenceIndex = 0;
 let selectedRigSocket = "headTop";
 let selectedAccessoryId = null;
+let selectedGarmentId = null;
 const poseReviewStoragePrefix = "eliLab.poseReview.m1.7.1.v1.";
 
 let eyeTrackEnabled = false;
@@ -335,6 +338,7 @@ function render(options = {}) {
   if (labs && activeView === "body") renderBodyLab();
   if (labs && activeView === "hair") renderHairLab();
   if (labs && activeView === "accessories") renderAccessoryLab();
+  if (labs && activeView === "clothing") renderClothingLab();
   if (labs && activeView === "pose") renderPoseLab();
   if (labs && activeView === "sequence") renderPoseSequenceReview();
   if (persistState) persist();
@@ -1337,6 +1341,201 @@ function bindAccessoryLab() {
   };
 }
 
+
+function selectedGarment() {
+  const garments = faceDefinition.presentation.clothing;
+  const item = garments.find((entry) => entry.id === selectedGarmentId);
+  if (!item && garments.length) selectedGarmentId = garments[0].id;
+  return garments.find((entry) => entry.id === selectedGarmentId) || null;
+}
+
+function updateSelectedGarment(changes) {
+  const current = selectedGarment();
+  if (!current) return;
+  faceDefinition.presentation = normalizePresentation({
+    ...faceDefinition.presentation,
+    clothing: faceDefinition.presentation.clothing.map((item) =>
+      item.id === current.id
+        ? {
+            ...item,
+            ...changes,
+            geometry: { ...item.geometry, ...(changes.geometry || {}) },
+            occlusion: { ...item.occlusion, ...(changes.occlusion || {}) },
+          }
+        : item,
+    ),
+  });
+  render();
+}
+
+function renderClothingLab() {
+  const list = $("clothing-list");
+  const garments = faceDefinition.presentation.clothing;
+  const selected = selectedGarment();
+  if (list) {
+    list.replaceChildren();
+    if (!garments.length) {
+      const empty = document.createElement("p");
+      empty.className = "clothing-empty";
+      empty.textContent = "No garments yet. Add a construction to begin.";
+      list.append(empty);
+    }
+    for (const item of garments) {
+      const row = document.createElement("div");
+      row.className = "clothing-list-row";
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "clothing-list-select" +
+        (item.id === selectedGarmentId ? " active" : "");
+      select.textContent = item.name + " / " + item.type.toUpperCase();
+      select.onclick = () => {
+        selectedGarmentId = item.id;
+        renderClothingLab();
+      };
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "clothing-list-remove";
+      remove.textContent = "×";
+      remove.title = "Remove " + item.name;
+      remove.onclick = () => {
+        faceDefinition.presentation = normalizePresentation({
+          ...faceDefinition.presentation,
+          clothing: garments.filter((entry) => entry.id !== item.id),
+        });
+        selectedGarmentId = faceDefinition.presentation.clothing[0]?.id || null;
+        render();
+      };
+      row.append(select, remove);
+      list.append(row);
+    }
+  }
+
+  const controlIds = [
+    "clothing-name", "clothing-anchor", "clothing-variant",
+    "clothing-x", "clothing-y", "clothing-rotation",
+    "clothing-scale-x", "clothing-scale-y", "clothing-layer",
+    "clothing-color", "clothing-detail-color", "clothing-visible",
+    "clothing-export", "clothing-remove",
+  ];
+  for (const id of controlIds) {
+    const node = $(id);
+    if (node) node.disabled = !selected;
+  }
+  document.querySelectorAll("[data-clothing-occlusion]").forEach((input) => {
+    input.disabled = !selected;
+  });
+
+  const preview = $("clothing-preview");
+  const mode = $("clothing-preview-mode")?.value || "assembled";
+  if (preview) {
+    const definition = clone(faceDefinition);
+    const drawing = mode === "body"
+      ? renderCharacter(definition, { clothing: false })
+      : mode === "garments"
+        ? renderClothingElement(definition)
+        : renderCharacter(definition);
+    preview.replaceChildren(drawing);
+  }
+  if (!selected) {
+    setText("clothing-summary", "NO GARMENTS SELECTED");
+    return;
+  }
+
+  const fields = {
+    "clothing-name": selected.name,
+    "clothing-anchor": selected.anchor,
+    "clothing-x": selected.offsetX,
+    "clothing-y": selected.offsetY,
+    "clothing-rotation": selected.rotation,
+    "clothing-scale-x": selected.scaleX,
+    "clothing-scale-y": selected.scaleY,
+    "clothing-layer": selected.layer,
+    "clothing-color": selected.color,
+    "clothing-detail-color": selected.detailColor,
+    "clothing-visible": selected.visible,
+  };
+  for (const [id, value] of Object.entries(fields)) {
+    const input = $(id);
+    if (!input) continue;
+    if (input.type === "checkbox") input.checked = Boolean(value);
+    else input.value = value;
+  }
+  const variant = $("clothing-variant");
+  const variants = CLOTHING_VARIANTS[selected.type] || CLOTHING_VARIANTS.custom;
+  if (variant) {
+    variant.replaceChildren();
+    for (const value of variants) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value.replaceAll("-", " ").toUpperCase();
+      variant.append(option);
+    }
+    variant.value = variants.includes(selected.geometry?.variant)
+      ? selected.geometry.variant
+      : variants[0];
+  }
+  document.querySelectorAll("[data-clothing-occlusion]").forEach((input) => {
+    const group = input.dataset.clothingOcclusion;
+    input.checked = Boolean(selected.occlusion[group]);
+  });
+  setText(
+    "clothing-summary",
+    selected.name.toUpperCase() + " / " + selected.type.toUpperCase(),
+  );
+}
+
+function bindClothingLab() {
+  $("clothing-add").onclick = () => {
+    const type = $("clothing-new-type").value;
+    const garment = createGarment(type);
+    faceDefinition.presentation = normalizePresentation({
+      ...faceDefinition.presentation,
+      clothing: [...faceDefinition.presentation.clothing, garment],
+    });
+    selectedGarmentId = garment.id;
+    render();
+  };
+  $("clothing-remove").onclick = () => {
+    const current = selectedGarment();
+    if (!current) return;
+    faceDefinition.presentation = normalizePresentation({
+      ...faceDefinition.presentation,
+      clothing: faceDefinition.presentation.clothing.filter((item) => item.id !== current.id),
+    });
+    selectedGarmentId = faceDefinition.presentation.clothing[0]?.id || null;
+    render();
+  };
+  $("clothing-name").oninput = (event) => updateSelectedGarment({ name: event.target.value });
+  $("clothing-anchor").onchange = (event) => updateSelectedGarment({ anchor: event.target.value });
+  $("clothing-variant").onchange = (event) =>
+    updateSelectedGarment({ geometry: { variant: event.target.value } });
+  for (const [id, key] of [
+    ["clothing-x", "offsetX"],
+    ["clothing-y", "offsetY"],
+    ["clothing-rotation", "rotation"],
+    ["clothing-scale-x", "scaleX"],
+    ["clothing-scale-y", "scaleY"],
+    ["clothing-layer", "layer"],
+  ]) {
+    const input = $(id);
+    input.oninput = () => updateSelectedGarment({ [key]: Number(input.value) });
+  }
+  $("clothing-color").oninput = (event) => updateSelectedGarment({ color: event.target.value });
+  $("clothing-detail-color").oninput = (event) => updateSelectedGarment({ detailColor: event.target.value });
+  $("clothing-visible").onchange = (event) => updateSelectedGarment({ visible: event.target.checked });
+  document.querySelectorAll("[data-clothing-occlusion]").forEach((input) => {
+    input.onchange = (event) =>
+      updateSelectedGarment({
+        occlusion: { [event.target.dataset.clothingOcclusion]: event.target.checked },
+      });
+  });
+  $("clothing-preview-mode").onchange = () => renderClothingLab();
+  $("clothing-export").onclick = () => {
+    const current = selectedGarment();
+    if (current) garmentSvgExport(faceDefinition, current.id);
+  };
+}
+
 function renderPoseLab() {
   const host = $("pose-controls");
   const groups = [
@@ -2096,6 +2295,7 @@ function init() {
   bindBodyLab();
   bindHairLab();
   bindAccessoryLab();
+  bindClothingLab();
   bindPoseLab();
   bindPoseSequenceReview();
 
