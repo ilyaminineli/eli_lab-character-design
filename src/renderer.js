@@ -244,12 +244,16 @@ function drawHeadBase(parent, head = {}, view = {}) {
     );
     return ear;
   };
+  const isRearView = Math.abs(angles.yaw) >= 150;
   for (const side of [-1, 1]) {
     const x = side * 89 * sourceScale;
     const profileSide =
-      Math.abs(angles.yaw) >= 60 ? (angles.yaw > 0 ? 1 : -1) : null;
-    const visible =
-      profileSide === null
+      Math.abs(angles.yaw) >= 60 && !isRearView
+        ? (angles.yaw > 0 ? 1 : -1)
+        : null;
+    const visible = isRearView
+      ? true
+      : profileSide === null
         ? headSurfaceVisibility(
             x,
             0.75,
@@ -270,8 +274,10 @@ function drawHeadBase(parent, head = {}, view = {}) {
     "data-region": "source head planes",
   });
   P(sourcePath, { fill: `url(#${paintId})`, stroke: "none" }, clipped);
+  const rearOpacity = isRearView ? "0" : "1";
   const midface = G("head-cranium", clipped, {
     "data-region": "cranium and midface surface",
+    opacity: rearOpacity,
   });
   P(
     `M-112 143 Q${pivotX} 163 112 143 V208 Q${midfaceX} 239-112 208 Z`,
@@ -280,6 +286,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
   );
   const jawPlane = G("head-mandible", clipped, {
     "data-region": "jaw and underface plane",
+    opacity: rearOpacity,
   });
   P(
     `M-112 208 Q${midfaceX} 239 112 208 V300 H-112 Z`,
@@ -288,6 +295,7 @@ function drawHeadBase(parent, head = {}, view = {}) {
   );
   const cheeks = G("head-cheeks", clipped, {
     "data-region": "temple and cheek side planes",
+    opacity: rearOpacity,
   });
   const temples = G("head-temples", cheeks, {
     "data-region": "temple and cheek source contours",
