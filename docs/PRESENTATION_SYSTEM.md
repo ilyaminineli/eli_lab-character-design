@@ -8,7 +8,7 @@ Presentation geometry is separate from the source body and face definition. The 
 
 - `hair`: a preset family (`none`, `short`, `bob`, `long`, `twin-tails`, `bun`, `custom`), fringe mode, rear/side lengths, crown volume, fringe depth, part offset, palette, visibility and optional semantic layer records.
 - `accessories[]`: independent records with stable ID, type, name, attachment socket, visibility, local translation, rotation, scale, draw order, palette and type-specific geometry.
-- `clothing[]`: independent garment records with stable ID, type, visibility, order, palette and geometry.
+- `clothing[]`: independent garment records with stable ID, family, semantic attachment reference, local transform, visibility, garment order, palette, type-constrained variant and six explicit occlusion flags.
 - `rig`: inspector state only in the foundation; runtime joint transforms remain derived from `body` and `pose`.
 
 ## Attachment sockets
@@ -32,7 +32,7 @@ Presentation geometry is separate from the source body and face definition. The 
 3. M2.1 socket overlay and editable placement inspector.
 4. M2.2 source-free hair geometry primitives, then custom SVG import with sanitization.
 5. M2.3 first accessory presets (glasses, earrings, headwear) and aligned layer exports.
-6. M2.4 garment silhouette primitives and overlap review.
+6. M2.4 independent garment geometry and six-stage occlusion rendering (implemented; artist fit review open).
 7. M2.5 complete layer package and round-trip validation.
 
 
@@ -48,3 +48,12 @@ Accessories are separate stable-ID records in `presentation.accessories[]`. Each
 The current source-controlled primitives cover rectangular/round glasses; drop/hoop earrings; cap/beanie headwear; tie/scarf neckwear; and wand/phone/book handheld props. Accessory shapes are emitted from fixed SVG primitive descriptors; arbitrary `geometry.path` or other user markup is never inserted into the DOM. Body-scoped items use pose-derived neck, shoulder, wrist, waist or hip sockets; head-scoped items use headTop, forehead or ear sockets. The current renderer stacks accessories above the assembled character in item-layer order; `layer` orders accessories relative to other accessories, not behind/between body and head layers.
 
 `renderAccessoryElement()` emits one item in the same front-projection viewBox as `character.svg`. Standalone export creates one SVG per accessory; the character package includes them under `accessories/` using stable item IDs. The assembled renderer includes every visible accessory, while head-only face previews omit body-scoped items.
+
+
+## Clothing construction (M2.4)
+
+The Clothing Lab supports five independent garment families: upper garments, lower garments, one-piece outfits, outerwear and footwear. Variants are `tee`/`shirt`/`sweater`, `trousers`/`shorts`/`skirt`, `dress`/`jumpsuit`, `coat`/`jacket` and `shoes`/`boots` respectively. Garment paths are derived from existing head-relative body measurements and the current articulated pose landmarks. Torso-local garment paths inherit `posed.transform`; sleeves, lower garments and footwear use the same shoulder/elbow/wrist, hip/knee/ankle/toe points as the body renderer. The body geometry remains an unchanged substrate.
+
+Each garment record keeps a semantic anchor, offset/rotation/scale, main/detail colours, visibility, item order and independent occlusion flags for `back`, `lower`, `torso`, `sleeves`, `footwear` and `front`. The renderer paints these stages in a deterministic sequence around the existing body pass. The `garment-only` preview and individual SVGs use the same viewBox as the assembled character; body-only comparison suppresses the clothing pass. Package exports place stable-ID SVGs under `garments/`.
+
+The current overlap model is 2D and stage-based. It does not yet split arms/legs into independently occludable garment/body fragments, infer back-vs-front depth for crossing limbs, or simulate fabric. These are explicit follow-up refinements, not implied by the current stage controls.
