@@ -7,7 +7,10 @@ import {
   normalizeHair,
   normalizeRig,
   ACCESSORY_VARIANTS,
+  CLOTHING_VARIANTS,
   createAccessory,
+  createGarment,
+  normalizeGarment,
   deriveAttachmentSockets,
 } from "../src/presentation.js";
 
@@ -131,4 +134,67 @@ test("accessory normalization constrains variants to the selected accessory fami
   assert.equal(presentation.accessories[0].geometry.variant, "rectangular");
   assert.equal(presentation.accessories[1].geometry.variant, "phone");
   assert.equal(presentation.accessories[2].geometry.variant, "hoop");
+});
+
+
+test("garment families define independent anchors and safe variants", () => {
+  const expected = [
+    ["top", "torso", "tee"],
+    ["bottom", "waist", "trousers"],
+    ["one-piece", "torso", "dress"],
+    ["outerwear", "torso", "coat"],
+    ["footwear", "feet", "shoes"],
+  ];
+  for (const [type, anchor, variant] of expected) {
+    const garment = createGarment(type);
+    assert.equal(garment.type, type);
+    assert.equal(garment.anchor, anchor);
+    assert.equal(garment.geometry.variant, variant);
+    assert.ok(CLOTHING_VARIANTS[type].includes(garment.geometry.variant));
+    assert.ok(garment.occlusion);
+  }
+});
+
+test("garment normalization clamps transforms and rejects cross-family variants", () => {
+  const garment = normalizeGarment({
+    id: "clamped",
+    type: "top",
+    geometry: { variant: "boots" },
+    offsetX: 8,
+    offsetY: -8,
+    rotation: 180,
+    scaleX: 9,
+    scaleY: 0.01,
+    layer: 200,
+    anchor: "invalid",
+    occlusion: { torso: false, sleeves: "yes", front: true },
+  });
+  assert.equal(garment.geometry.variant, "tee");
+  assert.equal(garment.offsetX, 1.5);
+  assert.equal(garment.offsetY, -1.5);
+  assert.equal(garment.rotation, 90);
+  assert.equal(garment.scaleX, 2.5);
+  assert.equal(garment.scaleY, 0.5);
+  assert.equal(garment.layer, 100);
+  assert.equal(garment.anchor, "torso");
+  assert.equal(garment.occlusion.torso, false);
+  assert.equal(garment.occlusion.sleeves, true);
+  assert.equal(garment.occlusion.front, true);
+});
+
+test("garments normalize as independent stable-ID records", () => {
+  const presentation = normalizePresentation({
+    clothing: [
+      { id: "coat-left", type: "outerwear", geometry: { variant: "jacket" } },
+      { id: "boots-right", type: "footwear", geometry: { variant: "boots" } },
+    ],
+  });
+  assert.deepEqual(
+    presentation.clothing.map((item) => item.id),
+    ["coat-left", "boots-right"],
+  );
+  assert.equal(presentation.clothing[0].geometry.variant, "jacket");
+  assert.equal(presentation.clothing[1].geometry.variant, "boots");
+  const copied = normalizePresentation(JSON.parse(JSON.stringify(presentation)));
+  assert.deepEqual(copied.clothing, presentation.clothing);
 });
