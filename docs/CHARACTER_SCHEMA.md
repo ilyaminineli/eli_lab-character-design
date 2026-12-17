@@ -316,10 +316,17 @@ Angles are degrees in the front-view coordinate frame. Presets initialize editab
 The top-level `presentation` object contains:
 - `hair`: a style identifier, base/accent colors, visibility and optional semantic path layers (`back`, `side-left`, `side-right`, `top`, `fringe`).
 - `accessories[]`: stable item IDs, type, name, socket key, visibility, local translation, rotation, scale, draw order, colors and optional type-specific geometry.
-- `clothing[]`: stable garment IDs, type, name, visibility, draw order, colors and optional type-specific geometry.
+- `clothing[]`: stable garment IDs, family type (`top`, `bottom`, `one-piece`, `outerwear`, `footwear`), name, semantic attachment reference (`torso`, `waist`, `hips`, `feet`), visibility, local offset/rotation/scale, garment order, main/detail colours, independent occlusion flags (`back`, `lower`, `torso`, `sleeves`, `footwear`, `front`) and a type-constrained construction variant.
 
 The top-level `rig` object currently contains only inspector state: `version`, `showSockets` and `hiddenSockets`. It does not contain bone transforms, inverse-kinematics targets or deformation data. Runtime joint coordinates continue to be derived from `body` and `pose` by the existing front-view system.
 
 Attachment socket IDs are a compatibility contract: `headTop`, `forehead`, `earLeft`, `earRight`, `neck`, `shoulderLeft`, `shoulderRight`, `wristLeft`, `wristRight`, `waist`, `hipLeft` and `hipRight`. The present positions are front-reference placement anchors, not depth-aware bone sockets. The M2.1 inspector will derive posed placements from the actual runtime landmarks.
 
 Presentation records normalize independently from the face and body. Missing or invalid values use safe defaults; numeric transforms are clamped and unknown socket keys fall back to `headTop`. SVG path text is stored as data only; it must be sanitized before any future renderer inserts it into the DOM.
+
+
+## Clothing construction (M2.4)
+
+Garment records are normalized independently from body and pose. Garment geometry reads the existing derived body metrics and pose landmarks but never writes to `body`, `pose`, `face.head` or the body silhouette. Torso/back/front shapes use the same torso transform as the articulated body; lower garments, sleeves and footwear are built from the current pose-derived hip, knee, ankle, shoulder, elbow, wrist and toe points.
+
+Garment families and variants are constrained: tops (`tee`, `shirt`, `sweater`), bottoms (`trousers`, `shorts`, `skirt`), one-piece outfits (`dress`, `jumpsuit`), outerwear (`coat`, `jacket`) and footwear (`shoes`, `boots`). Each item stores six boolean occlusion-group flags. The renderer paints the deterministic sequence back → body → lower → torso → sleeves → footwear → front, with each garment's layer value ordering items inside a stage. This is a 2D front-reference overlap model, not depth-aware 3D cloth simulation or per-pixel occlusion.
