@@ -1,3 +1,5 @@
+export const HEAD_PLAYGROUND_ROLL_PIVOT_Y = (176 - 31) / (248 / 1.5);
+
 import { SPEC } from "./geometry.js";
 
 export const HEAD_PLAYGROUND_NEUTRAL = Object.freeze({
