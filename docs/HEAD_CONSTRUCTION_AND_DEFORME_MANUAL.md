@@ -1117,3 +1117,15 @@ The port includes the source radial gradient, clipped midface/jaw/temple planes,
 The reference sheet's 0.44 u eye centre span is now the schema 3.0 default. Untouched schema 2.x layouts using the previous 0.52 u default migrate to 0.44 u; customized layouts remain unchanged. The previous default upper-lid weight migrates to the source's full-weight lash shape. Neither migration changes body or pose data.
 
 This is still an illustration-oriented SVG surface, not a sculptable 3D head. Final acceptance requires the artist to inspect the generated face and full-character SVGs from front, three-quarter and profile views at both working and thumbnail scales, and to verify layer editability in the target illustration application.
+
+## 13.10 — M1.4 construction plate: proportion presets and six-view review
+
+The updated construction plate is used as a specification for the existing studio geometry, not as a replacement renderer or a bitmap placed over the canvas.
+
+The canonical head remains **1.10 × 1.50 u**. The studio exposes proportional width presets at **0.99 u (−10%)**, **1.10 u (balanced)** and **1.21 u (+10%)**. The proportion laboratory also provides a compact-height option at **1.10 × 1.35 u**. These are geometric scale choices; they do not couple to jaw profile, face features, body shape or presentation.
+
+The review sequence is now explicit and symmetric: **front (0°)**, **left three-quarter (−45°)**, **left profile (−90°)**, **back (180°)**, **right three-quarter (+45°)** and **right profile (+90°)**. Yaw is periodic and stored over the full **−180°…+180°** range. Pitch and roll retain their existing limits.
+
+The back view uses the same projected contour, neck connection and ear construction. Both ears remain visible; front-facing cranial/midface, jaw and cheek plane overlays are suppressed so the rear view is not mistaken for a turned frontal face. Facial feature layers naturally turn away from the camera through the shared surface-visibility model.
+
+**Verification boundary:** automated regression covers yaw wrapping, persisted full-range orientation, head-scale limits and rear-view layer visibility. This does not replace artist review of the six rendered views or exported SVGs at working and thumbnail scales.
