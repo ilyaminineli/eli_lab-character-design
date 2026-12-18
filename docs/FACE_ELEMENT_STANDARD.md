@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-ELI LAB is a front-facing stylized character-construction instrument. It establishes a head silhouette, face-placement relationships and source-owned feature components. Its aim is not to encode one generic anime face, but to provide a measurable base that can be stylized through deliberate regional and proportional decisions.
+eli_lab is a front-facing stylized character-construction instrument. It establishes a head silhouette, face-placement relationships and source-owned feature components. Its aim is not to encode one generic anime face, but to provide a measurable base that can be stylized through deliberate regional and proportional decisions.
 
 ## 2. Geometry ownership
 
@@ -44,7 +44,7 @@ The layout is driven by five relationships:
 - eye-to-nose distance;
 - nose-to-mouth distance.
 
-The default landmarks preserve the ELI LAB reference sheet's hairline .25 u, eye line .75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u. The layout system validates symmetry, head containment and landmark order.
+The default landmarks preserve the eli_lab reference sheet's hairline .25 u, eye line .75 u, nose line 1.00 u, mouth line 1.25 u and chin 1.50 u. The layout system validates symmetry, head containment and landmark order.
 
 The front view uses symmetric paired eyes. Curved-surface eye compression and profile/three-quarter projection are intentionally deferred to M1.4 rather than simulated with misleading front-view offsets.
 

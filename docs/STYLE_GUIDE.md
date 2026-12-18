@@ -1,4 +1,4 @@
-# ELI LAB — Stylized Character Construction Guide
+# eli_lab — Stylized Character Construction Guide
 
 **Guide version:** 1.3  
 **Current baseline:** Independent head and body construction parameters  
@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-ELI LAB should support characters whose appearance is not forced into masculine/feminine templates. The default is therefore a **Balanced construction**, not a “female” preset, not an arithmetic midpoint between two gendered faces, and not a claim that androgynous faces share one anatomy.
+eli_lab should support characters whose appearance is not forced into masculine/feminine templates. The default is therefore a **Balanced construction**, not a “female” preset, not an arithmetic midpoint between two gendered faces, and not a claim that androgynous faces share one anatomy.
 
 Anime and manga contain many visual languages. A character can combine a rounded chin with a broad cheek, narrow eyes with curved brows, a small nose with a wider mouth, or other combinations. The system should let the artist combine these features independently.
 

@@ -231,7 +231,7 @@ function makeFacePackage(def) {
   const readme = [
     "# " + def.name,
     "",
-    "ELI LAB Character Construction Package / schema " + def.schemaVersion,
+    "eli_lab Character Construction Package / schema " + def.schemaVersion,
     "",
     "- face.json: canonical editable parameters, including independent body geometry and face.view yaw / pitch / roll.",
     "- character.svg: assembled front-view character, with body beneath the connected head and face.",
@@ -252,7 +252,7 @@ function makeFacePackage(def) {
   ].join("\n");
   const view = metrics.view || def.face?.view || { yaw: 0, pitch: 0, roll: 0 };
   const manifest = [
-    "ELI LAB CHARACTER CONSTRUCTION PACKAGE",
+    "eli_lab CHARACTER CONSTRUCTION PACKAGE",
     "Schema: " + def.schemaVersion,
     "Name: " + def.name,
     "Assets: character / body / hair / accessories/*.svg / garments/*.svg / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview",

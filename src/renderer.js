@@ -1903,7 +1903,7 @@ export function renderClothingElement(character, garmentId = null) {
     xmlns: NS,
     viewBox: [minX, top, maxX - minX, bottom - top].join(" "),
     role: "img",
-    "aria-label": "ELI LAB independent garment layers",
+    "aria-label": "eli_lab independent garment layers",
     "data-clothing-preview": "true",
     "data-garment-id": garmentId || "all",
   });
@@ -1952,7 +1952,7 @@ export function renderAccessoryElement(character, accessoryId) {
     xmlns: NS,
     viewBox: [minX, top, maxX - minX, bottom - top].join(" "),
     role: "img",
-    "aria-label": "ELI LAB accessory layer " + accessoryId,
+    "aria-label": "eli_lab accessory layer " + accessoryId,
     "data-accessory-preview": "true",
     "data-accessory-id": accessoryId,
   });
@@ -1988,7 +1988,7 @@ export function renderHairElement(character) {
     xmlns: NS,
     viewBox: [-0.85, top, 1.7, bottom - top + 0.3].join(" "),
     role: "img",
-    "aria-label": "ELI LAB independent hair construction",
+    "aria-label": "eli_lab independent hair construction",
     "data-hair-preview": "true",
     "data-hair-style": hairGeometry.hair.style,
   });
@@ -2009,7 +2009,7 @@ export function renderStandaloneHead(character, options = {}) {
       return [-0.72, -0.12, 1.44, bottom + 0.12].join(" ");
     })(),
     role: "img",
-    "aria-label": "ELI LAB geometric head base",
+    "aria-label": "eli_lab geometric head base",
     "data-head-preview": "true",
   });
   const pivotY = (176 - 31) / (248 / 1.5);

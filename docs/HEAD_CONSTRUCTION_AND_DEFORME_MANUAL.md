@@ -1,6 +1,6 @@
 # Head Construction, Anime/Manga Stylization & Japanese デフォルメ Manual
 
-**For:** ELI LAB Character Design Studio  
+**For:** eli_lab Character Design Studio  
 **Research synthesis:** 2026-12-16  
 **Scope:** Head volume, facial proportions, feature construction, shape language, style transfer, SVG geometry, and implementation requirements.
 
@@ -18,7 +18,7 @@ A robust anime/manga character system needs three separable but connected models
 
 Do not combine these into one collection of presets. A head can be structurally broad, have a tapered chin, relaxed lids, thick straight brows, a small nose plane and a wide mouth. That combination need not be classified as masculine or feminine. It is a specific visual design.
 
-The current ELI LAB design direction—measured, softly structured, androgynous, and mixable—is sound. The main gap is not more front-view sliders: it is a more explicit volume/projection model and a controlled way to coordinate stylization across features.
+The current eli_lab design direction—measured, softly structured, androgynous, and mixable—is sound. The main gap is not more front-view sliders: it is a more explicit volume/projection model and a controlled way to coordinate stylization across features.
 
 ### Critical definitions
 
@@ -64,7 +64,7 @@ For a frontal drawing, these masses can be represented by a rounded cranial cap 
 
 ### 1.3 Head landmarks
 
-A construction grid is a starting point, not a universal law. The existing ELI LAB 1.10 × 1.50 u head frame and landmarks are an authored baseline:
+A construction grid is a starting point, not a universal law. The existing eli_lab 1.10 × 1.50 u head frame and landmarks are an authored baseline:
 
 | Landmark       | Current y | Interpretation                            |
 | -------------- | --------: | ----------------------------------------- |
@@ -168,7 +168,7 @@ Useful drawing heuristics include:
 
 These are construction starting points found in common teaching methods. They are not universal anime law. Mature, childlike, graphic, semi-realistic, shōjo, shōnen, retro and chibi designs all redistribute these proportions.
 
-ELI LAB should encode **relationships** rather than a fixed canonical face:
+eli_lab should encode **relationships** rather than a fixed canonical face:
 
 - eye line relative to head height;
 - brow offset relative to eye line;
@@ -270,7 +270,7 @@ A face reads as a sequence of silhouette transitions:
 - chin → underside plane;
 - jaw → neck.
 
-A design can be angular in one region and soft in another. ELI LAB should expose the transition location and curvature, not only the maximum width.
+A design can be angular in one region and soft in another. eli_lab should expose the transition location and curvature, not only the maximum width.
 
 ---
 
@@ -305,7 +305,7 @@ Independent design axes:
 
 The upturned/downturned impression is controlled by relative corner height and overall contour, not by rotating the entire eye alone. A rotated component can look pasted on; reshape the aperture and lid relationship when necessary.
 
-**ELI LAB rule:** face-level eye presentation may change the assembled eye's bounds, orientation and lid emphasis; the original AdjustableEye source geometry, local viewBox, expression presets and interaction behaviour remain unchanged. Preserve this source contract.
+**eli_lab rule:** face-level eye presentation may change the assembled eye's bounds, orientation and lid emphasis; the original AdjustableEye source geometry, local viewBox, expression presets and interaction behaviour remain unchanged. Preserve this source contract.
 
 ## 5.2 Eyebrows — 眉
 
@@ -655,7 +655,7 @@ This is a profile silhouette study, not an anatomy template. The goal is continu
 
 ---
 
-## 8. Technical architecture for ELI LAB
+## 8. Technical architecture for eli_lab
 
 ### 8.1 Preserve current boundaries
 

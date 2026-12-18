@@ -2,7 +2,7 @@
 
 **Research record:** 1.0  
 **Reviewed:** 2026-12-16  
-**Purpose:** Support the ELI LAB M0.9 / M1.0 geometry decisions and subsequent style-guide milestones.
+**Purpose:** Support the eli_lab M0.9 / M1.0 geometry decisions and subsequent style-guide milestones.
 
 ## 1. Scope and method
 
@@ -11,7 +11,7 @@ This is a synthesis of public drawing tutorials, including Japanese-language mat
 The record separates:
 
 - **Source finding:** what the referenced tutorial explicitly teaches.
-- **ELI LAB interpretation:** how that observation should influence our software architecture.
+- **eli_lab interpretation:** how that observation should influence our software architecture.
 - **Implementation boundary:** whether the idea belongs in M0.9/M1.0 or a later milestone.
 
 ## 2. Japanese-language source findings
@@ -29,7 +29,7 @@ The lesson uses a head-construction explanation by illustrator Date Naoto (ダ�
 - It describes the 2D nose cross-section as more triangular than the trapezoidal real-nose section in its teaching comparison. It encourages choosing which structural lines to keep: a strong simplification may retain only the nose tip, while a more explicit design may include nostril and centreline marks.
 - Eye corners and eye shape can be considered through simple polygonal structure. Raising the outer corner gives a つり目 (upturned-eye) impression; lowering it gives a たれ目 (downturned-eye) impression.
 
-**ELI LAB interpretation:** M0.9 separates upper skull mass, temple, cheekbone, mandible, chin and neck. M1.0 stores feature relationships and a brow landmark rather than unrelated absolute positions. M1.4 must implement far-eye compression through actual face-surface projection, not a fake front-view horizontal shift.
+**eli_lab interpretation:** M0.9 separates upper skull mass, temple, cheekbone, mandible, chin and neck. M1.0 stores feature relationships and a brow landmark rather than unrelated absolute positions. M1.4 must implement far-eye compression through actual face-surface projection, not a fake front-view horizontal shift.
 
 ### 2.2 Palmie — 簡単なミニキャラの描き方。かわいく2・3頭身にデフォルメするコツ
 
@@ -39,11 +39,11 @@ This lesson focuses specifically on 2–3-head-tall mini characters, so its prop
 
 It recommends analysing a character into identifying traits before stylizing. Examples include distinctive eye type, brows, hairstyle, clothing and colour. The most recognizable features can then be exaggerated while fitting the chosen chibi ratio. For its 2-head and 3-head examples, it discusses enlarging the head and eyes, fuller cheeks and a shorter/slimmer neck; it also discusses lowering facial features and avoiding an overly angular chin for a cute chibi result.
 
-**ELI LAB interpretation:** a style system should let the artist exaggerate a character's identifying traits rather than apply a global “anime” switch. The chibi examples belong on a future style-profile axis and should not silently become the standard 1.0 proportions.
+**eli_lab interpretation:** a style system should let the artist exaggerate a character's identifying traits rather than apply a global “anime” switch. The chibi examples belong on a future style-profile axis and should not silently become the standard 1.0 proportions.
 
 ### 2.3 Japanese terminology used in this project
 
-| Term       | Reading / meaning                                  | Use in ELI LAB                                   |
+| Term       | Reading / meaning                                  | Use in eli_lab                                   |
 | ---------- | -------------------------------------------------- | ------------------------------------------------ |
 | デフォルメ | _deformē_ — stylized exaggeration / simplification | Style operation, not one fixed style             |
 | 立体感     | _rittai-kan_ — sense of volume                     | Head planes and coherent feature placement       |
@@ -61,7 +61,7 @@ Source: [CLIP STUDIO TIPS — How To Draw Anime Style Eyes](https://tips.clip-st
 
 This tutorial explicitly distinguishes Chibi, Shoujo, Shounen and semi-realistic eye treatments, with different simplification, softness, upper-lid strength and anatomical emphasis. It recommends simplifying the eye into a controllable base shape before adding lashes, iris and highlights. It also says stylized eye placement is still grounded in anatomical logic: front-view eyes generally share a horizontal line, with the eye area around the middle of the head as a useful starting guide.
 
-**ELI LAB interpretation:** eye silhouette, eye size, eye span, eye spacing, upper-lid emphasis and detail density should be separate controls. M1.1 adds face-level eye presentation options; the original AdjustableEye component stays source-owned.
+**eli_lab interpretation:** eye silhouette, eye size, eye span, eye spacing, upper-lid emphasis and detail density should be separate controls. M1.1 adds face-level eye presentation options; the original AdjustableEye component stays source-owned.
 
 ### 3.2 CLIP STUDIO TIPS — UNDERSTANDING THE PROFILE
 
@@ -69,7 +69,7 @@ Source: [CLIP STUDIO TIPS — UNDERSTANDING THE PROFILE](https://tips.clip-studi
 
 The article treats stylization as a mix of proportions, ratios and line quality. It also compares profile conventions associated with masculine/feminine character design. Those comparisons are artistic heuristics in the article, not universal anatomical rules and not objective labels.
 
-**ELI LAB interpretation:** implement independent shape and line axes, not binary gender presets. Head, jaw, lip and brow parameters should be recombinable without an identity category deciding their values.
+**eli_lab interpretation:** implement independent shape and line axes, not binary gender presets. Head, jaw, lip and brow parameters should be recombinable without an identity category deciding their values.
 
 ### 3.3 CLIP STUDIO TIPS — How to draw anime-styled portraits!
 
@@ -77,7 +77,7 @@ Source: [CLIP STUDIO TIPS — How to draw anime-styled portraits!](https://tips.
 
 The author presents Loomis construction as a useful baseline, not a fixed rule. The lesson discusses the upper skull as a rounded mass with the sides cut off and stresses how facial features wrap around the head when it turns.
 
-**ELI LAB interpretation:** retain a structural head frame but do not lock character proportions to one drawing method. The current implementation is a front-view foundation; proper wrap and far-side compression remain M1.4.
+**eli_lab interpretation:** retain a structural head frame but do not lock character proportions to one drawing method. The current implementation is a front-view foundation; proper wrap and far-side compression remain M1.4.
 
 ### 3.4 CLIP STUDIO TIPS — Structure and Variations of Portraits
 
@@ -85,7 +85,7 @@ Source: [CLIP STUDIO TIPS — Structure and Variations of Portraits](https://tip
 
 The article connects proportion guides with structural deconstruction. It notes that a face is almost symmetrical rather than mechanically identical, and that the centreline should follow the head's undulation when the face turns.
 
-**ELI LAB interpretation:** the front view can use mirrored eyes as a stable construction constraint. Later views should use a projected centreline and view-dependent feature transforms rather than treating symmetry as absolute in every angle.
+**eli_lab interpretation:** the front view can use mirrored eyes as a stable construction constraint. Later views should use a projected centreline and view-dependent feature transforms rather than treating symmetry as absolute in every angle.
 
 ## 4. What these sources do — and do not — establish
 
@@ -98,11 +98,11 @@ They support several useful principles:
 - a turned face requires surface-aware feature projection;
 - character identity can be preserved by selectively exaggerating distinctive elements.
 
-They do **not** establish a universal anime head ratio, universal eye-size rule, a single Japanese style, or a reliable mapping from gender/age/personality to jaw/eye geometry. ELI LAB's 1.10 × 1.50 u frame and landmark positions remain the user's supplied design reference, not measurements claimed by these sources.
+They do **not** establish a universal anime head ratio, universal eye-size rule, a single Japanese style, or a reliable mapping from gender/age/personality to jaw/eye geometry. eli_lab's 1.10 × 1.50 u frame and landmark positions remain the user's supplied design reference, not measurements claimed by these sources.
 
 ## 5. Implementation trace
 
-| Finding                                               | ELI LAB response                                               | Milestone |
+| Finding                                               | eli_lab response                                               | Milestone |
 | ----------------------------------------------------- | -------------------------------------------------------------- | --------- |
 | Head needs front/side/top structural thinking         | Separate cranium, temple, cheek, jaw, chin and neck parameters | M0.9      |
 | Face must agree with contour and landmark flow        | Relationship-driven layout and live landmark validation        | M1.0      |
@@ -128,7 +128,7 @@ The Japanese tutorial lists drawing conventions around eyebrow direction/thickne
 
 **Source limitation:** the lesson is framed around binary gender differentiation. Its conventions are not universal anatomy, objective gender markers or rules about real people.
 
-**ELI LAB interpretation:** use the useful design principle—features can be mixed independently—without adopting gender-labeled templates. Brow shape, eye size, lid emphasis, nose reduction, mouth placement, jaw, chin and neck remain independent artistic decisions.
+**eli_lab interpretation:** use the useful design principle—features can be mixed independently—without adopting gender-labeled templates. Brow shape, eye size, lid emphasis, nose reduction, mouth placement, jaw, chin and neck remain independent artistic decisions.
 
 ### 7.2 MediBang — 男女の描き分け（その③ いろいろな顔）
 
@@ -136,7 +136,7 @@ Source: [MediBang Paint — 男女の描き分け（その③ いろいろな顔
 
 This article demonstrates varied face shapes and discusses jaw size, neck width, brow/eye positions and cheekbone details as drawing choices. It reinforces that character appearance comes from combinations of cues, not from a single outline.
 
-**ELI LAB interpretation:** jaw, chin, cheek, neck, brow and eye parameters must not be bundled together by a preset. M1.1–M1.3 should continue this independent-component approach.
+**eli_lab interpretation:** jaw, chin, cheek, neck, brow and eye parameters must not be bundled together by a preset. M1.1–M1.3 should continue this independent-component approach.
 
 ### 7.3 Review of the uploaded SVG and revised default
 
@@ -144,7 +144,7 @@ The previous exported face read hard and masculine to the user. This was not cau
 
 The revised Balanced baseline therefore uses a higher, rounder cranium transition, moderate cheeks, gradual lower-face flow, a rounder moderately wide chin, smaller/partially occluded ears, a shorter tapered neck, lighter contour/anatomy lines, a centered point nose and lower upper-lid opacity in face assembly. The standalone AdjustableEye source renderer remains unchanged.
 
-These values are ELI LAB design decisions based on the user's exported example. The tutorials do not prescribe these exact numeric proportions and do not establish a universal androgynous anime face.
+These values are eli_lab design decisions based on the user's exported example. The tutorials do not prescribe these exact numeric proportions and do not establish a universal androgynous anime face.
 
 ## 8. What the research does not establish
 
@@ -156,4 +156,4 @@ Japanese drawing references discuss brow shape, brow-to-eye interval, upper/lowe
 
 M1.1 adds four face-eye presentation profiles (Soft, Open, Narrow, Focused), four brow line families (Straight, Soft, Arched, Angled) and independent brow parameters. The face assembly owns these presentation choices. The source AdjustableEye remains unchanged in Eye Lab.
 
-The exact values and shape families are ELI LAB design decisions informed by the user's construction sheet and the referenced drawing heuristics; the research sources do not establish them as a universal Japanese anime standard.
+The exact values and shape families are eli_lab design decisions informed by the user's construction sheet and the referenced drawing heuristics; the research sources do not establish them as a universal Japanese anime standard.

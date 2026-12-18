@@ -1,4 +1,4 @@
-// ELI LAB face geometry. Face assembly uses normalized units (u).
+// eli_lab face geometry. Face assembly uses normalized units (u).
 // Eye and mouth component coordinates are ported from AdjustableEye / AdjustableMouth.
 import { BODY_DEFAULTS, normalizeBody } from "./body-geometry.js";
 import { POSE_DEFAULTS, normalizePose } from "./pose-geometry.js";

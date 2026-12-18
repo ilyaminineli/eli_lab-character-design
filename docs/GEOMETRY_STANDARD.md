@@ -38,7 +38,7 @@ The Balanced profile is a moderate androgynous starting point, not a gender cate
 | Chin width / roundness    | .32 / .68 | Broadly rounded chin without a pointed or overly soft bias |
 | Neck width / length       | .28 / .16 | Short, slightly tapered attachment                         |
 
-These are authored design parameters in ELI LAB units, not real-world measurements or gender-coded values. The previous untouched schema 2.6 Balanced defaults are recognized during normalization and moved to this revised baseline; individually customized geometry is preserved.
+These are authored design parameters in eli_lab units, not real-world measurements or gender-coded values. The previous untouched schema 2.6 Balanced defaults are recognized during normalization and moved to this revised baseline; individually customized geometry is preserved.
 
 ## 3. Lower-face profiles
 
@@ -105,7 +105,7 @@ Brows are a separate presentation feature and are not baked into the eye compone
 - Do not confuse chibi-specific exaggeration with a general anime baseline.
 - Visual acceptance belongs to the artist; code-level symmetry and geometric validity do not guarantee a convincing character.
 
-For source-derived drawing research and ELI LAB interpretations, see [Japanese Stylization Research](JAPANESE_STYLIZATION_RESEARCH.md). For operational drawing constraints, see [Style Guide](STYLE_GUIDE.md).
+For source-derived drawing research and eli_lab interpretations, see [Japanese Stylization Research](JAPANESE_STYLIZATION_RESEARCH.md). For operational drawing constraints, see [Style Guide](STYLE_GUIDE.md).
 
 ## 8. Source component contracts
 

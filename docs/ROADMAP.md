@@ -49,7 +49,7 @@
 - [x] Keep head width, eye component size, eye spacing and eye span as separate controls.
 - [x] Add a dedicated Face Layout workspace with live preview/readouts.
 - [x] Clamp feature spacing to available head height and validate landmark order.
-- [x] Preserve the ELI LAB reference-sheet landmark values as the default construction grid.
+- [x] Preserve the eli_lab reference-sheet landmark values as the default construction grid.
 - [ ] Artist review of face balance with a variety of character proportions.
 - [ ] Review front-view head/feature alignment against the user's illustration references.
 
@@ -262,7 +262,7 @@ A milestone is complete when its parameters are stored, rendering is determinist
 - [x] Keep head width, eye component size, eye spacing and eye span as separate controls.
 - [x] Add a dedicated Face Layout workspace with live preview/readouts.
 - [x] Clamp feature spacing to available head height and validate landmark order.
-- [x] Preserve the ELI LAB reference-sheet landmark values as the default construction grid.
+- [x] Preserve the eli_lab reference-sheet landmark values as the default construction grid.
 - [ ] Artist review of face balance with a variety of character proportions.
 - [ ] Review front-view head/feature alignment against the user's illustration references.
 

@@ -1,4 +1,4 @@
-# ELI LAB Character Construction — Design Philosophy
+# eli_lab Character Construction — Design Philosophy
 
 **Version:** 1.2.0  
 **Status:** Independent front body + parametric head + relational face layout + source-faithful feature instruments
@@ -7,7 +7,7 @@
 
 A convincing stylized face is not an outline with eyes and a mouth dropped inside it. Build a head volume first, understand its front/side/top planes, then place facial features so their direction agrees with the head contour.
 
-ELI LAB therefore separates head construction from face layout and separates both from source component geometry.
+eli_lab therefore separates head construction from face layout and separates both from source component geometry.
 
 ## 2. A style is a controlled combination
 
