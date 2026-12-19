@@ -63,6 +63,7 @@ const libraryKey = "eliLab.faceElements.library.v1";
 const sessionKey = "eliLab.faceElements.current.v1";
 let activeView = "construct";
 let modelViewer = null;
+let referencePlates = null;
 let activePoseSequence = "reachReturn";
 let activePoseSequenceIndex = 0;
 let selectedRigSocket = "headTop";
@@ -2501,6 +2502,7 @@ function activate(view) {
   if (view === "review") renderReviewLab();
   if (view === "sequence") renderPoseSequenceReview();
   render({ persistState: false });
+  if (view === "reference") referencePlates?.refreshOverlay();
 }
 
 function bind() {
@@ -2629,7 +2631,7 @@ function bind() {
 
 function init() {
   modelViewer = initModelViewer();
-  initReferencePlates({ getFaceDefinition: () => faceDefinition, setStatus: (message) => setText("status", message) });
+  referencePlates = initReferencePlates({ getFaceDefinition: () => faceDefinition, setStatus: (message) => setText("status", message) });
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
     if (saved) faceDefinition = normalize(saved);
