@@ -285,25 +285,61 @@ function renderElementThumbnail(element) {
   return svg;
 }
 
-function renderFaceStage() {
+function currentFaceRenderState(guide = false) {
   const eye = eyePreviewOptions();
+  const reference = referencePlates?.getFacePreview?.() || null;
+  const definition = reference ? clone(faceDefinition) : faceDefinition;
+  if (reference && definition.face) {
+    definition.face.view = {
+      ...definition.face.view,
+      yaw: reference.yaw,
+      pitch: 0,
+      roll: 0,
+    };
+  }
   const options = {
-    guide: $("guide-toggle") ? $("guide-toggle").checked : true,
+    guide,
     eyeOpening: eye.opening,
     eyeX: eye.x,
     eyeY: eye.y,
     mouthShape: mouthDisplayShape || currentMouthTarget(),
+    ...(reference
+      ? {
+          headTrace: reference.trace,
+          faceCalibration: reference.calibration,
+        }
+      : {}),
   };
-  $("face-preview").replaceChildren(renderFace(faceDefinition, options));
+  return { definition, options, reference };
+}
+
+function renderLiveFaceContext(id) {
+  const host = $(id);
+  if (!host) return;
+  const state = currentFaceRenderState(false);
+  host.replaceChildren(renderFace(state.definition, state.options));
+}
+
+function renderFaceStage() {
+  const state = currentFaceRenderState(
+    $("guide-toggle") ? $("guide-toggle").checked : true,
+  );
+  $("face-preview").replaceChildren(renderFace(state.definition, state.options));
+  setText(
+    "face-preview-source-label",
+    state.reference
+      ? "VECTOR HEAD / LIVE FACIAL ELEMENTS"
+      : "PROCEDURAL HEAD / LIVE FACIAL ELEMENTS",
+  );
   for (const element of ["brows", "eyes", "nose", "mouth"]) {
     const host = $("element-" + element);
     if (host) host.replaceChildren(renderElementThumbnail(element));
   }
 
-  const metrics = deriveFace(faceDefinition.face, {
-    eyeOpening: eye.opening,
-    eyeX: eye.x,
-    eyeY: eye.y,
+  const metrics = deriveFace(state.definition.face, {
+    eyeOpening: state.options.eyeOpening,
+    eyeX: state.options.eyeX,
+    eyeY: state.options.eyeY,
   });
   const eyeName = eyeStateName(faceDefinition.face.eyes);
   setText(
@@ -345,6 +381,8 @@ function render(options = {}) {
   const persistState = options.persistState !== false;
   const labs = options.labs !== false;
   renderFaceStage();
+  if (activeView === "eye") renderLiveFaceContext("eye-face-context-preview");
+  if (activeView === "mouth") renderLiveFaceContext("mouth-face-context-preview");
   if (labs && activeView === "head") renderHeadLab();
   if (labs && activeView === "head-playground") renderHeadPlayground();
   if (labs && activeView === "layout") renderLayoutLab();
@@ -2631,7 +2669,11 @@ function bind() {
 
 function init() {
   modelViewer = initModelViewer();
-  referencePlates = initReferencePlates({ getFaceDefinition: () => faceDefinition, setStatus: (message) => setText("status", message) });
+  referencePlates = initReferencePlates({
+    getFaceDefinition: () => faceDefinition,
+    setStatus: (message) => setText("status", message),
+    onPreviewChange: () => render({ persistState: false, labs: false }),
+  });
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
     if (saved) faceDefinition = normalize(saved);
