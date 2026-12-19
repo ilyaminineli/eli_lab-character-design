@@ -166,7 +166,7 @@ test("assembled eyes use the same AdjustableEye parameters as the nested Eye Lab
   assert.equal(leftPupil.attrs.transform, "translate(-20.1600 -13.9200)");
   assert.equal(rightPupil.attrs.transform, "translate(20.1600 -13.9200)");
   assert.ok(iris, "assembled eye carries the selected iris colour");
-  assert.equal(pupilRect.attrs.width, "105");
+  assert.equal(Number(pupilRect.attrs.width), 105);
   assert.equal(leftEye.attrs["data-source-instrument"], "AdjustableEye");
 
   const standalone = renderStandaloneEye(face);
