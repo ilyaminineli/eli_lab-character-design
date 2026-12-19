@@ -339,7 +339,8 @@ export function initReferencePlates({
 
   function inferReferenceRole(fileName) {
     const name = fileName.toLowerCase().replace(/\\/g, "/").split("/").pop() || "";
-    const base = name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    const dot = name.lastIndexOf(".");
+    const base = (dot > 0 ? name.slice(0, dot) : name).replace(/[_-]+/g, " ").trim();
     if (/front/.test(base)) return "head-front";
     if (/(left|l) ?45|45 ?(left|l)|l45/.test(base)) return "head-left-45";
     if (/(right|r) ?45|45 ?(right|r)|r45/.test(base)) return "head-right-45";
