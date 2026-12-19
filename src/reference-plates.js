@@ -469,6 +469,7 @@ export function initReferencePlates({
         yaw: plate.yaw,
         calibration: {
           ...value,
+          opacity: 1,
           aspectRatio: record.width / Math.max(1, record.height),
         },
         role: mainPreviewRole,
