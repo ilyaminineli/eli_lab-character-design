@@ -6,11 +6,11 @@ const CALIBRATION_KEY = "eliLab.referencePlates.calibration.v1";
 const MAX_FILE_SIZE = 30 * 1024 * 1024;
 
 const PLATES = [
-  { id: "body-front", label: "BODY / FRONT", hint: "Full-body T-pose · front" },
-  { id: "body-side", label: "BODY / SIDE", hint: "Full-body T-pose · side" },
-  { id: "head-front", label: "HEAD / FRONT", hint: "Facial calibration view" },
-  { id: "head-three-quarter", label: "HEAD / 3/4", hint: "Head three-quarter view" },
-  { id: "head-profile", label: "HEAD / PROFILE", hint: "Head profile view" },
+  { id: "head-front", label: "HEAD / FRONT", hint: "Neutral front render", yaw: 0 },
+  { id: "head-left-45", label: "HEAD / LEFT 45°", hint: "Left three-quarter render", yaw: -45 },
+  { id: "head-right-45", label: "HEAD / RIGHT 45°", hint: "Right three-quarter render", yaw: 45 },
+  { id: "head-left-profile", label: "HEAD / LEFT PROFILE", hint: "Left profile render", yaw: -90 },
+  { id: "head-right-profile", label: "HEAD / RIGHT PROFILE", hint: "Right profile render", yaw: 90 },
 ];
 
 function openDatabase() {
@@ -101,7 +101,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
     $("reference-scale-value").textContent = Math.round(value.scale * 100) + "%";
     $("reference-x-value").textContent = value.x + "%";
     $("reference-y-value").textContent = value.y + "%";
-    const enabled = selectedRole === "head-front" && records.has(selectedRole);
+    const enabled = PLATES.some((plate) => plate.id === selectedRole && Number.isFinite(plate.yaw)) && records.has(selectedRole);
     $("reference-overlay-toggle").disabled = !enabled;
     for (const id of [
       "reference-overlay-opacity",
@@ -123,7 +123,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
   function renderOverlay() {
     clearOverlay();
     if (
-      selectedRole !== "head-front" ||
+      !PLATES.some((plate) => plate.id === selectedRole) ||
       !records.has(selectedRole) ||
       !$("reference-overlay-toggle").checked
     ) {
@@ -131,8 +131,9 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
     }
 
     const definition = structuredClone(getFaceDefinition());
-    if (definition.face) {
-      definition.face.view = { yaw: 0, pitch: 0, roll: 0 };
+    const plate = PLATES.find((item) => item.id === selectedRole);
+    if (definition.face && plate) {
+      definition.face.view = { ...definition.face.view, yaw: plate.yaw, pitch: 0, roll: 0 };
     }
     for (const element of ["brows", "eyes", "nose", "mouth"]) {
       const svg = renderFaceElement(definition, element);
