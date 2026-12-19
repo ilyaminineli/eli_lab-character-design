@@ -1,20 +1,27 @@
-# M3 — 3D Character Source, Facial Performance & 2D Derivatives
+# M3 — 3D Character Source & 2D Facial Emotions
 
-**Status:** Architecture decision / implementation plan  
-**Source asset reviewed:** `Char-rigged.glb` (Rigbake export)  
-**Target:** Make a rigged 3D character the canonical spatial source while retaining eli_lab's coded facial-expression system as a reusable performance layer.
+**Status:** Active architecture decision / implementation plan  
+**Source asset reviewed:** `Char-rigged.glb`  
+**Canonical character source:** Rigged 3D model  
+**Facial acting system:** Existing eli_lab 2D emotion artwork
 
 ## Architecture decision
 
-The character's 3D model is the canonical source for volume, proportions, body rig, pose, camera and lighting. The existing 2D construction system is no longer the primary anatomy authoring path for new characters. Its useful work is retained as the facial feature and expression system, plus optional tracing and 2D finishing tools.
+The rigged 3D model becomes the canonical source for the entire character: body, head volume, proportions, skeleton, skinning, body motion and camera relationship.
 
-A character may be used in three equivalent output modes:
+Facial acting remains deliberately 2D. The character's emotions are made from the existing eli_lab facial components and artwork: eyes, eyelids, pupils/gaze, eyebrows, nose and mouth shapes. These 2D elements attach to the 3D head and follow its position, rotation and camera projection. They are not converted into facial bones, blendshapes or a newly invented 3D face rig.
 
-1. **3D —** render the rigged model directly, with facial performance applied.
-2. **2D trace —** project/render chosen views and trace or simplify them into editable 2D layers.
-3. **Hybrid —** keep the 3D body/head render and combine it with editable 2D facial features, linework, colour regions or composited elements.
+This is a 3D character with a 2D emotional face—not a conventional 3D facial-animation pipeline.
 
-Do not force every character through a destructive conversion. The source model and expression data remain editable and round-trippable.
+The previous parametric 2D body and pose construction is retired from the active workflow for new characters. It must not remain a parallel body authoring system. Existing files and export code may be retained temporarily for backward compatibility and migration, but no further feature development is planned for the old 2D body.
+
+## Three production modes
+
+1. **3D character + 2D emotions** — render the rigged character and composite the 2D emotional face onto its head. This is the primary workflow.
+2. **2D derivative** — render selected 3D camera views/frames, then trace or simplify the body and other visual regions into editable 2D layers. The 2D emotion system remains available as native editable artwork.
+3. **Hybrid** — combine the 3D render with 2D traced layers, linework, colour regions and the 2D emotion artwork.
+
+The source GLB and expression definitions remain non-destructive and independently editable.
 
 ## Source GLB inspection
 
@@ -26,7 +33,7 @@ The supplied GLB is glTF 2.0 and contains:
 - 40 morph targets on each mesh, named `RB_Pose_*`.
 - Five animation clips: `Idle`, `Jog`, `Sprint`, `Walk`, `Jump`.
 
-The morph targets are pose bake channels, not named facial controls. The animation clips animate body/joint transforms and weights. No facial bone rig, eye meshes or mouth meshes were identified in the asset. Treat facial animation as an independent layer until an explicitly authored facial rig is supplied.
+The `RB_Pose_*` morph targets are not named facial-emotion channels. The supplied asset has no identified dedicated facial bones or facial morph targets. This is not a blocker: facial emotion is intentionally supplied by eli_lab's 2D artwork.
 
 ## System boundaries
 
@@ -34,127 +41,137 @@ The morph targets are pose bake channels, not named facial controls. The animati
 
 Owns:
 - GLB/glTF import and validation.
-- Skeleton, skinning, body animation, head transform and camera.
-- Material and texture references.
-- Model scale, coordinate-system conversion and root orientation.
-- Original asset preservation and source fingerprint.
+- Complete body and head geometry, skeleton, skinning and body animation.
+- Head joint transform and the coordinate frame used by facial attachment.
+- Materials, textures, camera, lighting and render settings.
+- Source asset preservation and project-side import settings.
 
-The imported model must not be silently rewritten. Import should keep the source file and store project-side settings separately.
+The imported GLB is immutable source data. Store project-side settings separately; do not silently rewrite the model.
 
-### 2. Facial performance (reuse existing eli_lab components)
+### 2. 2D emotion system
 
-Reuse the existing `AdjustableEye`, `AdjustableMouth`, eyebrow, nose and coordinated-expression work. Do not rewrite these as a second independent expression editor.
+Reuse the existing eli_lab components and expression model:
+- AdjustableEye, including eye opening, gaze, pupil, tilt and presentation controls.
+- Eyebrows and their shape/position/opacity controls.
+- Existing nose and mouth artwork.
+- Coordinated 2D emotional expressions and mouth-shape artwork.
 
-The existing renderer stores expression inputs and creates 2D artwork. Add a projection/attachment adapter that positions these features relative to the 3D head, using stable facial landmarks and the live head transform.
+These remain 2D drawing components. They may be rendered as transparent sprites, SVG/canvas artwork or equivalent 2D layers, then composited in the 3D scene. Do not convert the emotion library into 3D blendshapes as part of this milestone.
 
-Initial attachment targets:
-- Left/right eye centre and eye frame.
-- Left/right brow baseline and brow frame.
-- Nose bridge/root and tip.
-- Mouth centre, width and local surface frame.
-- Optional cheek/ear landmarks for later extensions.
+Expression definitions remain model-independent. Per-character fitting data is stored separately from the emotion itself.
 
-Landmarks should be authored or calibrated per model, then saved as a small rig-binding profile. Never infer their exact positions from generic humanoid proportions.
+### 3. Facial attachment and projection
 
-Expression values remain model-independent. A saved expression should be reusable across compatible characters, with per-character fitting adjustments stored separately.
+Each 3D model receives a small facial-binding profile calibrated in head-local space. It records:
+- Left/right eye centres and local 2D feature frames.
+- Left/right brow anchors and local frames.
+- Nose position.
+- Mouth centre, width and local frame.
+- Optional offsets, scale, rotation and surface/depth ordering.
 
-### 3. 2D derivative pipeline
+The 2D artwork follows the 3D head joint and the active camera. The implementation must preserve the artwork's 2D character while correctly tracking head movement, perspective and head turn.
 
-Support a non-destructive operation from a selected camera/view and frame:
+Do not assume that a single flat screen-space overlay will remain aligned during head rotation. Validate a head-oriented projection/placement method against front, three-quarter and profile views. Any hidden/far-side handling should be deliberate and based on the actual head orientation, not generic assumptions.
 
-- Render the 3D source with deterministic camera and output settings.
-- Produce a clean line/contour pass and optional flat/material/normal/depth passes where available.
-- Allow traced output to be simplified into editable paths/layers.
-- Preserve registration, view/camera metadata and source references.
-- Export aligned SVG/PNG/layered assets without modifying the 3D source.
+Landmarks are calibrated per model. Never infer exact facial positions from generic humanoid proportions.
 
-Tracing is an output/finishing stage, not an alternative hand-authored anatomical model.
+### 4. Retired 2D body construction
 
-### 4. Output modes
+The old M1.6 body geometry and M1.7 pose/articulation system are no longer part of the active new-character workflow:
+- No new body-proportion editor.
+- No new 2D body pose presets or joint controls.
+- No extension of the old front-view support/balance diagnostic.
+- No parallel 2D body renderer as the canonical character source.
 
-A per-character output mode selects:
-- `3d`: model and facial performance rendered together.
-- `2d`: traced/finished 2D layers from a chosen camera or view.
-- `hybrid`: 3D render plus selected editable 2D face/art layers.
+Keep only the minimum code and migration support required to open older character definitions or export their legacy content. Remove legacy body/pose panels from the active UI when the 3D workflow replaces them; do not delete compatibility data before migration behaviour is verified.
 
-Output mode must not duplicate or fork the character's canonical geometry or expression values.
+### 5. 2D tracing and output
+
+From a selected camera, animation clip and frame:
+- Capture deterministic renders.
+- Generate available contour/line, flat-colour and depth/material passes.
+- Trace or simplify selected regions into editable 2D layers.
+- Keep the original 3D source untouched.
+- Preserve camera, frame, scale and registration metadata.
+- Allow the 2D emotion layer to remain editable and independent.
+
+Tracing is a derivative/finishing operation, not a second body-construction system.
 
 ## Milestones
 
 ### M3.0 — 3D source acceptance and import contract
 - [ ] Keep the supplied GLB as an immutable source asset.
-- [ ] Confirm visual orientation, scale, rest pose and material appearance in the studio viewer.
-- [ ] Inspect all five source animations and document their intended use.
-- [ ] Inspect the 40 pose morph targets and distinguish them from facial features.
+- [ ] Confirm visual orientation, scale, rest pose and material appearance in the studio.
+- [ ] Inspect all five animation clips and document their intended use.
+- [ ] Inspect the 40 pose morph targets and keep them distinct from facial emotions.
 - [ ] Record glTF version, mesh/skin counts, joint names, animation names and source metadata.
-- [ ] Add robust import errors for missing skins, invalid joints, missing buffers and unsupported extensions.
-- [ ] Store per-model metadata separately from the GLB.
+- [ ] Handle missing skins, invalid joints, missing buffers and unsupported extensions safely.
+- [ ] Store per-model import metadata separately from the GLB.
 
-**Acceptance:** the supplied model loads and renders correctly without losing skinning, animation clips or morph weights. No facial animation is claimed at this stage.
+**Acceptance:** the supplied model loads without losing skinning, clips or morph targets.
 
 ### M3.1 — 3D viewer and animation transport
-- [ ] Add a model viewport with orbit, pan, zoom, front/side/rear camera presets and reset.
+- [ ] Add a model viewport with orbit, pan, zoom, front/side/rear presets and reset.
 - [ ] Add clip selection, play/pause, looping and timeline scrubbing.
 - [ ] Add skeleton/joint inspection and selected-joint transform readout.
-- [ ] Add a neutral/rest-pose control that does not overwrite source animation data.
-- [ ] Verify animation state and camera state do not mutate the imported source.
+- [ ] Add a non-destructive rest-pose view.
+- [ ] Verify viewer interaction does not mutate imported source data.
 
-**Acceptance:** Idle/Jog/Sprint/Walk/Jump can be inspected and scrubbed; skeleton and mesh remain aligned.
+**Acceptance:** Idle/Jog/Sprint/Walk/Jump can be inspected and scrubbed while the mesh and skeleton remain aligned.
 
-### M3.2 — Facial landmark binding
-- [ ] Define a per-model facial binding profile attached to the head joint/local head space.
-- [ ] Add manual landmark calibration for eye centres, brows, nose and mouth.
-- [ ] Display landmark guides over front and three-quarter views.
-- [ ] Store local frames/orientation and optional surface offsets, not only screen-space pixels.
-- [ ] Verify bindings follow head rotation and body animation.
+### M3.2 — 2D emotion anchors and head tracking
+- [ ] Define a per-model facial-binding profile in head-local coordinates.
+- [ ] Calibrate eye, brow, nose and mouth anchors manually.
+- [ ] Add visible calibration guides in front and three-quarter views.
+- [ ] Attach the 2D emotion layer to the Head joint and active camera.
+- [ ] Establish head-turn behaviour for feature scale, perspective and far-side visibility.
+- [ ] Verify that the 2D face remains aligned during all five body clips and head movement.
 
-**Acceptance:** all facial landmarks remain attached to the head through the five clips and camera movement.
+**Acceptance:** facial artwork follows the 3D head without becoming 3D geometry or drifting in screen space.
 
-### M3.3 — Existing expression engine integration
-- [ ] Reuse AdjustableEye, AdjustableMouth, brows, nose and current coordinated expression definitions.
-- [ ] Add a 3D attachment/projection adapter for those existing feature components.
-- [ ] Preserve the current expression parameter model and phoneme/viseme capability.
-- [ ] Support expression preview while scrubbing body clips.
-- [ ] Keep face data separate from the imported GLB and body animation data.
-- [ ] Add regression tests proving existing 2D face/eye/mouth output remains unchanged.
+### M3.3 — Existing 2D emotion integration
+- [ ] Reuse the existing AdjustableEye, eyebrow, nose, mouth and coordinated emotion definitions.
+- [ ] Render them as 2D artwork composited into the 3D character viewport.
+- [ ] Preserve the existing expression parameters and visual language.
+- [ ] Allow emotion selection/preview while the body animation is playing or scrubbed.
+- [ ] Keep emotion definitions separate from GLB, skeleton and animation data.
+- [ ] Add regression tests proving the existing standalone 2D components still render as before.
 
-**Acceptance:** one expression can be previewed on the 3D character, then exported in the existing 2D format without changing its source values.
+**Acceptance:** the same saved 2D emotion can be previewed on the 3D character and in the standalone 2D face tools.
 
 ### M3.4 — 2D tracing and cleanup
-- [ ] Capture deterministic views and frames from the 3D source.
-- [ ] Generate line/contour and optional flat/depth passes.
-- [ ] Trace or simplify chosen passes into editable 2D layers.
-- [ ] Attach the coded 2D facial features as native editable layers when desired.
-- [ ] Preserve alignment and camera metadata across exports.
-- [ ] Provide a before/after comparison and non-destructive reset to the 3D render.
+- [ ] Capture deterministic 3D camera views and animation frames.
+- [ ] Generate contour/line and optional flat/depth passes.
+- [ ] Trace or simplify the body and selected visual regions into editable layers.
+- [ ] Keep 2D facial emotions as native editable artwork.
+- [ ] Preserve alignment and camera/frame metadata across exports.
+- [ ] Provide comparison and non-destructive reset to the 3D source render.
 
-**Acceptance:** front, three-quarter and profile outputs align to the selected 3D frame and can be edited independently.
+**Acceptance:** front, three-quarter and profile derivatives remain aligned to the selected 3D frame.
 
-### M3.5 — 3D / 2D / Hybrid production and package
-- [ ] Add per-character output mode selection.
-- [ ] Export original GLB plus project metadata and facial binding profile.
-- [ ] Export rendered frames and/or aligned 2D layers for 2D/hybrid workflows.
-- [ ] Include expressions and model-independent expression presets in the package.
-- [ ] Verify deterministic exports and import/export round trips.
+### M3.5 — 3D / 2D / Hybrid production package
+- [ ] Add output mode selection.
+- [ ] Package the original GLB with project metadata and facial-binding profile.
+- [ ] Package reusable 2D emotion definitions and per-model fitting data.
+- [ ] Export rendered frames and/or aligned 2D derivative layers.
+- [ ] Verify import/export round trips and legacy character migration.
 
-**Acceptance:** a project can reopen with its 3D source, animation state, facial bindings, expressions and 2D derivatives intact.
+**Acceptance:** a project reopens with its GLB, animation, bindings, emotions and derivatives intact.
 
 ## Technical constraints
 
-- Keep body animation and facial performance as independent tracks.
-- Do not rename or overload the GLB's `RB_Pose_*` morph targets as facial channels.
-- The initial GLB has no named facial rig; do not promise blendshape lip-sync until an appropriate face rig or mesh deformation adapter exists.
-- The first facial integration may be a 2D feature overlay attached to the 3D head. This is a valid hybrid workflow, not a temporary failure.
-- Do not introduce a large custom 3D engine if a maintained glTF viewer/runtime can preserve the asset's skinning, animation and morph targets.
-- Preserve the legacy 2D construction tools for existing character files and for direct 2D editing. Do not delete them as part of the transition.
-- Keep all new model data optional and migration-safe for existing character JSON files.
+- Body animation and 2D emotional acting are independent tracks.
+- Do not rename or overload `RB_Pose_*` morph targets as emotion channels.
+- Facial emotions remain 2D artwork; no facial bones, blendshape authoring or automatic facial deformation in M3.
+- A 2D overlay must follow the head in 3D space; a fixed screen-space sticker is insufficient.
+- Prefer a maintained glTF runtime that preserves skinning, animation and morph targets over a custom 3D engine.
+- Retire old 2D body/pose construction for new characters. Preserve only migration and legacy compatibility until it is safe to remove.
+- Keep per-model binding data separate from model-independent emotion definitions.
 
 ## Explicitly deferred
 
-- Automated rig retargeting across arbitrary GLB models.
-- Automatic face landmark inference.
-- Facial bone/morph generation.
+- Facial bones, blendshape generation and 3D facial deformation.
+- Automated facial landmark inference.
+- Arbitrary rig retargeting.
 - Physics, IK and procedural gait.
 - Automatic vectorization that claims to reproduce an illustration faithfully.
-
-These require separate evaluation after the source import and facial binding path is proven.
