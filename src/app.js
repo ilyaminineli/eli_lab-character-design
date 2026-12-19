@@ -41,6 +41,7 @@ import {
   renderClothingElement,
 } from "./renderer.js";
 import { initModelViewer } from "./model-viewer.js";
+import { initReferencePlates } from "./reference-plates.js";
 import {
   jsonExport,
   svgExport,
@@ -60,7 +61,7 @@ let faceDefinition = clone();
 const $ = (id) => document.getElementById(id);
 const libraryKey = "eliLab.faceElements.library.v1";
 const sessionKey = "eliLab.faceElements.current.v1";
-let activeView = "model";
+let activeView = "construct";
 let modelViewer = null;
 let activePoseSequence = "reachReturn";
 let activePoseSequenceIndex = 0;
@@ -2627,6 +2628,7 @@ function bind() {
 
 function init() {
   modelViewer = initModelViewer();
+  initReferencePlates({ getFaceDefinition: () => faceDefinition, setStatus: (message) => setText("status", message) });
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
     if (saved) faceDefinition = normalize(saved);
