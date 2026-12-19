@@ -1,5 +1,4 @@
 import { deriveFace, SPEC } from "./geometry.js";
-import { deriveBody } from "./body-geometry.js";
 import {
   renderFace,
   renderFaceElement,
@@ -228,36 +227,39 @@ async function zipStore(entries) {
 }
 function makeFacePackage(def) {
   const metrics = deriveFace(def.face);
+  const faceDefinition = {
+    format: "eli_lab.2d-emotion-set",
+    version: "1.0.0",
+    sourceSchemaVersion: def.schemaVersion,
+    id: def.id,
+    name: def.name,
+    face: def.face,
+  };
   const readme = [
     "# " + def.name,
     "",
-    "eli_lab Character Construction Package / schema " + def.schemaVersion,
+    "eli_lab 2D Emotion Set / version 1.0.0",
     "",
-    "- face.json: canonical editable parameters, including independent body geometry and face.view yaw / pitch / roll.",
-    "- character.svg: assembled front-view character, with body beneath the connected head and face.",
-    "- body.svg: independent whole-body silhouette layer in the shared character coordinate frame.",
-    "- hair.svg: independent rear, side, crown and fringe layers aligned to the head source frame.",
-    "- accessories/: one aligned transparent SVG per accessory record, named by stable item ID.",
-    "- head.svg: normalized head base with width, jaw/chin profile and saved projected view.",
-    "- brows.svg: independent eyebrow pair aligned in shared face coordinates.",
-    "- eyes.svg: paired AdjustableEye components aligned in shared face coordinates.",
+    "- face.json: model-independent 2D facial emotion parameters.",
+    "- head.svg: 2D authoring/reference head used by the face editor; not the production 3D character head.",
+    "- brows.svg: independent eyebrow artwork.",
+    "- eyes.svg: paired AdjustableEye artwork.",
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
-    "- nose.svg: nose aligned in shared face coordinates.",
-    "- mouth.svg: mouth layer aligned in shared face coordinates.",
+    "- nose.svg: nose artwork.",
+    "- mouth.svg: mouth artwork.",
     "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
-    "- face-preview.svg: assembled face without construction guides.",
-    "- geometry.json: derived face and body metrics plus validation.",
+    "- face-preview.svg: assembled 2D face authoring preview.",
+    "- geometry.json: derived face metrics and validation only.",
     "",
-    "character.svg and body.svg share the expanded front-view character viewBox. Face feature SVGs share the face viewBox and retain the saved face.view orientation. Standalone component SVGs retain their source-local viewBoxes.",
+    "This package contains the 2D emotion/face system only. Whole-character geometry and animation come from the separately managed rigged 3D model. Model-specific face attachment data will be stored in a separate binding profile.",
   ].join("\n");
   const view = metrics.view || def.face?.view || { yaw: 0, pitch: 0, roll: 0 };
   const manifest = [
-    "eli_lab CHARACTER CONSTRUCTION PACKAGE",
-    "Schema: " + def.schemaVersion,
+    "eli_lab 2D EMOTION SET",
+    "Version: 1.0.0",
+    "Source schema: " + def.schemaVersion,
     "Name: " + def.name,
-    "Assets: character / body / hair / accessories/*.svg / garments/*.svg / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview",
-    "Unit: " + SPEC.unit,
-    "Body and character SVG view: front reference",
+    "Assets: face.json / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview / geometry",
     "Face-layer view: yaw " +
       view.yaw +
       "°, pitch " +
@@ -268,44 +270,17 @@ function makeFacePackage(def) {
     "Eyes symmetric in local front view: " + metrics.validation.eyesSymmetric,
     "Generated: " + new Date().toISOString(),
   ].join("\n");
-  const bodyMetrics = deriveBody(def.body, metrics.head);
-  const garmentEntries = (def.presentation?.clothing || [])
-    .map((item) => [
-      "garments/" + safeName(item.id) + ".svg",
-      encoder.encode(serialize(renderClothingElement(def, item.id))),
-    ]);
-  const accessoryEntries = (def.presentation?.accessories || [])
-    .map((item) => [
-      "accessories/" + safeName(item.id) + ".svg",
-      encoder.encode(serialize(renderAccessoryElement(def, item.id))),
-    ]);
   const entries = [
-    ["face.json", encoder.encode(JSON.stringify(def, null, 2))],
-    [
-      "geometry.json",
-      encoder.encode(
-        JSON.stringify({ ...metrics, body: bodyMetrics }, null, 2),
-      ),
-    ],
-    ["character.svg", encoder.encode(serialize(renderCharacter(def)))],
-    ["hair.svg", encoder.encode(serialize(renderHairElement(def)))],
-    ...accessoryEntries,
-    ...garmentEntries,
-    ["body.svg", encoder.encode(serialize(renderFaceElement(def, "body")))],
+    ["face.json", encoder.encode(JSON.stringify(faceDefinition, null, 2))],
+    ["geometry.json", encoder.encode(JSON.stringify(metrics, null, 2))],
     ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
     ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows")))],
     ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes")))],
     ["eye.svg", encoder.encode(serialize(renderStandaloneEye(def), 1024, 512))],
     ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose")))],
     ["mouth.svg", encoder.encode(serialize(renderFaceElement(def, "mouth")))],
-    [
-      "mouth-component.svg",
-      encoder.encode(serialize(renderStandaloneMouth(def), 960, 570)),
-    ],
-    [
-      "face-preview.svg",
-      encoder.encode(serialize(renderFace(def, { guide: false }))),
-    ],
+    ["mouth-component.svg", encoder.encode(serialize(renderStandaloneMouth(def), 960, 570))],
+    ["face-preview.svg", encoder.encode(serialize(renderFace(def, { guide: false })))],
     ["README.md", encoder.encode(readme)],
     ["MANIFEST.txt", encoder.encode(manifest)],
   ];
