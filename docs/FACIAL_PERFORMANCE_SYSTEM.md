@@ -24,7 +24,7 @@ The reference set uses five views of the same head, matching the artist-provided
 | Head / left profile | −90° | Left profile feature projection |
 | Head / right profile | +90° | Right profile feature projection |
 
-Reference images are imported by the user. The optional GLB viewer does not currently render or export these plates automatically. For a stable reference set, use a fixed camera, consistent orthographic scale, neutral lighting and a repeatable neutral pose when preparing the source images.
+Reference images are imported by the user. The Reference Plates workspace supports filename-aware batch import for front.webp, l45.webp, r45.webp, l.webp and r.webp. The optional GLB viewer does not currently render or export these plates automatically. For a stable reference set, use a fixed camera, consistent orthographic scale, neutral lighting and a repeatable neutral pose when preparing the source images.
 
 The current Reference Plates workspace stores each image and its vector trace in browser-local IndexedDB. Image bytes and traced paths stay in the current browser profile; they are not uploaded or included in a face package. Per-view overlay calibration and the active main-preview selection are stored separately in localStorage.
 
@@ -57,6 +57,7 @@ The current mouth presets are a useful shape bank, not a complete lip-sync engin
 
 The current outputs are:
 - Editable face definition JSON.
+- When a traced reference is active, the assembled SVG, PNG/sticker PNG, individual facial SVG layers and face package use that traced head and active calibration. The ZIP includes reference-head.json and preview-calibration.json alongside the assembled SVG.
 - Assembled face SVG.
 - Individual head/eye/brow/nose/mouth SVGs.
 - Face package ZIP.
