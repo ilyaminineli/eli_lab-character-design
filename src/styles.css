@@ -5054,3 +5054,197 @@ footer {
   color: var(--muted);
   font-size: 10px;
 }
+
+
+/* M3 / rigged 3D model workspace */
+.model-workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.model-controls {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+.model-file-button {
+  display: block;
+  padding: 13px 12px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #f7f6f1;
+  text-align: center;
+  font: 10px var(--mono);
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.model-file-button:hover { background: #494541; }
+.model-file-name {
+  font: 10px var(--mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.model-status {
+  margin: 0;
+  color: var(--muted);
+  font: 10px/1.65 var(--mono);
+  overflow-wrap: anywhere;
+}
+.model-status[data-state="error"] { color: var(--accent); }
+.model-control-rule { border-top: 1px solid var(--line); margin: 3px 0; }
+.model-control-heading {
+  color: var(--muted);
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+}
+.model-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+}
+.model-field select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 9px 8px;
+  color: var(--ink);
+  background: #efeee9;
+}
+.model-play-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.model-play-row button {
+  min-width: 92px;
+  padding: 9px 15px;
+  border: 0;
+  background: var(--ink);
+  color: white;
+  font: 10px var(--mono);
+}
+.model-play-row button:disabled { opacity: .35; cursor: not-allowed; }
+.model-loop, .model-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font: 9px var(--mono);
+}
+.model-scrub { width: 100%; accent-color: var(--accent); }
+.model-scrub:disabled { opacity: .35; }
+.model-time {
+  color: var(--muted);
+  font: 9px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.model-statistics {
+  color: var(--muted);
+  font: 9px/1.8 var(--mono);
+  overflow-wrap: anywhere;
+}
+.model-note {
+  margin: auto 0 0;
+  padding-top: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font: 9px/1.65 var(--mono);
+}
+.model-stage-panel { min-width: 0; }
+.model-camera-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.model-camera-controls button {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 8px;
+  font: 9px var(--mono);
+}
+.model-camera-controls button.active {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: #eeece6;
+}
+.model-viewport {
+  position: relative;
+  height: min(76vh, 900px);
+  min-height: 560px;
+  overflow: hidden;
+  background: #efeee9;
+  border-bottom: 1px solid var(--line);
+}
+.model-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+.model-placeholder {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--muted);
+  pointer-events: none;
+  text-align: center;
+  padding: 20px;
+}
+.model-placeholder[hidden] { display: none; }
+.model-placeholder-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 20px var(--mono);
+}
+.model-placeholder b {
+  color: var(--ink);
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+}
+.model-placeholder span {
+  font: 10px/1.6 var(--mono);
+}
+.model-viewport-hint {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 12px;
+  padding: 6px 8px;
+  color: #777168;
+  background: rgb(239 238 233 / 82%);
+  font: 8px var(--mono);
+  letter-spacing: .06em;
+  pointer-events: none;
+}
+.model-viewport.drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+}
+.model-stage-foot { justify-content: space-between; gap: 14px; }
+@media (max-width: 980px) {
+  .model-workspace { grid-template-columns: 1fr; }
+  .model-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .model-controls .panel-head, .model-file-button, .model-file-name, .model-status,
+  .model-control-rule, .model-control-heading, .model-statistics, .model-note { grid-column: 1 / -1; }
+  .model-viewport { height: 68vh; min-height: 420px; }
+}
+@media (max-width: 600px) {
+  .model-controls { display: flex; }
+  .model-camera-controls button { padding: 6px; }
+  .model-viewport { min-height: 360px; }
+  .model-stage-foot { flex-wrap: wrap; }
+}
