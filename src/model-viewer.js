@@ -89,7 +89,7 @@ export function initModelViewer() {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.08;
       renderer.setClearColor(0xefeee9, 1);
-      viewport.replaceChildren(renderer.domElement);
+      viewport.prepend(renderer.domElement);
       renderer.domElement.setAttribute("aria-label", "Interactive 3D character viewport");
 
       scene = new THREE.Scene();
@@ -384,9 +384,23 @@ export function initModelViewer() {
     if (skeletonHelper) skeletonHelper.visible = skeletonInput.checked;
   });
   document.querySelectorAll("[data-model-camera]").forEach((button) => {
-    button.addEventListener("click", () => setCamera(button.dataset.modelCamera));
+    button.addEventListener("click", () => {
+      setCamera(button.dataset.modelCamera);
+      document.querySelectorAll("[data-model-camera]").forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("active", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+    });
   });
-  byId("model-reset-camera")?.addEventListener("click", () => setCamera("front"));
+  byId("model-reset-camera")?.addEventListener("click", () => {
+    setCamera("front");
+    document.querySelectorAll("[data-model-camera]").forEach((item) => {
+      const selected = item.dataset.modelCamera === "front";
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+  });
 
   return {
     loadFile,
