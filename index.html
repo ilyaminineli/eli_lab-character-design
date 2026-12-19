@@ -1966,9 +1966,7 @@
             <p class="eyebrow">SPECIFICATION / 005</p>
             <h2>Character geometry system</h2>
             <p class="lede">
-              A construction system for independently authored body proportions,
-              continuous head geometry, relational face layout and modular
-              features.
+              A 3D rigged character source with a deliberately independent 2D emotional face.
             </p>
           </div>
         </div>
@@ -2035,25 +2033,25 @@
             <b>SURFACE / OCCLUSION / YAW · PITCH · ROLL</b>
           </article>
           <article>
-            <small>SYS / 05 / M1.6</small>
-            <h3>Whole-body architecture</h3>
+            <small>SYS / 05 / M3.0–M3.1</small>
+            <h3>Rigged 3D character source</h3>
             <p>
-              A connected front-reference figure is built from independent
-              shoulder, thorax, waist, pelvis and limb dimensions. Body geometry
-              remains separate from face, clothing, pose, camera and identity.
+              The imported GLB supplies the complete character: body, head,
+              proportions, skinning, skeleton and motion. The viewer preserves
+              the source rig and animation clips rather than rebuilding the
+              figure from separate 2D shapes.
             </p>
-            <b>SHOULDER / THORAX / PELVIS / LIMBS</b>
+            <b>GLB / SKINNING / SKELETON / ANIMATION</b>
           </article>
           <article>
-            <small>SYS / 06 / M1.7</small>
-            <h3>Pose &amp; articulation</h3>
+            <small>SYS / 06 / M3.2–M3.3</small>
+            <h3>2D emotional performance</h3>
             <p>
-              Independent shoulder, elbow, hip, knee and ankle controls
-              articulate one unchanged body. Ribcage, pelvis and head remain
-              related through a shared pose frame; support is checked in front
-              projection.
+              The existing eyes, brows, nose and mouth remain authored as 2D
+              artwork. A calibrated binding attaches this emotional face to the
+              3D head, keeping facial expression independent from body motion.
             </p>
-            <b>JOINTS / GESTURE / SUPPORT</b>
+            <b>2D ARTWORK / HEAD TRACKING / EMOTIONS</b>
           </article>
           <article>
             <small>SYS / 07</small>
@@ -2067,8 +2065,8 @@
           </article>
         </div>
         <div class="docs">
-          <a href="docs/BODY_ARCHITECTURE.md">00 / Body architecture ↗</a
-          ><a href="docs/POSE_AND_BALANCE.md">01 / Pose &amp; balance ↗</a
+          <a href="docs/BODY_ARCHITECTURE.md">LEGACY / 2D body architecture ↗</a
+          ><a href="docs/POSE_AND_BALANCE.md">LEGACY / 2D pose &amp; balance ↗</a
           ><a href="docs/VISUAL_READING_REVIEW.md"
             >01 / Visual reading review ↗</a
           ><a href="docs/PHILOSOPHY.md">02 / Design philosophy ↗</a
