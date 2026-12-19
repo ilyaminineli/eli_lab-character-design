@@ -1,10 +1,22 @@
-# M2 — Rig, Hair, Accessories & Clothing
+# M2 — Legacy 2D Presentation System
 
-This plan extends the current M1.6 body / M1.7 static pose architecture. It does not replace it.
+**Status:** Legacy compatibility / optional 2D finishing only. M3 supersedes M2 as the active whole-character architecture.
 
-## Entry gate
+The M2 hair, accessory and clothing construction work was built around the old 2D body/head/pose representation. It is not the canonical presentation system for new 3D-source characters. Do not extend it into a second whole-character authoring workflow.
 
-M1.7.1 remains open until every authored pose-review frame is inspected at thumbnail and working scale, `body.svg` and `character.svg` are inspected in the target illustration application, defects are resolved, and artist sign-off is recorded. Until then, M2 is limited to non-deforming schema and presentation work. No IK, depth, dynamic gait or deformation expansion is permitted.
+Existing records and rendering may remain available for older 2D character files and for selected 2D finishing tasks. New whole-character presentation must use the 3D source model. Any future 3D hair, clothing or accessory work must bind to the 3D model/skeleton as a separate M3+ feature, not use the retired M1.6/M1.7 landmarks.
+
+## Compatibility boundary
+
+- Preserve old `presentation` records and their schema migration where needed to load existing character definitions.
+- Keep legacy 2D hair/accessory/clothing exports available only where existing projects depend on them.
+- Do not add new body-derived sockets, 2D garment deformation or pose-driven presentation features.
+- Do not treat the old M1.7.1 artist review gate as a prerequisite for M3.
+- New model-bound presentation data belongs beside the GLB import metadata and uses 3D model/skeleton anchors.
+
+## Historical implementation record
+
+The sections below describe the completed M2 foundation. They are retained for provenance and compatibility reference; they are not a current feature roadmap.
 
 ## M2.0 — Presentation schema foundation
 
