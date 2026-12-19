@@ -660,7 +660,7 @@ function drawEyeComponent(parent, eye, options = {}) {
       "clip-path": `url(#${clip})`,
     });
     const pupilGroup = G("eye-pupil", clipped, {
-      transform: `translate(${eye.x * 1.12} ${eye.y * 1.16})`,
+      transform: `translate(${N(eye.x * 1.12)} ${N(eye.y * 1.16)})`,
     });
     const irisShape =
       "M 340 147 H 684 Q 665 320 629 365 H 395 Q 359 320 340 147 Z";
