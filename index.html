@@ -114,22 +114,20 @@
             <div class="panel-head">01 / REFERENCE SET <small>IMAGE PLATES</small></div>
             <div class="reference-role-list">
               <button class="reference-role active" type="button" data-reference-role="head-front" aria-pressed="true">
-                <span><b>HEAD / FRONT</b><small>Facial calibration view</small></span><i data-plate-state>EMPTY</i>
+                <span><b>HEAD / FRONT</b><small>Neutral front render</small></span><i data-plate-state>EMPTY</i>
               </button>
-              <button class="reference-role" type="button" data-reference-role="head-three-quarter" aria-pressed="false">
-                <span><b>HEAD / 3/4</b><small>Three-quarter view</small></span><i data-plate-state>EMPTY</i>
+              <button class="reference-role" type="button" data-reference-role="head-left-45" aria-pressed="false">
+                <span><b>HEAD / LEFT 45°</b><small>Left three-quarter render</small></span><i data-plate-state>EMPTY</i>
               </button>
-              <button class="reference-role" type="button" data-reference-role="head-profile" aria-pressed="false">
-                <span><b>HEAD / PROFILE</b><small>Side view</small></span><i data-plate-state>EMPTY</i>
+              <button class="reference-role" type="button" data-reference-role="head-right-45" aria-pressed="false">
+                <span><b>HEAD / RIGHT 45°</b><small>Right three-quarter render</small></span><i data-plate-state>EMPTY</i>
               </button>
-              <div class="reference-role-divider"></div>
-              <button class="reference-role" type="button" data-reference-role="body-front" aria-pressed="false">
-                <span><b>BODY / FRONT</b><small>Full-body T-pose</small></span><i data-plate-state>EMPTY</i>
+              <button class="reference-role" type="button" data-reference-role="head-left-profile" aria-pressed="false">
+                <span><b>HEAD / LEFT PROFILE</b><small>Left profile render</small></span><i data-plate-state>EMPTY</i>
               </button>
-              <button class="reference-role" type="button" data-reference-role="body-side" aria-pressed="false">
-                <span><b>BODY / SIDE</b><small>Full-body side T-pose</small></span><i data-plate-state>EMPTY</i>
-              </button>
-            </div>
+              <button class="reference-role" type="button" data-reference-role="head-right-profile" aria-pressed="false">
+                <span><b>HEAD / RIGHT PROFILE</b><small>Right profile render</small></span><i data-plate-state>EMPTY</i>
+              </button></div>
             <button class="reference-import-button" id="reference-import" type="button">＋ IMPORT IMAGE</button>
             <input id="reference-file" type="file" accept="image/*" hidden />
             <div class="reference-file-name" id="reference-file-name">NO IMAGE LOADED</div>
@@ -177,7 +175,7 @@
             </label>
             <button id="reference-reset-alignment" class="reference-reset-button" type="button">RESET ALIGNMENT</button>
             <div class="reference-control-rule"></div>
-            <p class="reference-control-note">The other four plates are source references for view, scale and silhouette review. Their feature-specific overlays will follow in the multi-angle calibration milestone.</p>
+            <p class="reference-control-note">Each plate uses its matching yaw in the existing face renderer. Save a separate overlay alignment for every angle; this is a view-specific drawing reference, not a 3D projection.</p>
           </aside>
         </div>
       </section>
