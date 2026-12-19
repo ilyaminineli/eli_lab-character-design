@@ -1,8 +1,10 @@
 import { renderFaceElement } from "./renderer.js";
+import { traceImageBlob } from "./vector-trace.js";
 
 const DATABASE = "eliLab.referencePlates";
 const STORE = "plates";
 const CALIBRATION_KEY = "eliLab.referencePlates.calibration.v1";
+const MAIN_PREVIEW_KEY = "eliLab.referencePlates.mainPreview.v1";
 const MAX_FILE_SIZE = 30 * 1024 * 1024;
 
 const PLATES = [
@@ -55,7 +57,11 @@ function readCalibration() {
   }
 }
 
-export function initReferencePlates({ getFaceDefinition, setStatus = () => {} }) {
+export function initReferencePlates({
+  getFaceDefinition,
+  setStatus = () => {},
+  onPreviewChange = () => {},
+}) {
   const $ = (id) => document.getElementById(id);
   const canvas = $("reference-canvas");
   const stage = $("reference-image-stage");
@@ -67,6 +73,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
   const records = new Map();
   let databasePromise = null;
   let selectedRole = "head-front";
+  let mainPreviewRole = localStorage.getItem(MAIN_PREVIEW_KEY) || null;
   let activeUrl = null;
   let resizeObserver = null;
 
@@ -82,6 +89,31 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
       localStorage.setItem(CALIBRATION_KEY, JSON.stringify(calibration));
     } catch {
       setStatus("ALIGNMENT NOT SAVED");
+    }
+  }
+
+  function updateTraceControls() {
+    const record = records.get(selectedRole);
+    const traceButton = $("reference-trace");
+    const useButton = $("reference-use-vector");
+    const stopButton = $("reference-stop-vector");
+    const status = $("reference-trace-status");
+    if (traceButton) {
+      traceButton.disabled = !record;
+      traceButton.textContent = record?.trace ? "↻ RETRACE VECTOR" : "TRACE IMAGE TO VECTOR";
+    }
+    if (useButton) {
+      useButton.disabled = !record?.trace;
+      useButton.textContent =
+        mainPreviewRole === selectedRole
+          ? "VECTOR IS ACTIVE IN FACE ASSEMBLY"
+          : "USE VECTOR IN FACE ASSEMBLY";
+    }
+    if (stopButton) stopButton.disabled = !mainPreviewRole;
+    if (status) {
+      status.textContent = record?.trace
+        ? "VECTOR READY / " + record.trace.contourCount + " CONTOURS"
+        : "NO VECTOR TRACE";
     }
   }
 
@@ -113,6 +145,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
     }
     $("reference-overlay-toggle").checked =
       enabled && $("reference-overlay-toggle").dataset.enabled !== "false";
+    updateTraceControls();
   }
 
   function clearOverlay() {
@@ -173,7 +206,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
       button.classList.toggle("has-plate", Boolean(record));
       button.setAttribute("aria-pressed", String(role === selectedRole));
       const state = button.querySelector("[data-plate-state]");
-      if (state) state.textContent = record ? "READY" : "EMPTY";
+      if (state) state.textContent = record?.trace ? "VECTOR" : record ? "READY" : "EMPTY";
     }
   }
 
@@ -212,6 +245,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
     $("reference-remove").disabled = !record;
     updateRoleButtons();
     updateCalibrationUI();
+    updateTraceControls();
     renderOverlay();
   }
 
@@ -283,6 +317,11 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
       };
       await storeRecord(record);
       records.set(selectedRole, record);
+      if (mainPreviewRole === selectedRole) {
+        mainPreviewRole = null;
+        localStorage.removeItem(MAIN_PREVIEW_KEY);
+        onPreviewChange();
+      }
       selectRole(selectedRole);
       setStatus("REFERENCE PLATE SAVED LOCALLY");
     } catch (error) {
@@ -303,6 +342,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
       if (key === "y") $("reference-y-value").textContent = value.y + "%";
       renderOverlay();
       saveCalibration();
+      if (mainPreviewRole === selectedRole) onPreviewChange();
     });
   }
 
@@ -317,11 +357,64 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
     event.target.value = "";
   });
 
+  $("reference-trace").addEventListener("click", async () => {
+    const record = records.get(selectedRole);
+    if (!record) return;
+    const button = $("reference-trace");
+    button.disabled = true;
+    setStatus("TRACING REFERENCE / BUILDING VECTOR");
+    try {
+      const trace = await traceImageBlob(record.blob);
+      const updated = {
+        ...record,
+        trace,
+        tracedAt: new Date().toISOString(),
+      };
+      await storeRecord(updated);
+      records.set(selectedRole, updated);
+      updateRoleButtons();
+      updateTraceControls();
+      setStatus("VECTOR TRACE READY / " + trace.contourCount + " CONTOURS");
+    } catch (error) {
+      setStatus("VECTOR TRACE FAILED");
+      $("reference-trace-status").title = error?.message || String(error);
+    } finally {
+      button.disabled = !records.has(selectedRole);
+    }
+  });
+
+  $("reference-use-vector").addEventListener("click", () => {
+    const record = records.get(selectedRole);
+    if (!record?.trace) return;
+    mainPreviewRole = selectedRole;
+    try {
+      localStorage.setItem(MAIN_PREVIEW_KEY, mainPreviewRole);
+    } catch {
+      setStatus("VECTOR PREVIEW SET / LOCAL SAVE UNAVAILABLE");
+    }
+    updateTraceControls();
+    onPreviewChange();
+    setStatus("VECTOR HEAD IS NOW THE FACE ASSEMBLY PREVIEW");
+  });
+
+  $("reference-stop-vector").addEventListener("click", () => {
+    mainPreviewRole = null;
+    localStorage.removeItem(MAIN_PREVIEW_KEY);
+    updateTraceControls();
+    onPreviewChange();
+    setStatus("PROCEDURAL HEAD PREVIEW RESTORED");
+  });
+
   $("reference-remove").addEventListener("click", async () => {
     if (!records.has(selectedRole)) return;
     try {
       await removeRecord(selectedRole);
       records.delete(selectedRole);
+      if (mainPreviewRole === selectedRole) {
+        mainPreviewRole = null;
+        localStorage.removeItem(MAIN_PREVIEW_KEY);
+        onPreviewChange();
+      }
       selectRole(selectedRole);
       setStatus("REFERENCE PLATE REMOVED");
     } catch {
@@ -346,6 +439,7 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
     updateCalibrationUI();
     renderOverlay();
     saveCalibration();
+    if (mainPreviewRole === selectedRole) onPreviewChange();
   });
 
   if ("ResizeObserver" in window) {
@@ -363,6 +457,22 @@ export function initReferencePlates({ getFaceDefinition, setStatus = () => {} })
 
   return {
     refreshOverlay: renderOverlay,
+    getFacePreview() {
+      const record = mainPreviewRole ? records.get(mainPreviewRole) : null;
+      const plate = PLATES.find((item) => item.id === mainPreviewRole);
+      if (!record?.trace || !plate) return null;
+      const value = { opacity: 0.68, scale: 1, x: 0, y: 0, ...(calibration[mainPreviewRole] || {}) };
+      return {
+        trace: record.trace,
+        yaw: plate.yaw,
+        calibration: {
+          ...value,
+          aspectRatio: record.width / Math.max(1, record.height),
+        },
+        role: mainPreviewRole,
+        label: plate.label,
+      };
+    },
     destroy() {
       resizeObserver?.disconnect();
       revokeActiveUrl();
