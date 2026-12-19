@@ -40,6 +40,7 @@ import {
   renderAccessoryElement,
   renderClothingElement,
 } from "./renderer.js";
+import { initModelViewer } from "./model-viewer.js";
 import {
   jsonExport,
   svgExport,
@@ -59,7 +60,8 @@ let faceDefinition = clone();
 const $ = (id) => document.getElementById(id);
 const libraryKey = "eliLab.faceElements.library.v1";
 const sessionKey = "eliLab.faceElements.current.v1";
-let activeView = "construct";
+let activeView = "model";
+let modelViewer = null;
 let activePoseSequence = "reachReturn";
 let activePoseSequenceIndex = 0;
 let selectedRigSocket = "headTop";
@@ -2482,6 +2484,8 @@ function bindHeadLab() {
 }
 
 function activate(view) {
+  if (view === "model") modelViewer?.activate();
+  else modelViewer?.deactivate();
   if (activeView === "head-playground" && view !== "head-playground" && headPlaygroundPlaying) stopHeadPlaygroundMotion();
   if (activeView === "mouth" && view !== "mouth") stopMouthLoop();
   if (activeView === "eye" && view !== "eye") stopEyeActivities();
@@ -2597,7 +2601,6 @@ function bind() {
   $("export-single-eye").onclick = () => eyeSvgExport(faceDefinition);
   $("package").onclick = () => packageExport(faceDefinition);
   $("svg").onclick = () => svgExport(faceDefinition);
-  $("character-svg").onclick = () => characterSvgExport(faceDefinition);
   $("png").onclick = () => pngExport(faceDefinition);
   $("json").onclick = () => jsonExport(faceDefinition);
   document.querySelectorAll("[data-export-element]").forEach((button) => {
@@ -2623,6 +2626,7 @@ function bind() {
 }
 
 function init() {
+  modelViewer = initModelViewer();
   try {
     const saved = JSON.parse(localStorage.getItem(sessionKey));
     if (saved) faceDefinition = normalize(saved);
@@ -2694,6 +2698,7 @@ function init() {
   $("mouth-stage").classList.toggle("no-guides", !mouthGuides);
   render();
   showLibrary();
+  if (activeView === "model") modelViewer?.activate();
 }
 
 init();
