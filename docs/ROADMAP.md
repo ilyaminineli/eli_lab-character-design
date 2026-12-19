@@ -238,7 +238,7 @@ A milestone is complete when its parameters are stored, rendering is determinist
 - [ ] Inspect body.svg and character.svg in the target illustration application.
 - [ ] Resolve visual defects, then record artist acceptance.
 
-**M1.8 gate:** postponed and blocked until M1.7.1 artist sign-off is recorded. No new rig controls, IK, depth model, dynamic gait or deformation system should be added before this gate closes.
+**M1.8 status:** superseded by M3. The former 2D body/pose progression is retired for new characters; M1.7.1 artist sign-off is not an entry gate for the 3D-source workflow. M3 now governs model import, body animation and 2D facial-emotion attachment.
 
 ## M0.9 — Parametric Head Construction (**implemented in 1.0.2**)
 
