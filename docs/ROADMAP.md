@@ -6,9 +6,9 @@ The legacy M1.6 body and M1.7 pose systems are retained only for compatibility. 
 
 ## Active F-series milestones
 
-- [x] **F1 start:** face workspace is the default; optional 3D viewer retained; five local reference-plate slots and front-face overlay calibration are available.
+- [x] **F1 start:** face workspace is the default; optional 3D viewer retained; five local head-angle plates and matching feature overlays with independent per-view calibration are available.
 - [x] **F6 foundation:** editable SVG layers and transparent sticker PNG export are available.
-- [ ] Complete transferable reference plate sets and multi-angle feature overlays.
+- [ ] Complete transferable reference plate sets with bundled image assets and reusable calibration profiles.
 - [ ] Normalize facial feature anchors and pivots.
 - [ ] Build coordinated emotion presets independent from viseme states.
 - [ ] Build timed viseme events, coarticulation and lip-sync preview.
