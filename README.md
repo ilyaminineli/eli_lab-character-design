@@ -30,7 +30,9 @@ Images are stored in this browser profile using IndexedDB. They are not uploaded
 
 ## Head renderer correction
 
-The head source outline uses a 320-unit coordinate frame centered at X=160. The neck, ears and painted face planes had used local coordinates around X=0 before being placed inside that source frame, shifting parts of the head assembly out of alignment. The renderer now applies the same center offset to those parts. The front/angle head plates are the visual references for checking the corrected result.
+The head source outline uses a 320-unit coordinate frame centered at X=160. The neck, ears and painted face planes had used local coordinates around X=0 before being placed inside that source frame, shifting parts of the head assembly out of alignment. The renderer now applies the same center offset to those parts.
+
+The AdjustableEye renderer is shared by the standalone Eye Lab and the assembled face; gaze, pupil size, iris colour and opening are mapped through the same derived eye state. Eye Lab and Mouth Lab also show a full-face context preview driven by their live nested-editor state.
 
 ## Architecture boundaries
 
