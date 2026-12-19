@@ -38,9 +38,9 @@ export function jsonExport(def) {
     safeName(def.name) + ".face.json",
   );
 }
-export function svgExport(def) {
+export function svgExport(def, renderOptions = {}) {
   download(
-    new Blob([serialize(renderFace(def, { guide: false }))], {
+    new Blob([serialize(renderFace(def, { guide: false, ...renderOptions }))], {
       type: "image/svg+xml;charset=utf-8",
     }),
     safeName(def.name) + ".face-preview.svg",
@@ -86,9 +86,9 @@ export function characterSvgExport(def) {
     safeName(def.name) + ".character.svg",
   );
 }
-export function elementSvgExport(def, element) {
+export function elementSvgExport(def, element, renderOptions = {}) {
   download(
-    new Blob([serialize(renderFaceElement(def, element))], {
+    new Blob([serialize(renderFaceElement(def, element, renderOptions))], {
       type: "image/svg+xml;charset=utf-8",
     }),
     safeName(def.name) + "." + element + ".svg",
@@ -121,7 +121,7 @@ export function mouthComponentSvgExport(def) {
 export async function pngExport(def, options = {}) {
   const transparent = options.transparent === true;
   const url = URL.createObjectURL(
-    new Blob([serialize(renderFace(def, { guide: false }))], {
+    new Blob([serialize(renderFace(def, { guide: false, ...(options.renderOptions || {}) }))], {
       type: "image/svg+xml;charset=utf-8",
     }),
   );
@@ -230,8 +230,11 @@ async function zipStore(entries) {
   ]);
   return new Blob([...local, ...central, end], { type: "application/zip" });
 }
-function makeFacePackage(def) {
+function makeFacePackage(def, preview = null) {
   const metrics = deriveFace(def.face);
+  const renderOptions = preview?.trace
+    ? { headTrace: preview.trace, faceCalibration: preview.calibration }
+    : {};
   const faceDefinition = {
     format: "eli_lab.2d-emotion-set",
     version: "1.0.0",
@@ -246,7 +249,7 @@ function makeFacePackage(def) {
     "eli_lab 2D Emotion Set / version 1.0.0",
     "",
     "- face.json: model-independent 2D facial emotion parameters.",
-    "- head.svg: 2D authoring/reference head used by the face editor; not the production 3D character head.",
+    "- head.svg: editable vector head base used by this face preview.",
     "- brows.svg: independent eyebrow artwork.",
     "- eyes.svg: paired AdjustableEye artwork.",
     "- eye.svg: standalone AdjustableEye component in its source viewBox.",
@@ -255,8 +258,14 @@ function makeFacePackage(def) {
     "- mouth-component.svg: standalone AdjustableMouth component in its source viewBox.",
     "- face-preview.svg: assembled 2D face authoring preview.",
     "- geometry.json: derived face metrics and validation only.",
+    ...(preview?.trace
+      ? [
+          "- reference-head.json: vector trace metadata and paths from the active reference plate.",
+          "- preview-calibration.json: active view and face alignment used in the assembled preview.",
+        ]
+      : []),
     "",
-    "This package contains the 2D emotion/face system only. Whole-character geometry and animation come from the separately managed rigged 3D model. Model-specific face attachment data will be stored in a separate binding profile.",
+    "This package contains the 2D facial system only. A traced reference head, when present, is included as SVG/JSON and remains independent from facial feature geometry.",
   ].join("\n");
   const view = metrics.view || def.face?.view || { yaw: 0, pitch: 0, roll: 0 };
   const manifest = [
@@ -266,32 +275,44 @@ function makeFacePackage(def) {
     "Name: " + def.name,
     "Assets: face.json / head / brows / eyes / eye / nose / mouth / mouth-component / face-preview / geometry",
     "Face-layer view: yaw " +
-      view.yaw +
+      (preview?.yaw ?? view.yaw) +
       "°, pitch " +
       view.pitch +
       "°, roll " +
       view.roll +
       "°",
+    "Reference vector included: " + Boolean(preview?.trace),
     "Eyes symmetric in local front view: " + metrics.validation.eyesSymmetric,
     "Generated: " + new Date().toISOString(),
   ].join("\n");
   const entries = [
     ["face.json", encoder.encode(JSON.stringify(faceDefinition, null, 2))],
     ["geometry.json", encoder.encode(JSON.stringify(metrics, null, 2))],
-    ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head")))],
-    ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows")))],
-    ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes")))],
+    ["head.svg", encoder.encode(serialize(renderFaceElement(def, "head", renderOptions)))],
+    ["brows.svg", encoder.encode(serialize(renderFaceElement(def, "brows", renderOptions)))],
+    ["eyes.svg", encoder.encode(serialize(renderFaceElement(def, "eyes", renderOptions)))],
     ["eye.svg", encoder.encode(serialize(renderStandaloneEye(def), 1024, 512))],
-    ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose")))],
-    ["mouth.svg", encoder.encode(serialize(renderFaceElement(def, "mouth")))],
+    ["nose.svg", encoder.encode(serialize(renderFaceElement(def, "nose", renderOptions)))],
+    ["mouth.svg", encoder.encode(serialize(renderFaceElement(def, "mouth", renderOptions)))],
     ["mouth-component.svg", encoder.encode(serialize(renderStandaloneMouth(def), 960, 570))],
-    ["face-preview.svg", encoder.encode(serialize(renderFace(def, { guide: false })))],
+    ["face-preview.svg", encoder.encode(serialize(renderFace(def, { guide: false, ...renderOptions })))],
     ["README.md", encoder.encode(readme)],
     ["MANIFEST.txt", encoder.encode(manifest)],
   ];
+  if (preview?.trace) {
+    entries.push(
+      ["reference-head.json", encoder.encode(JSON.stringify(preview.trace, null, 2))],
+      ["preview-calibration.json", encoder.encode(JSON.stringify({
+        role: preview.role,
+        label: preview.label,
+        yaw: preview.yaw,
+        calibration: preview.calibration,
+      }, null, 2))],
+    );
+  }
   return zipStore(entries);
 }
-export async function packageExport(def) {
-  const archive = await makeFacePackage(def);
+export async function packageExport(def, preview = null) {
+  const archive = await makeFacePackage(def, preview);
   download(archive, safeName(def.name) + ".face-elements.zip");
 }
