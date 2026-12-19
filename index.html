@@ -10,6 +10,14 @@
     />
     <title>eli_lab — Character Design Studio</title>
     <link rel="stylesheet" href="src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
   </head>
 
   <body>
@@ -18,20 +26,11 @@
         ><b>ELI</b><span>LAB / CHARACTER DESIGN STUDIO</span></a
       >
       <nav aria-label="Main navigation">
-        <button class="nav active" data-view="construct">CONSTRUCT</button>
-        <button class="nav" data-view="body">BODY LAB</button>
-        <button class="nav" data-view="hair">HAIR LAB</button>
-        <button class="nav" data-view="accessories">ACCESSORY LAB</button>
-        <button class="nav" data-view="clothing">CLOTHING LAB</button>
-        <button class="nav" data-view="pose">POSE LAB</button>
-        <button class="nav" data-view="sequence">POSE REVIEW</button>
-        <button class="nav" data-view="head-playground">HEAD SYSTEM</button>
-        <button class="nav" data-view="head">ADVANCED HEAD</button>
-        <button class="nav" data-view="layout">FACE LAYOUT</button>
+        <button class="nav active" data-view="model">MODEL / 3D</button>
+        <button class="nav" data-view="construct">FACE / EMOTIONS</button>
         <button class="nav" data-view="eye">EYE LAB</button>
         <button class="nav" data-view="mouth">MOUTH LAB</button>
-        <button class="nav" data-view="review">VISUAL REVIEW</button>
-        <button class="nav" data-view="library">LIBRARY</button>
+        <button class="nav" data-view="library">FACE LIBRARY</button>
         <button class="nav" data-view="system">SYSTEM</button>
       </nav>
       <div class="top-right">
@@ -44,18 +43,71 @@
       <section class="intro">
         <div>
           <p class="eyebrow">eli_lab / GEOMETRIC CHARACTER STANDARD / 002</p>
-          <h1>Character <em>construction</em></h1>
+          <h1>Character <em>performance</em></h1>
           <p class="lede">
-            A whole-character construction system with independent body, head
-            and face geometry, plus source-faithful feature components.
+            A rigged 3D character source with a separate 2D emotional face system.
           </p>
         </div>
         <div class="revision">
-          SPECIFICATION<strong>v1.10.0</strong>SCHEMA · 3.1.0 / CLOTHING + PRESENTATION
+          3D SOURCE<strong>M3 / VIEWER</strong>2D EMOTIONS · INDEPENDENT LAYER
         </div>
       </section>
 
-      <section class="view active" id="view-construct">
+<section class="view active" id="view-model">
+        <div class="model-workspace">
+          <aside class="panel model-controls">
+            <div class="panel-head">01 / MODEL SOURCE <small>GLTF / GLB</small></div>
+            <label class="model-file-button" for="model-file">＋ LOAD RIGGED GLB</label>
+            <input id="model-file" type="file" accept=".glb,model/gltf-binary" hidden />
+            <div class="model-file-name" id="model-file-name">NO MODEL LOADED</div>
+            <p class="model-status" id="model-status">Load a rigged .glb file to inspect the actual 3D character. The old 2D body renderer is no longer the active whole-character view.</p>
+            <div class="model-control-rule"></div>
+            <div class="model-control-heading">02 / BODY ANIMATION</div>
+            <label class="model-field">Animation clip
+              <select id="model-animation" disabled><option value="">NO ANIMATIONS</option></select>
+            </label>
+            <div class="model-play-row">
+              <button id="model-play" class="dark" type="button" disabled>PLAY</button>
+              <label class="model-loop"><input id="model-loop" type="checkbox" checked /> LOOP</label>
+            </div>
+            <input id="model-scrub" class="model-scrub" type="range" min="0" max="1" step=".001" value="0" disabled />
+            <div class="model-time" id="model-time">0:00.0 / 0:00.0</div>
+            <div class="model-control-rule"></div>
+            <div class="model-control-heading">03 / RIG INSPECTION</div>
+            <label class="model-check"><input id="model-skeleton" type="checkbox" /> SHOW SKELETON</label>
+            <div class="model-statistics" id="model-statistics">NO MODEL DATA</div>
+            <p class="model-note">The source mesh and rig remain unchanged. Viewer framing is applied as a display transform only.</p>
+          </aside>
+          <section class="stage-panel model-stage-panel">
+            <div class="stage-head">
+              <span>3D CHARACTER VIEWPORT
+                <small>SKINNED MESH / SKELETON / CLIP PLAYBACK</small>
+              </span>
+              <div class="model-camera-controls">
+                <button type="button" data-model-camera="front" class="active">FRONT</button>
+                <button type="button" data-model-camera="left">LEFT</button>
+                <button type="button" data-model-camera="right">RIGHT</button>
+                <button type="button" data-model-camera="back">BACK</button>
+                <button type="button" id="model-reset-camera">RESET</button>
+              </div>
+            </div>
+            <div class="model-viewport" id="model-viewport">
+              <div class="model-placeholder" id="model-placeholder">
+                <div class="model-placeholder-mark">3D</div>
+                <b>NO MODEL LOADED</b>
+                <span>Choose Char-rigged.glb or drop a .glb file here.</span>
+              </div>
+              <div class="model-viewport-hint">DRAG TO ORBIT · WHEEL TO ZOOM · RIGHT-DRAG TO PAN</div>
+            </div>
+            <div class="stage-foot model-stage-foot">
+              <span>GLTF / GLB SOURCE</span>
+              <span>2D EMOTIONS WILL BE ATTACHED IN M3.2–M3.3</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+            <section class="view" id="view-construct">
         <div class="workspace face-workspace">
           <aside class="panel controls">
             <div class="panel-head">
@@ -90,12 +142,6 @@
               >
               <button class="link-action" data-open-lab="head">
                 ↗ OPEN HEAD LAB
-              </button>
-              <button class="link-action" data-open-lab="body">
-                ↗ OPEN BODY LAB
-              </button>
-              <button class="link-action" data-open-lab="pose">
-                ↗ OPEN POSE LAB
               </button>
               <button class="link-action" data-open-lab="layout">
                 ↗ OPEN FACE LAYOUT
@@ -375,8 +421,7 @@
                 </article>
               </div>
               <span class="meta bl"
-                >HEAD BASE + MODULAR FEATURES / PLACEMENT LANDMARKS ARE GUIDE
-                ONLY</span
+                >2D EMOTION AUTHORING / MODEL ATTACHMENT IS A SEPARATE STAGE</span
               ><span class="meta br">SVG / TRANSPARENT ASSETS</span>
             </div>
             <div class="stage-foot">
@@ -389,18 +434,13 @@
           <aside class="panel export">
             <div class="panel-head">02 / EXPORT <small>ASSETS</small></div>
             <p>
-              Export the editable character definition, full-character SVG, body
-              silhouette, aligned face layers and source-faithful component
-              assets.
+              Export the editable 2D emotion definition and independent facial feature layers. Whole-character output now comes from the rigged 3D model.
             </p>
             <button class="export primary" id="package">
               01　Export face package <b>↗</b>
             </button>
             <button class="export" id="svg">
               02　Assembled face SVG <b>↗</b>
-            </button>
-            <button class="export" id="character-svg">
-              03　Full character SVG <b>↗</b>
             </button>
             <button class="export" id="png">
               04　Face preview PNG <b>↗</b>
