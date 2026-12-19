@@ -673,11 +673,11 @@ function drawEyeComponent(parent, eye, options = {}) {
     E(
       "rect",
       {
-        x: 512 - pupilWidth / 2,
-        y: pupilTop,
-        width: pupilWidth,
-        height: pupilHeight,
-        rx: pupilWidth * 0.36,
+        x: N(512 - pupilWidth / 2),
+        y: N(pupilTop),
+        width: N(pupilWidth),
+        height: N(pupilHeight),
+        rx: N(pupilWidth * 0.36),
         fill: "#2b2726",
       },
       pupilGroup,
