@@ -189,7 +189,19 @@ test("a vector-traced reference can replace only the head base while facial laye
     faceCalibration: { opacity: 0.7, scale: 1.1, x: 2, y: -1, aspectRatio: 4 / 3 },
   });
   const nodes = all(svg);
-  assert.ok(find(svg, (node) => node.attrs?.id === "head-reference-trace"));
+  const traceGroup = find(svg, (node) => node.attrs?.id === "head-reference-trace");
+  const tracedSilhouette = find(
+    traceGroup,
+    (node) => node.attrs?.["data-head-outline"] === "true",
+  );
+  assert.ok(traceGroup);
+  assert.ok(tracedSilhouette, "the traced fill itself carries the silhouette outline identity");
+  assert.equal(find(traceGroup, (node) => node.attrs?.id === "head-silhouette"), undefined);
+  assert.equal(
+    all(traceGroup).filter((node) => node.attrs?.["data-head-outline"] === "true").length,
+    1,
+    "the source contour must not be stroked a second time",
+  );
   assert.ok(find(svg, (node) => node.attrs?.id === "face-feature-calibration"));
   assert.ok(find(svg, (node) => node.attrs?.id === "eyes"));
   assert.ok(find(svg, (node) => node.attrs?.id === "mouth-shape"));
