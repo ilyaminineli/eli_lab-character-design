@@ -296,20 +296,20 @@ export function initReferencePlates({
     });
   }
 
-  async function importImage(file) {
-    if (!file) return;
+  async function importImage(file, role = selectedRole, refresh = true) {
+    if (!file) return false;
     if (!file.type.startsWith("image/")) {
       setStatus("CHOOSE AN IMAGE FILE");
-      return;
+      return false;
     }
     if (file.size > MAX_FILE_SIZE) {
       setStatus("IMAGE TOO LARGE / MAX 30 MB");
-      return;
+      return false;
     }
     try {
       const dimensions = await loadImageDimensions(file);
       const record = {
-        id: selectedRole,
+        id: role,
         name: file.name,
         type: file.type,
         width: dimensions.width,
@@ -318,17 +318,53 @@ export function initReferencePlates({
         blob: file,
       };
       await storeRecord(record);
-      records.set(selectedRole, record);
-      if (mainPreviewRole === selectedRole) {
+      records.set(role, record);
+      if (mainPreviewRole === role) {
         mainPreviewRole = null;
         localStorage.removeItem(MAIN_PREVIEW_KEY);
         onPreviewChange();
       }
-      selectRole(selectedRole);
-      setStatus("REFERENCE PLATE SAVED LOCALLY");
+      if (refresh) {
+        updateRoleButtons();
+        selectRole(selectedRole);
+        setStatus("REFERENCE PLATE SAVED LOCALLY");
+      }
+      return true;
     } catch (error) {
       setStatus("PLATE IMPORT FAILED");
       $("reference-file-name").title = error?.message || String(error);
+      return false;
+    }
+  }
+
+  function inferReferenceRole(fileName) {
+    const name = fileName.toLowerCase().replace(/\\/g, "/").split("/").pop() || "";
+    const base = name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    if (/front/.test(base)) return "head-front";
+    if (/(left|l) ?45|45 ?(left|l)|l45/.test(base)) return "head-left-45";
+    if (/(right|r) ?45|45 ?(right|r)|r45/.test(base)) return "head-right-45";
+    if (/left profile|profile left|^left$|^l$|^l profile$/.test(base)) return "head-left-profile";
+    if (/right profile|profile right|^right$|^r$|^r profile$/.test(base)) return "head-right-profile";
+    return null;
+  }
+
+  async function importReferenceSet(files) {
+    const imported = [];
+    const skipped = [];
+    for (const file of files) {
+      const role = inferReferenceRole(file.name);
+      if (!role) {
+        skipped.push(file.name);
+        continue;
+      }
+      if (await importImage(file, role, false)) imported.push(role);
+    }
+    updateRoleButtons();
+    selectRole(selectedRole);
+    if (imported.length) {
+      setStatus("IMPORTED " + imported.length + " REFERENCE VIEWS" + (skipped.length ? " / " + skipped.length + " UNMATCHED" : ""));
+    } else {
+      setStatus("NO REFERENCE FILENAMES MATCHED / USE FRONT, L45, R45, L, R");
     }
   }
 
@@ -356,6 +392,12 @@ export function initReferencePlates({
   $("reference-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     await importImage(file);
+    event.target.value = "";
+  });
+  $("reference-import-set").addEventListener("click", () => $("reference-files").click());
+  $("reference-files").addEventListener("change", async (event) => {
+    const files = Array.from(event.target.files || []);
+    await importReferenceSet(files);
     event.target.value = "";
   });
 
