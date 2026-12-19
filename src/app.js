@@ -356,8 +356,8 @@ function renderFaceStage() {
   setText(
     "face-preview-source-label",
     state.reference
-      ? "VECTOR HEAD / LIVE FACIAL ELEMENTS"
-      : "PROCEDURAL HEAD / LIVE FACIAL ELEMENTS",
+      ? state.reference.label + " / VECTOR HEAD / LIVE FACIAL ELEMENTS"
+      : "FRONT / PROCEDURAL HEAD / LIVE FACIAL ELEMENTS",
   );
   for (const element of ["brows", "eyes", "nose", "mouth"]) {
     const host = $("element-" + element);
