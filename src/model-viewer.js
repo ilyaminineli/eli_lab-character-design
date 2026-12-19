@@ -372,12 +372,15 @@ export function initModelViewer() {
   scrubber?.addEventListener("pointerup", () => { scrubbing = false; });
   scrubber?.addEventListener("input", () => {
     if (!mixer || !activeAction) return;
+    // Temporarily unpause while seeking: a paused AnimationAction has an
+    // effective time scale of zero, so mixer.setTime() cannot advance it.
+    activeAction.paused = false;
+    mixer.setTime(Number(scrubber.value));
     activeAction.paused = true;
     if (playButton) {
       playButton.textContent = "PLAY";
       playButton.setAttribute("aria-pressed", "false");
     }
-    mixer.setTime(Number(scrubber.value));
     updateTimeReadout();
   });
   skeletonInput?.addEventListener("change", () => {
