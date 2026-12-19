@@ -1755,28 +1755,33 @@ export function renderFace(character, options = {}) {
           );
         return [minX, top, maxX - minX, bottom - top].join(" ");
       }
+      const scaleX = Number(
+        face.head.scaleX || Number(face.head.width || SPEC.head.width) / SPEC.head.width,
+      );
+      const scaleY = Number(
+        face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height,
+      );
+      const sourceScale = 1 / (248 / 1.5);
       const hairBottom = hairGeometry?.bounds?.maxY
-        ? hairGeometry.bounds.maxY *
-          Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
+        ? hairGeometry.bounds.maxY * scaleY
         : 0;
       const top = Math.min(
         SPEC.canvas.y,
         hairGeometry?.bounds?.minY
-          ? hairGeometry.bounds.minY *
-            Number(face.head.scaleY || Number(face.head.height || SPEC.head.height) / SPEC.head.height)
+          ? hairGeometry.bounds.minY * scaleY
           : 0,
       );
+      const traceHalfWidth = options.headTrace ? 160 * sourceScale * scaleX : 0;
+      const traceBottom = options.headTrace ? 357 * sourceScale * scaleY + 0.08 : 0;
+      const minX = Math.min(SPEC.canvas.x, -traceHalfWidth - 0.08);
+      const maxX = Math.max(SPEC.canvas.x + SPEC.canvas.width, traceHalfWidth + 0.08);
       const bottom = Math.max(
         SPEC.canvas.y + SPEC.canvas.height,
         headBottom(face.head),
         hairBottom,
+        traceBottom,
       );
-      return [
-        SPEC.canvas.x,
-        top,
-        SPEC.canvas.width,
-        bottom - top,
-      ].join(" ");
+      return [minX, top, maxX - minX, bottom - top].join(" ");
     })(),
     role: "img",
     "aria-label":
