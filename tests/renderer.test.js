@@ -118,6 +118,26 @@ test("head outline uses AdjustableHead rings, a shared source silhouette and cli
     deriveHeadContour(face.face.head.geometry).chinBottomY.toFixed(4),
   );
 });
+test("HeadRig neck, ears and painted planes stay inside the centered source frame", () => {
+  const svg = renderFace(DEFAULT, { guide: false });
+  const neck = find(svg, (node) => node.attrs?.id === "head-neck");
+  const neckPath = all(neck).find((node) => node.tag === "path");
+  const leftEar = find(svg, (node) => node.attrs?.id === "ear-left");
+  const cheekGroup = find(
+    svg,
+    (node) => node.attrs?.id === "head-temples",
+  );
+  const cheekPath = all(cheekGroup).find((node) => node.tag === "path");
+
+  assert.ok(neckPath, "neck path exists");
+  assert.match(neckPath.attrs.d, /^M\s*112\s+219/);
+  assert.ok(
+    leftEar.attrs.transform.startsWith("translate(71 "),
+    "left ear is offset from the source-frame center, not the source origin",
+  );
+  assert.match(cheekPath.attrs.d, /^M46 99/);
+});
+
 test("Figma HeadRig tilt is shared by face rendering and wraps all head feature layers", () => {
   const tilted = normalize({ face: { view: { roll: 15 } } });
   const standard = renderFace(tilted, { guide: false });
