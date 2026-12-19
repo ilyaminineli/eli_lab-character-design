@@ -150,6 +150,55 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
     transform: sourceTransform,
     "data-source-viewbox": "0 0 320 357",
   });
+  if (
+    options.headTrace &&
+    typeof options.headTrace.fillPath === "string" &&
+    options.headTrace.fillPath.length > 0
+  ) {
+    const traced = G("head-reference-trace", art, {
+      "data-source-instrument": "Reference Plate Vector Trace",
+      "data-trace-version": options.headTrace.version || 1,
+      "data-contour-count": options.headTrace.contourCount || 0,
+    });
+    P(
+      options.headTrace.fillPath,
+      {
+        fill: "#f4f1ee",
+        stroke: "none",
+        "fill-rule": "evenodd",
+        "data-trace-layer": "silhouette",
+      },
+      traced,
+    );
+    if (typeof options.headTrace.inkPath === "string" && options.headTrace.inkPath) {
+      P(
+        options.headTrace.inkPath,
+        {
+          fill: "#332e36",
+          stroke: "none",
+          "fill-rule": "evenodd",
+          "data-trace-layer": "line-art",
+        },
+        traced,
+      );
+    }
+    const silhouetteGroup = G("head-silhouette", art, {
+      "data-region": "traced reference silhouette",
+    });
+    return P(
+      options.headTrace.fillPath,
+      {
+        fill: "none",
+        stroke: "#332e36",
+        "stroke-width": "1.5",
+        "stroke-linejoin": "round",
+        "data-head-outline": "true",
+        "data-contour-model": "reference-alpha-trace",
+        "data-contour-continuity": "marching-squares",
+      },
+      silhouetteGroup,
+    );
+  }
   const defs = E("defs", {}, art);
   const clipId = "eli-adjustable-head-clip-" + ++componentId;
   const paintId = "eli-adjustable-head-paint-" + componentId;
@@ -1787,13 +1836,33 @@ export function renderFace(character, options = {}) {
     drawHeadBase(faceRoot, face.head, face.view, options);
   if (hairGeometry && hairGeometry.hair.visible && hairGeometry.hair.style !== "none")
     drawHairFront(faceRoot, face.head, hairGeometry);
+
+  let featureRoot = faceRoot;
+  const calibration = options.faceCalibration;
+  if (calibration && typeof calibration === "object") {
+    const scale = Math.max(0.5, Math.min(1.8, Number(calibration.scale ?? 1)));
+    const x = Number(calibration.x || 0);
+    const y = Number(calibration.y || 0);
+    const aspect = Math.max(0.2, Math.min(3, Number(calibration.aspectRatio || 1)));
+    const centreY = 1.1;
+    const offsetX = (x / 100) * 2.2 * aspect;
+    const offsetY = (y / 100) * 2.2;
+    featureRoot = G("face-feature-calibration", faceRoot, {
+      transform:
+        "translate(" + N(offsetX) + " " + N(offsetY) + ") " +
+        "translate(0 " + N(centreY) + ") scale(" + N(scale) + ") " +
+        "translate(0 " + N(-centreY) + ")",
+      opacity: N(Math.max(0.05, Math.min(1, Number(calibration.opacity ?? 1)))),
+      "data-calibration-source": "reference-plate",
+    });
+  }
   if (!options.only && options.guide !== false && !options.headPlaygroundGuides)
-    drawGuide(faceRoot, face.head, face.layout, face.view);
-  if (!options.only || options.only === "brows") drawBrows(faceRoot, face);
-  if (!options.only || options.only === "eyes") drawEyes(faceRoot, face);
+    drawGuide(featureRoot, face.head, face.layout, face.view);
+  if (!options.only || options.only === "brows") drawBrows(featureRoot, face);
+  if (!options.only || options.only === "eyes") drawEyes(featureRoot, face);
   if (!options.only || options.only === "nose") {
-    if (options.headPlaygroundNose) drawHeadPlaygroundNose(faceRoot, face);
-    else drawNose(faceRoot, face);
+    if (options.headPlaygroundNose) drawHeadPlaygroundNose(featureRoot, face);
+    else drawNose(featureRoot, face);
   }
   if (!options.only || options.only === "mouth") {
     const unitScale = face.mouth.unitScale,
@@ -1818,7 +1887,7 @@ export function renderFace(character, options = {}) {
             contour,
           },
         ).matrix;
-    const mouthGroup = G("mouth", faceRoot, { "data-element": "mouth" });
+    const mouthGroup = G("mouth", featureRoot, { "data-element": "mouth" });
     drawMouthComponent(mouthGroup, face.mouth.shape, {
       transform,
       elementId: "mouth-shape",
