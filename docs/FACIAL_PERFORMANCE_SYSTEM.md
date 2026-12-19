@@ -8,7 +8,7 @@
 
 The project is not primarily a 3D character editor. The central product is the facial system: construction, feature relationships, expression, articulation and reusable 2D output.
 
-A 3D model may be used as a source for reference renders. It is not the canonical runtime character, and the editor does not need a live 3D viewport to design a face. Static T-pose and head-view plates are enough for the initial calibration workflow.
+A 3D model may be used as a source for reference renders. It is not the canonical runtime character, and the editor does not need a live 3D viewport to design a face. Static multi-angle head plates are enough for the initial calibration workflow.
 
 The face must remain useful without a 3D model. Sticker output is a valid immediate use, not merely a temporary fallback.
 
