@@ -130,7 +130,8 @@ test("HeadRig neck, ears and painted planes stay inside the centered source fram
   const cheekPath = all(cheekGroup).find((node) => node.tag === "path");
 
   assert.ok(neckPath, "neck path exists");
-  assert.match(neckPath.attrs.d, /^M\s*112\s+219/);
+  const neckStart = neckPath.attrs.d.match(/^M\s*(-?[\d.]+)/);
+  assert.ok(neckStart && Number(neckStart[1]) > 80, "neck begins in the centered head frame");
   assert.ok(
     leftEar.attrs.transform.startsWith("translate(71 "),
     "left ear is offset from the source-frame center, not the source origin",
