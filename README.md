@@ -1,36 +1,45 @@
-# eli_lab — Character Design Studio
+# eli_lab — Facial Design & Performance System
 
-The studio is moving to a **3D-source character workflow with 2D facial emotions**.
+eli_lab is becoming a **2D facial design and performance system**. Its core is the editable face: eyes, brows, nose, mouth, expressions and the future lip-sync/performance layer. A face can be used directly as a drawing, sticker, SVG asset or sprite source.
 
-## Core direction
+## Current direction
 
-- The rigged 3D model is the canonical source for the entire character: body, head, proportions, skeleton, skinning and motion.
-- Facial acting remains the existing eli_lab 2D emotion system: eyes, brows, nose, mouth and coordinated emotional artwork.
-- The 2D face will attach to the 3D head and follow its movement and camera projection. It is not converted into facial bones or blendshapes.
-- Characters can be rendered as 3D with 2D emotions, traced into 2D derivatives, or produced as a hybrid.
-
-The old M1.6 2D body and M1.7 2D pose systems are retired from the active workflow for new characters. Legacy character files remain supported as needed for migration; the old body must not continue as a parallel authoring path.
+- The face editor is the default workspace. Existing AdjustableEye and AdjustableMouth instruments remain the source of the eye and mouth components.
+- Facial features are authored as independent 2D layers in a shared normalized coordinate system.
+- Emotional expression and speech articulation are separate tracks. An expression such as tired, smiling or surprised can coexist with a spoken mouth viseme.
+- 3D models are optional visual sources, not runtime character containers or prerequisites for facial authoring.
+- Imported reference plates provide a consistent visual basis: full-body T-pose front/side, head front, three-quarter and profile.
+- Later exports will extend the existing SVG/JSON foundation toward transparent sprite sheets and Blender-facing 2D planes/rig metadata.
 
 ## Current app state
 
-The default workspace is **MODEL / 3D**. Choose the local `Char-rigged.glb` file with LOAD RIGGED GLB (or drop it onto the viewport). The viewer supports orbit, pan, zoom, front/left/right/back camera views, animation selection, playback, looping, timeline scrubbing and an optional skeleton display.
+**FACE / EMOTIONS** opens by default. The existing Construct, Eye Lab and Mouth Lab remain the active authoring tools.
 
-The GLB is not bundled in the repository yet, so select it again after a fresh browser session. The 2D face/emotion tools remain available under FACE / EMOTIONS, EYE LAB and MOUTH LAB. Their attachment to the 3D head is the next integration milestone (M3.2–M3.3).
+**REFERENCE PLATES** currently supports five local image slots:
+- Head front (with adjustable eyes/brows/nose/mouth artwork overlay).
+- Head three-quarter.
+- Head profile.
+- Full-body front T-pose.
+- Full-body side T-pose.
 
-The full-character SVG export was removed from the active UI. Face packages now export only the 2D emotion/face assets, not the retired 2D body.
+Images are stored in this browser profile using IndexedDB. They are not uploaded and are not yet embedded in face project packages. Overlay alignment values are stored locally in localStorage. The overlay is a calibration guide; it does not rewrite the face geometry.
 
-## Current source asset
+**Transparent sticker PNG** exports the current assembled face with alpha transparency. The existing paper-background preview PNG, assembled SVG, per-feature SVG and face package exports remain available.
 
-`Char-rigged.glb` is the initial integration target. Its inspected structure includes 69 nodes, 3 skinned meshes, 65 joints per skin, 40 `RB_Pose_*` morph targets per mesh and five clips: Idle, Jog, Sprint, Walk and Jump. These are body/pose channels, not facial-emotion channels.
+**3D REFERENCE** keeps the earlier GLB inspector as an optional source-inspection utility. It can load a local GLB and inspect animation/skeleton data, but it does not generate reference plate renders automatically and does not attach the 2D face to the 3D head.
 
-## Development plan
+## Architecture boundaries
 
-See:
-- `docs/M3_3D_SOURCE_WORKFLOW.md` — architecture decision and M3.0–M3.5 implementation plan.
-- `docs/ROADMAP.md` — active roadmap and legacy milestone status.
-- `docs/MILESTONES.md` — historical implementation and acceptance record.
-- `docs/M2_MILESTONE_PLAN.md` — legacy 2D presentation work and compatibility boundary.
+- Do not restore the old 2D body/pose system as a parallel character authoring path. Its code/data remain for legacy compatibility only.
+- Do not treat a single flat facial sticker as a complete 3D projection solution. Front, three-quarter and profile artwork need separate view calibration or another controlled projection workflow.
+- Keep emotion state separate from phoneme/viseme state.
+- Do not label the existing phoneme mouth presets as a complete lip-sync engine. Timing, coarticulation, audio synchronization and a performance timeline remain future work.
+- Keep the 2D face usable independently of Blender or any 3D renderer.
 
-## Runtime dependency
+## Milestones
 
-The browser viewer uses Three.js `0.187.0` and its GLTFLoader / OrbitControls addons through a pinned jsDelivr import map. Core and addons are pinned to the same version.
+See docs/FACIAL_PERFORMANCE_SYSTEM.md for the F1–F7 sequence and acceptance boundaries, docs/ROADMAP.md for the active roadmap, and docs/MILESTONES.md for historical implementation records.
+
+## Optional 3D reference utility
+
+The viewer uses Three.js 0.187.0 and its GLTFLoader / OrbitControls addons through a pinned jsDelivr import map. The previously inspected Char-rigged.glb remains an example source, but the app does not bundle it.
