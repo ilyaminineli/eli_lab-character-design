@@ -320,6 +320,34 @@ function renderLiveFaceContext(id) {
   host.replaceChildren(renderFace(state.definition, state.options));
 }
 
+function currentFaceExportState() {
+  const reference = referencePlates?.getFacePreview?.() || null;
+  if (!reference) {
+    return {
+      definition: faceDefinition,
+      renderOptions: {},
+      reference: null,
+    };
+  }
+  const definition = clone(faceDefinition);
+  definition.face.view = {
+    ...definition.face.view,
+    yaw: reference.yaw,
+    pitch: 0,
+    roll: 0,
+  };
+  return {
+    definition,
+    renderOptions: {
+      headTrace: reference.trace,
+      faceCalibration: reference.calibration,
+    },
+    reference,
+  };
+}
+
+
+
 function renderFaceStage() {
   const state = currentFaceRenderState(
     $("guide-toggle") ? $("guide-toggle").checked : true,
@@ -2640,14 +2668,35 @@ function bind() {
     button.onclick = () => activate(button.dataset.openLab);
   });
   $("export-single-eye").onclick = () => eyeSvgExport(faceDefinition);
-  $("package").onclick = () => packageExport(faceDefinition);
-  $("svg").onclick = () => svgExport(faceDefinition);
-  $("png").onclick = () => pngExport(faceDefinition);
-  $("sticker-png").onclick = () => pngExport(faceDefinition, { transparent: true });
+  $("package").onclick = () => {
+    const state = currentFaceExportState();
+    packageExport(state.definition, state.reference);
+  };
+  $("svg").onclick = () => {
+    const state = currentFaceExportState();
+    svgExport(state.definition, state.renderOptions);
+  };
+  $("png").onclick = () => {
+    const state = currentFaceExportState();
+    pngExport(state.definition, { renderOptions: state.renderOptions });
+  };
+  $("sticker-png").onclick = () => {
+    const state = currentFaceExportState();
+    pngExport(state.definition, {
+      transparent: true,
+      renderOptions: state.renderOptions,
+    });
+  };
   $("json").onclick = () => jsonExport(faceDefinition);
   document.querySelectorAll("[data-export-element]").forEach((button) => {
-    button.onclick = () =>
-      elementSvgExport(faceDefinition, button.dataset.exportElement);
+    button.onclick = () => {
+      const state = currentFaceExportState();
+      elementSvgExport(
+        state.definition,
+        button.dataset.exportElement,
+        state.renderOptions,
+      );
+    };
   });
   $("save").onclick = saveLibrary;
   $("import").onclick = () => $("file").click();
