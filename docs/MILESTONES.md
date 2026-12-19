@@ -1,3 +1,15 @@
+# Milestone Acceptance Record — Character Design Studio
+
+## Current architecture supersession
+
+**Active direction:** M3 — rigged 3D character source with 2D facial emotions. See [M3_3D_SOURCE_WORKFLOW.md](M3_3D_SOURCE_WORKFLOW.md).
+
+M1.6 (2D body construction), M1.7 (2D pose/articulation) and M1.7.1 (2D gesture review) are historical implementation records. They are retired from the active workflow for new characters. Their artist-acceptance checklists must not block M3. The 3D rig and animation clips now provide whole-character anatomy and movement.
+
+The existing 2D facial components and emotion artwork remain active and are to be composited onto the 3D head. Existing character files may retain their old body/pose data for compatibility during migration; no new functionality should be added to those systems.
+
+---
+
 # Milestone Acceptance Record — Character Design Studio 1.6
 
 **Current schema:** 3.0.0  
