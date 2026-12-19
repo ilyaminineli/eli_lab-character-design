@@ -167,6 +167,9 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
         stroke: "none",
         "fill-rule": "evenodd",
         "data-trace-layer": "silhouette",
+        "data-head-outline": "true",
+        "data-contour-model": "reference-alpha-trace",
+        "data-contour-continuity": "marching-squares",
       },
       traced,
     );
@@ -182,22 +185,7 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
         traced,
       );
     }
-    const silhouetteGroup = G("head-silhouette", art, {
-      "data-region": "traced reference silhouette",
-    });
-    return P(
-      options.headTrace.fillPath,
-      {
-        fill: "none",
-        stroke: "#332e36",
-        "stroke-width": "1.5",
-        "stroke-linejoin": "round",
-        "data-head-outline": "true",
-        "data-contour-model": "reference-alpha-trace",
-        "data-contour-continuity": "marching-squares",
-      },
-      silhouetteGroup,
-    );
+    return traced;
   }
   const defs = E("defs", {}, art);
   const clipId = "eli-adjustable-head-clip-" + ++componentId;
