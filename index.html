@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#efeee9" />
     <meta
       name="description"
-      content="eli_lab stylized character construction with independent head, face and whole-body geometry."
+      content="eli_lab 2D facial design and performance: modular expressions, reference plates, stickers and future lip-sync."
     />
-    <title>eli_lab — Character Design Studio</title>
+    <title>eli_lab — Facial Design &amp; Performance System</title>
     <link rel="stylesheet" href="src/styles.css" />
     <script type="importmap">
       {
@@ -23,15 +23,16 @@
   <body>
     <header class="topbar">
       <a class="wordmark" href="./"
-        ><b>ELI</b><span>LAB / CHARACTER DESIGN STUDIO</span></a
+        ><b>ELI</b><span>LAB / FACIAL DESIGN &amp; PERFORMANCE</span></a
       >
       <nav aria-label="Main navigation">
-        <button class="nav active" data-view="model">MODEL / 3D</button>
-        <button class="nav" data-view="construct">FACE / EMOTIONS</button>
+        <button class="nav active" data-view="construct">FACE / EMOTIONS</button>
+        <button class="nav" data-view="reference">REFERENCE PLATES</button>
         <button class="nav" data-view="eye">EYE LAB</button>
         <button class="nav" data-view="mouth">MOUTH LAB</button>
         <button class="nav" data-view="library">FACE LIBRARY</button>
         <button class="nav" data-view="system">SYSTEM</button>
+        <button class="nav" data-view="model">3D REFERENCE</button>
       </nav>
       <div class="top-right">
         <i></i><span id="status">LOCAL SESSION</span
@@ -42,18 +43,18 @@
     <main>
       <section class="intro">
         <div>
-          <p class="eyebrow">eli_lab / GEOMETRIC CHARACTER STANDARD / 002</p>
-          <h1>Character <em>performance</em></h1>
+          <p class="eyebrow">eli_lab / FACIAL DESIGN &amp; PERFORMANCE SYSTEM / 001</p>
+          <h1>Facial <em>performance</em></h1>
           <p class="lede">
-            A rigged 3D character source with a separate 2D emotional face system.
+            A modular 2D face system for expressions, stickers and future lip-sync. 3D models provide optional visual references.
           </p>
         </div>
         <div class="revision">
-          3D SOURCE<strong>M3 / VIEWER</strong>2D EMOTIONS · INDEPENDENT LAYER
+          2D FACE<strong>F1 / ACTIVE</strong>REFERENCE PLATES · OPTIONAL 3D
         </div>
       </section>
 
-<section class="view active" id="view-model">
+<section class="view" id="view-model">
         <div class="model-workspace">
           <aside class="panel model-controls">
             <div class="panel-head">01 / MODEL SOURCE <small>GLTF / GLB</small></div>
@@ -107,7 +108,81 @@
         </div>
       </section>
 
-            <section class="view" id="view-construct">
+      <section class="view" id="view-reference">
+        <div class="reference-workspace">
+          <aside class="panel reference-library-panel">
+            <div class="panel-head">01 / REFERENCE SET <small>IMAGE PLATES</small></div>
+            <div class="reference-role-list">
+              <button class="reference-role active" type="button" data-reference-role="head-front" aria-pressed="true">
+                <span><b>HEAD / FRONT</b><small>Facial calibration view</small></span><i data-plate-state>EMPTY</i>
+              </button>
+              <button class="reference-role" type="button" data-reference-role="head-three-quarter" aria-pressed="false">
+                <span><b>HEAD / 3/4</b><small>Three-quarter view</small></span><i data-plate-state>EMPTY</i>
+              </button>
+              <button class="reference-role" type="button" data-reference-role="head-profile" aria-pressed="false">
+                <span><b>HEAD / PROFILE</b><small>Side view</small></span><i data-plate-state>EMPTY</i>
+              </button>
+              <div class="reference-role-divider"></div>
+              <button class="reference-role" type="button" data-reference-role="body-front" aria-pressed="false">
+                <span><b>BODY / FRONT</b><small>Full-body T-pose</small></span><i data-plate-state>EMPTY</i>
+              </button>
+              <button class="reference-role" type="button" data-reference-role="body-side" aria-pressed="false">
+                <span><b>BODY / SIDE</b><small>Full-body side T-pose</small></span><i data-plate-state>EMPTY</i>
+              </button>
+            </div>
+            <button class="reference-import-button" id="reference-import" type="button">＋ IMPORT IMAGE</button>
+            <input id="reference-file" type="file" accept="image/*" hidden />
+            <div class="reference-file-name" id="reference-file-name">NO IMAGE LOADED</div>
+            <p class="reference-image-info" id="reference-image-info">IMAGE DIMENSIONS / NOT SET</p>
+            <button class="reference-remove-button" id="reference-remove" type="button" disabled>REMOVE SELECTED PLATE</button>
+            <p class="reference-storage-note">Images are stored in this browser's local database. They are not uploaded to a server or included in face exports.</p>
+          </aside>
+
+          <section class="stage-panel reference-stage-panel">
+            <div class="stage-head reference-stage-head">
+              <span><b id="reference-role-title">HEAD / FRONT</b><small id="reference-role-hint">Facial calibration view</small></span>
+              <span class="reference-stage-tag">STATIC REFERENCE / 2D OVERLAY</span>
+            </div>
+            <div class="reference-canvas" id="reference-canvas">
+              <div class="reference-empty" id="reference-empty">NO REFERENCE PLATE / IMPORT AN IMAGE FOR THIS VIEW.</div>
+              <div class="reference-image-stage" id="reference-image-stage" hidden>
+                <img id="reference-image" alt="Selected reference plate" hidden />
+                <div class="reference-overlay" id="reference-overlay" hidden></div>
+              </div>
+            </div>
+            <div class="stage-foot reference-stage-foot">
+              <span>REFERENCE IMAGES / USER PROVIDED</span>
+              <span>FACE OVERLAY IS A CALIBRATION GUIDE, NOT A FINAL COMPOSITE</span>
+            </div>
+          </section>
+
+          <aside class="panel reference-calibration-panel">
+            <div class="panel-head">02 / FACE OVERLAY <small>FRONT ONLY</small></div>
+            <label class="reference-check-row">
+              <span>Show facial artwork</span>
+              <input id="reference-overlay-toggle" type="checkbox" checked disabled />
+            </label>
+            <p class="reference-control-note">The editable brows, eyes, nose and mouth are placed over the HEAD / FRONT plate. Adjust this guide to compare proportions and landmarks; the artwork itself is not changed.</p>
+            <label class="reference-range">Opacity <output id="reference-opacity-value">68%</output>
+              <input id="reference-overlay-opacity" type="range" min="0.05" max="1" step="0.01" value="0.68" disabled />
+            </label>
+            <label class="reference-range">Scale <output id="reference-scale-value">100%</output>
+              <input id="reference-overlay-scale" type="range" min="0.5" max="1.8" step="0.01" value="1" disabled />
+            </label>
+            <label class="reference-range">Horizontal offset <output id="reference-x-value">0%</output>
+              <input id="reference-overlay-x" type="range" min="-25" max="25" step="0.5" value="0" disabled />
+            </label>
+            <label class="reference-range">Vertical offset <output id="reference-y-value">0%</output>
+              <input id="reference-overlay-y" type="range" min="-25" max="25" step="0.5" value="0" disabled />
+            </label>
+            <button id="reference-reset-alignment" class="reference-reset-button" type="button">RESET ALIGNMENT</button>
+            <div class="reference-control-rule"></div>
+            <p class="reference-control-note">The other four plates are source references for view, scale and silhouette review. Their feature-specific overlays will follow in the multi-angle calibration milestone.</p>
+          </aside>
+        </div>
+      </section>
+
+            <section class="view active" id="view-construct">
         <div class="workspace face-workspace">
           <aside class="panel controls">
             <div class="panel-head">
@@ -2047,11 +2122,11 @@
             <small>SYS / 06 / M3.2–M3.3</small>
             <h3>2D emotional performance</h3>
             <p>
-              The existing eyes, brows, nose and mouth remain authored as 2D
-              artwork. A calibrated binding attaches this emotional face to the
-              3D head, keeping facial expression independent from body motion.
+              The face is authored as independent 2D elements and remains usable as a
+              standalone illustration, sticker set or animation source. Optional
+              3D model views and imported image plates support visual calibration.
             </p>
-            <b>2D ARTWORK / HEAD TRACKING / EMOTIONS</b>
+            <b>2D ARTWORK / EXPRESSIONS / PERFORMANCE</b>
           </article>
           <article>
             <small>SYS / 07</small>
@@ -2059,7 +2134,7 @@
             <p>
               The head base and face elements share one normalized coordinate
               frame. JSON stores editable geometry and SVG provides independent
-              layer interchange.
+              layer interchange; speech articulation will remain separate from emotion.
             </p>
             <b>BODY → HEAD → FEATURES → ASSEMBLY</b>
           </article>
@@ -2087,7 +2162,7 @@
       </section>
     </main>
     <footer>
-      <span>eli_lab / CHARACTER SYSTEM</span
+      <span>eli_lab / FACIAL PERFORMANCE SYSTEM</span
       ><span>GEOMETRY IS THE COMMON LANGUAGE.</span
       ><span>HEAD / FACE LAYOUT / FEATURES</span>
     </footer>
