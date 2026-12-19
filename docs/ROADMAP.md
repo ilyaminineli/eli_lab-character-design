@@ -1,3 +1,9 @@
+## Active architecture — M3 3D source + 2D emotions
+
+The active character workflow is defined by [M3](M3_3D_SOURCE_WORKFLOW.md): the rigged 3D model is the canonical source for the complete body and head; the existing 2D facial emotion artwork attaches to the 3D head and follows its movement. The old M1.6 body and M1.7 pose systems are retired for new characters. Their completed entries below are historical implementation records only, not active product milestones or gates. Preserve legacy loading only while migration compatibility is needed.
+
+Do not add new controls or features to the retired 2D body/pose architecture. Continue the existing 2D facial emotion system and develop the 3D source, viewer, facial anchors and 2D compositing path under M3.
+
 # Development Roadmap — Character Design Studio
 
 ## Completed foundation
@@ -116,7 +122,7 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 - [ ] Add registration marks and independent left/right eye exports.
 - [ ] Validate imports and alignment in the target illustration application.
 
-## M1.6 — Whole-Character Body Architecture & Silhouette (**implemented in 1.4.0 / schema 2.8.0**)
+## M1.6 — Whole-Character Body Architecture & Silhouette (**retired for new characters; historical implementation**)
 
 - [x] Add a top-level body geometry object independent from face geometry.
 - [x] Expose separate continuous parameters for shoulders, thorax, waist, pelvis, arms, hands, thighs, calves, ankles and feet.
@@ -135,7 +141,7 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 **Current limit:** M1.6 is a symmetric front-reference body, not an articulated rig or a complete anatomical 3D model. The full-character renderer uses a cloned front-facing head view and does not alter the saved head orientation.
 
-## M1.7 — Pose, Articulation & Balance (**implemented in 1.5.0 / schema 2.9.0**)
+## M1.7 — Pose, Articulation & Balance (**retired for new characters; historical implementation**)
 
 - [x] Add a top-level pose object independent from body proportions and face geometry.
 - [x] Store torso lean, separate ribcage/pelvis tilt and independent left/right shoulder, elbow, hip, knee and ankle rotations.
@@ -152,7 +158,7 @@ The current head surface is an artist-directed 2.5D projection model, not a full
 
 **Current limit:** M1.7 is a static front-view 2D articulation layer. Its support diagnostic uses graphic mass proxies and a horizontal support interval; it is not a physical centre-of-mass solver or dynamic gait model.
 
-## M1.7.1 — Gesture Continuity & Joint Attachment Review (**implemented in 1.5.0 / schema 2.9.0**)
+## M1.7.1 — Gesture Continuity & Joint Attachment Review (**legacy review record; no longer an M3 entry gate**)
 
 - [x] Review Standing, Asymmetric, Walking Study and Expressive against narrow/long, wide/short, wide/long and narrow/short body proportions.
 - [x] Correct preset joint angles that inverted paired arm or leg centre-line order.
