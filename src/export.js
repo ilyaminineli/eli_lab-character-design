@@ -17,6 +17,15 @@ const safeName = (value) =>
     .trim()
     .replace(/[^a-z0-9-_]+/g, "-")
     .replace(/^-|-$/g, "") || "face";
+const viewSlug = (definition) => {
+  const yaw = Number(definition.face?.view?.yaw || 0);
+  if (Math.abs(yaw) < 2) return "front";
+  if (Math.abs(yaw + 45) < 6) return "left-45";
+  if (Math.abs(yaw - 45) < 6) return "right-45";
+  if (yaw <= -70) return "left-profile";
+  if (yaw >= 70) return "right-profile";
+  return "yaw-" + String(Math.round(yaw)).replace("-", "minus");
+};
 function download(blob, filename) {
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
@@ -43,7 +52,7 @@ export function svgExport(def, renderOptions = {}) {
     new Blob([serialize(renderFace(def, { guide: false, ...renderOptions }))], {
       type: "image/svg+xml;charset=utf-8",
     }),
-    safeName(def.name) + ".face-preview.svg",
+    safeName(def.name) + "." + viewSlug(def) + ".face-preview.svg",
   );
 }
 export function garmentSvgExport(def, garmentId) {
@@ -91,7 +100,7 @@ export function elementSvgExport(def, element, renderOptions = {}) {
     new Blob([serialize(renderFaceElement(def, element, renderOptions))], {
       type: "image/svg+xml;charset=utf-8",
     }),
-    safeName(def.name) + "." + element + ".svg",
+    safeName(def.name) + "." + viewSlug(def) + "." + element + ".svg",
   );
 }
 export function eyeSvgExport(def) {
@@ -147,7 +156,7 @@ export async function pngExport(def, options = {}) {
     );
     if (!blob) throw new Error("PNG rendering failed");
     const suffix = transparent ? ".sticker.png" : ".face-preview.png";
-    download(blob, safeName(def.name) + suffix);
+    download(blob, safeName(def.name) + "." + viewSlug(def) + suffix);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -314,5 +323,5 @@ function makeFacePackage(def, preview = null) {
 }
 export async function packageExport(def, preview = null) {
   const archive = await makeFacePackage(def, preview);
-  download(archive, safeName(def.name) + ".face-elements.zip");
+  download(archive, safeName(def.name) + "." + viewSlug(def) + ".face-elements.zip");
 }
