@@ -2603,6 +2603,7 @@ function bind() {
   $("package").onclick = () => packageExport(faceDefinition);
   $("svg").onclick = () => svgExport(faceDefinition);
   $("png").onclick = () => pngExport(faceDefinition);
+  $("sticker-png").onclick = () => pngExport(faceDefinition, { transparent: true });
   $("json").onclick = () => jsonExport(faceDefinition);
   document.querySelectorAll("[data-export-element]").forEach((button) => {
     button.onclick = () =>
