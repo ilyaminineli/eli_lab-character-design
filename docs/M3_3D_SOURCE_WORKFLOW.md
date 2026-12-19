@@ -23,6 +23,21 @@ The previous parametric 2D body and pose construction is retired from the active
 
 The source GLB and expression definitions remain non-destructive and independently editable.
 
+## Current implementation status
+
+The first active application slice is now in the repository:
+
+- A dedicated MODEL / 3D workspace is the default landing view.
+- A user can choose a local binary `.glb` file or drop it into the viewport.
+- The viewer uses Three.js r187 with GLTFLoader and OrbitControls.
+- It frames the loaded model, supports orbit/pan/zoom and front/left/right/back camera presets.
+- It exposes available animation clips with play/pause, looping and timeline scrubbing.
+- It provides an optional skeleton overlay and model statistics (nodes, meshes, skins, joints, morph target count and clips).
+- The old BODY LAB, POSE LAB, POSE REVIEW and 2D hair/accessory/clothing panels are no longer in the active navigation.
+- The full-character SVG export action was removed. The face package now contains only 2D face/emotion assets; it no longer emits the retired 2D body or assembled full-character SVG.
+
+**Important limitation:** the GLB is loaded from a user-selected local file and is not bundled in the repository. Select it again after a new browser session. The 2D emotion artwork is not yet attached to the 3D head; that work is M3.2–M3.3.
+
 ## Source GLB inspection
 
 The supplied GLB is glTF 2.0 and contains:
@@ -100,7 +115,10 @@ Tracing is a derivative/finishing operation, not a second body-construction syst
 ## Milestones
 
 ### M3.0 — 3D source acceptance and import contract
-- [ ] Keep the supplied GLB as an immutable source asset.
+- [x] Add local `.glb` file selection and drag/drop import through GLTFLoader.
+- [x] Keep the imported GLB data intact; the viewer applies a separate framing transform only.
+- [x] Report node, mesh, skin, joint, morph-target and animation counts.
+- [ ] Keep the supplied GLB in a durable project asset location (the current importer uses local file selection).
 - [ ] Confirm visual orientation, scale, rest pose and material appearance in the studio.
 - [ ] Inspect all five animation clips and document their intended use.
 - [ ] Inspect the 40 pose morph targets and keep them distinct from facial emotions.
@@ -111,11 +129,12 @@ Tracing is a derivative/finishing operation, not a second body-construction syst
 **Acceptance:** the supplied model loads without losing skinning, clips or morph targets.
 
 ### M3.1 — 3D viewer and animation transport
-- [ ] Add a model viewport with orbit, pan, zoom, front/side/rear presets and reset.
-- [ ] Add clip selection, play/pause, looping and timeline scrubbing.
-- [ ] Add skeleton/joint inspection and selected-joint transform readout.
+- [x] Add a model viewport with orbit, pan, zoom, front/side/back presets and reset.
+- [x] Add clip selection, play/pause, looping and timeline scrubbing.
+- [x] Add optional skeleton visualization and joint/mesh/animation count inspection.
+- [ ] Add selected-joint transform readout and joint selection.
 - [ ] Add a non-destructive rest-pose view.
-- [ ] Verify viewer interaction does not mutate imported source data.
+- [ ] Verify viewer interaction does not mutate imported source data in browser-level review.
 
 **Acceptance:** Idle/Jog/Sprint/Walk/Jump can be inspected and scrubbed while the mesh and skeleton remain aligned.
 
