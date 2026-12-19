@@ -118,7 +118,8 @@ export function mouthComponentSvgExport(def) {
     safeName(def.name) + ".mouth-component.svg",
   );
 }
-export async function pngExport(def) {
+export async function pngExport(def, options = {}) {
+  const transparent = options.transparent === true;
   const url = URL.createObjectURL(
     new Blob([serialize(renderFace(def, { guide: false }))], {
       type: "image/svg+xml;charset=utf-8",
@@ -135,14 +136,18 @@ export async function pngExport(def) {
     canvas.width = 1200;
     canvas.height = 1300;
     const context = canvas.getContext("2d");
-    context.fillStyle = "#f3f0ea";
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    if (!context) throw new Error("Canvas 2D context is unavailable");
+    if (!transparent) {
+      context.fillStyle = "#f3f0ea";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/png"),
     );
     if (!blob) throw new Error("PNG rendering failed");
-    download(blob, safeName(def.name) + ".face-preview.png");
+    const suffix = transparent ? ".sticker.png" : ".face-preview.png";
+    download(blob, safeName(def.name) + suffix);
   } finally {
     URL.revokeObjectURL(url);
   }
