@@ -198,6 +198,22 @@ test("a vector-traced reference can replace only the head base while facial laye
   assert.ok(nodes.some((node) => node.attrs?.["data-contour-model"] === "reference-alpha-trace"));
 });
 
+test("traced bust references expand the face viewBox to include neck and shoulders", () => {
+  const svg = renderFace(DEFAULT, {
+    guide: false,
+    headTrace: {
+      version: 1,
+      fillPath: "M0 31H320V388H0Z",
+      inkPath: "",
+      contourCount: 1,
+    },
+  });
+  const [x, y, width, height] = svg.attrs.viewBox.split(" ").map(Number);
+  assert.ok(x < -0.85, "viewBox expands left for the traced bust");
+  assert.ok(width > 1.7, "viewBox expands beyond the procedural face width");
+  assert.ok(height > 2.2, "viewBox extends below the procedural neck bounds");
+});
+
 test("Figma HeadRig tilt is shared by face rendering and wraps all head feature layers", () => {
   const tilted = normalize({ face: { view: { roll: 15 } } });
   const standard = renderFace(tilted, { guide: false });
