@@ -133,6 +133,12 @@
             <div class="reference-file-name" id="reference-file-name">NO IMAGE LOADED</div>
             <p class="reference-image-info" id="reference-image-info">IMAGE DIMENSIONS / NOT SET</p>
             <button class="reference-remove-button" id="reference-remove" type="button" disabled>REMOVE SELECTED PLATE</button>
+            <div class="reference-trace-controls">
+              <button class="reference-import-button" id="reference-trace" type="button" disabled>TRACE IMAGE TO VECTOR</button>
+              <p class="reference-trace-status" id="reference-trace-status">NO VECTOR TRACE</p>
+              <button class="reference-reset-button" id="reference-use-vector" type="button" disabled>USE VECTOR IN FACE ASSEMBLY</button>
+              <button class="reference-reset-button" id="reference-stop-vector" type="button" disabled>DISABLE VECTOR PREVIEW</button>
+            </div>
             <p class="reference-storage-note">Images are stored in this browser's local database. They are not uploaded to a server or included in face exports.</p>
           </aside>
 
@@ -452,7 +458,7 @@
             <div class="stage-head">
               <span
                 >FACE ASSEMBLY
-                <small>HEAD / EYES / BROWS / NOSE / MOUTH</small></span
+                <small id="face-preview-source-label">PROCEDURAL HEAD / LIVE FACIAL ELEMENTS</small></span
               >
               <div>
                 <button id="center-face" class="active">CENTER</button
@@ -966,6 +972,10 @@
             </button>
           </section>
         </div>
+        <section class="component-context-preview">
+          <header><b>FACE CONTEXT / LIVE COMPOSITE</b><small>UPDATED FROM EYE LAB STATE</small></header>
+          <div id="eye-face-context-preview" class="component-context-stage" role="img" aria-label="Live full-face preview using current Eye Lab settings"></div>
+        </section>
         <section class="source-preset-section">
           <div class="source-section-head">
             <h2>EXPRESSION PRESETS</h2>
@@ -1110,6 +1120,10 @@
             </button>
           </section>
         </div>
+        <section class="component-context-preview mouth-context-preview">
+          <header><b>FACE CONTEXT / LIVE COMPOSITE</b><small>UPDATED FROM MOUTH LAB STATE</small></header>
+          <div id="mouth-face-context-preview" class="component-context-stage" role="img" aria-label="Live full-face preview using current Mouth Lab settings"></div>
+        </section>
         <section class="mouth-source-bank">
           <div class="mouth-source-bank-head">
             <h2>03 / POSE LIBRARY</h2>
