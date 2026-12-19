@@ -14,21 +14,21 @@ The face must remain useful without a 3D model. Sticker output is a valid immedi
 
 ## Reference plate workflow
 
-The reference set uses five consistent views:
+The reference set uses five views of the same head, matching the artist-provided transparent renders:
 
-| Plate | Purpose |
-|---|---|
-| Body / front | Full-body scale, head/body proportion and front silhouette |
-| Body / side | Depth and side silhouette reference |
-| Head / front | Primary facial feature calibration |
-| Head / 3/4 | View-dependent feature and silhouette review |
-| Head / profile | Profile construction and feature placement reference |
+| Plate | Yaw | Purpose |
+|---|---:|---|
+| Head / front | 0° | Primary facial feature calibration |
+| Head / left 45° | −45° | Left three-quarter feature projection |
+| Head / right 45° | +45° | Right three-quarter feature projection |
+| Head / left profile | −90° | Left profile feature projection |
+| Head / right profile | +90° | Right profile feature projection |
 
 Reference images are imported by the user. The optional GLB viewer does not currently render or export these plates automatically. For a stable reference set, use a fixed camera, consistent orthographic scale, neutral lighting and a repeatable neutral pose when preparing the source images.
 
 The current Reference Plates workspace stores each image in browser-local IndexedDB. Image bytes are local to that browser profile and are not included in a face package. Small overlay calibration settings are stored separately in localStorage.
 
-The front head plate can display the live 2D feature artwork (brows, eyes, nose and mouth) as a semi-transparent overlay. Scale, horizontal/vertical position and opacity are adjustable. This calibration changes only the preview transform, not the authored geometry. Other views are currently reference-only.
+All five head plates can display the live 2D feature artwork (brows, eyes, nose and mouth) with the matching yaw already supported by the face renderer. Scale, horizontal/vertical position and opacity are adjustable and saved independently for each view. This calibration changes only the preview transform, not the authored geometry.
 
 ## Facial construction
 
@@ -79,12 +79,13 @@ A future Blender adapter may turn the exported 2D assets into separate planes, a
 - [x] Keep the 3D viewer optional and separate from face construction.
 - [x] Import five static reference views.
 - [x] Store plate images in browser-local IndexedDB.
-- [x] Add a front-face overlay with opacity, scale and X/Y calibration.
+- [x] Add a five-angle head reference set: front, left/right 45°, left/right profile.
+- [x] Add per-view feature overlays using the existing face yaw projection.
+- [x] Add per-view opacity, scale and X/Y calibration.
 - [ ] Add plate sets/projects that can be exported and transferred between browsers.
-- [ ] Add dedicated three-quarter and profile feature overlays.
 - [ ] Add reusable camera/scale/landmark metadata for prepared render sets.
 
-**Acceptance:** the artist can return to the same browser and reopen the five imported plates and front overlay alignment without affecting face geometry.
+**Acceptance:** the artist can return to the same browser and reopen the five imported head plates and independent angle alignments without affecting face geometry.
 
 ### F2 — Modular facial feature system
 - [x] Preserve separate eye, brow, nose and mouth artwork layers.
