@@ -139,6 +139,65 @@ test("HeadRig neck, ears and painted planes stay inside the centered source fram
   assert.match(cheekPath.attrs.d, /^M46 99/);
 });
 
+test("assembled eyes use the same AdjustableEye parameters as the nested Eye Lab", () => {
+  const face = normalize({
+    face: {
+      eyes: {
+        opening: 42,
+        gazeX: 18,
+        gazeY: -12,
+        pupilSize: 70,
+        irisColor: "#ad8c69",
+      },
+    },
+  });
+  const svg = renderFace(face, { guide: false });
+  const leftEye = find(svg, (node) => node.attrs?.id === "eye-left");
+  const rightEye = find(svg, (node) => node.attrs?.id === "eye-right");
+  const leftPupil = find(leftEye, (node) => node.attrs?.id === "eye-pupil");
+  const rightPupil = find(rightEye, (node) => node.attrs?.id === "eye-pupil");
+  const iris = find(
+    leftEye,
+    (node) => node.tag === "path" && node.attrs?.fill === "#ad8c69",
+  );
+  const pupilRect = find(leftEye, (node) => node.tag === "rect");
+
+  assert.ok(leftPupil && rightPupil);
+  assert.equal(leftPupil.attrs.transform, "translate(-20.1600 -13.9200)");
+  assert.equal(rightPupil.attrs.transform, "translate(20.1600 -13.9200)");
+  assert.ok(iris, "assembled eye carries the selected iris colour");
+  assert.equal(pupilRect.attrs.width, "105");
+  assert.equal(leftEye.attrs["data-source-instrument"], "AdjustableEye");
+
+  const standalone = renderStandaloneEye(face);
+  assert.ok(
+    find(standalone, (node) => node.attrs?.["data-source-instrument"] === "AdjustableEye"),
+    "Eye Lab and assembled face share one source renderer",
+  );
+});
+
+test("a vector-traced reference can replace only the head base while facial layers remain live", () => {
+  const trace = {
+    version: 1,
+    fillPath: "M0 31H320V388H0Z",
+    inkPath: "M10 40L12 42Z",
+    contourCount: 2,
+  };
+  const svg = renderFace(DEFAULT, {
+    guide: false,
+    headTrace: trace,
+    faceCalibration: { opacity: 0.7, scale: 1.1, x: 2, y: -1, aspectRatio: 4 / 3 },
+  });
+  const nodes = all(svg);
+  assert.ok(find(svg, (node) => node.attrs?.id === "head-reference-trace"));
+  assert.ok(find(svg, (node) => node.attrs?.id === "face-feature-calibration"));
+  assert.ok(find(svg, (node) => node.attrs?.id === "eyes"));
+  assert.ok(find(svg, (node) => node.attrs?.id === "mouth-shape"));
+  assert.equal(find(svg, (node) => node.attrs?.id === "head-neck"), undefined);
+  assert.equal(find(svg, (node) => node.attrs?.id === "head-cranium"), undefined);
+  assert.ok(nodes.some((node) => node.attrs?.["data-contour-model"] === "reference-alpha-trace"));
+});
+
 test("Figma HeadRig tilt is shared by face rendering and wraps all head feature layers", () => {
   const tilted = normalize({ face: { view: { roll: 15 } } });
   const standard = renderFace(tilted, { guide: false });
