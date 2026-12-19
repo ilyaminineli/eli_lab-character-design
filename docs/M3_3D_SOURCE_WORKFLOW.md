@@ -23,13 +23,13 @@ It does not produce static reference plate images, export render passes or attac
 
 For the five reference slots, prepare images externally and import them through Reference Plates:
 
-1. Full body, front T-pose.
-2. Full body, side T-pose.
-3. Head, front.
-4. Head, three-quarter.
-5. Head, profile.
+1. Head, front.
+2. Head, left 45°.
+3. Head, right 45°.
+4. Head, left profile.
+5. Head, right profile.
 
-For consistency, use a fixed camera, neutral pose, repeatable orthographic scale and neutral lighting. The front head image is currently the only plate with a facial feature overlay.
+Use the same head source, fixed camera settings, repeatable framing and neutral lighting across the set. All five slots support facial feature overlays rendered at their matching yaw.
 
 ## Previously reviewed GLB
 
