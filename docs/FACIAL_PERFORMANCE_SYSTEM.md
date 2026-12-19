@@ -26,9 +26,11 @@ The reference set uses five views of the same head, matching the artist-provided
 
 Reference images are imported by the user. The optional GLB viewer does not currently render or export these plates automatically. For a stable reference set, use a fixed camera, consistent orthographic scale, neutral lighting and a repeatable neutral pose when preparing the source images.
 
-The current Reference Plates workspace stores each image in browser-local IndexedDB. Image bytes are local to that browser profile and are not included in a face package. Small overlay calibration settings are stored separately in localStorage.
+The current Reference Plates workspace stores each image and its vector trace in browser-local IndexedDB. Image bytes and traced paths stay in the current browser profile; they are not uploaded or included in a face package. Per-view overlay calibration and the active main-preview selection are stored separately in localStorage.
 
-All five head plates can display the live 2D feature artwork (brows, eyes, nose and mouth) with the matching yaw already supported by the face renderer. Scale, horizontal/vertical position and opacity are adjustable and saved independently for each view. This calibration changes only the preview transform, not the authored geometry.
+Each plate can display the live 2D feature artwork (brows, eyes, nose and mouth) with the matching yaw already supported by the face renderer. Scale, horizontal/vertical position and opacity are adjustable and saved independently for each view.
+
+**Trace to Vector** converts the transparent alpha silhouette and dark line art into two SVG path layers in the shared HeadRig source frame. **Use Vector in Face Assembly** replaces the procedural head base with that traced vector while keeping the facial features editable. The same per-view calibration is applied to the feature group in the main Face Assembly. Switching off the vector preview restores the procedural head.
 
 ## Facial construction
 
@@ -82,6 +84,9 @@ A future Blender adapter may turn the exported 2D assets into separate planes, a
 - [x] Add a five-angle head reference set: front, left/right 45°, left/right profile.
 - [x] Add per-view feature overlays using the existing face yaw projection.
 - [x] Add per-view opacity, scale and X/Y calibration.
+- [x] Trace transparent head renders into editable vector silhouette and line-art paths.
+- [x] Use a traced reference head as the Face Assembly base while preserving live feature editing.
+- [x] Apply reference alignment to the main assembled preview.
 - [ ] Add plate sets/projects that can be exported and transferred between browsers.
 - [ ] Add reusable camera/scale/landmark metadata for prepared render sets.
 
@@ -90,6 +95,8 @@ A future Blender adapter may turn the exported 2D assets into separate planes, a
 ### F2 — Modular facial feature system
 - [x] Preserve separate eye, brow, nose and mouth artwork layers.
 - [x] Preserve the existing AdjustableEye and AdjustableMouth editors.
+- [x] Keep one AdjustableEye renderer shared by Eye Lab and the assembled face; verify live gaze, pupil scale, iris colour and lid opening.
+- [x] Add full-face live context previews inside Eye Lab and Mouth Lab.
 - [ ] Normalize feature pivots/anchors and stable export IDs.
 - [ ] Add independent upper/lower eyelid and pupil/gaze layer controls where required.
 - [ ] Validate layer interchange in an external SVG editor.
