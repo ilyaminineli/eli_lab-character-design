@@ -1,8 +1,8 @@
-# Presentation & Attachment System — M2 foundation
+# Presentation & Attachment System — M2 legacy foundation
 
-## Boundary
+**Status:** Legacy 2D character compatibility. The active whole-character architecture is M3: a rigged 3D source with 2D facial emotions attached to its head. This document describes the previous 2D presentation system and must not be treated as the source of truth for new 3D characters.
 
-Presentation geometry is separate from the source body and face definition. The initial layer contains hair, accessories, and clothing collections. It does not infer identity, alter body proportions, or rewrite pose. Existing character records normalize to empty presentation collections.
+For new characters, body/head geometry, skeletal attachment and motion come from the GLB. 2D facial emotions remain authored in eli_lab and bind to calibrated head-local anchors. Old 2D body-derived attachment sockets, hair and garment geometry are retained only for legacy character files or explicit 2D finishing; they are not the new model's rig.
 
 ## Normalized record
 
