@@ -2,11 +2,11 @@
 
 ## Current architecture supersession
 
-**Active direction:** M3 — rigged 3D character source with 2D facial emotions. See [M3_3D_SOURCE_WORKFLOW.md](M3_3D_SOURCE_WORKFLOW.md).
+**Active direction:** model-independent 2D Facial Design & Performance System. See [FACIAL_PERFORMANCE_SYSTEM.md](FACIAL_PERFORMANCE_SYSTEM.md) for F1–F7.
 
-M1.6 (2D body construction), M1.7 (2D pose/articulation) and M1.7.1 (2D gesture review) are historical implementation records. They are retired from the active workflow for new characters. Their artist-acceptance checklists must not block M3. The 3D rig and animation clips now provide whole-character anatomy and movement.
+The earlier M3 3D-first / 2D-on-3D attachment proposal is superseded. The GLB viewer is an optional reference utility, not the primary character workspace. Do not treat the old M3.2–M3.5 attachment tasks as active gates.
 
-The existing 2D facial components and emotion artwork remain active and are to be composited onto the 3D head. Existing character files may retain their old body/pose data for compatibility during migration; no new functionality should be added to those systems.
+M1.6 (2D body construction), M1.7 (2D pose/articulation) and M1.7.1 (2D gesture review) are historical implementation records. They remain for legacy compatibility only; do not extend them as a parallel authoring path.
 
 ---
 
