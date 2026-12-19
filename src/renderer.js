@@ -172,10 +172,10 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
   const yaw = (angles.yaw * Math.PI) / 180;
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
-  const project = (x, z) => x * cos + z * sin;
+  const project = (x, z) => 160 + x * cos + z * sin;
   const y = (value) => 31 + value * (248 / 1.5);
   const jaw = Number(contour.jawControl ?? 50);
-  const neckCenter = -27 * sin;
+  const neckCenter = 160 - 27 * sin;
   const neckHalf = (37 + jaw * 0.08) * (neckWidth / 0.28);
   const neckLeft = neckCenter - neckHalf;
   const neckRight = neckCenter + neckHalf;
@@ -284,7 +284,7 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
   });
   if (!isRearView) {
     P(
-      `M-112 143 Q${pivotX} 163 112 143 V208 Q${midfaceX} 239-112 208 Z`,
+      `M48 143 Q${pivotX} 163 272 143 V208 Q${midfaceX} 239 48 208 Z`,
       { fill: planes ? "#f3e4d4" : "#f1e3e7", opacity: planes ? "1" : "0.44", stroke: "none" },
       midface,
     );
@@ -295,7 +295,7 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
   });
   if (!isRearView) {
     P(
-      `M-112 208 Q${midfaceX} 239 112 208 V300 H-112 Z`,
+      `M48 208 Q${midfaceX} 239 272 208 V300 H48 Z`,
       { fill: planes ? "#f1dce3" : "#e6d7e0", opacity: planes ? "1" : "0.45", stroke: "none" },
       jawPlane,
     );
@@ -312,7 +312,7 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
       const browSide = project(side * 75, 33);
       const cheekSide = project(side * 70, 48);
       P(
-        `M${side * 114} 99 Q${browSide} 108 ${browSide} 142 Q${browSide} 172 ${cheekSide} 199 Q${cheekSide} 215 ${lipX + side * 34} 248 L${side * 120} 260 Z`,
+        `M${160 + side * 114} 99 Q${browSide} 108 ${browSide} 142 Q${browSide} 172 ${cheekSide} 199 Q${cheekSide} 215 ${lipX + side * 34} 248 L${160 + side * 120} 260 Z`,
         {
           fill: planes ? "#dae5df" : "#cbb8cb",
           opacity: planes ? 1 : 0.19 + Math.max(0, -side * sin) * 0.31,
@@ -353,7 +353,7 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
       constructionGuides,
     );
     P(
-      `M -106 ${y(0.75) - 8} Q ${pivotX} ${y(0.75) + 8} 106 ${y(0.75) - 8}`,
+      `M 54 ${y(0.75) - 8} Q ${pivotX} ${y(0.75) + 8} 266 ${y(0.75) - 8}`,
       {
         fill: "none",
         stroke: "#a05d61",
@@ -363,7 +363,7 @@ function drawHeadBase(parent, head = {}, view = {}, options = {}) {
       constructionGuides,
     );
     P(
-      `M -106 ${y(0.25) - 10} Q ${project(0, 54)} ${y(0.25) + 10} 106 ${y(0.25) - 10} M ${midfaceX - 8} ${y(1)} h 16 M ${lipX - 9} ${y(1.25)} h 18`,
+      `M 54 ${y(0.25) - 10} Q ${project(0, 54)} ${y(0.25) + 10} 266 ${y(0.25) - 10} M ${midfaceX - 8} ${y(1)} h 16 M ${lipX - 9} ${y(1.25)} h 18`,
       {
         fill: "none",
         stroke: "#a58da4",
@@ -1008,7 +1008,7 @@ function drawHeadPlaygroundNose(parent, face) {
   const yaw = resolveHeadView(face.view).yaw * (Math.PI / 180);
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
-  const project = (x, z) => x * cos + z * sin;
+  const project = (x, z) => 160 + x * cos + z * sin;
   const y = (value) => 31 + value * (248 / 1.5);
   const sourceScale = 1 / (248 / 1.5);
   const group = G("nose", parent, {
