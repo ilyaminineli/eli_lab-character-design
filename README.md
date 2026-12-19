@@ -20,7 +20,7 @@ eli_lab is a **2D facial design and performance system**. Its core is the editab
 - Left 45° and right 45°.
 - Left profile and right profile.
 
-Each imported plate can display the current brows, eyes, nose and mouth artwork rendered at the matching head yaw. Opacity, scale and X/Y alignment are calibrated separately per view. This is a visual reference overlay; it does not rewrite the face geometry or simulate a 3D projection.
+Use IMPORT FIVE-VIEW SET to load front.webp, l45.webp, r45.webp, l.webp and r.webp into their matching angle slots automatically, or import one image into the currently selected slot. Each imported plate can display the current brows, eyes, nose and mouth artwork rendered at the matching head yaw. Opacity, scale and X/Y alignment are calibrated separately per view. This is a visual reference overlay; it does not rewrite the face geometry or simulate a 3D projection.
 
 Images are stored in this browser profile using IndexedDB. They are not uploaded and are not embedded in face packages. Overlay alignment values are stored locally in localStorage.
 
