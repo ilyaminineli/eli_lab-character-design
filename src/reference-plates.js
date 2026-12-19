@@ -204,6 +204,7 @@ export function initReferencePlates({
       const record = records.get(role);
       button.classList.toggle("active", role === selectedRole);
       button.classList.toggle("has-plate", Boolean(record));
+      button.dataset.hasVector = String(Boolean(record?.trace));
       button.setAttribute("aria-pressed", String(role === selectedRole));
       const state = button.querySelector("[data-plate-state]");
       if (state) state.textContent = record?.trace ? "VECTOR" : record ? "READY" : "EMPTY";
@@ -275,6 +276,7 @@ export function initReferencePlates({
     for (const record of result) records.set(record.id, record);
     updateRoleButtons();
     selectRole(selectedRole);
+    onPreviewChange();
   }
 
   function loadImageDimensions(file) {
