@@ -1,8 +1,19 @@
-## Active architecture — M3 3D source + 2D emotions
+# Active architecture — Facial Design & Performance System
 
-The active character workflow is defined by [M3](M3_3D_SOURCE_WORKFLOW.md): the rigged 3D model is the canonical source for the complete body and head; the existing 2D facial emotion artwork attaches to the 3D head and follows its movement. The old M1.6 body and M1.7 pose systems are retired for new characters. Their completed entries below are historical implementation records only, not active product milestones or gates. Preserve legacy loading only while migration compatibility is needed.
+The active product direction is the model-independent 2D facial system documented in [FACIAL_PERFORMANCE_SYSTEM.md](FACIAL_PERFORMANCE_SYSTEM.md). Face construction, expressions, speech articulation and reusable sticker/SVG/sprite output are the core. 3D models are optional sources for static reference plates; the old runtime face-attachment plan is superseded.
 
-Do not add new controls or features to the retired 2D body/pose architecture. Continue the existing 2D facial emotion system and develop the 3D source, viewer, facial anchors and 2D compositing path under M3.
+The legacy M1.6 body and M1.7 pose systems are retained only for compatibility. Do not extend them as a parallel character authoring workflow.
+
+## Active F-series milestones
+
+- [x] **F1 start:** face workspace is the default; optional 3D viewer retained; five local reference-plate slots and front-face overlay calibration are available.
+- [x] **F6 foundation:** editable SVG layers and transparent sticker PNG export are available.
+- [ ] Complete transferable reference plate sets and multi-angle feature overlays.
+- [ ] Normalize facial feature anchors and pivots.
+- [ ] Build coordinated emotion presets independent from viseme states.
+- [ ] Build timed viseme events, coarticulation and lip-sync preview.
+- [ ] Add facial performance timeline and deterministic sequence export.
+- [ ] Add sprite atlas packaging and Blender adapter.
 
 # Development Roadmap — Character Design Studio
 
